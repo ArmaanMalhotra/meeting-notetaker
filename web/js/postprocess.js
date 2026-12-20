@@ -110,7 +110,7 @@ export function detailTokens(text, { spoken = false } = {}) {
     if (Object.prototype.hasOwnProperty.call(MONTHS, w)) {
       // "may" is usually the verb: only a month next to a number ("May 5", "5 May")
       if (w !== "may" || startsWithDigit(ws[i + 1]) || startsWithDigit(ws[i - 1])) out.add("m:" + MONTHS[w]);
-    } else if (MONTH_ABBR.has(w) && startsWithDigit(ws[i + 1])) out.add("m:" + w.slice(0, 3));
+    } else if (MONTH_ABBR.has(w) && (startsWithDigit(ws[i + 1]) || startsWithDigit(ws[i - 1]))) out.add("m:" + w.slice(0, 3));
     else if (WEEKDAYS.has(w)) out.add("d:" + w);
     else if (spoken && Object.prototype.hasOwnProperty.call(NUMBER_WORDS, w)) out.add(NUMBER_WORDS[w]);
   });
@@ -128,11 +128,43 @@ export function transcriptText(segments) {
   return segments.map((s) => (s.speaker ? `${s.speaker}: ${s.text}` : s.text)).join("\n");
 }
 
-/** Details in an AI line found nowhere in the transcript or notes, e.g. ["23", "m:jan", "owner:Sam"]. */
-export function unsupportedDetails(body, transcript, notes = "", { checkOwner = false } = {}) {
+const RELATIVE_DAYS = [["today", 0], ["tonight", 0], ["tomorrow", 1], ["yesterday", -1]];
+const MONTH_KEYS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const DAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];   // Date#getUTCDay order
+export const DATE_WINDOW = [-14, 42];
+
+/**
+ * The prompt tells the AI to turn "Friday" / "tomorrow" into real dates using the meeting date.
+ * Returns [day, "m:mon", year] for the meeting date, today/tomorrow/yesterday if said, and every date in
+ * DATE_WINDOW whose weekday was said, so those resolved dates aren't flagged.
+ */
+export function resolvedDates(transcript, meetingDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((meetingDate || "").trim());
+  if (!m) return [];
+  const base = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  const check = new Date(base);
+  if (check.getUTCFullYear() !== +m[1] || check.getUTCMonth() !== +m[2] - 1 || check.getUTCDate() !== +m[3]) return [];
+  const said = new Set(words(transcript));
+  const offs = new Set([0]);
+  for (const [w, off] of RELATIVE_DAYS) if (said.has(w)) offs.add(off);
+  for (let off = DATE_WINDOW[0]; off <= DATE_WINDOW[1]; off++) if (said.has(DAY_NAMES[new Date(base + off * 864e5).getUTCDay()])) offs.add(off);
+  return [...offs].sort((a, b) => a - b).map((off) => { const d = new Date(base + off * 864e5); return [String(d.getUTCDate()), "m:" + MONTH_KEYS[d.getUTCMonth()], String(d.getUTCFullYear())]; });
+}
+
+/**
+ * Details in an AI line found nowhere in the transcript or notes, e.g. ["23", "m:jan", "owner:Sam"].
+ * meetingDate ("YYYY-MM-DD"): a day + month in the line that is the real date of a weekday or "tomorrow"
+ * said in the transcript counts as supported (the AI was told to write absolute dates).
+ */
+export function unsupportedDetails(body, transcript, notes = "", { checkOwner = false, meetingDate = null } = {}) {
   const hay = transcript + "\n" + notes;
   const have = detailTokens(hay, { spoken: true });
-  const missing = [...detailTokens(body)].filter((t) => !have.has(t)).sort();
+  const bodyTokens = detailTokens(body);
+  const missingSet = new Set([...bodyTokens].filter((t) => !have.has(t)));
+  for (const [day, month, year] of resolvedDates(transcript, meetingDate)) {
+    if (bodyTokens.has(day) && bodyTokens.has(month)) { missingSet.delete(day); missingSet.delete(month); missingSet.delete(year); }
+  }
+  const missing = [...missingSet].sort();
   const owner = checkOwner ? ownerOf(body) : null;
   if (owner) { const hw = new Set(words(hay)); if (!words(owner).every((w) => hw.has(w))) missing.push("owner:" + owner); }
   return missing;
@@ -160,7 +192,7 @@ function parseLine(nl) {
 }
 
 /** lines → {lines:[{kind,body,indent,bullet,citations,flags}], stats}. Pass transcript (transcriptText) to flag invented details. */
-export function reconcile(rawLines, userNotes, { haveCitations = true, transcript = null } = {}) {
+export function reconcile(rawLines, userNotes, { haveCitations = true, transcript = null, meetingDate = null } = {}) {
   const users = userNoteLines(userNotes);
   const covered = users.map(() => false);
   const out = [];
@@ -187,7 +219,7 @@ export function reconcile(rawLines, userNotes, { haveCitations = true, transcrip
       if (ol.kind === "ai" && haveCitations && !ol.citations.length && !ol.body.toLowerCase().startsWith("nothing noted")) {
         ol.flags.push("uncited");
       }
-      if (ol.kind === "ai" && transcript != null && unsupportedDetails(ol.body, transcript, userNotes, { checkOwner: inActions }).length) {
+      if (ol.kind === "ai" && transcript != null && unsupportedDetails(ol.body, transcript, userNotes, { checkOwner: inActions, meetingDate }).length) {
         ol.flags.push("unsupported");
       }
     }

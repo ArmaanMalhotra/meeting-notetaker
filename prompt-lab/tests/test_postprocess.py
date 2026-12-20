@@ -111,3 +111,23 @@ def test_reconcile_flags_unsupported():
 
 def test_transcript_text():
     assert pp.transcript_text([{"speaker": "Speaker 1", "text": "Hi"}, {"speaker": None, "text": "Yo"}]) == "Speaker 1: Hi\nYo"
+
+
+def test_resolved_dates_are_supported():
+    """The prompt asks for absolute dates; "by Friday 18 Dec" for a meeting on Tue 15 Dec that mentions
+    Friday must not be flagged, but a date matching no weekday that was said still is."""
+    t = "Speaker 2: I'll fix the Android login crash by this Friday.\nSpeaker 1: See you tomorrow."
+    assert pp.unsupported_details("Fix crash (by Friday 18 Dec)", t, meeting_date="2026-12-15") == []
+    assert pp.unsupported_details("Fix crash (by Friday, December 18th, 2026)", t, meeting_date="2026-12-15") == []
+    assert pp.unsupported_details("Call on 16 Dec", t, meeting_date="2026-12-15") == []        # tomorrow
+    assert pp.unsupported_details("Fix crash (by Friday 18 Dec)", t) == ["18", "m:dec"]       # no meeting date
+    assert pp.unsupported_details("Ship on 19 Dec", t, meeting_date="2026-12-15") == ["19", "m:dec"]
+    assert pp.unsupported_details("Fix crash (by 18)", t, meeting_date="2026-12-15") == ["18"]  # day alone isn't a date
+    assert pp.unsupported_details("Ship 18 Dec", t, meeting_date="not a date") == ["18", "m:dec"]
+    assert pp.resolved_dates("see you tomorrow", "2026-12-31") == [("1", "m:jan", "2027"), ("31", "m:dec", "2026")]
+
+
+def test_month_abbreviation_after_number():
+    assert "m:dec" in pp.detail_tokens("by 18 Dec")
+    assert "m:dec" in pp.detail_tokens("Dec 18")
+    assert "m:dec" not in pp.detail_tokens("the dec was close")

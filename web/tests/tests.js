@@ -1,6 +1,6 @@
 // Browser tests for the web demo. Run: python3 web/tools/run_tests.py  (headless Chrome), or open
 // http://localhost:8123/web/tests/ while serving the repo root.
-import { citationSegments, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, transcriptText, unsupportedDetails, userNoteLines } from "../js/postprocess.js";
+import { citationSegments, resolvedDates, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, transcriptText, unsupportedDetails, userNoteLines } from "../js/postprocess.js";
 import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, retryPolicy, sortChatModels } from "../js/llm.js";
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
@@ -38,7 +38,7 @@ const parity = await (await fetch("parity.json")).json();
 for (const c of parity.cases) {
   await test(`parity ${c.name}`, () => {
     const lines = linesFromBlocks(c.blocks.map((b) => ({ text: b.text, cited: b.cited })));
-    const r = reconcile(lines, c.notes, { transcript: transcriptText(parity.segments) });
+    const r = reconcile(lines, c.notes, { transcript: transcriptText(parity.segments), meetingDate: c.meeting_date });
     eq(toMarkdown(r.lines, parity.segments), c.expected_markdown, "markdown");
     eq(r.lines.map((l) => l.flags), c.expected_flags, "flags");
     eq(userNoteLines(c.notes), c.expected_user_lines, "user lines");
@@ -494,6 +494,18 @@ await test("search: ranking, snippets, filters, folders, storage", () => {
   const u = storageUse(fake);
   eq(u.used, 2 + 98 + 3 + 1000, "storage counts keys + values");
   ok(u.fraction > 0 && u.fraction < 0.001, "fraction of ~5M characters");
+});
+
+await test("resolved dates aren't flagged (Py/Swift parity)", () => {
+  const t = "Speaker 2: I'll fix the Android login crash by this Friday.\nSpeaker 1: See you tomorrow.";
+  eq(unsupportedDetails("Fix crash (by Friday 18 Dec)", t, "", { meetingDate: "2026-12-15" }), [], "Friday → 18 Dec");
+  eq(unsupportedDetails("Fix crash (by Friday, December 18th, 2026)", t, "", { meetingDate: "2026-12-15" }), [], "long form with year");
+  eq(unsupportedDetails("Call on 16 Dec", t, "", { meetingDate: "2026-12-15" }), [], "tomorrow");
+  eq(unsupportedDetails("Fix crash (by Friday 18 Dec)", t), ["18", "m:dec"], "no meeting date → flagged as before");
+  eq(unsupportedDetails("Ship on 19 Dec", t, "", { meetingDate: "2026-12-15" }), ["19", "m:dec"], "not a weekday that was said");
+  eq(unsupportedDetails("Fix crash (by 18)", t, "", { meetingDate: "2026-12-15" }), ["18"], "a day alone isn't a date");
+  eq(unsupportedDetails("Ship 18 Dec", t, "", { meetingDate: "2026-02-30" }), ["18", "m:dec"], "impossible meeting date ignored");
+  eq(resolvedDates("see you tomorrow", "2026-12-31"), [["31", "m:dec", "2026"], ["1", "m:jan", "2027"]], "tomorrow across new year");
 });
 
 await test("browser speech gives up after repeated errors", async () => {

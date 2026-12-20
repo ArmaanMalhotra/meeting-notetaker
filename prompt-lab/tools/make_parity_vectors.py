@@ -45,6 +45,20 @@ CASES = [
         {"type": "text", "text": "\n- [ai] Sam: send the deck by Thursday"},
         {"type": "text", "text": "", "citations": [cite(10)]},
         {"type": "text", "text": "\n- [ai] Owner unclear: book the venue\n"}]},
+    # Dates the AI resolved from "this Friday" / "next Tuesday" using the meeting date are supported;
+    # a date that matches no weekday said in the meeting is still flagged.
+    {"name": "resolved_dates", "notes": "", "meeting_date": "2026-12-15", "blocks": [
+        {"type": "text", "text": "## Action items\n- [ai] Speaker 2: fix the Android login crash (by Friday 18 Dec)"},
+        {"type": "text", "text": "", "citations": [cite(10)]},
+        {"type": "text", "text": "\n- [ai] Priya: bring survey results (by Tuesday, December 22nd)"},
+        {"type": "text", "text": "", "citations": [cite(26)]},
+        {"type": "text", "text": "\n- [ai] Dana: final onboarding screens (by Monday, Dec 21)"},
+        {"type": "text", "text": "", "citations": [cite(13)]},
+        {"type": "text", "text": "\n- [ai] Survey closes 19 Dec"},
+        {"type": "text", "text": "", "citations": [cite(24)]},
+        {"type": "text", "text": "\n- [ai] Retro on 3 Feb 2027"},
+        {"type": "text", "text": "", "citations": [cite(24)]},
+        {"type": "text", "text": "\n"}]},
     # The user's own headings become sections and count as preserved (Granola-style "fill my headings").
     {"name": "user_headings", "notes": "## Launch date\n## Budget\n- 10K?\n## Hiring plan\n", "blocks": [
         {"type": "text", "text": "## Launch date\n- [ai] Moved to Jan 20"},
@@ -58,9 +72,9 @@ segs = tr.load(LAB / "samples" / "demo_meeting.txt")
 out = {"segments": [{"idx": s.idx, "start": s.start, "end": s.end, "speaker": s.speaker, "text": s.text} for s in segs], "cases": []}
 for c in CASES:
     lines = pp.lines_from_response(c["blocks"])
-    res = pp.reconcile(lines, c["notes"], transcript=pp.transcript_text(segs))
+    res = pp.reconcile(lines, c["notes"], transcript=pp.transcript_text(segs), meeting_date=c.get("meeting_date"))
     out["cases"].append({
-        "name": c["name"], "notes": c["notes"],
+        "name": c["name"], "notes": c["notes"], "meeting_date": c.get("meeting_date"),
         "blocks": [{"text": b["text"], "cited": sorted(set().union(*[pp.citation_segments(x) for x in b.get("citations", [])]) if b.get("citations") else set())} for b in c["blocks"]],
         "expected_markdown": pp.to_markdown(res, segs),
         "expected_user_lines": pp.user_note_lines(c["notes"]),

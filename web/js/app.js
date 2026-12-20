@@ -665,11 +665,17 @@ function renderTemplate(t) {
     ...t.sections.map((s) => `<section title="${escapeXml(s.title)}">${escapeXml(s.guidance)}</section>`), "</template>"].join("\n");
 }
 
+/** The meeting's date as "YYYY-MM-DD" in local time (an imported invite knows the real date). */
+function meetingYmd(m = meeting) {
+  const d = new Date(m.calendar?.start ?? m.createdAt);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;  // local, not UTC
+}
+
 function contextBlock() {
   const rows = [];
   if (meeting.title) rows.push(`Title: ${meeting.title}`);
-  const d = new Date(meeting.calendar?.start ?? meeting.createdAt);   // an imported invite knows the real meeting date
-  const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;  // local, not UTC
+  const d = new Date(meeting.calendar?.start ?? meeting.createdAt);
+  const ymd = meetingYmd();
   rows.push(`Date: ${ymd} (${d.toLocaleDateString("en-US", { weekday: "long" })})`);
   if (meeting.attendees?.length) rows.push(`Attendees: ${meeting.attendees.join(", ")}`);
   const who = [["role", settings.role], ["company", settings.company]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ");
@@ -703,7 +709,7 @@ async function enhance() {
         "Write the notes now, using the template above. Before you write each [ai] line, find the transcript segment that supports it."].join("\n\n"),
       onText: (t) => { if (!t) return; live.classList.remove("thinking"); live.textContent = t; box.scrollTop = box.scrollHeight; },
     });
-    const r = reconcile(res.lines, notes, { haveCitations: meeting.segments.length > 0, transcript: meeting.segments.length ? transcriptText(meeting.segments) : null });
+    const r = reconcile(res.lines, notes, { haveCitations: meeting.segments.length > 0, transcript: meeting.segments.length ? transcriptText(meeting.segments) : null, meetingDate: meetingYmd() });
     meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: settings.provider, templateId: tpl.id, createdAt: Date.now() };
     save(); renderEnhanced();
     if (meeting.autoTitle && !res.truncated) await suggestTitle();
@@ -760,7 +766,7 @@ function showPopover(anchor, s) {
 function hidePopover() { $("popover").hidden = true; }
 
 function unsupportedTitle(body) {
-  const d = unsupportedDetails(body, transcriptText(meeting.segments), meeting.notes, { checkOwner: true }).map(describeDetail);
+  const d = unsupportedDetails(body, transcriptText(meeting.segments), meeting.notes, { checkOwner: true, meetingDate: meetingYmd() }).map(describeDetail);
   return `${d.length ? `Mentions ${d.join(", ")}` : "Mentions a detail"} that isn't in the transcript or your notes. The AI may have made it up. Double-check it.`;
 }
 

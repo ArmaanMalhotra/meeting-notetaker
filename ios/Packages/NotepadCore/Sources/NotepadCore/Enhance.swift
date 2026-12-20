@@ -10,6 +10,15 @@ public struct MeetingContext: Equatable, Sendable {
         self.title = title; self.date = date; self.attendees = attendees; self.profile = profile
     }
 
+    /// "yyyy-MM-dd" in local time, for PostProcess's resolved-date check.
+    public var isoDate: String? {
+        guard let d = date else { return nil }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: d)
+    }
+
     public var dateString: String? {
         guard let d = date else { return nil }
         let f = DateFormatter()
@@ -79,7 +88,8 @@ public struct ClaudeEnhancer {
         let content = EnhancePrompt.claudeContent(segments: segments, notes: notes, template: template, context: context)
         let resp = try await client.send(system: Resources.enhanceSystemPrompt, content: content)
         let raw = PostProcess.lines(from: resp.blocks)
-        let r = PostProcess.reconcile(raw, userNotes: notes, haveCitations: true, transcript: PostProcess.transcriptText(segments))
+        let r = PostProcess.reconcile(raw, userNotes: notes, haveCitations: true, transcript: PostProcess.transcriptText(segments),
+                                     meetingDate: context.isoDate)
         return EnhanceResult(lines: r.lines, stats: r.stats, model: resp.model.isEmpty ? client.model : resp.model)
     }
 }
@@ -158,7 +168,8 @@ public struct MapReduceEnhancer {
         let out = try await model.respond(instructions: MapReduceEnhancer.reduceInstructions,
                                           prompt: reducePrompt(facts: factText, notes: notes, template: template, context: context))
         let raw = MapReduceEnhancer.citeTimestamps(out, segments: segments)
-        let r = PostProcess.reconcile(raw, userNotes: notes, haveCitations: false, transcript: PostProcess.transcriptText(segments))
+        let r = PostProcess.reconcile(raw, userNotes: notes, haveCitations: false, transcript: PostProcess.transcriptText(segments),
+                                     meetingDate: context.isoDate)
         return EnhanceResult(lines: r.lines, stats: r.stats, model: "apple-on-device")
     }
 

@@ -33,7 +33,7 @@ let fixtures = URL(fileURLWithPath: #file).deletingLastPathComponent().deletingL
 struct ParityFile: Decodable {
     struct Block: Decodable { var text: String; var cited: [Int] }
     struct Case: Decodable {
-        var name: String; var notes: String; var blocks: [Block]
+        var name: String; var notes: String; var meeting_date: String?; var blocks: [Block]
         var expected_markdown: String; var expected_user_lines: [String]; var expected_stats: [String: Int]
         var expected_flags: [[String]]
     }
@@ -56,6 +56,20 @@ test("unsupported details (same cases as Python)") {
     equal(PostProcess.unsupportedDetails("Sam: fix crash", transcript: t), [])
 }
 
+test("resolved dates aren't flagged (same cases as Python/JS)") {
+    let t = "Speaker 2: I'll fix the Android login crash by this Friday.\nSpeaker 1: See you tomorrow."
+    equal(PostProcess.unsupportedDetails("Fix crash (by Friday 18 Dec)", transcript: t, meetingDate: "2026-12-15"), [])
+    equal(PostProcess.unsupportedDetails("Fix crash (by Friday, December 18th, 2026)", transcript: t, meetingDate: "2026-12-15"), [])
+    equal(PostProcess.unsupportedDetails("Call on 16 Dec", transcript: t, meetingDate: "2026-12-15"), [])
+    equal(PostProcess.unsupportedDetails("Fix crash (by Friday 18 Dec)", transcript: t), ["18", "m:dec"])
+    equal(PostProcess.unsupportedDetails("Ship on 19 Dec", transcript: t, meetingDate: "2026-12-15"), ["19", "m:dec"])
+    equal(PostProcess.unsupportedDetails("Fix crash (by 18)", transcript: t, meetingDate: "2026-12-15"), ["18"])
+    equal(PostProcess.unsupportedDetails("Ship 18 Dec", transcript: t, meetingDate: "2026-02-30"), ["18", "m:dec"])
+    equal(PostProcess.resolvedDates("see you tomorrow", meetingDate: "2026-12-31").map { "\($0.day) \($0.month) \($0.year)" },
+          ["31 m:dec 2026", "1 m:jan 2027"])
+    check(PostProcess.detailTokens("by 18 Dec").contains("m:dec"), "month abbreviation after a number")
+}
+
 test("parity with Python post-processing") {
     let data = try Data(contentsOf: fixtures.appendingPathComponent("parity.json"))
     let p = try JSONDecoder().decode(ParityFile.self, from: data)
@@ -63,7 +77,7 @@ test("parity with Python post-processing") {
     for c in p.cases {
         let blocks = c.blocks.map { PostProcess.TextBlock(text: $0.text, citedSegments: Set($0.cited)) }
         let r = PostProcess.reconcile(PostProcess.lines(from: blocks), userNotes: c.notes,
-                                      transcript: PostProcess.transcriptText(p.segments))
+                                      transcript: PostProcess.transcriptText(p.segments), meetingDate: c.meeting_date)
         equal(r.lines.map { $0.flags }, c.expected_flags, "\(c.name) flags")
         equal(PostProcess.userNoteLines(c.notes), c.expected_user_lines, "\(c.name) user lines")
         let md = PostProcess.markdown(r.lines, segments: p.segments)

@@ -11,6 +11,7 @@ Pipeline:
 from __future__ import annotations
 
 import re
+from datetime import date, timedelta
 from dataclasses import dataclass, field
 from html import escape
 
@@ -152,7 +153,7 @@ def detail_tokens(text: str, *, spoken: bool = False) -> set[str]:
             near_digit = (i + 1 < len(words) and words[i + 1][:1].isdigit()) or (i > 0 and words[i - 1][:1].isdigit())
             if w != "may" or near_digit:
                 out.add("m:" + _MONTHS[w])
-        elif w in _MONTH_ABBR and i + 1 < len(words) and words[i + 1][:1].isdigit():
+        elif w in _MONTH_ABBR and ((i + 1 < len(words) and words[i + 1][:1].isdigit()) or (i > 0 and words[i - 1][:1].isdigit())):
             out.add("m:" + w[:3])
         elif w in _WEEKDAYS:
             out.add("d:" + w)
@@ -179,11 +180,45 @@ def transcript_text(segments) -> str:
     return "\n".join(out)
 
 
-def unsupported_details(body: str, transcript: str, notes: str = "", *, check_owner: bool = False) -> list[str]:
+_RELATIVE_DAYS = {"today": 0, "tonight": 0, "tomorrow": 1, "yesterday": -1}
+_MONTH_KEYS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+DATE_WINDOW = (-14, 42)   # days around the meeting in which "Friday" may be resolved to a real date
+
+
+def resolved_dates(transcript: str, meeting_date: str | None) -> list[tuple[str, str, str]]:
+    """The prompt tells the AI to turn "Friday" / "tomorrow" into real dates using the meeting date.
+    Returns (day, "m:mon", year) for the meeting date itself, for today/tomorrow/yesterday if said, and
+    for every date in DATE_WINDOW whose weekday was said, so those resolved dates aren't flagged."""
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", (meeting_date or "").strip())
+    if not m:
+        return []
+    try:
+        base = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return []
+    said = set(_words(transcript))
+    days = {base}
+    days.update(base + timedelta(days=off) for w, off in _RELATIVE_DAYS.items() if w in said)
+    for off in range(DATE_WINDOW[0], DATE_WINDOW[1] + 1):
+        d = base + timedelta(days=off)
+        if _WEEKDAYS[d.weekday()] in said:
+            days.add(d)
+    return sorted((str(d.day), "m:" + _MONTH_KEYS[d.month - 1], str(d.year)) for d in days)
+
+
+def unsupported_details(body: str, transcript: str, notes: str = "", *, check_owner: bool = False,
+                        meeting_date: str | None = None) -> list[str]:
     """Details in an AI line that appear nowhere in the transcript or notes, e.g. ["23", "m:jan", "owner:Sam"].
-    check_owner: the line is in an action-items section, so "Sam: …" names an owner who must exist."""
+    check_owner: the line is in an action-items section, so "Sam: …" names an owner who must exist.
+    meeting_date ("YYYY-MM-DD"): a day + month pair in the line that is the real date of a weekday or
+    "tomorrow" said in the transcript is supported (the AI was told to write absolute dates)."""
     hay = transcript + "\n" + notes
-    missing = sorted(detail_tokens(body) - detail_tokens(hay, spoken=True))
+    body_tokens = detail_tokens(body)
+    missing_set = body_tokens - detail_tokens(hay, spoken=True)
+    for day, month, year in resolved_dates(transcript, meeting_date):
+        if day in body_tokens and month in body_tokens:
+            missing_set -= {day, month, year}
+    missing = sorted(missing_set)
     owner = owner_of(body) if check_owner else None
     if owner and not set(_words(owner)) <= set(_words(hay)):
         missing.append("owner:" + owner)
@@ -209,8 +244,9 @@ def parse_line(nl: NoteLine) -> OutLine:
 
 
 def reconcile(lines: list[NoteLine], user_notes: str, *, have_citations: bool = True,
-              transcript: str | None = None) -> Result:
-    """transcript (all segment text, with speakers) enables the "unsupported" check; None skips it."""
+              transcript: str | None = None, meeting_date: str | None = None) -> Result:
+    """transcript (all segment text, with speakers) enables the "unsupported" check; None skips it.
+    meeting_date ("YYYY-MM-DD") lets that check accept dates the AI resolved from "Friday" etc."""
     users = user_note_lines(user_notes)
     covered = [False] * len(users)
     out: list[OutLine] = []
@@ -247,7 +283,8 @@ def reconcile(lines: list[NoteLine], user_notes: str, *, have_citations: bool = 
                     and not ol.body.lower().startswith("nothing noted"):
                 ol.flags.append("uncited")
             if ol.kind == "ai" and transcript is not None \
-                    and unsupported_details(ol.body, transcript, user_notes, check_owner=in_actions):
+                    and unsupported_details(ol.body, transcript, user_notes, check_owner=in_actions,
+                                        meeting_date=meeting_date):
                 ol.flags.append("unsupported")
         out.append(ol)
 

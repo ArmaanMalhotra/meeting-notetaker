@@ -209,7 +209,7 @@ public enum PostProcess {
             if let m = months[w] {
                 // "may" is usually the verb: only a month next to a number ("May 5", "5 May")
                 if w != "may" || startsWithDigit(next) || startsWithDigit(prev) { out.insert("m:" + m) }
-            } else if monthAbbr.contains(w) && startsWithDigit(next) {
+            } else if monthAbbr.contains(w) && (startsWithDigit(next) || startsWithDigit(prev)) {
                 out.insert("m:" + String(w.prefix(3)))
             } else if weekdays.contains(w) {
                 out.insert("d:" + w)
@@ -234,10 +234,48 @@ public enum PostProcess {
         segments.map { s in s.speaker.map { "\($0): \(s.text)" } ?? s.text }.joined(separator: "\n")
     }
 
+    static let relativeDays: [(String, Int)] = [("today", 0), ("tonight", 0), ("tomorrow", 1), ("yesterday", -1)]
+    static let monthKeys = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+    static let dayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]   // Calendar weekday 1...7
+    public static let dateWindow = -14...42
+
+    /// The prompt tells the AI to turn "Friday" / "tomorrow" into real dates using the meeting date.
+    /// Returns (day, "m:mon", year) for the meeting date, today/tomorrow/yesterday if said, and every date in
+    /// `dateWindow` whose weekday was said, so those resolved dates aren't flagged.
+    public static func resolvedDates(_ transcript: String, meetingDate: String?) -> [(day: String, month: String, year: String)] {
+        guard let md = meetingDate?.trimmingCharacters(in: .whitespaces), md.count == 10 else { return [] }
+        let parts = md.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return [] }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        guard let base = cal.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return [] }
+        let bc = cal.dateComponents([.year, .month, .day], from: base)
+        guard bc.year == parts[0], bc.month == parts[1], bc.day == parts[2] else { return [] }
+        let said = Set(words(transcript))
+        var offs: Set<Int> = [0]
+        for (w, off) in relativeDays where said.contains(w) { offs.insert(off) }
+        for off in dateWindow {
+            if let d = cal.date(byAdding: .day, value: off, to: base), said.contains(dayNames[cal.component(.weekday, from: d) - 1]) { offs.insert(off) }
+        }
+        return offs.sorted().compactMap { off in
+            guard let d = cal.date(byAdding: .day, value: off, to: base) else { return nil }
+            let c = cal.dateComponents([.year, .month, .day], from: d)
+            return (String(c.day!), "m:" + monthKeys[c.month! - 1], String(c.year!))
+        }
+    }
+
     /// Details in an AI line found nowhere in the transcript or notes, e.g. ["23", "m:jan", "owner:Sam"].
-    public static func unsupportedDetails(_ body: String, transcript: String, notes: String = "", checkOwner: Bool = false) -> [String] {
+    /// `meetingDate` ("yyyy-MM-dd"): a day + month in the line that is the real date of a weekday or "tomorrow"
+    /// said in the transcript counts as supported (the AI was told to write absolute dates).
+    public static func unsupportedDetails(_ body: String, transcript: String, notes: String = "", checkOwner: Bool = false,
+                                          meetingDate: String? = nil) -> [String] {
         let hay = transcript + "\n" + notes
-        var missing = detailTokens(body).subtracting(detailTokens(hay, spoken: true)).sorted()
+        let bodyTokens = detailTokens(body)
+        var missingSet = bodyTokens.subtracting(detailTokens(hay, spoken: true))
+        for r in resolvedDates(transcript, meetingDate: meetingDate) where bodyTokens.contains(r.day) && bodyTokens.contains(r.month) {
+            missingSet.subtract([r.day, r.month, r.year])
+        }
+        var missing = missingSet.sorted()
         if checkOwner, let owner = ownerOf(body), !Set(words(owner)).isSubset(of: Set(words(hay))) {
             missing.append("owner:" + owner)
         }
@@ -248,7 +286,7 @@ public enum PostProcess {
 
     /// `transcript` (see `transcriptText`) enables the "unsupported" check for invented details; nil skips it.
     public static func reconcile(_ raw: [RawLine], userNotes: String, haveCitations: Bool = true,
-                                 transcript: String? = nil) -> (lines: [NoteLine], stats: Stats) {
+                                 transcript: String? = nil, meetingDate: String? = nil) -> (lines: [NoteLine], stats: Stats) {
         let users = userNoteLines(userNotes)
         var covered = Array(repeating: false, count: users.count)
         var out: [NoteLine] = []
@@ -295,7 +333,7 @@ public enum PostProcess {
                     flags.append("uncited")
                 }
                 if kind == .ai, let t = transcript,
-                   !unsupportedDetails(p.body, transcript: t, notes: userNotes, checkOwner: inActions).isEmpty {
+                   !unsupportedDetails(p.body, transcript: t, notes: userNotes, checkOwner: inActions, meetingDate: meetingDate).isEmpty {
                     flags.append("unsupported")
                 }
                 out.append(NoteLine(id: id, kind: kind, body: p.body, level: p.indent / 2, bullet: p.bullet,

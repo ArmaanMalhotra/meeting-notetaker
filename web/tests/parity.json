@@ -208,6 +208,7 @@
     {
       "name": "basic_mixed",
       "notes": "launch date?\nbudget 10K\ncrash rate\nmarcus android fix\n",
+      "meeting_date": null,
       "blocks": [
         {
           "text": "## Status by project\n- [noted] Launch date confirmed: ",
@@ -275,6 +276,7 @@
     {
       "name": "nested_and_variants",
       "notes": "Agenda\n- pricing decision\n- 1.5M revenue target\n## Questions:\n* ask about tablets\n",
+      "meeting_date": null,
       "blocks": [
         {
           "text": "## Pricing\n[ai] - Options: ",
@@ -346,6 +348,7 @@
     {
       "name": "no_notes",
       "notes": "",
+      "meeting_date": null,
       "blocks": [
         {
           "text": "## Topics\n- [ai] Launch moved to Jan 20",
@@ -394,6 +397,7 @@
     {
       "name": "unsupported_details",
       "notes": "budget 15K?\n",
+      "meeting_date": null,
       "blocks": [
         {
           "text": "## Topics\n- [ai] Public launch moved to January 20th",
@@ -476,8 +480,95 @@
       ]
     },
     {
+      "name": "resolved_dates",
+      "notes": "",
+      "meeting_date": "2026-12-15",
+      "blocks": [
+        {
+          "text": "## Action items\n- [ai] Speaker 2: fix the Android login crash (by Friday 18 Dec)",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            10
+          ]
+        },
+        {
+          "text": "\n- [ai] Priya: bring survey results (by Tuesday, December 22nd)",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            26
+          ]
+        },
+        {
+          "text": "\n- [ai] Dana: final onboarding screens (by Monday, Dec 21)",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            13
+          ]
+        },
+        {
+          "text": "\n- [ai] Survey closes 19 Dec",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            24
+          ]
+        },
+        {
+          "text": "\n- [ai] Retro on 3 Feb 2027",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            24
+          ]
+        },
+        {
+          "text": "\n",
+          "cited": []
+        }
+      ],
+      "expected_markdown": "## Action items\n- [ai] Speaker 2: fix the Android login crash (by Friday 18 Dec) [00:01:04]\n- [ai] Priya: bring survey results (by Tuesday, December 22nd) [00:02:27]\n- [ai] Dana: final onboarding screens (by Monday, Dec 21) [00:01:19]\n- [ai] Survey closes 19 Dec [00:02:19]\n- [ai] Retro on 3 Feb 2027 [00:02:19]\n",
+      "expected_user_lines": [],
+      "expected_stats": {
+        "user_lines": 0,
+        "user_lines_preserved": 0,
+        "user_lines_restored": 0,
+        "noted_lines": 0,
+        "ai_lines": 5,
+        "ai_uncited": 0,
+        "ai_unsupported": 2,
+        "retagged_ai_to_noted": 0,
+        "retagged_noted_to_ai": 0
+      },
+      "expected_flags": [
+        [],
+        [],
+        [],
+        [],
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
       "name": "user_headings",
       "notes": "## Launch date\n## Budget\n- 10K?\n## Hiring plan\n",
+      "meeting_date": null,
       "blocks": [
         {
           "text": "## Launch date\n- [ai] Moved to Jan 20",
