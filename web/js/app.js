@@ -4,6 +4,7 @@ import { generate, listModels, LLMError, PROVIDERS } from "./llm.js";
 import { formatTs, reconcile, shortTs, toMarkdown } from "./postprocess.js";
 import * as store from "./store.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
+import { transcribeFile } from "./upload.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -140,6 +141,7 @@ function renderStatus() {
   $("btn-pause").hidden = !live;
   $("btn-stop").hidden = !live;
   $("btn-sample").hidden = live;
+  $("btn-upload").hidden = live;
   $("btn-pause").textContent = session?.state === "paused" ? "▶ Resume" : "❚❚ Pause";
   $("btn-record").textContent = meeting.segments.length ? "● Continue recording" : "● Record";
 }
@@ -430,6 +432,64 @@ async function doStopRecording() {
     $("btn-enhance").classList.add("pulse");
   }
 }
+
+// ---------------- upload a recording ----------------
+
+/** Which service transcribes uploaded files: the chosen live engine if it can, else whichever key we have. */
+function uploadEngine() {
+  const oa = keys.openaiStt || keys.openai || "";
+  if (settings.engine === "deepgram" && keys.deepgram) return { engine: "deepgram", key: keys.deepgram };
+  if (settings.engine === "openai" && oa) return { engine: "openai", key: oa };
+  if (keys.deepgram) return { engine: "deepgram", key: keys.deepgram };
+  if (oa) return { engine: "openai", key: oa };
+  return null;
+}
+
+async function uploadAudio(file) {
+  if (!file) return;
+  if (session) { toast("Stop the recording first."); return; }
+  if (!notBusy()) return;
+  const choice = uploadEngine();
+  if (!choice) {
+    toast("To transcribe a file, add a Deepgram key (free credit, speaker labels) or an OpenAI key in Settings → Live transcript. The free browser option can only listen live.", true, 9000);
+    openSettings("engine"); return;
+  }
+  if (meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); }  // keep notes typed for this meeting
+  if (!meeting.title) { meeting.title = file.name.replace(/\.[^.]+$/, "").slice(0, 120); $("title").value = meeting.title; autoTemplate(); }
+  meeting.engine = `upload:${choice.engine}`;
+  showSide("transcript"); $("transcript-empty").hidden = true;
+  const label = choice.engine === "deepgram" ? "Deepgram" : "OpenAI";
+  $("interim").textContent = `Sending “${file.name}” to ${label}… (long recordings take a minute)`;
+  setBusy("⬆ Transcribing…");
+  try {
+    const segs = await transcribeFile(file, { ...choice, language: settings.language || "", signal: currentAbort.signal,
+      onProgress: (i, n, msg) => { $("interim").textContent = msg || (n > 1 ? `Transcribing part ${Math.min(i + 1, n)} of ${n} with ${label}…` : `Transcribing with ${label}…`); } });
+    if (!segs.length) throw new Error("No speech was found in that file.");
+    for (const sg of segs) addSegment(sg);
+    const last = segs.at(-1);
+    meeting.duration = Math.max(meeting.duration || 0, last.end ?? last.start ?? 0);
+    $("timer").textContent = shortTs(meeting.duration);
+    try { await store.saveAudio(meeting.id, [{ offset: 0, blob: file }]); }
+    catch { toast("Couldn't keep the audio in this browser (storage full?). The transcript is saved.", true); }
+    save(); await loadMeetingAudio();
+    toast(`Transcribed ${segs.length} segments. Add notes if you like, then press ✨ Enhance.`, false, 6000);
+    $("btn-enhance").classList.add("pulse");
+  } catch (e) {
+    toast(errorText(e), true, 9000);
+  } finally { $("interim").textContent = ""; setBusy(null); $("transcript-empty").hidden = meeting.segments.length > 0; }
+}
+
+$("btn-upload").onclick = () => { if (!session && notBusy()) $("file-input").click(); };
+$("file-input").addEventListener("change", (e) => { const f = e.target.files?.[0]; e.target.value = ""; uploadAudio(f); });
+// Drop an audio/video file anywhere on the page.
+const isMediaDrag = (e) => [...(e.dataTransfer?.items || [])].some((i) => i.kind === "file" && /^(audio|video)\//.test(i.type));
+document.addEventListener("dragover", (e) => { if (isMediaDrag(e)) { e.preventDefault(); document.body.classList.add("dropping"); } });
+document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("dropping"); });
+document.addEventListener("drop", (e) => {
+  document.body.classList.remove("dropping");
+  const f = [...(e.dataTransfer?.files || [])].find((x) => /^(audio|video)\//.test(x.type));
+  if (f) { e.preventDefault(); uploadAudio(f); }
+});
 
 // ---------------- templates ----------------
 
@@ -798,8 +858,8 @@ function syncEngineFields() {
   $("s-oai-row").hidden = e !== "openai";
   $("s-engine-help").textContent = {
     browser: browserSpeechSupported() ? "Free, built into Chrome, Edge and Safari (including iPhone). Chrome sends audio to Google to transcribe; Safari uses Apple. No speaker labels." : "Not available in this browser (Firefox has no speech recognition). Pick Deepgram or OpenAI, or use Chrome/Edge/Safari.",
-    deepgram: "Streams audio to Deepgram with your key. Accurate, fast, labels speakers (Speaker 1, 2…).",
-    openai: "Sends ~12-second audio chunks to OpenAI with your key. Accurate; text appears a few seconds behind.",
+    deepgram: "Streams audio to Deepgram with your key. Accurate, fast, labels speakers (Speaker 1, 2…). Also used for ⬆ Upload audio.",
+    openai: "Sends ~12-second audio chunks to OpenAI with your key. Accurate; text appears a few seconds behind. Also used for ⬆ Upload audio.",
   }[e] || "";
 }
 
@@ -886,6 +946,11 @@ $("status-pill").addEventListener("click", () => { if (busy) stopAI(); });
 
 // ---------------- start ----------------
 
+// Offline / installable app. Not inside iframes (the tests run the app in one) or on file:// pages.
+if ("serviceWorker" in navigator && location.protocol !== "file:" && !params.has("nosw") && !window.frameElement) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
 fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); setupBanner();
 
 // Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded)
@@ -897,4 +962,4 @@ if (params.get("demo")) {
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
 }
-window.__app = { get meeting() { return meeting; }, enhance, fillAtCursor, addDetail, ask, catchUp }; // for tests
+window.__app = { get meeting() { return meeting; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio }; // for tests

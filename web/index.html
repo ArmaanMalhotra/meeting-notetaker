@@ -9,6 +9,14 @@
 <title>Meeting Notetaker — live transcript + AI notes (open source)</title>
 <meta name="description" content="Open-source AI meeting notepad. Live transcript in your browser, your rough notes, then AI-enhanced notes with Claude or OpenAI using your own key. No server, no account.">
 <link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notetaker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1c1a" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -73,6 +81,8 @@
       <span class="timer" id="timer">0:00</span>
       <span class="meter" id="meter" aria-hidden="true"><i></i></span>
       <div class="spacer"></div>
+      <button class="chip-btn" id="btn-upload" title="Transcribe a recording you already have (Voice Memo, Zoom, phone call…). You can also drop a file on the page.">⬆ Upload audio</button>
+      <input type="file" id="file-input" accept="audio/*,video/*,.m4a,.mp3,.wav,.webm,.mp4,.ogg,.flac" hidden>
       <button class="chip-btn" id="btn-sample" title="Plays a 3-minute sample meeting at 5× speed — no microphone needed">▶ Try sample meeting</button>
     </div>
     <div class="engine-line"><span id="engine-label"></span> · <button class="link" id="btn-engine">change</button></div>
@@ -121,6 +131,7 @@
 <aside id="library" class="drawer" hidden aria-label="Your meetings">
   <div class="drawer-head"><h2>Your meetings</h2><button class="icon-btn" id="btn-library-close" aria-label="Close">✕</button></div>
   <p class="hint">Saved in this browser only.</p>
+  <p class="hint install-hint" id="install-hint">📱 <b>Use it like an app:</b> on iPhone, tap Share → <i>Add to Home Screen</i>. On Android/Chrome, use the menu → <i>Install app</i>. It works offline (AI and transcription still need the internet).</p>
   <ul id="library-list" class="library-list"></ul>
 </aside>
 

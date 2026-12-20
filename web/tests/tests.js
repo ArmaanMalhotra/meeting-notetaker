@@ -4,6 +4,7 @@ import { citationSegments, extractRefMarkers, linesFromBlocks, reconcile, toMark
 import { anthropicAccumulator, anthropicBody, generate, listModels, LLMError, readSSE, sortChatModels } from "../js/llm.js";
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
+import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
 
 const results = [];
 const skipped = [];
@@ -171,6 +172,50 @@ await test("browser speech gives up after repeated errors", async () => {
   } finally { s.state = "stopped"; window.SpeechRecognition = realSR; window.webkitSpeechRecognition = realWSR; }
 });
 
+await test("installable app files", async () => {
+  const man = await (await fetch("../manifest.webmanifest")).json();
+  eq([man.display, man.start_url], ["standalone", "./"], "manifest");
+  for (const i of man.icons) ok((await fetch("../" + i.src)).ok, `icon ${i.src}`);
+  const sw = await (await fetch("../sw.js")).text();
+  // Every app file must be in the offline list, or the installed app breaks offline.
+  for (const f of ["js/app.js", "js/data.js", "js/llm.js", "js/postprocess.js", "js/store.js", "js/transcribe.js", "js/upload.js", "app.css", "index.html"]) ok(sw.includes(`"${f}"`), `offline cache has ${f}`);
+  for (const f of [...sw.matchAll(/"((?:js|icons)\/[^"]+|[\w.-]+\.(?:html|css|png|webmanifest))"/g)].map((m) => m[1])) ok((await fetch("../" + f)).ok, `cached file exists: ${f}`);
+});
+
+await test("upload: parse + encode", async () => {
+  eq(deepgramFileSegments({ results: { utterances: [{ start: 0.5, end: 2, speaker: 0, transcript: " Hi all. " }, { start: 2.1, end: 3, speaker: 1, transcript: "Hey." }] } }),
+    [{ start: 0.5, end: 2, speaker: "Speaker 1", text: "Hi all." }, { start: 2.1, end: 3, speaker: "Speaker 2", text: "Hey." }], "deepgram utterances");
+  eq(deepgramFileSegments({ results: { channels: [{ alternatives: [{ transcript: "just text" }] }] }, metadata: { duration: 4 } }),
+    [{ start: 0, end: 4, speaker: null, text: "just text" }], "deepgram fallback");
+  eq(whisperSegments({ segments: [{ start: 1, end: 3, text: " Launch is Jan 20." }, { start: 3, end: 4, text: " " }] }, 600),
+    [{ start: 601, end: 603, speaker: null, text: "Launch is Jan 20." }], "whisper segments shifted by chunk offset");
+  const wav = encodeWav(new Float32Array([0, 1, -1, 0.5]), 16000);
+  const b = new DataView(await wav.arrayBuffer());
+  eq([wav.size, b.getUint32(24, true), b.getInt16(46, true), b.getInt16(48, true)], [52, 16000, 32767, -32768], "wav header + samples");
+});
+
+await test("upload: transcribeFile (mock fetch)", async () => {
+  const realFetch = window.fetch;
+  const seen = [];
+  window.fetch = async (url, init) => {
+    seen.push({ url, init });
+    if (url.includes("deepgram")) return new Response(JSON.stringify({ results: { utterances: [{ start: 0, end: 1, speaker: 0, transcript: "Hello." }] } }), { status: 200 });
+    return new Response(JSON.stringify({ text: "Hello.", segments: [{ start: 0, end: 1, text: "Hello." }] }), { status: 200 });
+  };
+  try {
+    const f = new File([new Uint8Array(100)], "memo.m4a", { type: "audio/mp4" });
+    const dg = await transcribeFile(f, { engine: "deepgram", key: "dg", language: "en-US" });
+    eq(dg[0].speaker, "Speaker 1", "deepgram file");
+    eq(seen[0].init.headers.authorization, "Token dg", "deepgram auth header");
+    ok(seen[0].url.includes("diarize=true") && seen[0].url.includes("utterances=true"), "deepgram asks for speakers");
+    const oa = await transcribeFile(f, { engine: "openai", key: "sk", language: "en-US" });
+    eq(oa.map((x) => x.text), ["Hello."], "openai file");
+    const form = seen[1].init.body;
+    eq([form.get("model"), form.get("response_format"), form.get("language")], ["whisper-1", "verbose_json", "en"], "whisper form");
+    let err = null; try { await transcribeFile(f, { engine: "openai", key: "" }); } catch (e) { err = e; } ok(err, "no key → clear error");
+  } finally { window.fetch = realFetch; }
+});
+
 await test("helpers", () => {
   eq(sortChatModels(["text-embedding-3", "whisper-1", "gpt-4o", "gpt-5", "o4-mini"]).slice(0, 2), ["gpt-5", "gpt-4o"], "chat models first");
   const segs = deepgramSegments({ channel: { alternatives: [{ transcript: "hi there yes", words: [
@@ -279,6 +324,41 @@ await test("e2e live sample playback → stop → enhance", async () => {
   ok(await until(() => doc().querySelectorAll(".nl.noted").length >= 4 && !frame.contentWindow.__app.meeting.enhanced === false), "enhanced after live playback");
   ok(doc().querySelector("#enhanced").textContent.includes("Transcript suggests finance approved"), "example notes flag the $15K vs $10K conflict");
   ok(await until(() => JSON.parse(localStorage.getItem("mn.meetings.v1") || "[]").length === 1), "meeting saved locally");
+});
+
+await test("e2e upload a recording → transcript + playback", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "openai" }));
+  sessionStorage.setItem("mn.keys.v1", JSON.stringify({ openaiStt: "sk-test" }));
+  localStorage.removeItem("mn.meetings.v1");
+  frame.src = "../index.html";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  await until(() => w.__app);
+  let sent = null;
+  w.fetch = async (url, init) => { sent = { url, init }; return new Response(JSON.stringify({ segments: [
+    { start: 0, end: 0.4, text: "Welcome to the standup." }, { start: 0.4, end: 0.9, text: "Launch moved to January 20." }] }), { status: 200 }); };
+  // A real (tiny) WAV so the browser can read its duration and play it.
+  const bytes = new w.Uint8Array(await encodeWav(new Float32Array(1600), 16000).arrayBuffer());
+  const file = new w.File([bytes], "Team standup.wav", { type: "audio/wav" });
+  try {
+    // Poll rather than a bare await, so headless Chrome's virtual clock keeps moving (its IndexedDB can hang until our timeouts).
+    let finished = false; w.__app.uploadAudio(file).finally(() => { finished = true; });
+    ok(await until(() => finished, 120000), "upload finished");
+    ok(sent && sent.url.endsWith("/audio/transcriptions"), "sent to OpenAI");
+    eq(doc().querySelectorAll(".seg").length, 2, "transcript filled");
+    eq(doc().getElementById("title").value, "Team standup", "title from the file name");
+    // Headless Chrome's IndexedDB never answers, so the audio can't be stored there; real browsers keep it.
+    const idb = await Promise.race([new Promise((r) => { const q = indexedDB.open("probe"); q.onsuccess = () => { q.result.close(); r(true); }; q.onerror = () => r(false); }), new Promise((r) => setTimeout(() => r(false), 1000))]);
+    if (idb) ok(await until(() => !doc().getElementById("player").hidden), "audio kept for playback");
+    else { skipped.push("upload audio playback (no IndexedDB in this browser)"); ok(await until(() => (JSON.parse(localStorage.getItem("mn.meetings.v1") || "[]")[0]?.segments || []).length === 2), "transcript saved even without audio storage"); }
+    ok(!doc().getElementById("btn-enhance").disabled, "ready to enhance");
+    await w.__app.enhance();
+    ok(w.__app.meeting.enhanced, "enhanced the uploaded meeting");
+  } finally { sessionStorage.removeItem("mn.keys.v1"); }
 });
 
 await test("recording session with a (fake) microphone", async () => {

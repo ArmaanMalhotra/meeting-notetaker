@@ -51,23 +51,33 @@ export function forgetKeys() { localStorage.removeItem(KEYS); sessionStorage.rem
 
 // ---------- audio (IndexedDB) ----------
 
+const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error("Browser storage isn't responding.")), ms));
+
+// Some browsers/modes never answer (or block storage); give up instead of hanging the app.
 function db() {
+  return Promise.race([openDb(), timeout(4000)]);
+}
+
+function openDb() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open("mn-audio", 1);
     req.onupgradeneeded = () => req.result.createObjectStore("audio");
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(new Error("Storage is busy in another tab."));
   });
 }
 
 async function tx(mode, fn) {
   const d = await db();
-  return new Promise((resolve, reject) => {
+  const op = new Promise((resolve, reject) => {
     const t = d.transaction("audio", mode);
     const r = fn(t.objectStore("audio"));
-    t.oncomplete = () => resolve(r?.result);
-    t.onerror = () => reject(t.error);
+    t.oncomplete = () => { d.close(); resolve(r?.result); };
+    // An aborted transaction (e.g. storage full) fires onabort, not onerror; without this the promise never settles.
+    t.onerror = t.onabort = () => { d.close(); reject(t.error || r?.error || new Error("Storage error")); };
   });
+  return Promise.race([op, timeout(mode === "readwrite" ? 60000 : 10000)]);   // writes of long recordings can be slow on phones
 }
 
 export const saveAudio = (id, blob) => tx("readwrite", (s) => s.put(blob, id));
