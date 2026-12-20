@@ -7,6 +7,7 @@ import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
 import { RecordingWatch } from "../js/watch.js";
 import { agendaFrom, agendaNotes, parseIcs, parseIcsDate, personName, rankEvents } from "../js/ics.js";
+import { folders, highlight, parseQuery, searchMeetings, snippet, storageUse } from "../js/search.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
 import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, slackText, speakers } from "../js/share.js";
 import { actionsMarkdown, allActions, extractActions, owners, parseItem } from "../js/actions.js";
@@ -457,6 +458,42 @@ await test("calendar invites (.ics)", () => {
   eq(rankEvents(evs, now).map((x) => x.title), ["Offsite", "Weekly launch sync, Q1"], "upcoming first, then recent past");
   eq(parseIcs("not a calendar"), [], "junk → no events");
   eq(parseIcs("BEGIN:VEVENT\nSUMMARY:No end tag"), [], "truncated file → no events");
+});
+
+await test("search: ranking, snippets, filters, folders, storage", () => {
+  const L = (kind, body, cit = []) => ({ kind, body, citations: cit });
+  const ms = [
+    { id: "a", title: "Budget review", createdAt: new Date(2026, 10, 3).getTime(), folder: "Work", attendees: ["Priya Shah"], notes: "- [ ] budget 10K", segments: [{ idx: 0, start: 65, speaker: "Priya", text: "The budget is ten thousand for Q1." }], enhanced: { lines: [L("heading", "## Decisions"), L("ai", "Budget: $10K for Q1", [0])] } },
+    { id: "b", title: "Lecture 4", createdAt: new Date(2026, 11, 2).getTime(), folder: "Lectures", notes: "", segments: [{ idx: 0, start: 5, speaker: "Speaker 1", text: "Today we cover the budget constraint in consumer theory, which is a long sentence that goes on and on so that the snippet has to be cut somewhere sensible around the match." }] },
+    { id: "c", title: "Coffee", createdAt: new Date(2026, 11, 10).getTime(), notes: "nothing relevant", segments: [] },
+  ];
+  eq(searchMeetings(ms, "budget").map((r) => r.meeting.id), ["a", "b"], "title + notes + AI hits outrank a transcript mention");
+  const a = searchMeetings(ms, "budget")[0];
+  ok(a.snippets.length <= 3 && a.snippets.some((x) => x.field === "enhanced" && x.start === 65 && x.idx === 0), "AI-note hit carries its timestamp");
+  const b = searchMeetings(ms, "budget")[1].snippets[0];
+  ok(b.field === "transcript" && b.start === 5 && b.text.length < 175 && b.text.toLowerCase().includes("budget"), `long transcript line trimmed around the match (${b.text})`);
+  ok(a.snippets.some((x) => x.field === "notes" && x.text === "budget 10K"), "notes snippet without the list marker");
+  eq(searchMeetings(ms, "budget priya").map((r) => r.meeting.id), ["a"], "every word must match");
+  eq(searchMeetings(ms, '"ten thousand"').map((r) => r.meeting.id), ["a"], "quoted phrase");
+  eq(searchMeetings(ms, '"thousand ten"').length, 0, "phrase order matters");
+  eq(searchMeetings(ms, "with:pri").map((r) => r.meeting.id), ["a"], "with: prefix on attendees/speakers");
+  eq(searchMeetings(ms, "with:shah budget").map((r) => r.meeting.id), ["a"], "with: matches a surname too");
+  eq(searchMeetings(ms, "in:lec").map((r) => r.meeting.id), ["b"], "in: folder prefix");
+  eq(searchMeetings(ms, 'in:"Work"').map((r) => r.meeting.id), ["a"], "in: quoted");
+  eq(searchMeetings(ms, "after:2026-12-01").map((r) => r.meeting.id), ["b", "c"], "after: (keeps list order with no words)");
+  eq(searchMeetings(ms, "before:2026-12-02").map((r) => r.meeting.id), ["a"], "before: is exclusive of that day");
+  eq(searchMeetings(ms, "after:2026-11").map((r) => r.meeting.id), ["b", "c"], "after:YYYY-MM means from the next month");
+  eq(searchMeetings(ms, "", { folder: "Lectures" }).map((r) => r.meeting.id), ["b"], "folder view");
+  eq(searchMeetings(ms, "").map((r) => r.meeting.id), ["a", "b", "c"], "no query: every meeting, original order");
+  eq(parseQuery("10:30 https://x.y/z").terms, ["10:30", "https://x.y/z"], "colons in ordinary words aren't filters");
+  eq(parseQuery("before:soon").terms, ["before:soon"], "bad date stays a search word");
+  eq(highlight("Budget and budgets", ["budget"]).map((r) => [r.text, r.hit]), [["Budget", true], [" and ", false], ["budget", true], ["s", false]], "highlight runs");
+  eq(snippet("short text", ["x"]), "short text", "short text untouched");
+  eq(folders([...ms, { id: "d", folder: "Work" }]), [{ name: "Lectures", count: 1 }, { name: "Work", count: 2 }], "folders with counts, A→Z");
+  const fake = { length: 2, key: (i) => ["k1", "k22"][i], getItem: (k) => (k === "k1" ? "x".repeat(98) : "y".repeat(1000)) };
+  const u = storageUse(fake);
+  eq(u.used, 2 + 98 + 3 + 1000, "storage counts keys + values");
+  ok(u.fraction > 0 && u.fraction < 0.001, "fraction of ~5M characters");
 });
 
 await test("browser speech gives up after repeated errors", async () => {
@@ -917,6 +954,56 @@ await test("e2e calendar invite → title, attendees, agenda, AI context", async
   ok(JSON.parse(localStorage.getItem("mn.meetings.v1")).some((x) => x.id === m.id && x.attendees.includes("Jo Park")), "previous meeting kept with edited attendees");
   await w.__app.importInvite(new w.File(["hello"], "bad.ics"));
   ok(doc().getElementById("toast").textContent.includes("No meetings found"), "clear message for a bad file");
+});
+
+await test("e2e folders + ranked search + storage meter", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
+  frame.src = "../index.html?demo=enhanced";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  ok(await until(() => doc().body.dataset.ready === "1"), "sample enhanced");
+  const sampleId = w.__app.meeting.id;
+  // Put the sample meeting in a new folder.
+  w.prompt = () => "Launch";
+  const sel = doc().getElementById("folder");
+  sel.value = "__new"; sel.dispatchEvent(new w.Event("change"));
+  eq(w.__app.meeting.folder, "Launch", "new folder from the picker");
+  ok([...sel.options].some((o) => o.value === "Launch") && sel.value === "Launch", "picker shows it");
+  w.__app.importMeetings({ meetings: [{ id: "s-2", title: "Lecture on pricing", createdAt: 5, updatedAt: 5, notes: "elasticity", segments: [{ idx: 0, start: 12, speaker: "Prof", text: "Pricing power depends on elasticity." }] }] });
+  doc().getElementById("btn-library").click();
+  ok(!doc().getElementById("library-folders").hidden, "folder chips shown");
+  const chips = () => [...doc().querySelectorAll("#library-folders button")].map((b) => b.textContent);
+  ok(chips().includes("📁 Launch (1)") && chips()[0].startsWith("All (2"), `chips: ${chips().join(" | ")}`);
+  [...doc().querySelectorAll("#library-folders button")].find((b) => b.textContent.startsWith("📁 Launch")).click();
+  eq([...doc().querySelectorAll("#library-list .t")].map((x) => x.textContent), ["Weekly launch sync"], "folder view lists only its meetings");
+  [...doc().querySelectorAll("#library-folders button")][0].click();
+  const search = doc().getElementById("library-search");
+  search.value = "pricing"; search.dispatchEvent(new w.Event("input"));
+  const titles = [...doc().querySelectorAll("#library-list .t")].map((x) => x.textContent);
+  eq(titles[0], "Lecture on pricing", "title match ranked first");
+  ok(titles.includes("Weekly launch sync"), "sample meeting also matches (pricing discussed)");
+  ok(doc().querySelector("#library-list mark")?.textContent.toLowerCase() === "pricing", "match highlighted");
+  const snip = [...doc().querySelectorAll("#library-list .snip")].find((b) => b.textContent.includes("💬") && b.closest("li").querySelector(".t").textContent === "Lecture on pricing");
+  ok(snip && snip.textContent.includes("0:12"), "transcript snippet with its time");
+  snip.click();
+  ok(await until(() => w.__app.meeting.id === "s-2" && doc().getElementById("library").hidden), "snippet opens that meeting");
+  doc().getElementById("btn-library").click();
+  search.value = "in:launch"; search.dispatchEvent(new w.Event("input"));
+  eq(doc().getElementById("library-count").textContent, "1 of 2", "in: filter count");
+  // Rename the folder from its chip (click the active chip again).
+  search.value = ""; search.dispatchEvent(new w.Event("input"));
+  [...doc().querySelectorAll("#library-folders button")].find((b) => b.textContent.startsWith("📁 Launch")).click();
+  w.prompt = () => "Launch 2027";
+  [...doc().querySelectorAll("#library-folders button")].find((b) => b.textContent.startsWith("📁 Launch")).click();
+  ok(JSON.parse(localStorage.getItem("mn.meetings.v1")).find((m) => m.id === sampleId).folder === "Launch 2027", "folder renamed on saved meetings");
+  ok(chips().some((c) => c.startsWith("📁 Launch 2027")), "chip renamed");
+  ok(/Notes storage: (under 1|\d+)% used/.test(doc().getElementById("storage-text").textContent), `storage meter (${doc().getElementById("storage-text").textContent})`);
+  ok(doc().getElementById("storage-bar").value > 0, "storage bar filled");
 });
 
 await test("e2e untrusted text is never run as HTML", async () => {

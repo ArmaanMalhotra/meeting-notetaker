@@ -11,6 +11,7 @@ import { actionsMarkdown, allActions, extractActions, normaliseText, owners, par
 import { mailtoLink, markdownExport, slackText } from "./share.js";
 import { briefMarkdown, peopleIndex, peopleInMeeting, personBrief } from "./people.js";
 import { agendaNotes, parseIcs, rankEvents } from "./ics.js";
+import { folders, highlight, parseQuery, searchMeetings, storageUse } from "./search.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -63,6 +64,7 @@ function sttKey() {
 // ---------------- persistence ----------------
 
 let saveTimer = null;
+let warnedFull = false;
 let savePending = null;
 function save() {
   savePending = meeting;            // the meeting that changed — not whichever is open when the timer fires
@@ -74,6 +76,7 @@ function flushSave() {
   const m = savePending; savePending = null;
   if (!m || (!m.notes.trim() && !m.segments.length && !m.enhanced && !m.calendar)) return; // don't save empty meetings (an imported invite counts)
   if (!store.upsertMeeting(m)) toast("Browser storage is full — download your notes and delete old meetings.", true);
+  else if (!warnedFull && storageUse().fraction >= 0.85) { warnedFull = true; toast("Browser storage is almost full. Open ☰ → ⬇ Back up all, then delete old meetings.", true); }
   renderLibrary(); scheduleActionsCount();
 }
 
@@ -577,7 +580,23 @@ function renderMeta() {
   const c = meeting.calendar;
   const place = c?.location && !/https?:\/\/|www\./i.test(c.location) ? ` · ${c.location}` : "";
   $("cal-when").textContent = c?.start != null ? `📅 ${eventWhen(c)}${place}` : "";
+  const names = new Set(folders(store.loadMeetings()).map((f) => f.name));
+  if (meeting.folder) names.add(meeting.folder);
+  $("folder").replaceChildren(h("option", { value: "" }, "📁 No folder"), ...[...names].sort((a, b) => a.localeCompare(b)).map((n) => h("option", { value: n }, `📁 ${n}`)), h("option", { value: "__new" }, "＋ New folder…"));
+  $("folder").value = meeting.folder || "";
 }
+
+$("folder").addEventListener("change", (e) => {
+  let v = e.target.value;
+  if (v === "__new") {
+    const name = prompt("Name the new folder (for example: Lectures, Clients, 1:1s)");
+    v = (name || "").trim().replace(/\s+/g, " ").slice(0, 40);
+    if (!v) { renderMeta(); return; }
+  }
+  if (v) meeting.folder = v; else delete meeting.folder;
+  save(); renderMeta();
+  if (v) toast(`Moved to 📁 ${v}.`);
+});
 
 $("attendees").addEventListener("input", (e) => { meeting.attendees = parseAttendees(e.target.value); save(); });
 $("attendees").addEventListener("change", () => { renderMeta(); scheduleActionsCount(); });
@@ -1049,23 +1068,73 @@ $("ask-form").addEventListener("submit", (e) => {
 
 // ---------------- library ----------------
 
-function meetingMatches(m, q) {
-  if (!q) return true;
-  const hay = [m.title, m.notes, ...(m.attendees || []), ...(m.segments || []).map((x) => `${x.speaker || ""} ${x.text}`),
-    ...((m.enhanced?.lines) || []).map((l) => l.body || "")].join("\n").toLowerCase();
-  return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+let libraryFolder = null;   // folder shown in the library (null = all meetings)
+
+const FIELD_ICON = { notes: "✏️", enhanced: "✨", transcript: "💬", attendees: "👥" };
+const marked = (text, terms) => highlight(text, terms).map((r) => (r.hit ? h("mark", {}, r.text) : r.text));
+
+function deleteFromLibrary(m) {
+  if (m.id === meeting.id && (session || busy)) { toast("Stop the recording / AI first."); return; }
+  if (!confirm(`Delete “${m.title || "Untitled"}”?`)) return;
+  store.deleteMeeting(m.id);
+  if (m.id === meeting.id) { if (savePending === meeting) savePending = null; switchTo(newMeeting()); }
+  renderLibrary(); scheduleActionsCount();
+}
+
+/** Open a search hit; transcript/AI-note hits also jump to that moment. */
+async function openHit(m, sn) {
+  if (m.id !== meeting.id) { await openMeeting(m.id); if (meeting.id !== m.id) return; }
+  $("library").hidden = true;
+  if (sn?.field === "enhanced") showTab("enhanced");
+  if (sn?.start != null || sn?.idx != null) { showSide("transcript"); playAt(sn.start, sn.idx); }
+}
+
+function renameFolder(name) {
+  const v = prompt(`Rename the folder “${name}”.\nLeave it empty to remove the folder (its meetings are kept).`, name);
+  if (v == null) return;
+  const next = v.trim().replace(/\s+/g, " ").slice(0, 40);
+  flushSave();
+  const list = store.loadMeetings();
+  for (const m of list) if (m.folder === name) { if (next) m.folder = next; else delete m.folder; }
+  if (!store.saveMeetings(list)) { toast("Browser storage is full — download your notes and delete old meetings.", true); return; }
+  if (meeting.folder === name) { if (next) meeting.folder = next; else delete meeting.folder; }
+  libraryFolder = next || null;
+  renderLibrary(); renderMeta();
 }
 
 function renderLibrary() {
   const q = $("library-search").value.trim();
   const all = store.loadMeetings();
-  const list = all.filter((m) => meetingMatches(m, q));
-  $("library-count").textContent = q ? `${list.length} of ${all.length}` : "";
-  $("library-list").replaceChildren(...(list.length ? list.map((m) => h("li", { class: m.id === meeting.id ? "current" : "", onclick: () => openMeeting(m.id) },
-    h("div", { class: "grow" }, h("div", { class: "t" }, m.title || "Untitled meeting"),
-      h("div", { class: "meta" }, `${new Date(m.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · ${shortTs(m.duration)}${m.enhanced ? " · ✨" : ""}`)),
-    h("button", { class: "icon-btn", title: "Delete", "aria-label": "Delete meeting", onclick: (e) => { e.stopPropagation(); if (m.id === meeting.id && (session || busy)) { toast("Stop the recording / AI first."); return; } if (confirm(`Delete “${m.title || "Untitled"}”?`)) { store.deleteMeeting(m.id); if (m.id === meeting.id) { if (savePending === meeting) savePending = null; switchTo(newMeeting()); } renderLibrary(); } } }, "🗑")))
-    : [h("li", { class: "meta" }, q ? "No meetings match." : "No saved meetings yet.")]));
+  const fl = folders(all);
+  if (libraryFolder != null && !fl.some((f) => f.name === libraryFolder)) libraryFolder = null;
+  $("library-folders").hidden = !fl.length;
+  $("library-folders").replaceChildren(
+    h("button", { class: `chip-btn${libraryFolder == null ? " on" : ""}`, "aria-pressed": String(libraryFolder == null), onclick: () => { libraryFolder = null; renderLibrary(); } }, `All (${all.length})`),
+    ...fl.map((f) => h("button", { class: `chip-btn${libraryFolder === f.name ? " on" : ""}`, "aria-pressed": String(libraryFolder === f.name),
+      title: libraryFolder === f.name ? "Click again to rename or remove this folder" : `Show only “${f.name}”`,
+      onclick: () => { if (libraryFolder === f.name) renameFolder(f.name); else { libraryFolder = f.name; renderLibrary(); } } }, `📁 ${f.name} (${f.count})`)));
+  const results = searchMeetings(all, q, { folder: libraryFolder });
+  const terms = parseQuery(q).terms;
+  $("library-count").textContent = q || libraryFolder != null ? `${results.length} of ${all.length}` : "";
+  $("library-list").replaceChildren(...(results.length ? results.map(({ meeting: m, snippets }) => h("li", { class: m.id === meeting.id ? "current" : "", onclick: () => openHit(m, null) },
+    h("div", { class: "grow" },
+      h("div", { class: "t" }, marked(m.title || "Untitled meeting", terms)),
+      h("div", { class: "meta" }, `${new Date(m.calendar?.start ?? m.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · ${shortTs(m.duration)}${m.enhanced ? " · ✨" : ""}${m.folder && libraryFolder == null ? ` · 📁 ${m.folder}` : ""}`),
+      ...snippets.map((sn) => h("button", { type: "button", class: "snip", title: sn.start != null ? `Open at ${shortTs(sn.start)}` : "Open",
+        onclick: (e) => { e.stopPropagation(); openHit(m, sn); } },
+        h("span", { "aria-hidden": "true" }, `${FIELD_ICON[sn.field] || "•"} `), ...marked(sn.text, terms), sn.start != null ? h("span", { class: "ts" }, ` ${shortTs(sn.start)}`) : null))),
+    h("button", { class: "icon-btn", title: "Delete", "aria-label": "Delete meeting", onclick: (e) => { e.stopPropagation(); deleteFromLibrary(m); } }, "🗑")))
+    : [h("li", { class: "meta" }, q || libraryFolder != null ? "No meetings match." : "No saved meetings yet.")]));
+  renderStorage();
+}
+
+/** How full this browser's notes storage is (localStorage; audio is stored separately and not counted). */
+function renderStorage() {
+  const u = storageUse();
+  const pct = Math.round(u.fraction * 100);
+  $("storage-bar").value = u.fraction;
+  $("storage-text").textContent = pct >= 80 ? `Notes storage ${pct}% full — back up, then delete old meetings.` : `Notes storage: ${pct < 1 ? "under 1" : pct}% used (this browser only).`;
+  $("storage-meter").classList.toggle("warn", pct >= 80);
 }
 
 async function openMeeting(id) {
@@ -1380,7 +1449,7 @@ $("btn-fill").onclick = fillAtCursor;
 $("btn-catchup").onclick = catchUp;
 $("btn-settings").onclick = () => openSettings();
 $("btn-engine").onclick = () => openSettings("engine");
-$("btn-library").onclick = () => { $("actions").hidden = true; $("people").hidden = true; renderLibrary(); $("library").hidden = false; };
+$("btn-library").onclick = () => { flushSave(); $("actions").hidden = true; $("people").hidden = true; renderLibrary(); $("library").hidden = false; };
 $("btn-library-close").onclick = () => { $("library").hidden = true; };
 $("btn-new").onclick = () => { if (!canSwitch()) return; switchTo(newMeeting()); editor.focus(); };
 $("title").addEventListener("input", (e) => { meeting.title = e.target.value; meeting.autoTitle = false; autoTemplate(); save(); });
@@ -1415,6 +1484,11 @@ if (params.get("demo")) {
   loadIntoUI();
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
   else if (params.get("demo") === "people") enhance().then(() => { flushSave(); $("btn-people").click(); renderPerson("priya"); document.body.dataset.ready = "1"; });
+  else if (params.get("demo") === "search") enhance().then(() => {
+    meeting.folder = "Launch"; flushSave();
+    importMeetings({ meetings: [{ id: "demo-lecture", title: "Econ 201: pricing & elasticity", createdAt: Date.now() - 864e5, folder: "Lectures", notes: "## Elasticity\n- pricing power", segments: [{ idx: 0, start: 754, speaker: "Professor", text: "Pricing power comes down to how elastic demand is for your product." }] }] });
+    $("btn-library").click(); $("library-search").value = "pricing"; renderLibrary(); document.body.dataset.ready = "1";
+  });
   else if (params.get("demo") === "actions") enhance().then(() => { flushSave(); $("btn-actions").click(); document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
   if (params.get("demo") === "consent") $("consent").showModal();

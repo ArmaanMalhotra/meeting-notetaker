@@ -60,6 +60,7 @@
         <label for="attendees">With</label>
         <input id="attendees" class="attendees-input" placeholder="Who's in the meeting? (names, comma-separated)" maxlength="400" autocomplete="off">
         <span class="hint" id="cal-when"></span>
+        <select id="folder" class="select folder-select" aria-label="Folder" title="Put this meeting in a folder"></select>
       </div>
       <div class="editor-wrap">
         <div class="editor-backdrop" id="editor-backdrop" aria-hidden="true"></div>
@@ -158,12 +159,15 @@
     <input id="library-search" type="search" placeholder="Search notes and transcripts…" aria-label="Search meetings" autocomplete="off">
     <span class="hint" id="library-count"></span>
   </div>
+  <p class="hint search-tips">Try <code>with:priya</code>, <code>in:lectures</code>, <code>after:2026-12-01</code> or <code>"exact words"</code>.</p>
+  <div class="library-folders" id="library-folders" hidden></div>
   <ul id="library-list" class="library-list"></ul>
   <div class="library-backup">
     <button class="chip-btn" id="btn-export" title="Download all meetings as a file (no audio)">⬇ Back up all</button>
     <button class="chip-btn" id="btn-import" title="Restore meetings from a backup file">⬆ Restore</button>
     <input type="file" id="import-input" accept=".json,application/json" hidden>
   </div>
+  <div class="storage-meter" id="storage-meter"><progress id="storage-bar" max="1" value="0" aria-label="Notes storage used"></progress><span class="hint" id="storage-text"></span></div>
 </aside>
 
 <aside id="people" class="drawer drawer-right" hidden aria-label="People">
