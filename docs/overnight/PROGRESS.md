@@ -12,7 +12,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 3. ~~B: flag invented dates/owners~~ (done)
 4. ~~W: share formats~~ (done)
 5. ~~W: Custom recipes~~ (done)
-6. W: People: speakers + attendees → per-person page + "Prep me" brief from past notes
+6. ~~W: People pages + brief~~ (done)
 7. W: .ics import → title, attendees, agenda
 8. W: Folders/tags + search filters + ranked results with snippets; storage meter
 9. B: Templates: sales (BANT), customer success; proposed prompt variants (TL;DR first, strict owners/dates, shorter)
@@ -24,7 +24,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 15. E: README, web/README, CHANGELOG, docs/USER_GUIDE.md, morning report
 
 ## In progress
-- Backlog #6: People pages + pre-meeting brief
+- Backlog #7: .ics import
 
 ## Done
 | Item | Commit |
@@ -37,6 +37,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | W2. Action items across meetings (drawer, owner/due parsing, tick off, filter, export, jump to moment) | 789dd63 |
 | W4. Share menu: Slack / email / print-PDF; Markdown with YAML front matter + tasks | 0a69997 |
 | W5. Custom recipes (save/edit/delete, scope, ☆ from a question, in backups) | 3e9192d |
+| W6. People pages + pre-meeting brief (no-AI brief, Prep with AI); test-runner flake fix | 1e5165b |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked
@@ -47,6 +48,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 - **Not moving web storage to IndexedDB tonight:** headless Chrome's IndexedDB never answers, so a migration couldn't be tested here, and a bad migration could lose notes. Will add a storage meter + warning instead.
 - **Template auto-pick ties break alphabetically** (was: different orders per platform). Removed "seminar" from Lecture's hints (now its own template), added "professor/midterm/homework".
 - **Worked in a new clone at `~/Developer/meeting-notetaker`**, not the iCloud project folder. That folder's `.git` was offloaded by iCloud (disk 96% full) and git can't read it. The clone was made from the latest code (`bcdf7e1`, same as GitHub `main`).
+- **People are matched by name only** (case-insensitive). "Speaker 1", "Me", "Owner unclear" are never people. Two different Alexes would merge; there is no "split" yet.
 - Created a local Python virtualenv in `prompt-lab/.venv` (git-ignored) from the existing `requirements.txt` to run the tests. No new dependencies.
 
 ## Needs the owner
