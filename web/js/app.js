@@ -760,12 +760,30 @@ const RECIPES = [
   ["❓ Open questions", "What questions were raised but not answered?"],
 ];
 
+const RECIPES_ALL = [
+  ["🗓 This week", "What happened in my meetings over the last 7 days? Group by meeting, newest first: decisions, commitments, open issues."],
+  ["✅ All open action items", "List every action item across my meetings that isn't clearly done yet, grouped by owner, with the meeting it came from."],
+  ["🔁 Recurring topics", "Which topics keep coming up across meetings? For each: how it has changed over time, and where it stands now."],
+  ["❓ Unresolved questions", "Which questions were raised in my meetings and never answered?"],
+];
+
+let askScope = "meeting";          // "meeting" | "all"
+let globalChat = store.loadGlobalChat();
+const chatList = () => (askScope === "all" ? globalChat : meeting.chat);
+
+function setAskScope(scope) {
+  askScope = scope;
+  for (const b of document.querySelectorAll("[data-scope]")) { const on = b.dataset.scope === scope; b.classList.toggle("active", on); b.setAttribute("aria-checked", String(on)); }
+  $("ask-input").placeholder = scope === "all" ? "Ask across all your meetings…" : "Ask about this meeting…";
+  renderRecipes(); renderChat();
+}
+
 function renderRecipes() {
-  $("recipes").replaceChildren(...RECIPES.map(([label, q]) => h("button", { class: "chip-btn", onclick: () => ask(q, label) }, label)));
+  $("recipes").replaceChildren(...(askScope === "all" ? RECIPES_ALL : RECIPES).map(([label, q]) => h("button", { class: "chip-btn", onclick: () => ask(q, label) }, label)));
 }
 
 function renderChat() {
-  $("chat").replaceChildren(...meeting.chat.map((m) => m.role === "user"
+  $("chat").replaceChildren(...chatList().map((m) => m.role === "user"
     ? h("div", { class: "msg user" }, m.label || m.text)
     : h("div", { class: "msg assistant" },
       h("button", { class: "chip-btn copy", onclick: () => navigator.clipboard.writeText(m.text).then(() => toast("Copied.")) }, "Copy"),
@@ -774,6 +792,7 @@ function renderChat() {
 }
 
 async function ask(question, label) {
+  if (askScope === "all") return askAll(question, label);
   if (!notBusy()) return false;
   if (!meeting.segments.length && !meeting.notes.trim()) { toast("Record something first — Ask answers from this meeting."); return; }
   showSide("ask");
@@ -795,8 +814,59 @@ async function ask(question, label) {
     meeting.chat.push({ role: "assistant", text: lines.map((l) => l.text).join("\n"), lines });
   } catch (e) {
     meeting.chat.push({ role: "assistant", text: "⚠️ " + errorText(e) });
-  } finally { setBusy(null); renderChat(); save(); }
+  } finally { setBusy(null); if (askScope === "meeting") renderChat(); save(); }
 }
+
+/** Every saved meeting (with the open one's latest state), newest first, as text blocks within a size budget. */
+function allMeetingsContext(budget = 300000) {
+  flushSave();
+  const list = store.loadMeetings().filter((m) => m.id !== meeting.id);
+  if (meeting.notes.trim() || meeting.segments.length || meeting.enhanced) list.push(meeting);
+  list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const blocks = []; let used = 0, skipped = 0;
+  for (const m of list) {
+    const d = new Date(m.createdAt || Date.now());
+    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    let body;
+    if (m.enhanced?.lines?.length) body = toMarkdown(m.enhanced.lines, m.segments || [], { tagged: false, chips: false });
+    else {
+      const tr = (m.segments || []).map((x) => `[${shortTs(x.start)}] ${x.speaker ? x.speaker + ": " : ""}${x.text}`).join("\n");
+      body = `Notes:\n${m.notes?.trim() || "(none)"}\n\nTranscript:\n${tr.length > 40000 ? tr.slice(0, 40000) + "\n[… transcript shortened]" : tr || "(none)"}`;
+    }
+    const block = `<meeting title="${escapeXml(m.title || "Untitled meeting")}" date="${date}">\n${escapeXml(body.trim())}\n</meeting>`;
+    if (used + block.length > budget) { skipped++; continue; }
+    blocks.push(block); used += block.length;
+  }
+  return { text: blocks.join("\n\n"), count: blocks.length, skipped };
+}
+
+async function askAll(question, label) {
+  if (!notBusy()) return false;
+  const ctx = allMeetingsContext();
+  if (!ctx.count) { toast("No saved meetings yet — record or upload one first."); return; }
+  showSide("ask");
+  globalChat.push({ role: "user", text: question, label });
+  const live = h("div", { class: "msg assistant streaming" });
+  renderChat(); $("chat").append(live);
+  setBusy("💬 Reading all meetings…");
+  const history = globalChat.slice(-7, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${m.text}`).join("\n\n");
+  const today = new Date();
+  try {
+    const res = await generate(aiConfig(), { system: PROMPTS.askAll, segments: [], effort: "medium", maxTokens: 12000, signal: currentAbort.signal,
+      userText: [`<meetings count="${ctx.count}">\n${ctx.text}\n</meetings>`,
+        `Today is ${today.toLocaleDateString("en-CA")} (${today.toLocaleDateString("en-US", { weekday: "long" })}).${ctx.skipped ? ` ${ctx.skipped} older meeting(s) didn't fit and were left out.` : ""}`,
+        history ? `<conversation_so_far>\n${escapeXml(history)}\n</conversation_so_far>` : "",
+        `<question>\n${escapeXml(question)}\n</question>`].filter(Boolean).join("\n\n"),
+      onText: (t) => { live.textContent = t; $("chat").scrollTop = $("chat").scrollHeight; } });
+    const lines = res.lines.map((l) => ({ text: l.text, citations: [] }));
+    if (res.truncated) lines.push({ text: "_(Cut off — the AI hit its output limit.)_", citations: [] });
+    globalChat.push({ role: "assistant", text: lines.map((l) => l.text).join("\n"), lines });
+  } catch (e) {
+    globalChat.push({ role: "assistant", text: "⚠️ " + errorText(e) });
+  } finally { setBusy(null); store.saveGlobalChat(globalChat); if (askScope === "all") renderChat(); }
+}
+
+for (const b of document.querySelectorAll("[data-scope]")) b.onclick = () => setAskScope(b.dataset.scope);
 
 $("ask-form").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -970,7 +1040,8 @@ $("s-wipe").addEventListener("click", () => {
   if (session || busy) { toast("Stop the recording / AI first."); return; }
   if (!confirm("Delete all meetings saved in this browser? This can't be undone.")) return;
   for (const m of store.loadMeetings()) store.deleteMeeting(m.id);
-  savePending = null; switchTo(newMeeting()); toast("All meetings deleted.");
+  globalChat = []; store.saveGlobalChat(globalChat);
+  savePending = null; switchTo(newMeeting()); renderChat(); toast("All meetings deleted.");
 });
 // Close in JS too, rather than relying on <form method="dialog"> under a strict CSP (form-action 'none').
 $("settings-form").addEventListener("submit", (e) => { e.preventDefault(); dlg.close(); });
@@ -1043,4 +1114,4 @@ if (params.get("demo")) {
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
 }
-window.__app = { get meeting() { return meeting; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests

@@ -339,7 +339,7 @@ await test("e2e upload a recording → transcript + playback", async () => {
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
   localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "openai" }));
   sessionStorage.setItem("mn.keys.v1", JSON.stringify({ openaiStt: "sk-test" }));
-  localStorage.removeItem("mn.meetings.v1");
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   frame.src = "../index.html";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
   const w = frame.contentWindow, doc = () => frame.contentDocument;
@@ -379,6 +379,15 @@ await test("e2e upload a recording → transcript + playback", async () => {
     eq([...doc().querySelectorAll("#library-list li .t")].map((x) => x.textContent), ["Imported budget review"], "search finds words in transcripts");
     search.value = ""; search.dispatchEvent(new w.Event("input"));
     eq(doc().querySelectorAll("#library-list li .t").length, 2, "clearing search shows all");
+    // Ask across all meetings.
+    w.__app.setAskScope("all");
+    eq(doc().getElementById("ask-input").placeholder, "Ask across all your meetings…", "scope switched");
+    await w.__app.ask("What's going on?");
+    const ans = w.__app.globalChat.at(-1)?.text || "";
+    ok(ans.includes("Imported budget review") && ans.includes("My own title"), "all-meetings answer sees every meeting");
+    ok(JSON.parse(localStorage.getItem("mn.allchat.v1") || "[]").length === 2, "all-meetings chat saved");
+    w.__app.setAskScope("meeting");
+    ok(![...doc().querySelectorAll("#chat .msg")].some((m) => m.textContent.includes("What's going on?")), "meeting chat kept separate");
   } finally { sessionStorage.removeItem("mn.keys.v1"); }
 });
 

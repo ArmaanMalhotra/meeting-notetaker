@@ -105,6 +105,10 @@
     </div>
 
     <div class="side-body" id="body-ask" hidden>
+      <div class="ask-scope" role="radiogroup" aria-label="What to ask about">
+        <button class="seg-btn active" data-scope="meeting" role="radio" aria-checked="true">This meeting</button>
+        <button class="seg-btn" data-scope="all" role="radio" aria-checked="false">All meetings</button>
+      </div>
       <div class="recipes" id="recipes"></div>
       <div id="chat" class="chat"></div>
       <form id="ask-form" class="ask-form">

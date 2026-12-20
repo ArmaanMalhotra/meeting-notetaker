@@ -272,6 +272,11 @@ async function mockGenerate({ system, segments, userText, onText, signal }) {
   const add = (text, cite) => blocks.push({ text, cited: new Set(cite >= 0 ? [cite] : []) });
   const isEnhance = system.startsWith("You write meeting notes");
   const isFill = system.startsWith("You help the user take notes");
+  if (system.startsWith("You answer questions across")) {
+    const titles = [...userText.matchAll(/<meeting title="([^"]*)" date="([^"]*)"/g)].map((m) => `- ${m[1]} (${m[2]})`);
+    add(`Offline demo: a real AI would answer from these ${titles.length} meeting(s):\n${titles.join("\n")}\n`);
+    return streamMock(blocks, onText, signal, "offline-demo");
+  }
   if (system.startsWith("Write a short title")) {
     const head = (userText.match(/^#{2,3}\s+(?!Topics|Decisions|Action items|Open questions|Also discussed|From your notes)(.+)$/m) || [])[1];
     add(head ? head.replace(/\?$/, "").trim() : "Offline demo meeting");

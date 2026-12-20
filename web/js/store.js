@@ -25,6 +25,11 @@ export function deleteMeeting(id) {
   deleteAudio(id).catch(() => {});
 }
 
+// Chat for "Ask → All meetings" (not tied to one meeting).
+const GLOBAL_CHAT = "mn.allchat.v1";
+export function loadGlobalChat() { try { return JSON.parse(localStorage.getItem(GLOBAL_CHAT) || "[]"); } catch { return []; } }
+export function saveGlobalChat(chat) { try { localStorage.setItem(GLOBAL_CHAT, JSON.stringify(chat.slice(-40))); } catch { /* quota: chat is optional */ } }
+
 export const DEFAULT_SETTINGS = {
   provider: "anthropic", model: "claude-opus-5-5", engine: "browser", language: "",
   template: "auto", rememberKeys: false, role: "", company: "", openaiSttModel: "gpt-4o-transcribe",

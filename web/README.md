@@ -26,6 +26,7 @@ The same note-taking flow as the iPhone app, in any modern browser, including Sa
 5. **Work with the notes.**
    - Use **＋ More detail** on any line, or **✨ Fill more** on any heading.
    - **Ask** questions, or use one-tap recipes: follow-up email, action items, "what did I miss?", a summary for your manager.
+   - Switch Ask to **All meetings** to ask across everything you've saved: "what did we decide about pricing?", all open action items, what happened this week.
 6. **Keep your notes.**
    - Copy or download them as Markdown.
    - Meetings are saved in this browser only (☰). Search them by any word in the notes or transcript.
