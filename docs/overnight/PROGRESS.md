@@ -19,12 +19,13 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 10. ~~B: eval cases, rubric, offline test~~ (done)
 11. ~~W: Personal vocabulary~~ (done)
 12. ~~W: Inline transcript editing~~ (done)
-13. W: Command palette + shortcuts; accessibility pass; 390 px layout check; more sample meetings
+13. ~~W: 390 px layout + accessibility pass~~ (done). Command palette + more samples moved to the end of the backlog (lower value)
 14. D: Port action items, export formats, custom recipes to NotepadCore with checks
 15. E: README, web/README, CHANGELOG, docs/USER_GUIDE.md, morning report
+16. W: more sample meetings (lecture, 1:1, appointment) in "Try sample"; command palette (⌘K)
 
 ## In progress
-- Backlog #13: 390 px layout, accessibility pass, command palette/shortcuts, more samples
+- Backlog #15: docs (README, web/README, CHANGELOG, USER_GUIDE), then #14 iOS ports
 
 ## Done
 | Item | Commit |
@@ -46,6 +47,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | B7. Eval: 4 adversarial cases, phrase/length/unsupported checks, offline runner test | 12e6713 |
 | W9. Personal vocabulary → Deepgram keyterms / OpenAI prompt / AI spellings | 6e0d884, 3933993 |
 | W10. Correct the transcript: edit a line, fix a word everywhere (+ remember spelling) | 336c0bd |
+| W11. Phone layout (true 390 px screenshots) + accessibility names + a11y test | 141bd77 |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked
@@ -69,4 +71,3 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 - Created a local Python virtualenv in `prompt-lab/.venv` (git-ignored) from the existing `requirements.txt` to run the tests. No new dependencies.
 
 ## Needs the owner
-- 390 px screenshots from headless Chrome look wider than 390 px; will check the phone layout properly in slice #13.
