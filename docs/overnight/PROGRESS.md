@@ -11,7 +11,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 2. ~~W: Action items across meetings~~ (done)
 3. ~~B: flag invented dates/owners~~ (done)
 4. ~~W: share formats~~ (done)
-5. W: Custom recipes (save/edit/delete, both scopes)
+5. ~~W: Custom recipes~~ (done)
 6. W: People: speakers + attendees → per-person page + "Prep me" brief from past notes
 7. W: .ics import → title, attendees, agenda
 8. W: Folders/tags + search filters + ranked results with snippets; storage meter
@@ -24,7 +24,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 15. E: README, web/README, CHANGELOG, docs/USER_GUIDE.md, morning report
 
 ## In progress
-- Backlog #5: custom recipes
+- Backlog #6: People pages + pre-meeting brief
 
 ## Done
 | Item | Commit |
@@ -36,6 +36,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | W1. Consent reminder + silent-mic / no-words warning; screenshot tool | 3adea5b |
 | W2. Action items across meetings (drawer, owner/due parsing, tick off, filter, export, jump to moment) | 789dd63 |
 | W4. Share menu: Slack / email / print-PDF; Markdown with YAML front matter + tasks | 0a69997 |
+| W5. Custom recipes (save/edit/delete, scope, ☆ from a question, in backups) | 3e9192d |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked

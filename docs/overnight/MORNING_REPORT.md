@@ -9,8 +9,9 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 4. **✅ Action items across all meetings**: one list with owners and due dates. Tick items off, filter by person, jump to the moment each was said, export as a checklist.
 5. **"check" flag on made-up details**: if an AI line mentions a number, date or owner that's nowhere in the conversation or your notes, it gets an orange "check" label (web and iPhone).
 6. **Share menu**: copy for Slack, start an email, print / save as PDF, or download Markdown that Obsidian understands (with ticked/unticked tasks).
-7. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-8. _(more below as the night goes on)_
+7. **Your own recipes**: save questions you ask often as buttons in Ask (e.g. "📣 Investor update"), or tap ☆ next to a question you just asked.
+8. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+9. _(more below as the night goes on)_
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
@@ -25,6 +26,7 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | ✅ Action items across meetings | Press **▶ Try sample meeting**, then **✨ Enhance**, then **✅ Actions** at the top. Tick one, pick a person in the menu, press ▶ 1:19 to jump to that moment. Screenshot: `docs/overnight/screenshots/action-items.png` | 789dd63 |
 | "check" label on made-up details | Automated: `cd prompt-lab && .venv/bin/python -m pytest -q` and the web tests ("unsupported details"). By hand: needs a real AI key; after Enhance, hover an orange **check** label to see which detail wasn't in the transcript | d87fdf3 |
 | Share menu (Slack, email, print/PDF, Obsidian Markdown) | Sample meeting → ✨ Enhance → **Share ▾** (next to Copy). Try *Copy for Slack* and paste into Slack; *Print / Save as PDF* shows just the notes. Image of the PDF: `docs/overnight/screenshots/print-pdf.png` | 0a69997 |
+| Custom recipes | Sample meeting → **Ask** tab → **＋ Recipe**, give it a label and a question, Save, then tap your new button. ✎ edits it | 3e9192d |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
 
 ## 3. Decisions you might want to reverse
