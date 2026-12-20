@@ -6,19 +6,41 @@ Working copy: `~/Developer/meeting-notetaker`, branch `overnight-2026-12-21`. No
 Checks run before every commit: prompt-lab pytest, `web/tools/run_tests.py`, `web/tools/build_data.py` (data.js in sync), `ios/scripts/check-core.sh`, `ios/scripts/typecheck-app.sh`.
 
 ## Backlog (ranked)
-_Filled in after Phase 1 research (docs/overnight/COMPETITOR_NOTES.md)._
-1. A. Trust pass: XSS audit, provider retry/backoff, clear errors, long-meeting test
+Score = value to a notetaker × buildable + testable here tonight × low risk. (W = web, B = note quality, D = iOS logic, E = docs)
+1. W: Recording-consent reminder (first record) + copyable "I'm taking AI notes" line; silent-mic warning while recording
+2. W: Action items across meetings: extracted (owner, due date), checkable, filter by person/open, export, link back to the moment
+3. B: Post-processing: flag dates/owners not in the transcript ("TO CONFIRM"); parity Py/JS/Swift + vectors
+4. W: Copy as Slack / email (mailto) / Notion; print/PDF stylesheet; Markdown with YAML front matter + `- [ ]` tasks (parity with iOS)
+5. W: Custom recipes (save/edit/delete, both scopes)
+6. W: People: speakers + attendees → per-person page + "Prep me" brief from past notes
+7. W: .ics import → title, attendees, agenda
+8. W: Folders/tags + search filters + ranked results with snippets; storage meter
+9. B: Templates: sales (BANT), customer success; proposed prompt variants (TL;DR first, strict owners/dates, shorter)
+10. B: prompt-lab eval: more synthetic cases, sharper rubric, fake-model offline mode test
+11. W: Personal vocabulary (names/jargon) → STT hints + AI spelling hints
+12. W: Inline transcript editing
+13. W: Command palette + shortcuts; accessibility pass; 390 px layout check; more sample meetings
+14. D: Port action items, export formats, custom recipes to NotepadCore with checks
+15. E: README, web/README, CHANGELOG, docs/USER_GUIDE.md, morning report
 
 ## In progress
-- Phase 1 research (background agent) + A. trust pass
+- (next) Backlog #1
 
 ## Done
 | Item | Commit |
 |---|---|
+| Progress log | 5bdce15 |
+| A. Trust pass: retry/backoff, clear errors, XSS + CSP tests, 2.5-hour meeting test | 07d8755 |
+| B. 8 new templates + auto-pick from title and first 3 minutes (Py/JS/Swift parity vectors) | c1bb220 |
+| Phase 1 research → COMPETITOR_NOTES.md (+ research_raw.md) | (this commit) |
 
 ## Blocked
 
 ## Decisions I made
+- **XSS audit result:** the web app already builds every element with `createElement`/text nodes (never innerHTML), and the CSP blocks inline scripts, so I found no hole. I added tests that lock this in rather than changing the renderer.
+- **Retries:** AI requests retry 3 times (1 s, 3 s, 8 s) on rate limits, overloads, 5xx and dropped connections. Out-of-credit errors are not retried. Only the request is retried, never a half-read answer.
+- **Not moving web storage to IndexedDB tonight:** headless Chrome's IndexedDB never answers, so a migration couldn't be tested here, and a bad migration could lose notes. Will add a storage meter + warning instead.
+- **Template auto-pick ties break alphabetically** (was: different orders per platform). Removed "seminar" from Lecture's hints (now its own template), added "professor/midterm/homework".
 - **Worked in a new clone at `~/Developer/meeting-notetaker`**, not the iCloud project folder. That folder's `.git` was offloaded by iCloud (disk 96% full) and git can't read it. The clone was made from the latest code (`bcdf7e1`, same as GitHub `main`).
 - Created a local Python virtualenv in `prompt-lab/.venv` (git-ignored) from the existing `requirements.txt` to run the tests. No new dependencies.
 
