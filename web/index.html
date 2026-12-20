@@ -132,7 +132,16 @@
   <div class="drawer-head"><h2>Your meetings</h2><button class="icon-btn" id="btn-library-close" aria-label="Close">✕</button></div>
   <p class="hint">Saved in this browser only.</p>
   <p class="hint install-hint" id="install-hint">📱 <b>Use it like an app:</b> on iPhone, tap Share → <i>Add to Home Screen</i>. On Android/Chrome, use the menu → <i>Install app</i>. It works offline (AI and transcription still need the internet).</p>
+  <div class="library-tools">
+    <input id="library-search" type="search" placeholder="Search notes and transcripts…" aria-label="Search meetings" autocomplete="off">
+    <span class="hint" id="library-count"></span>
+  </div>
   <ul id="library-list" class="library-list"></ul>
+  <div class="library-backup">
+    <button class="chip-btn" id="btn-export" title="Download all meetings as a file (no audio)">⬇ Back up all</button>
+    <button class="chip-btn" id="btn-import" title="Restore meetings from a backup file">⬆ Restore</button>
+    <input type="file" id="import-input" accept=".json,application/json" hidden>
+  </div>
 </aside>
 
 <!-- Settings -->

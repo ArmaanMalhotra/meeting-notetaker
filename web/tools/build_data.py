@@ -20,6 +20,7 @@ prompts = {
     "fill": (LAB / "prompts" / "fill_section.md").read_text(encoding="utf-8"),
     "catchUp": (LAB / "prompts" / "catch_up.md").read_text(encoding="utf-8"),
     "ask": (LAB / "prompts" / "ask_meeting.md").read_text(encoding="utf-8"),
+    "title": (LAB / "prompts" / "title.md").read_text(encoding="utf-8"),
 }
 templates = [json.loads((LAB / "templates" / f"{t}.json").read_text(encoding="utf-8")) for t in ORDER]
 segs = tr.load(LAB / "samples" / "demo_meeting.txt")

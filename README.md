@@ -8,6 +8,8 @@ A private, open-source notepad for real-world conversations, for iPhone and the 
 - **Without a key:** press **Try sample meeting** to see the whole flow.
 - **With a key:** add your Anthropic or OpenAI key for real AI notes. The key stays in your browser.
 - **Live:** record a real conversation with your browser's speech recognition, which is free.
+- **From a file:** upload a Voice Memo or Zoom recording (needs a Deepgram or OpenAI key).
+- **On your phone:** open it in Safari and tap Share → *Add to Home Screen* to use it like an app.
 
 ![Web demo: enhanced notes with citations next to the live transcript](docs/images/web-demo.png)
 

@@ -274,6 +274,13 @@ await test("e2e sample → enhance → fill → detail → ask", async () => {
   await running;
   doc().getElementById("btn-new").click();
   ok(app.meeting.id !== id, "New works once the AI is done");
+  // Rename a speaker everywhere.
+  const w0 = frame.contentWindow;
+  app.meeting.segments = SAMPLE_MEETING.segments.map((x) => ({ ...x }));
+  w0.prompt = () => "Priya";
+  app.renameSpeaker("Speaker 2");
+  ok(app.meeting.segments.some((x) => x.speaker === "Priya") && !app.meeting.segments.some((x) => x.speaker === "Speaker 2"), "speaker renamed in transcript");
+  ok([...doc().querySelectorAll(".seg .spk")].some((b) => b.textContent === "Priya:"), "renamed speaker shown");
   // Esc that closes Settings must not cancel a running Enhance.
   const w = frame.contentWindow;
   // The new meeting is empty; give it the sample transcript so Enhance has something to do.
@@ -358,6 +365,20 @@ await test("e2e upload a recording → transcript + playback", async () => {
     ok(!doc().getElementById("btn-enhance").disabled, "ready to enhance");
     await w.__app.enhance();
     ok(w.__app.meeting.enhanced, "enhanced the uploaded meeting");
+    ok(await until(() => doc().getElementById("title").value === "Offline demo meeting"), "placeholder title replaced after Enhance");
+    // Typed titles are never replaced.
+    const ti = doc().getElementById("title"); ti.value = "My own title"; ti.dispatchEvent(new w.Event("input"));
+    await w.__app.enhance();
+    eq(ti.value, "My own title", "typed title kept");
+    // Restore a backup, then search the library.
+    eq(w.__app.importMeetings({ meetings: [{ id: "imp-1", title: "Imported budget review", notes: "", segments: [{ idx: 0, start: 0, end: 1, speaker: null, text: "The vendor contract renews in March." }], updatedAt: 5 }] }), 1, "backup restored");
+    eq(w.__app.importMeetings({ meetings: [{ id: "imp-1", title: "older copy", segments: [], updatedAt: 1 }] }), 0, "older copy doesn't overwrite");
+    let threw = false; try { w.__app.importMeetings({ nope: 1 }); } catch { threw = true; } ok(threw, "bad backup rejected");
+    const search = doc().getElementById("library-search");
+    search.value = "vendor contract"; search.dispatchEvent(new w.Event("input"));
+    eq([...doc().querySelectorAll("#library-list li .t")].map((x) => x.textContent), ["Imported budget review"], "search finds words in transcripts");
+    search.value = ""; search.dispatchEvent(new w.Event("input"));
+    eq(doc().querySelectorAll("#library-list li .t").length, 2, "clearing search shows all");
   } finally { sessionStorage.removeItem("mn.keys.v1"); }
 });
 

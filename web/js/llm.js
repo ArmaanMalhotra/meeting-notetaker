@@ -272,6 +272,11 @@ async function mockGenerate({ system, segments, userText, onText, signal }) {
   const add = (text, cite) => blocks.push({ text, cited: new Set(cite >= 0 ? [cite] : []) });
   const isEnhance = system.startsWith("You write meeting notes");
   const isFill = system.startsWith("You help the user take notes");
+  if (system.startsWith("Write a short title")) {
+    const head = (userText.match(/^#{2,3}\s+(?!Topics|Decisions|Action items|Open questions|Also discussed|From your notes)(.+)$/m) || [])[1];
+    add(head ? head.replace(/\?$/, "").trim() : "Offline demo meeting");
+    return streamMock(blocks, onText, signal, "offline-demo");
+  }
   if (isEnhance && segments[0]?.text?.startsWith("Morning everyone. Did anyone actually")) {
     // The built-in sample meeting: show a hand-written example of what real notes look like.
     for (const [text, cites] of sampleExample(/hiring plan/i.test(notes))) blocks.push({ text, cited: new Set(cites) }, { text: "\n", cited: new Set() });

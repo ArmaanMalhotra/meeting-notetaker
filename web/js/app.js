@@ -282,7 +282,23 @@ function addSegment(seg) {
 
 function segmentEl(s) {
   return h("div", { class: "seg", id: `seg-${s.idx}`, title: "Play from here", onclick: () => playAt(s.start, s.idx) },
-    h("span", { class: "ts" }, shortTs(s.start)), s.speaker ? h("span", { class: "spk" }, s.speaker + ":") : null, s.text);
+    h("span", { class: "ts" }, shortTs(s.start)),
+    s.speaker ? h("button", { class: "spk", title: `Rename “${s.speaker}” everywhere`, onclick: (e) => { e.stopPropagation(); renameSpeaker(s.speaker); } }, s.speaker + ":") : null,
+    s.text);
+}
+
+/** Rename a speaker in the transcript and in the enhanced notes (e.g. "Speaker 2" → "Priya"). */
+function renameSpeaker(from) {
+  if (session || busy) { toast("Rename speakers once the recording / AI has finished."); return; }
+  const to = (prompt(`Who is “${from}”? This renames them everywhere in this meeting.`, from) || "").trim().slice(0, 60);
+  if (!to || to === from) return;
+  if (meeting.segments.some((x) => x.speaker === to) && !confirm(`“${to}” is already a speaker. Merge “${from}” into them?`)) return;
+  for (const x of meeting.segments) if (x.speaker === from) x.speaker = to;
+  const re = new RegExp(`\\b${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g");
+  if (meeting.enhanced) for (const l of meeting.enhanced.lines) if (l.body) l.body = l.body.replace(re, to);
+  for (const m of meeting.chat) { m.text = m.text.replace(re, to); for (const l of m.lines || []) l.text = l.text.replace(re, to); }
+  renderTranscript(); renderEnhanced(); renderChat(); save();
+  toast(`Renamed “${from}” to “${to}”.`);
 }
 
 function appendSegmentEl(s) {
@@ -392,7 +408,7 @@ async function startRecording(engine = settings.engine) {
   session.onStatus = (msg, level) => { if (level === "error") toast(msg, true, 7000); else if (level === "warn") toast(msg); else $("interim").textContent = msg; };
   session.onLevel = (v) => { $("meter").firstElementChild.style.width = `${Math.round(v * 100)}%`; };
   meeting.engine = engine;
-  if (!meeting.title) { meeting.title = engine === "sample" ? SAMPLE_MEETING.title : `Meeting ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`; $("title").value = meeting.title; autoTemplate(); }
+  if (!meeting.title) { meeting.title = engine === "sample" ? SAMPLE_MEETING.title : `Meeting ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`; meeting.autoTitle = engine !== "sample"; $("title").value = meeting.title; autoTemplate(); }
   try {
     await session.start();
   } catch (e) {
@@ -455,7 +471,7 @@ async function uploadAudio(file) {
     openSettings("engine"); return;
   }
   if (meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); }  // keep notes typed for this meeting
-  if (!meeting.title) { meeting.title = file.name.replace(/\.[^.]+$/, "").slice(0, 120); $("title").value = meeting.title; autoTemplate(); }
+  if (!meeting.title) { meeting.title = file.name.replace(/\.[^.]+$/, "").slice(0, 120); meeting.autoTitle = true; $("title").value = meeting.title; autoTemplate(); }
   meeting.engine = `upload:${choice.engine}`;
   showSide("transcript"); $("transcript-empty").hidden = true;
   const label = choice.engine === "deepgram" ? "Deepgram" : "OpenAI";
@@ -563,6 +579,7 @@ async function enhance() {
     const r = reconcile(res.lines, notes, { haveCitations: meeting.segments.length > 0 });
     meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: settings.provider, templateId: tpl.id, createdAt: Date.now() };
     save(); renderEnhanced();
+    if (meeting.autoTitle && !res.truncated) await suggestTitle();
     if (res.truncated) toast("The notes were cut off (output limit). Try a shorter template or another model.", true);
     else if (r.stats.user_lines_restored) toast(`Kept all your notes — ${r.stats.user_lines_restored} line(s) the AI skipped are under “From your notes”.`);
   } catch (e) {
@@ -570,6 +587,22 @@ async function enhance() {
     toast(errorText(e), true, 9000);
     if (e instanceof LLMError && (e.kind === "auth" || e.kind === "model")) openSettings();
   } finally { setBusy(null); }
+}
+
+/** Replace a placeholder title ("Meeting Dec 20, 3:04 PM", a file name) with one based on the notes. Best effort. */
+async function suggestTitle() {
+  const m = meeting;
+  try {
+    const md = toMarkdown(m.enhanced.lines, m.segments, { tagged: false, chips: false });
+    const res = await generate(aiConfig(), { system: PROMPTS.title, segments: [], effort: "low", maxTokens: 2000, signal: currentAbort?.signal,
+      userText: `<notes>\n${escapeXml(md.slice(0, 12000))}\n</notes>\n\nWrite the title now.` });
+    const t = (res.text.split("\n").find((l) => l.trim()) || "").replace(/^[#*\s"“'`]+|["”'`.*\s]+$/g, "").slice(0, 80);
+    if (t && m.autoTitle) {   // the user may have typed a title meanwhile
+      m.title = t; m.autoTitle = false;
+      if (m === meeting) { $("title").value = t; autoTemplate(); }
+      save();
+    }
+  } catch { /* keep the placeholder title */ }
 }
 
 function renderInline(text) {
@@ -773,13 +806,23 @@ $("ask-form").addEventListener("submit", (e) => {
 
 // ---------------- library ----------------
 
+function meetingMatches(m, q) {
+  if (!q) return true;
+  const hay = [m.title, m.notes, ...(m.segments || []).map((x) => `${x.speaker || ""} ${x.text}`),
+    ...((m.enhanced?.lines) || []).map((l) => l.body || "")].join("\n").toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+}
+
 function renderLibrary() {
-  const list = store.loadMeetings();
+  const q = $("library-search").value.trim();
+  const all = store.loadMeetings();
+  const list = all.filter((m) => meetingMatches(m, q));
+  $("library-count").textContent = q ? `${list.length} of ${all.length}` : "";
   $("library-list").replaceChildren(...(list.length ? list.map((m) => h("li", { class: m.id === meeting.id ? "current" : "", onclick: () => openMeeting(m.id) },
     h("div", { class: "grow" }, h("div", { class: "t" }, m.title || "Untitled meeting"),
       h("div", { class: "meta" }, `${new Date(m.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · ${shortTs(m.duration)}${m.enhanced ? " · ✨" : ""}`)),
     h("button", { class: "icon-btn", title: "Delete", "aria-label": "Delete meeting", onclick: (e) => { e.stopPropagation(); if (m.id === meeting.id && (session || busy)) { toast("Stop the recording / AI first."); return; } if (confirm(`Delete “${m.title || "Untitled"}”?`)) { store.deleteMeeting(m.id); if (m.id === meeting.id) { if (savePending === meeting) savePending = null; switchTo(newMeeting()); } renderLibrary(); } } }, "🗑")))
-    : [h("li", { class: "meta" }, "No saved meetings yet.")]));
+    : [h("li", { class: "meta" }, q ? "No meetings match." : "No saved meetings yet.")]));
 }
 
 async function openMeeting(id) {
@@ -798,6 +841,44 @@ function loadIntoUI() {
   showTab(meeting.enhanced ? "enhanced" : "mine");
   $("timer").textContent = shortTs(meeting.duration);
   renderStatus(); renderLibrary(); loadMeetingAudio();
+}
+
+$("library-search").addEventListener("input", renderLibrary);
+
+/** Download every meeting (notes, transcript, enhanced notes, chat — not audio) as one JSON file. */
+$("btn-export").onclick = () => {
+  flushSave();
+  const data = { app: "meeting-notetaker", version: 1, exportedAt: new Date().toISOString(), meetings: store.loadMeetings() };
+  if (!data.meetings.length) { toast("No meetings to back up yet."); return; }
+  const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" })), download: `meeting-notes-backup-${new Date().toISOString().slice(0, 10)}.json` });
+  document.body.append(a); a.click(); a.remove();
+  toast(`Downloaded ${data.meetings.length} meeting(s). Audio isn't included.`);
+};
+$("btn-import").onclick = () => $("import-input").click();
+$("import-input").addEventListener("change", async (e) => {
+  const f = e.target.files?.[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const n = importMeetings(JSON.parse(await f.text()));
+    renderLibrary(); toast(n ? `Restored ${n} meeting(s).` : "Nothing new in that backup.");
+  } catch (err) { toast(`That doesn't look like a Meeting Notetaker backup (${err.message}).`, true); }
+});
+
+/** Merge a backup into this browser: new meetings are added; a meeting that exists is replaced only if the backup is newer. */
+function importMeetings(data) {
+  const incoming = Array.isArray(data) ? data : data?.meetings;
+  if (!Array.isArray(incoming)) throw new Error("no meetings list");
+  const have = new Map(store.loadMeetings().map((m) => [m.id, m]));
+  let n = 0;
+  for (const m of incoming) {
+    if (!m || typeof m.id !== "string" || !Array.isArray(m.segments ?? [])) continue;
+    const cur = have.get(m.id);
+    if (cur && (cur.updatedAt || 0) >= (m.updatedAt || 0)) continue;
+    if (m.id === meeting.id) continue;   // never overwrite the open meeting underneath the user
+    have.set(m.id, { ...newMeeting(), ...m }); n++;
+  }
+  if (n && !store.saveMeetings([...have.values()].sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)))) throw new Error("browser storage is full");
+  return n;
 }
 
 // ---------------- settings ----------------
@@ -929,7 +1010,7 @@ $("btn-engine").onclick = () => openSettings("engine");
 $("btn-library").onclick = () => { renderLibrary(); $("library").hidden = false; };
 $("btn-library-close").onclick = () => { $("library").hidden = true; };
 $("btn-new").onclick = () => { if (!canSwitch()) return; switchTo(newMeeting()); editor.focus(); };
-$("title").addEventListener("input", (e) => { meeting.title = e.target.value; autoTemplate(); save(); });
+$("title").addEventListener("input", (e) => { meeting.title = e.target.value; meeting.autoTitle = false; autoTemplate(); save(); });
 $("template").addEventListener("change", (e) => { settings.template = e.target.value; store.saveSettings(settings); });
 for (const t of document.querySelectorAll("[data-tab]")) t.onclick = () => showTab(t.dataset.tab);
 for (const t of document.querySelectorAll("[data-side]")) t.onclick = () => showSide(t.dataset.side);
@@ -962,4 +1043,4 @@ if (params.get("demo")) {
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
 }
-window.__app = { get meeting() { return meeting; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio }; // for tests
+window.__app = { get meeting() { return meeting; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
