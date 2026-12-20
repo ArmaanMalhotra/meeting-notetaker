@@ -20,6 +20,15 @@ export function upsertMeeting(m) {
   return saveMeetings(list);
 }
 
+/** Change a saved meeting in place (keeps its position in the list). False if it's gone or storage is full. */
+export function patchMeeting(id, fn) {
+  const list = loadMeetings();
+  const m = list.find((x) => x.id === id);
+  if (!m) return false;
+  fn(m); m.updatedAt = Date.now();
+  return saveMeetings(list);
+}
+
 export function deleteMeeting(id) {
   saveMeetings(loadMeetings().filter((x) => x.id !== id));
   deleteAudio(id).catch(() => {});

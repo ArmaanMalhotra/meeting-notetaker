@@ -6,6 +6,7 @@ import { deepgramSegments, RecordingSession, splitSentences } from "../js/transc
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
 import { RecordingWatch } from "../js/watch.js";
+import { actionsMarkdown, allActions, extractActions, owners, parseItem } from "../js/actions.js";
 import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
 
 const results = [];
@@ -306,6 +307,51 @@ await test("silent microphone / no-words watch", () => {
   eq(w.level(0, 505), null, "resume resets the clocks (pauses aren't silence)");
 });
 
+await test("action items: parsing", () => {
+  eq(parseItem("Marcus: fix Android login crash (by Friday)"), { text: "fix Android login crash", owner: "Marcus", due: "Friday" }, "owner + due in brackets");
+  eq(parseItem("**Priya**: draft the press email by Thursday"), { text: "draft the press email", owner: "Priya", due: "Thursday" }, "bold owner, 'by Thursday'");
+  eq(parseItem("Owner unclear: book the venue (by Jan 20)"), { text: "book the venue", owner: null, due: "Jan 20" }, "unclear owner → none");
+  eq(parseItem("Dana — final screens (by Monday the 21st)"), { text: "final screens", owner: "Dana", due: "Monday the 21st" }, "dash separator, dated");
+  eq(parseItem("Decision: we ship on Tuesday"), { text: "Decision: we ship on Tuesday", owner: null, due: null }, "'Decision:' isn't a person");
+  eq(parseItem("Send the recap to the whole team (see Slack)"), { text: "Send the recap to the whole team (see Slack)", owner: null, due: null }, "brackets that aren't dates stay");
+  eq(parseItem("[ ] TODO: renew domain"), { text: "renew domain", owner: null, due: null }, "checkbox + TODO prefix");
+  eq(parseItem("Sam Lee: send deck (2026-01-09)").due, "2026-01-09", "ISO date");
+  eq(parseItem("the team agreed that marketing: is next").owner, null, "lower-case sentence isn't an owner");
+});
+
+await test("action items: across meetings", () => {
+  const segs = [{ idx: 0, start: 5, text: "Marcus will fix it" }, { idx: 1, start: 65, text: "Priya sends the email" }];
+  const L = (kind, body, extra = {}) => ({ kind, body, indent: "", bullet: kind !== "heading", citations: [], ...extra });
+  const m1 = { id: "m1", title: "Launch sync", createdAt: 2000, segments: segs, enhanced: { lines: [
+    L("heading", "## Decisions"), L("ai", "Decided: launch Jan 20", { citations: [0] }),
+    L("heading", "## Action items"),
+    L("noted", "Marcus: fix Android login crash (by Friday)", { citations: [0] }),
+    L("ai", "Priya: draft the press email (by Thursday)", { citations: [1, 99] }),
+    L("ai", "Owner unclear: book the venue"),
+    L("ai", "Marcus: fix Android login crash (by Friday)"),        // duplicate
+    L("heading", "## Open questions"), L("ai", "Who owns QA?") ] }, actionsDone: {} };
+  const m2 = { id: "m2", title: "1:1 with Priya", createdAt: 3000, segments: [], enhanced: { lines: [
+    L("heading", "## Commitments"), L("ai", "**Priya**:"), L("ai", "send the survey", { indent: "  " }), L("ai", "book user tests", { indent: "  " }),
+    L("ai", "Me:"), L("ai", "review the doc (by EOD)", { indent: "  " }),
+    L("heading", "### Next steps"), L("ai", "None.") ] } };
+  const m3 = { id: "m3", title: "Not enhanced", createdAt: 1000, notes: "agenda\n- [ ] renew domain\nTODO: call bank\n- [x] already done", segments: [] };
+  const a1 = extractActions(m1);
+  eq(a1.map((a) => [a.owner, a.text, a.due]), [["Marcus", "fix Android login crash", "Friday"], ["Priya", "draft the press email", "Thursday"], [null, "book the venue", null]], "only the action section, no duplicates");
+  eq(a1.map((a) => a.at), [5, 65, null], "each item knows when it was said");
+  eq(a1[1].citations, [1], "invalid citation dropped");
+  eq(extractActions(m2).map((a) => [a.owner, a.text, a.due]), [["Priya", "send the survey", null], ["Priya", "book user tests", null], ["Me", "review the doc", "EOD"]], "owner headings with indented tasks; 'None.' skipped");
+  eq(extractActions(m3).map((a) => a.text), ["renew domain", "call bank"], "un-enhanced notes: checkboxes and TODOs");
+  eq(extractActions(m1)[0].id, a1[0].id, "stable ids");
+  const done = { ...m1, actionsDone: { [a1[0].id]: 1 } };
+  const all = allActions([m3, done, m2]);
+  eq(all.filter((a) => a.done).map((a) => a.text), ["fix Android login crash"], "done state from the meeting");
+  eq(all[all.length - 1].done, true, "done items last");
+  eq(all[0].meetingTitle, "1:1 with Priya", "newest meeting first");
+  eq(owners(all), ["Priya", "Marcus", "Me"], "owners by count");
+  const md = actionsMarkdown(all);
+  ok(md.includes("- [x] **Marcus**: fix Android login crash (due Friday)") && md.includes("- [ ] call bank") && md.includes("## Launch sync (1970-01-01)"), "Markdown checklist grouped by meeting");
+});
+
 await test("browser speech gives up after repeated errors", async () => {
   const realSR = window.SpeechRecognition, realWSR = window.webkitSpeechRecognition;
   let starts = 0;
@@ -560,6 +606,53 @@ await test("e2e upload a recording → transcript + playback", async () => {
     w.__app.setAskScope("meeting");
     ok(![...doc().querySelectorAll("#chat .msg")].some((m) => m.textContent.includes("What's going on?")), "meeting chat kept separate");
   } finally { sessionStorage.removeItem("mn.keys.v1"); }
+});
+
+await test("e2e action items page", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1");
+  frame.src = "../index.html?demo=enhanced";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  ok(await until(() => doc().body.dataset.ready === "1"), "sample enhanced");
+  w.__app.importMeetings({ meetings: [{ id: "old-1", title: "Old 1:1", createdAt: 5, updatedAt: 5, notes: "- [ ] renew passport", segments: [] }] });
+  doc().getElementById("btn-actions").click();
+  const drawer = doc().getElementById("actions");
+  ok(!drawer.hidden, "Actions drawer opens");
+  const texts = () => [...doc().querySelectorAll("#actions-list li .t")].map((x) => x.textContent);
+  ok(texts().some((t) => t.startsWith("Marcus: fix Android login crash")) && texts().some((t) => t.includes("renew passport")), `items from every meeting (${texts().length})`);
+  ok(doc().querySelector("#actions-list .due")?.textContent.includes("Friday"), "due date shown");
+  const sel = doc().getElementById("actions-owner");
+  ok([...sel.options].map((o) => o.value).includes("Priya"), "owner filter lists people");
+  sel.value = "Priya"; sel.dispatchEvent(new w.Event("change"));
+  ok(texts().length === 2 && texts().every((t) => t.startsWith("Priya")), "filter by person");
+  sel.value = ""; sel.dispatchEvent(new w.Event("change"));
+  // Tick one off in a meeting that isn't open: saved into that meeting, library order unchanged.
+  const before = JSON.parse(localStorage.getItem("mn.meetings.v1")).map((m) => m.id);
+  const passport = [...doc().querySelectorAll("#actions-list li")].find((li) => li.textContent.includes("renew passport"));
+  passport.querySelector("input").click();
+  ok(!texts().some((t) => t.includes("renew passport")), "done items hidden");
+  const saved = JSON.parse(localStorage.getItem("mn.meetings.v1"));
+  ok(Object.keys(saved.find((m) => m.id === "old-1").actionsDone || {}).length === 1, "done state saved in that meeting");
+  eq(saved.map((m) => m.id), before, "library order unchanged");
+  doc().getElementById("actions-show-done").click();
+  ok(doc().querySelector("#actions-list li.done"), "Done filter shows ticked items");
+  // Tick one in the open meeting.
+  const marcus = [...doc().querySelectorAll("#actions-list li")].find((li) => li.textContent.includes("Marcus"));
+  marcus.querySelector("input").click();
+  ok(Object.keys(w.__app.meeting.actionsDone || {}).length === 1, "open meeting updated");
+  ok(await until(() => doc().getElementById("actions-count").textContent === "3"), "badge counts open items");
+  // Jump to the moment it was said.
+  const play = [...doc().querySelectorAll("#actions-list li")].find((li) => li.textContent.includes("Dana")).querySelectorAll(".meta button")[1];
+  play.click();
+  ok(drawer.hidden && doc().querySelector(".seg.hl")?.id === "seg-13", "opens the meeting at that moment (Dana's line is highlighted)");
+  doc().getElementById("btn-actions").click();
+  doc().dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  ok(drawer.hidden, "Esc closes it");
 });
 
 await test("e2e untrusted text is never run as HTML", async () => {

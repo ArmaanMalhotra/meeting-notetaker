@@ -217,3 +217,15 @@ body.dropping::after { content: "Drop the recording to transcribe it"; position:
 #consent blockquote { margin: 6px 0 10px; padding: 10px 12px; border-left: 3px solid var(--accent, #3b6ef5); background: var(--bg, rgba(0,0,0,0.03)); border-radius: 6px; }
 #consent .dialog-actions { gap: 8px; }
 .banner.warn.mic { font-weight: 500; }
+
+/* action items */
+.drawer-right { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--line); box-shadow: -4px 0 30px rgba(0,0,0,0.12); }
+.count { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent, #e8613c); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.actions-list li { cursor: default; align-items: flex-start; }
+.actions-list li.done .t { text-decoration: line-through; color: var(--muted); }
+.actions-list input[type=checkbox] { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+.actions-list .t { white-space: normal; font-weight: 500; }
+.actions-list .who { font-weight: 700; }
+.actions-list .due { font-size: 12px; padding: 1px 6px; border-radius: 6px; background: var(--bg); margin-left: 4px; white-space: nowrap; }
+.actions-list .meta button { background: none; border: 0; padding: 0; color: var(--link, #3b6ef5); cursor: pointer; font: inherit; text-decoration: underline; }
+.check.small { font-size: 13px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }

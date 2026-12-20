@@ -7,6 +7,7 @@ import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
 import { transcribeFile } from "./upload.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
+import { actionsMarkdown, allActions, owners } from "./actions.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -70,7 +71,7 @@ function flushSave() {
   const m = savePending; savePending = null;
   if (!m || (!m.notes.trim() && !m.segments.length && !m.enhanced)) return; // don't save empty meetings
   if (!store.upsertMeeting(m)) toast("Browser storage is full — download your notes and delete old meetings.", true);
-  renderLibrary();
+  renderLibrary(); scheduleActionsCount();
 }
 
 /** Switching meetings is only safe when nothing is recording or streaming into the current one. */
@@ -854,10 +855,16 @@ async function ask(question, label) {
 }
 
 /** Every saved meeting (with the open one's latest state), newest first, as text blocks within a size budget. */
-function allMeetingsContext(budget = 300000) {
+/** Every saved meeting, with the open one's latest (possibly unsaved) state. */
+function everyMeeting() {
   flushSave();
   const list = store.loadMeetings().filter((m) => m.id !== meeting.id);
   if (meeting.notes.trim() || meeting.segments.length || meeting.enhanced) list.push(meeting);
+  return list;
+}
+
+function allMeetingsContext(budget = 300000) {
+  const list = everyMeeting();
   list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   const blocks = []; let used = 0, skipped = 0;
   for (const m of list) {
@@ -988,6 +995,71 @@ function importMeetings(data) {
   return n;
 }
 
+// ---------------- action items (across meetings) ----------------
+
+function shownActions() {
+  const all = allActions(everyMeeting());
+  const who = $("actions-owner").value, q = $("actions-search").value.trim().toLowerCase(), showDone = $("actions-show-done").checked;
+  return all.filter((it) => (showDone || !it.done)
+    && (who === "" || (who === "\u0000none" ? !it.owner : it.owner === who))
+    && (!q || `${it.owner || ""} ${it.text} ${it.meetingTitle} ${it.due || ""}`.toLowerCase().includes(q)));
+}
+
+// The badge re-reads every meeting, so it's refreshed a moment after saving, not on every keystroke.
+let actionsCountTimer = null;
+function scheduleActionsCount() { clearTimeout(actionsCountTimer); actionsCountTimer = setTimeout(updateActionsCount, 1500); }
+function updateActionsCount() {
+  clearTimeout(actionsCountTimer);
+  const open = allActions(everyMeeting()).filter((it) => !it.done).length;
+  $("actions-count").textContent = String(open); $("actions-count").hidden = !open;
+}
+
+function renderActions() {
+  const all = allActions(everyMeeting());
+  const sel = $("actions-owner"), keep = sel.value;
+  const people = owners(all);
+  sel.replaceChildren(h("option", { value: "" }, "Everyone"), ...people.map((p) => h("option", { value: p }, p)),
+    all.some((it) => !it.owner) ? h("option", { value: "\u0000none" }, "No owner yet") : null);
+  sel.value = [...sel.options].some((o) => o.value === keep) ? keep : "";
+  const items = shownActions();
+  $("actions-list").replaceChildren(...(items.length ? items.map((it) => h("li", { class: it.done ? "done" : "" },
+    h("input", { type: "checkbox", checked: it.done, "aria-label": `Done: ${it.text}`, onchange: (e) => setActionDone(it, e.target.checked) }),
+    h("div", { class: "grow" },
+      h("div", { class: "t" }, it.owner ? h("span", { class: "who" }, `${it.owner}: `) : null, it.text, it.due ? h("span", { class: "due" }, `⏰ ${it.due}`) : null),
+      h("div", { class: "meta" },
+        h("button", { title: "Open this meeting", onclick: () => openAction(it) }, it.meetingTitle),
+        ` · ${new Date(it.date).toLocaleDateString([], { dateStyle: "medium" })}`,
+        it.at != null ? [" · ", h("button", { title: "Open the meeting at the moment this was said", onclick: () => openAction(it, true) }, `▶ ${shortTs(it.at)}`)] : null))))
+    : [h("li", { class: "meta" }, all.length ? "Nothing matches — try “Everyone” or tick “Done”." : "No action items yet. Enhance a meeting and its “Action items” section shows up here.")]));
+  updateActionsCount();
+}
+
+/** Tick an item off. Saved in that meeting (so backups carry it), without reordering the library. */
+function setActionDone(it, done) {
+  const apply = (m) => { m.actionsDone = { ...(m.actionsDone || {}) }; if (done) m.actionsDone[it.id] = Date.now(); else delete m.actionsDone[it.id]; };
+  if (it.meetingId === meeting.id) { apply(meeting); save(); flushSave(); }
+  else if (!store.patchMeeting(it.meetingId, apply)) { toast("Browser storage is full — couldn't save that.", true); return; }
+  renderActions();
+}
+
+async function openAction(it, play = false) {
+  if (it.meetingId !== meeting.id) { await openMeeting(it.meetingId); if (meeting.id !== it.meetingId) return; }
+  $("actions").hidden = true;
+  showTab("enhanced");
+  if (play && it.at != null) { showSide("transcript"); playAt(it.at, it.citations[0]); }
+}
+
+$("btn-actions").onclick = () => { $("library").hidden = true; renderActions(); $("actions").hidden = false; };
+$("btn-actions-close").onclick = () => { $("actions").hidden = true; };
+$("actions-owner").onchange = renderActions;
+$("actions-show-done").onchange = renderActions;
+$("actions-search").oninput = renderActions;
+$("btn-actions-copy").onclick = () => navigator.clipboard.writeText(actionsMarkdown(shownActions())).then(() => toast("Copied as a checklist."), () => toast("Couldn't copy — use Download instead.", true));
+$("btn-actions-download").onclick = () => {
+  const a = h("a", { href: URL.createObjectURL(new Blob([actionsMarkdown(shownActions())], { type: "text/markdown" })), download: `action-items-${new Date().toISOString().slice(0, 10)}.md` });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
 // ---------------- settings ----------------
 
 const dlg = $("settings");
@@ -1116,7 +1188,7 @@ $("btn-fill").onclick = fillAtCursor;
 $("btn-catchup").onclick = catchUp;
 $("btn-settings").onclick = () => openSettings();
 $("btn-engine").onclick = () => openSettings("engine");
-$("btn-library").onclick = () => { renderLibrary(); $("library").hidden = false; };
+$("btn-library").onclick = () => { $("actions").hidden = true; renderLibrary(); $("library").hidden = false; };
 $("btn-library-close").onclick = () => { $("library").hidden = true; };
 $("btn-new").onclick = () => { if (!canSwitch()) return; switchTo(newMeeting()); editor.focus(); };
 $("title").addEventListener("input", (e) => { meeting.title = e.target.value; meeting.autoTitle = false; autoTemplate(); save(); });
@@ -1128,8 +1200,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) flush
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.isComposing) return;
   if (dlg.open || $("consent").open) return;             // Esc closes the dialog — nothing else
-  const closing = !$("popover").hidden || !$("library").hidden;
-  hidePopover(); $("library").hidden = true;
+  const closing = !$("popover").hidden || !$("library").hidden || !$("actions").hidden;
+  hidePopover(); $("library").hidden = true; $("actions").hidden = true;
   if (!closing && !e.defaultPrevented) stopAI();          // Esc on its own stops the running AI job
 });
 $("status-pill").addEventListener("click", () => { if (busy) stopAI(); });
@@ -1141,16 +1213,17 @@ if ("serviceWorker" in navigator && location.protocol !== "file:" && !params.has
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); setupBanner();
+fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); setupBanner(); updateActionsCount();
 
-// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent
+// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions
 if (params.get("demo")) {
   settings.provider = "mock"; settings.model = "mock"; banner(null); renderEngineLine();
   meeting = newMeeting(); meeting.title = SAMPLE_MEETING.title; meeting.notes = SAMPLE_MEETING.notes + "\n## Hiring plan\n";
   meeting.segments = SAMPLE_MEETING.segments.map((s) => ({ ...s })); meeting.duration = 160;
   loadIntoUI();
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
+  else if (params.get("demo") === "actions") enhance().then(() => { flushSave(); $("btn-actions").click(); document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
   if (params.get("demo") === "consent") $("consent").showModal();
 }
-window.__app = { get meeting() { return meeting; }, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests

@@ -26,6 +26,7 @@
   <input id="title" class="title-input" placeholder="Untitled meeting" aria-label="Meeting title" maxlength="120">
   <div class="spacer"></div>
   <span id="status-pill" class="pill" role="status" aria-live="polite" hidden></span>
+  <button class="btn ghost" id="btn-actions" title="Action items from all your meetings">✅<span class="lbl"> Actions</span> <span class="count" id="actions-count" hidden></span></button>
   <button class="btn ghost" id="btn-new" title="Start a new meeting">＋<span class="lbl"> New</span></button>
   <button class="btn ghost" id="btn-settings" title="Settings">⚙︎<span class="lbl"> Settings</span></button>
   <a class="btn ghost hide-sm" href="https://github.com/ArmaanMalhotra/meeting-notetaker" target="_blank" rel="noopener">GitHub</a>
@@ -145,6 +146,21 @@
     <button class="chip-btn" id="btn-export" title="Download all meetings as a file (no audio)">⬇ Back up all</button>
     <button class="chip-btn" id="btn-import" title="Restore meetings from a backup file">⬆ Restore</button>
     <input type="file" id="import-input" accept=".json,application/json" hidden>
+  </div>
+</aside>
+
+<aside id="actions" class="drawer drawer-right" hidden aria-label="Action items">
+  <div class="drawer-head"><h2>Action items</h2><button class="icon-btn" id="btn-actions-close" aria-label="Close">✕</button></div>
+  <p class="hint">From the “Action items”, “Next steps” and “Commitments” sections of your enhanced notes (and any <code>- [ ]</code> or <code>TODO:</code> lines in notes you haven't enhanced). Tick them off here.</p>
+  <div class="library-tools">
+    <select id="actions-owner" class="select" aria-label="Filter by person"></select>
+    <label class="check small"><input type="checkbox" id="actions-show-done"> Done</label>
+  </div>
+  <div class="library-tools"><input id="actions-search" type="search" placeholder="Filter…" aria-label="Filter action items" autocomplete="off"></div>
+  <ul id="actions-list" class="library-list actions-list"></ul>
+  <div class="library-backup">
+    <button class="chip-btn" id="btn-actions-copy" title="Copy the shown items as a Markdown checklist">⧉ Copy checklist</button>
+    <button class="chip-btn" id="btn-actions-download" title="Download the shown items as a Markdown file">⬇ Download .md</button>
   </div>
 </aside>
 
