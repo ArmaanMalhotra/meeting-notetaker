@@ -42,7 +42,7 @@ def transcript_document(segments: list[Segment]) -> dict:
 
 
 def context_block(title: str | None, date: str | None, attendees: list[str] | None,
-                  profile: dict | None) -> str:
+                  profile: dict | None, vocabulary: list[str] | None = None) -> str:
     rows = []
     if title:
         rows.append(f"Title: {title}")
@@ -50,6 +50,8 @@ def context_block(title: str | None, date: str | None, attendees: list[str] | No
         rows.append(f"Date: {date}")
     if attendees:
         rows.append("Attendees: " + ", ".join(attendees))
+    if vocabulary:
+        rows.append("Correct spellings: " + ", ".join(vocabulary))
     if profile:
         who = ", ".join(f"{k}: {v}" for k, v in profile.items() if v)
         if who:
@@ -60,11 +62,11 @@ def context_block(title: str | None, date: str | None, attendees: list[str] | No
 def build_request(segments: list[Segment], user_notes: str, template: dict, *,
                   title: str | None = None, date: str | None = None,
                   attendees: list[str] | None = None, profile: dict | None = None,
-                  system_path: str | Path | None = None) -> dict:
+                  system_path: str | Path | None = None, vocabulary: list[str] | None = None) -> dict:
     """Return the kwargs (system + messages) for messages.create / messages.stream."""
     notes = user_notes.strip()
     tail = "\n\n".join([
-        context_block(title, date, attendees, profile),
+        context_block(title, date, attendees, profile, vocabulary),
         "<user_notes>\n" + (escape(notes) if notes else "(The user wrote no notes.)") + "\n</user_notes>",
         tpl_mod.render(template),
         FINAL_INSTRUCTION,

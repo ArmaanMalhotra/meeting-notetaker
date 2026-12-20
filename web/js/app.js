@@ -12,6 +12,7 @@ import { mailtoLink, markdownExport, slackText } from "./share.js";
 import { briefMarkdown, peopleIndex, peopleInMeeting, personBrief } from "./people.js";
 import { agendaNotes, parseIcs, rankEvents } from "./ics.js";
 import { folders, highlight, parseQuery, searchMeetings, storageUse } from "./search.js";
+import { parseVocab } from "./vocab.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -417,7 +418,7 @@ async function startRecording(engine = settings.engine) {
   const last = meeting.segments.at(-1);
   const offset = engine === "sample" || !last ? 0 : Math.max(meeting.duration || 0, (last.end ?? last.start ?? 0) + 1);
   sessionOffset = offset;
-  session = new RecordingSession({ engine, key, language: settings.language || undefined, sample: SAMPLE_MEETING, sampleSpeed: 5, openaiModel: settings.openaiSttModel });
+  session = new RecordingSession({ engine, key, language: settings.language || undefined, vocabulary: parseVocab(settings.vocabulary), sample: SAMPLE_MEETING, sampleSpeed: 5, openaiModel: settings.openaiSttModel });
   const watch = new RecordingWatch();
   const now = () => performance.now() / 1000;
   session.onSegment = (s) => { watch.words(now()); addSegment({ ...s, start: (s.start ?? 0) + offset, end: s.end != null ? s.end + offset : null }); };
@@ -531,7 +532,7 @@ async function uploadAudio(file) {
   $("interim").textContent = `Sending “${file.name}” to ${label}… (long recordings take a minute)`;
   setBusy("⬆ Transcribing…");
   try {
-    const segs = await transcribeFile(file, { ...choice, language: settings.language || navigator.language || "", signal: currentAbort.signal,
+    const segs = await transcribeFile(file, { ...choice, language: settings.language || navigator.language || "", vocabulary: parseVocab(settings.vocabulary), signal: currentAbort.signal,
       onProgress: (i, n, msg) => { $("interim").textContent = msg || (n > 1 ? `Transcribing part ${Math.min(i + 1, n)} of ${n} with ${label}…` : `Transcribing with ${label}…`); } });
     if (!segs.length) throw new Error("No speech was found in that file.");
     for (const sg of segs) addSegment(sg);
@@ -678,6 +679,8 @@ function contextBlock() {
   const ymd = meetingYmd();
   rows.push(`Date: ${ymd} (${d.toLocaleDateString("en-US", { weekday: "long" })})`);
   if (meeting.attendees?.length) rows.push(`Attendees: ${meeting.attendees.join(", ")}`);
+  const vocab = parseVocab(settings.vocabulary);
+  if (vocab.length) rows.push(`Correct spellings: ${vocab.join(", ")}`);
   const who = [["role", settings.role], ["company", settings.company]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ");
   if (who) rows.push(`The user: ${who}`);
   return `<meeting_context>\n${escapeXml(rows.join("\n"))}\n</meeting_context>`;
@@ -1343,6 +1346,7 @@ function openSettings(focus) {
   $("s-language").value = settings.language || ""; $("s-role").value = settings.role || ""; $("s-company").value = settings.company || "";
   $("s-remember").checked = !!settings.rememberKeys;
   $("s-consent").checked = !settings.consentSkip;
+  $("s-vocab").value = settings.vocabulary || "";
   syncProviderFields(true); syncEngineFields();
   $("s-check-result").textContent = "";
   dlg.showModal();
@@ -1428,6 +1432,7 @@ function applySettings() {
   settings.role = $("s-role").value.trim(); settings.company = $("s-company").value.trim();
   settings.rememberKeys = $("s-remember").checked;
   settings.consentSkip = !$("s-consent").checked;
+  settings.vocabulary = $("s-vocab").value.trim();
   settings.customBase = $("s-base").value.trim();
   if (PROVIDERS[id].kind !== "mock") draftKeys[id] = $("s-key").value.trim();
   for (const pid of Object.keys(PROVIDERS)) { if (PROVIDERS[pid].kind === "mock") continue; if (draftKeys[pid]) keys[pid] = draftKeys[pid]; else delete keys[pid]; }

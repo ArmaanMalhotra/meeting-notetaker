@@ -3,6 +3,7 @@
 //   - OpenAI:   whisper-1 with segment timestamps. Files over ~24 MB are decoded in the browser,
 //               turned into 16 kHz mono WAV pieces of 10 minutes and sent one by one.
 // The browser's free speech recognition can't read files, so a Deepgram or OpenAI key is needed.
+import { deepgramKeyterms, transcriptionPrompt } from "./vocab.js";
 
 const OPENAI_LIMIT = 24 * 1024 * 1024;     // OpenAI accepts up to 25 MB per request
 const CHUNK_SECONDS = 600;                 // 10 min of 16 kHz 16-bit mono WAV ≈ 19 MB
@@ -78,10 +79,10 @@ async function apiError(res, label) {
   return new Error(`${label} error ${res.status}: ${msg}`);
 }
 
-async function deepgramFile(file, { key, language, signal }) {
+async function deepgramFile(file, { key, language, signal, vocabulary = [] }) {
   // No language set: let Deepgram detect it rather than assuming English.
   const lang = !language ? "" : language.toLowerCase().startsWith("en") ? "en" : language.split("-")[0];
-  const url = `https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true&punctuate=true&diarize=true&utterances=true&${lang ? `language=${encodeURIComponent(lang)}` : "detect_language=true"}`;
+  const url = `https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true&punctuate=true&diarize=true&utterances=true&${lang ? `language=${encodeURIComponent(lang)}` : "detect_language=true"}${deepgramKeyterms(vocabulary, lang)}`;
   let res;
   try {
     res = await fetch(url, { method: "POST", signal, headers: { authorization: `Token ${key}`, "content-type": file.type || "application/octet-stream" }, body: file });
@@ -93,22 +94,24 @@ async function deepgramFile(file, { key, language, signal }) {
   return deepgramFileSegments(await res.json());
 }
 
-async function whisperRequest(blob, name, { key, language, signal }) {
+async function whisperRequest(blob, name, { key, language, signal, vocabulary = [] }) {
   const form = new FormData();
   form.append("file", blob, name);
   form.append("model", "whisper-1");
   form.append("response_format", "verbose_json");
   form.append("timestamp_granularities[]", "segment");
   if (language) form.append("language", language.split("-")[0].toLowerCase());
+  const prompt = transcriptionPrompt(vocabulary);
+  if (prompt) form.append("prompt", prompt);
   const res = await fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", signal, headers: { authorization: `Bearer ${key}` }, body: form });
   if (!res.ok) throw await apiError(res, "OpenAI");
   return res.json();
 }
 
-async function openaiFile(file, { key, language, signal, onProgress }) {
+async function openaiFile(file, { key, language, signal, onProgress, vocabulary = [] }) {
   if (file.size <= OPENAI_LIMIT && OPENAI_TYPES.test(file.name || "")) {
     onProgress?.(0, 1);
-    const j = await whisperRequest(file, file.name || "audio", { key, language, signal });
+    const j = await whisperRequest(file, file.name || "audio", { key, language, signal, vocabulary });
     onProgress?.(1, 1);
     return whisperSegments(j);
   }
@@ -122,7 +125,7 @@ async function openaiFile(file, { key, language, signal, onProgress }) {
     if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
     onProgress?.(i, n);
     const wav = encodeWav(samples.subarray(i * per, Math.min(samples.length, (i + 1) * per)), rate);
-    const j = await whisperRequest(wav, `part-${i + 1}.wav`, { key, language, signal });
+    const j = await whisperRequest(wav, `part-${i + 1}.wav`, { key, language, signal, vocabulary });
     out.push(...whisperSegments(j, i * CHUNK_SECONDS));
   }
   onProgress?.(n, n);
@@ -133,9 +136,9 @@ async function openaiFile(file, { key, language, signal, onProgress }) {
  * Transcribe a file. engine: "deepgram" | "openai".
  * @returns {Promise<{start:number,end:number|null,speaker:string|null,text:string}[]>}
  */
-export async function transcribeFile(file, { engine, key, language, signal, onProgress }) {
+export async function transcribeFile(file, { engine, key, language, signal, onProgress, vocabulary = [] }) {
   if (!key) throw new Error("Add a Deepgram or OpenAI key in Settings to transcribe files.");
-  if (engine === "deepgram") return deepgramFile(file, { key, language, signal });
-  if (engine === "openai") return openaiFile(file, { key, language, signal, onProgress });
+  if (engine === "deepgram") return deepgramFile(file, { key, language, signal, vocabulary });
+  if (engine === "openai") return openaiFile(file, { key, language, signal, onProgress, vocabulary });
   throw new Error("Pick Deepgram or OpenAI to transcribe files.");
 }

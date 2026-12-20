@@ -220,6 +220,8 @@
     <fieldset>
       <legend>About you (optional — helps the AI decide what matters)</legend>
       <span class="row"><input id="s-role" placeholder="Role, e.g. Product manager, Student"><input id="s-company" placeholder="Company or school"></span>
+      <label>Words to get right <textarea id="s-vocab" rows="2" maxlength="2000" placeholder="Names, products, jargon, e.g. Priya Shah, Kubernetes, OKRs"></textarea></label>
+      <p class="hint">Comma-separated. Sent as spelling hints to Deepgram (English) or OpenAI transcription, and to the AI with your notes. The free browser engine can't use them.</p>
     </fieldset>
 
     <fieldset>

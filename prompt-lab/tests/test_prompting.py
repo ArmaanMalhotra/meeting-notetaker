@@ -45,3 +45,10 @@ def test_system_prompt_override_and_proposed_variants_keep_core_rules():
     segs = tr.from_text("[00:00:01] A: hi")
     req = prompting.build_request(segs, "", templates.load("general"), system_path=proposed[0])
     assert req["system"] == prompting.system_prompt(proposed[0])
+
+
+def test_vocabulary_row_matches_web():
+    """Same row the web demo adds from Settings → "Words to get right"."""
+    block = prompting.context_block("T", None, ["Priya"], None, ["Priya Shah", "OKRs"])
+    assert "Attendees: Priya\nCorrect spellings: Priya Shah, OKRs" in block
+    assert "Correct spellings" not in prompting.context_block("T", None, None, None)

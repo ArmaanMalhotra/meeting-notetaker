@@ -4,6 +4,7 @@
 //   - "deepgram": Deepgram streaming over a WebSocket (your key). Speaker labels, any modern browser.
 //   - "openai":   OpenAI transcription in ~12 s chunks (your key). Any modern browser; a few seconds behind.
 //   - "sample":   plays a built-in sample meeting (no mic, no key), so anyone can try the full flow.
+import { deepgramKeyterms, transcriptionPrompt } from "./vocab.js";
 
 export const ENGINES = {
   browser: { label: "Browser speech recognition (free)", needsKey: false },
@@ -57,7 +58,7 @@ export class RecordingSession {
    * @param {number} [o.sampleSpeed] playback speed for the sample
    */
   constructor(o) {
-    Object.assign(this, { engine: o.engine, key: o.key || "", language: o.language || navigator.language || "en-US",
+    Object.assign(this, { engine: o.engine, key: o.key || "", language: o.language || navigator.language || "en-US", vocabulary: o.vocabulary || [],
       sample: o.sample, sampleSpeed: o.sampleSpeed || 4, openaiModel: o.openaiModel || "gpt-4o-transcribe" });
     this.onSegment = () => {}; this.onInterim = () => {}; this.onStatus = () => {}; this.onLevel = () => {};
     this.state = "idle"; // idle | recording | paused | stopped
@@ -231,7 +232,7 @@ export class RecordingSession {
     if (!this.key) throw new Error("Add your Deepgram key in Settings (free credit at deepgram.com).");
     const rate = 16000;
     const lang = this.language.toLowerCase().startsWith("en") ? "en" : this.language.split("-")[0];
-    const url = `wss://api.deepgram.com/v1/listen?model=nova-3&language=${encodeURIComponent(lang)}&smart_format=true&punctuate=true&interim_results=true&diarize=true&encoding=linear16&sample_rate=${rate}&channels=1`;
+    const url = `wss://api.deepgram.com/v1/listen?model=nova-3&language=${encodeURIComponent(lang)}&smart_format=true&punctuate=true&interim_results=true&diarize=true&encoding=linear16&sample_rate=${rate}&channels=1${deepgramKeyterms(this.vocabulary, lang)}`;
     const ws = new WebSocket(url, ["token", this.key]);
     ws.binaryType = "arraybuffer";
     this.ws = ws;
@@ -337,6 +338,8 @@ export class RecordingSession {
       form.append("file", blob, `chunk.${ext}`);
       form.append("model", model);
       if (this.language) form.append("language", this.language.split("-")[0]);
+      const prompt = transcriptionPrompt(this.vocabulary);
+      if (prompt) form.append("prompt", prompt);
       const res = await fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: { authorization: `Bearer ${this.key}` }, body: form });
       if (res.ok) { this.openaiModel = model; return (await res.json()).text || ""; }   // remember a working model
       const err = await res.json().catch(() => ({}));

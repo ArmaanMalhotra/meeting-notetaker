@@ -8,6 +8,7 @@ import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js
 import { RecordingWatch } from "../js/watch.js";
 import { agendaFrom, agendaNotes, parseIcs, parseIcsDate, personName, rankEvents } from "../js/ics.js";
 import { folders, highlight, parseQuery, searchMeetings, snippet, storageUse } from "../js/search.js";
+import { deepgramKeyterms, MAX_TERMS, parseVocab, transcriptionPrompt } from "../js/vocab.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
 import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, slackText, speakers } from "../js/share.js";
 import { actionsMarkdown, allActions, extractActions, owners, parseItem } from "../js/actions.js";
@@ -508,6 +509,17 @@ await test("resolved dates aren't flagged (Py/Swift parity)", () => {
   eq(resolvedDates("see you tomorrow", "2026-12-31"), [["31", "m:dec", "2026"], ["1", "m:jan", "2027"]], "tomorrow across new year");
 });
 
+await test("personal vocabulary", () => {
+  eq(parseVocab("Priya Shah, Kubernetes\nOKRs ; priya shah,,  "), ["Priya Shah", "Kubernetes", "OKRs"], "split, trim, de-duplicate");
+  eq(parseVocab(""), [], "empty");
+  eq(parseVocab(Array.from({ length: 80 }, (_, i) => `t${i}`).join(",")).length, MAX_TERMS, "capped");
+  eq(deepgramKeyterms(["A&B", "C"], "en"), "&keyterm=A%26B&keyterm=C", "encoded keyterms");
+  eq(deepgramKeyterms(["A"], ""), "", "unknown language → none");
+  eq(deepgramKeyterms([], "en"), "", "nothing to add");
+  ok(transcriptionPrompt(Array.from({ length: 50 }, () => "x".repeat(39)).map((t, i) => t + i)).length <= 601, "prompt kept short");
+  eq(transcriptionPrompt([]), "", "no prompt without words");
+});
+
 await test("browser speech gives up after repeated errors", async () => {
   const realSR = window.SpeechRecognition, realWSR = window.webkitSpeechRecognition;
   let starts = 0;
@@ -568,6 +580,14 @@ await test("upload: transcribeFile (mock fetch)", async () => {
     let err = null; try { await transcribeFile(f, { engine: "openai", key: "" }); } catch (e) { err = e; } ok(err, "no key → clear error");
     await transcribeFile(f, { engine: "deepgram", key: "dg", language: "" });
     ok(seen.at(-1).url.includes("detect_language=true") && !seen.at(-1).url.includes("language=en"), "no language set → Deepgram detects it");
+    await transcribeFile(f, { engine: "deepgram", key: "dg", language: "en-US", vocabulary: ["Priya Shah", "OKRs"] });
+    ok(seen.at(-1).url.endsWith("&keyterm=Priya%20Shah&keyterm=OKRs"), "vocabulary → Deepgram keyterms (English)");
+    await transcribeFile(f, { engine: "deepgram", key: "dg", language: "fr-FR", vocabulary: ["Priya"] });
+    ok(!seen.at(-1).url.includes("keyterm"), "no keyterms for other languages");
+    await transcribeFile(f, { engine: "openai", key: "sk", language: "en-US", vocabulary: ["Priya Shah", "OKRs"] });
+    eq(seen.at(-1).init.body.get("prompt"), "Names and terms: Priya Shah, OKRs.", "vocabulary → OpenAI prompt");
+    await transcribeFile(f, { engine: "openai", key: "sk", language: "en-US" });
+    eq(seen.at(-1).init.body.get("prompt"), null, "no vocabulary → no prompt");
     // Formats OpenAI won't take (e.g. iPhone .mov) go through in-browser conversion, never straight to the API.
     // (Headless Chrome may never finish decoding the dummy file, so just wait briefly.)
     const before = seen.length;
@@ -949,6 +969,12 @@ await test("e2e calendar invite → title, attendees, agenda, AI context", async
   const ctx = w.__app.contextBlock();
   ok(ctx.includes("Date: 2026-12-22") && ctx.includes("Attendees: Sam Rivera, &lt;img"), "AI gets the invite date + attendees (escaped)");
   ok(JSON.parse(localStorage.getItem("mn.meetings.v1") || "[]").some((x) => x.id === m.id && x.calendar?.uid === "e1"), "saved right away");
+  // "Words to get right" in Settings reach the AI as spellings.
+  doc().getElementById("btn-settings").click();
+  doc().getElementById("s-vocab").value = "Priya Shah, OKRs";
+  doc().getElementById("settings-form").requestSubmit();
+  ok(await until(() => w.__app.contextBlock().includes("Correct spellings: Priya Shah, OKRs")), "vocabulary in the AI context");
+  ok(JSON.parse(localStorage.getItem("mn.settings.v1")).vocabulary === "Priya Shah, OKRs", "vocabulary saved");
   // Edit attendees by hand.
   const inp = doc().getElementById("attendees");
   inp.value = "Sam Rivera; Jo Park, sam rivera"; inp.dispatchEvent(new w.Event("input"));

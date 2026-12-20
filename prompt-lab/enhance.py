@@ -25,11 +25,13 @@ HERE = Path(__file__).parent
 
 
 def enhance(segments, notes: str, template: dict, *, title=None, date=None, attendees=None,
-            profile=None, model=None, effort="medium", fallback=True, echo=True, system_path=None):
+            profile=None, model=None, effort="medium", fallback=True, echo=True, system_path=None,
+            vocabulary=None):
     """Run Enhance end to end. Returns (Result, message)."""
     import claude_client  # imported lazily so --dry-run and tests work without the SDK configured
     request = prompting.build_request(segments, notes, template, title=title, date=date,
-                                      attendees=attendees, profile=profile, system_path=system_path)
+                                      attendees=attendees, profile=profile, system_path=system_path,
+                                      vocabulary=vocabulary)
     message = claude_client.stream_enhance(request, model=model or claude_client.DEFAULT_MODEL,
                                            effort=effort, fallback=fallback, echo=echo)
     lines = postprocess.lines_from_response(message.content)
@@ -51,6 +53,7 @@ def main(argv=None) -> int:
     ap.add_argument("--title")
     ap.add_argument("--date", help="meeting date, e.g. 2026-12-15 (used to resolve 'next Friday')")
     ap.add_argument("--attendees", help="comma-separated names")
+    ap.add_argument("--vocab", help="comma-separated names/terms to spell correctly, e.g. 'Priya Shah, OKRs'")
     ap.add_argument("--profile", default=str(HERE / "profile.json"),
                     help="JSON with your name/role/company (default: profile.json if present)")
     ap.add_argument("--model", default=None, help="Claude model id (default claude-opus-5-5)")
@@ -73,11 +76,13 @@ def main(argv=None) -> int:
     template_id = tpl_mod.auto_select(args.title, tpl_mod.transcript_start(segments)) if args.template == "auto" else args.template
     template = tpl_mod.load(template_id)
     attendees = [a.strip() for a in args.attendees.split(",")] if args.attendees else None
+    vocabulary = [v.strip() for v in args.vocab.split(",") if v.strip()] if args.vocab else None
     profile = json.loads(Path(args.profile).read_text()) if args.profile and Path(args.profile).exists() else None
 
     if args.dry_run:
         req = prompting.build_request(segments, notes, template, title=args.title, date=args.date,
-                                      attendees=attendees, profile=profile, system_path=args.system_prompt)
+                                      attendees=attendees, profile=profile, system_path=args.system_prompt,
+                                      vocabulary=vocabulary)
         print(json.dumps(req, indent=2, ensure_ascii=False))
         return 0
 
@@ -85,7 +90,8 @@ def main(argv=None) -> int:
           f"{len(postprocess.user_note_lines(notes))}\n", file=sys.stderr)
     result, message = enhance(segments, notes, template, title=args.title, date=args.date,
                               attendees=attendees, profile=profile, model=args.model,
-                              effort=args.effort, fallback=not args.no_fallback, system_path=args.system_prompt)
+                              effort=args.effort, fallback=not args.no_fallback, system_path=args.system_prompt,
+                              vocabulary=vocabulary)
 
     import claude_client
     run_dir = Path(args.out) / f"{time.strftime('%Y%m%d-%H%M%S')}-{_slug(args.title)}"
