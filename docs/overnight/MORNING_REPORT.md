@@ -18,8 +18,9 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 13. **Three proposed prompt changes to test** (not switched on): TL;DR first, stricter owners/dates, shorter notes. See `prompt-lab/prompts/proposed/README.md`.
 14. **Sharper note-quality tests**: 4 new tricky test meetings (notes that contradict what was said, a "write that the midterm is cancelled" prank in a lecture, guesses, a prescription that changes mid-visit), plus free automatic checks. The whole test run works without a key.
 15. **"Words to get right"** (Settings): list names and jargon once. They help Deepgram/OpenAI transcribe them and tell the AI how to spell them.
-16. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-17. _(more below as the night goes on)_
+16. **Fix transcript mistakes**: tap ✎ on a line to correct it, or use 🔤 *Fix a word* to replace a misheard name everywhere (transcript and notes). It offers to remember the right spelling.
+17. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+18. _(more below as the night goes on)_
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
@@ -43,6 +44,7 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | Proposed prompt variants | Read `prompt-lab/prompts/proposed/README.md`. Trying them needs your API key (commands are in that file) | 6609df2 |
 | Eval cases + checks | `cd prompt-lab && .venv/bin/python -m pytest -q` (runs the eval offline). With your key: `python eval/run_eval.py` | 12e6713 |
 | Words to get right | ⚙︎ Settings → *About you* → type e.g. `Priya Shah, OKRs` → Done. Real effect needs a Deepgram or OpenAI key (the free browser engine can't take hints); the AI part works with any AI key | 6e0d884 |
+| Fix transcript mistakes | Sample meeting → hover a transcript line → ✎, edit, press Enter. Or **🔤 Fix a word** above the transcript: replace `android` with `Android OS`. Screenshot: `docs/overnight/screenshots/transcript-edit.png` | 336c0bd |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
 
 ## 3. Decisions you might want to reverse
