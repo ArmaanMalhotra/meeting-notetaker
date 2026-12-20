@@ -37,11 +37,15 @@ The same note-taking flow as the iPhone app, in any modern browser, including Sa
 |---|---|
 | Anthropic (Claude) | Best results. Uses native citations: the transcript is sent as a citations-enabled document, so every AI line links to the exact moment. Default model: `claude-opus-5-5` |
 | OpenAI | Press **Check key** to load your models. Citations come from numbered transcript lines |
-| OpenRouter / Gemini / Groq | Same OpenAI-compatible path |
+| Google Gemini | Free tier available (Google may use free-tier data to improve its products). OpenAI-compatible path |
+| xAI (Grok), Mistral, DeepSeek | OpenAI-compatible path |
+| OpenRouter | Hundreds of models (Claude, GPT, Gemini, Llama…) with one key |
+| Groq, Together AI, Cerebras | Fast open models (Llama, Qwen, …) |
+| Other | Any OpenAI-compatible address: Ollama or LM Studio on your own computer (fully local, no key), Azure, Fireworks, Perplexity… For Ollama, start it with `OLLAMA_ORIGINS=*` so the browser may connect |
 | Offline demo AI | No key. Shows hand-written example notes for the sample meeting, and canned output otherwise |
 
 ## Privacy and security
-- The page is static files. Keys and notes stay in your browser and go **only** to the provider you pick. The page's Content-Security-Policy blocks every other destination.
+- The page is static files. Keys and notes stay in your browser and go **only** to the provider you pick. Nothing else on the page sends data anywhere, and the Content-Security-Policy blocks scripts from any other site. (Network requests are allowed to any `https://` address, or this computer, so that "Other" can reach any service you choose.)
 - Keys are kept for the current tab only, unless you tick "Remember keys on this device" (then they're stored in `localStorage`).
   - Anything stored by a `*.github.io` page is readable by other pages on the same `username.github.io` origin. Don't tick "remember" on a shared computer.
 - Chrome's built-in speech recognition sends audio to Google; Safari's goes to Apple. For no third party at all, use the iPhone app (on-device transcription).

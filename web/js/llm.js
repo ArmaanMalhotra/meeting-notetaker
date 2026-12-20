@@ -2,7 +2,8 @@
 // - Anthropic (Claude): Messages API, streaming, with the transcript as a citations-enabled document
 //   (one block per segment), so every AI line links to the exact transcript moment. Mirrors the
 //   iOS ClaudeClient (same API version, effort and fallback settings).
-// - OpenAI and OpenAI-compatible services (OpenRouter, Gemini, Groq): Chat Completions, streaming. These
+// - OpenAI and OpenAI-compatible services (Gemini, Grok, Mistral, DeepSeek, OpenRouter, Groq, Together,
+//   Cerebras, or any custom URL): Chat Completions, streaming. These
 //   have no native citations, so transcript lines are numbered and the model cites them as {#12}.
 // - Mock: deterministic and offline, for tests and screenshots (?mock in the URL).
 //
@@ -17,33 +18,82 @@ export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);
 const usesFallback = (model) => FALLBACK_MODELS.has(model);
 
+// keyPattern: what this provider's keys look like (used to spot a key pasted under the wrong provider).
 export const PROVIDERS = {
   anthropic: {
-    label: "Anthropic (Claude)", kind: "anthropic", base: "https://api.anthropic.com/v1",
+    label: "Anthropic (Claude)", kind: "anthropic", base: "https://api.anthropic.com/v1", keyPattern: /^sk-ant-/,
     models: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"], defaultModel: "claude-opus-5-5",
     keyHint: "sk-ant-…", keyUrl: "https://platform.claude.com/",
   },
   openai: {
-    label: "OpenAI (ChatGPT models)", kind: "openai", base: "https://api.openai.com/v1",
+    label: "OpenAI (ChatGPT models)", kind: "openai", base: "https://api.openai.com/v1", keyPattern: /^sk-(?!ant-|or-)/,
     models: [], defaultModel: "", keyHint: "sk-…", keyUrl: "https://platform.openai.com/api-keys",
   },
-  openrouter: {
-    label: "OpenRouter (hundreds of models)", kind: "openai", base: "https://openrouter.ai/api/v1", keyCheck: "/key", // its /models list is public
-    models: [], defaultModel: "", keyHint: "sk-or-…", keyUrl: "https://openrouter.ai/keys",
-  },
   gemini: {
-    label: "Google Gemini", kind: "openai", base: "https://generativelanguage.googleapis.com/v1beta/openai",
+    label: "Google Gemini (has a free tier)", kind: "openai", base: "https://generativelanguage.googleapis.com/v1beta/openai", keyPattern: /^AIza/,
     models: [], defaultModel: "", keyHint: "AIza…", keyUrl: "https://aistudio.google.com/apikey",
   },
+  xai: {
+    label: "xAI (Grok)", kind: "openai", base: "https://api.x.ai/v1", keyPattern: /^xai-/,
+    models: [], defaultModel: "", keyHint: "xai-…", keyUrl: "https://console.x.ai/",
+  },
+  mistral: {
+    label: "Mistral", kind: "openai", base: "https://api.mistral.ai/v1",
+    models: [], defaultModel: "", keyHint: "your Mistral key", keyUrl: "https://console.mistral.ai/api-keys",
+  },
+  deepseek: {
+    label: "DeepSeek", kind: "openai", base: "https://api.deepseek.com", keyPattern: /^sk-(?!ant-|or-)/,
+    models: [], defaultModel: "", keyHint: "sk-…", keyUrl: "https://platform.deepseek.com/api_keys",
+  },
+  openrouter: {
+    label: "OpenRouter (hundreds of models, one key)", kind: "openai", base: "https://openrouter.ai/api/v1", keyCheck: "/key", // its /models list is public
+    keyPattern: /^sk-or-/, models: [], defaultModel: "", keyHint: "sk-or-…", keyUrl: "https://openrouter.ai/keys",
+  },
   groq: {
-    label: "Groq (fast open models)", kind: "openai", base: "https://api.groq.com/openai/v1",
+    label: "Groq (fast open models)", kind: "openai", base: "https://api.groq.com/openai/v1", keyPattern: /^gsk_/,
     models: [], defaultModel: "", keyHint: "gsk_…", keyUrl: "https://console.groq.com/keys",
+  },
+  together: {
+    label: "Together AI (open models)", kind: "openai", base: "https://api.together.xyz/v1",
+    models: [], defaultModel: "", keyHint: "your Together key", keyUrl: "https://api.together.ai/settings/api-keys",
+  },
+  cerebras: {
+    label: "Cerebras (fast open models)", kind: "openai", base: "https://api.cerebras.ai/v1", keyPattern: /^csk-/,
+    models: [], defaultModel: "", keyHint: "csk-…", keyUrl: "https://cloud.cerebras.ai/",
+  },
+  custom: {
+    label: "Other (Ollama, LM Studio, any OpenAI-compatible URL)", kind: "openai", base: "", custom: true, keyOptional: true,
+    models: [], defaultModel: "", keyHint: "key (leave empty if the service needs none)", keyUrl: "",
   },
   mock: {
     label: "Offline demo AI (no key, canned output)", kind: "mock", base: "", models: ["mock"], defaultModel: "mock",
     keyHint: "", keyUrl: "",
   },
 };
+
+/** Guess which provider a key belongs to, or null. Never "corrects" a key that fits the current provider. */
+export function guessProvider(key, current) {
+  const cur = PROVIDERS[current];
+  if (cur?.custom || cur?.keyPattern?.test(key)) return null;
+  for (const id of ["anthropic", "openrouter", "groq", "gemini", "xai", "cerebras", "openai"]) if (PROVIDERS[id].keyPattern.test(key)) return id;
+  return null;
+}
+
+/**
+ * Normalise the address of an OpenAI-compatible service: accepts e.g. "http://localhost:11434",
+ * ".../v1/" or a pasted ".../v1/chat/completions". Returns "" if it isn't a usable URL.
+ * Plain http is only allowed for this computer (browsers block it from an https page otherwise).
+ */
+export function normaliseBase(url) {
+  let u = (url || "").trim().replace(/\/+$/, "").replace(/\/(chat\/completions|models)$/, "");
+  if (!u || /\s/.test(u)) return "";
+  if (!/^[a-z]+:\/\//i.test(u)) u = (/^(localhost|127\.0\.0\.1)(:|$)/.test(u) ? "http://" : "https://") + u;
+  let parsed; try { parsed = new URL(u); } catch { return ""; }
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+  if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && local)) return "";
+  if (local && !/\/v\d/.test(parsed.pathname)) u += "/v1"; // Ollama / LM Studio serve the OpenAI API under /v1
+  return u;
+}
 
 export class LLMError extends Error {
   constructor(message, { status, kind } = {}) { super(message); this.status = status; this.kind = kind; }
@@ -163,7 +213,8 @@ export async function generate(cfg, { system, segments, userText, maxTokens = 16
   if (!p) throw new LLMError("Choose an AI provider in Settings.");
   if (p.kind === "mock") return mockGenerate({ system, segments, userText, onText, signal });
   const key = (cfg.key || "").trim();
-  if (!key) throw new LLMError(`Add your ${p.label} API key in Settings first.`, { kind: "auth" });
+  if (!key && !p.keyOptional) throw new LLMError(`Add your ${p.label} API key in Settings first.`, { kind: "auth" });
+  const base = baseFor(cfg, p);
   const model = (cfg.model || p.defaultModel || "").trim();
   if (!model) throw new LLMError(`Choose a ${p.label} model in Settings (press "Check key" to load the list).`, { kind: "model" });
 
@@ -184,9 +235,9 @@ export async function generate(cfg, { system, segments, userText, maxTokens = 16
     { role: "system", content: system + (segments.length ? CITE_INSTRUCTION : "") },
     { role: "user", content: (segments.length ? transcriptText(segments) + "\n\n" : "") + userText },
   ];
-  const post = (stream) => fetch(`${cfg.base || p.base}/chat/completions`, {
+  const post = (stream) => fetch(`${base}/chat/completions`, {
     method: "POST", signal,
-    headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+    headers: { "content-type": "application/json", ...bearer(key) },
     body: JSON.stringify({ model, messages, stream }),
   });
   const done = (text, usedModel, finish) => {
@@ -219,12 +270,21 @@ export async function generate(cfg, { system, segments, userText, maxTokens = 16
   return done(text, usedModel, finish);
 }
 
+const bearer = (key) => (key ? { authorization: `Bearer ${key}` } : {});
+
+function baseFor(cfg, p) {
+  if (!p.custom) return p.base;
+  const base = normaliseBase(cfg.base);
+  if (!base) throw new LLMError(cfg.base ? "That service address doesn't look right. Use its https:// address, or http://localhost:… for an app on this computer." : "Enter the service's address in Settings (for example http://localhost:11434 for Ollama).", { kind: "model" });
+  return base;
+}
+
 /** Check a key and list available models. */
 export async function listModels(cfg) {
   const p = PROVIDERS[cfg.provider];
   if (p.kind === "mock") return ["mock"];
   const key = (cfg.key || "").trim();
-  if (!key) throw new LLMError("Paste a key first.", { kind: "auth" });
+  if (!key && !p.keyOptional) throw new LLMError("Paste a key first.", { kind: "auth" });
   if (p.kind === "anthropic") {
     const res = await fetch(`${p.base}/models?limit=100`, { headers: anthropicHeaders(key) });
     if (!res.ok) throw await httpError(res, p.label);
@@ -234,21 +294,25 @@ export async function listModels(cfg) {
     const ids = ok.map((m) => m.id);
     return [...new Set([...p.models.filter((m) => ids.includes(m)), ...ids])];
   }
+  const base = baseFor(cfg, p);
   if (p.keyCheck) {
-    const kr = await fetch(`${cfg.base || p.base}${p.keyCheck}`, { headers: { authorization: `Bearer ${key}` } });
+    const kr = await fetch(`${base}${p.keyCheck}`, { headers: bearer(key) });
     if (!kr.ok) throw await httpError(kr, p.label);
   }
-  const res = await fetch(`${cfg.base || p.base}/models`, { headers: { authorization: `Bearer ${key}` } });
+  const res = await fetch(`${base}/models`, { headers: bearer(key) });
   if (!res.ok) throw await httpError(res, p.label);
   const j = await res.json();
-  const ids = (j.data || []).map((m) => (m.id || "").replace(/^models\//, "")).filter(Boolean);
+  // Most services return {data:[…]}; Together returns a bare array and marks each model's type.
+  const list = Array.isArray(j) ? j : (j.data || j.models || []);
+  const ids = list.filter((m) => !m.type || /chat|language/i.test(m.type))
+    .map((m) => (m.id || m.name || "").replace(/^models\//, "")).filter(Boolean);
   return sortChatModels(ids);
 }
 
 /** Drop obviously non-chat models and put likely-good defaults first (exported for tests). */
 export function sortChatModels(ids) {
-  const skip = /(embed|whisper|tts|dall-e|image|audio|realtime|moderation|transcribe|search|babbage|davinci|guard|vision-preview)/i;
-  const prefs = [/^gpt-5(\.\d+)?$/, /^gpt-5/, /^gpt-4\.1$/, /^gpt-4o$/, /gemini-.*pro/, /gemini-.*flash/, /claude/, /llama-3\.3-70b/, /llama/];
+  const skip = /(embed|whisper|tts|dall-e|image|audio|realtime|moderation|transcribe|search|babbage|davinci|guard|vision-preview|ocr|rerank)/i;
+  const prefs = [/^gpt-5(\.\d+)?$/, /^gpt-5/, /^gpt-4\.1$/, /^gpt-4o$/, /gemini-.*pro/, /gemini-.*flash/, /claude/, /^grok-\d/, /^grok/, /mistral-(large|medium)-latest/, /mistral-(large|medium)/, /^deepseek-chat$/, /deepseek/, /llama-3\.3-70b/, /llama/, /qwen/];
   const rank = (id) => { const i = prefs.findIndex((r) => r.test(id)); return i < 0 ? prefs.length : i; };
   return ids.filter((id) => !skip.test(id)).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }

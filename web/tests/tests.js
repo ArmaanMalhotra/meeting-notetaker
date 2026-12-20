@@ -1,7 +1,7 @@
 // Browser tests for the web demo. Run: python3 web/tools/run_tests.py  (headless Chrome), or open
 // http://localhost:8123/web/tests/ while serving the repo root.
 import { citationSegments, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, userNoteLines } from "../js/postprocess.js";
-import { anthropicAccumulator, anthropicBody, generate, listModels, LLMError, readSSE, sortChatModels } from "../js/llm.js";
+import { anthropicAccumulator, anthropicBody, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, sortChatModels } from "../js/llm.js";
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
 import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
@@ -152,6 +152,48 @@ await test("check key (mock fetch)", async () => {
       { id: "claude-opus-5-5", capabilities: { effort: { supported: true } } },
       { id: "claude-sonnet-5-5" }] }), { status: 200 });
     eq(await listModels({ provider: "anthropic", key: "k" }), ["claude-opus-5-5", "claude-sonnet-5-5"], "only models that accept effort");
+  } finally { window.fetch = realFetch; }
+});
+
+await test("many AI providers", async () => {
+  for (const id of ["openai", "gemini", "xai", "mistral", "deepseek", "openrouter", "groq", "together", "cerebras", "custom"]) ok(PROVIDERS[id]?.kind === "openai", `${id} available`);
+  // Keys pasted under the wrong provider are recognised; keys that fit the chosen provider are left alone.
+  eq(guessProvider("sk-proj-abc", "anthropic"), "openai", "OpenAI key under Anthropic");
+  eq(guessProvider("AIzaSyabc", "openai"), "gemini", "Gemini key");
+  eq(guessProvider("xai-abc", "mistral"), "xai", "Grok key");
+  eq(guessProvider("sk-ant-abc", "deepseek"), "anthropic", "Claude key under DeepSeek");
+  eq(guessProvider("sk-abc123", "deepseek"), null, "DeepSeek key (sk-) not mistaken for OpenAI");
+  eq(guessProvider("sk-abc123", "custom"), null, "custom service keys never switched");
+  eq(guessProvider("abc123", "mistral"), null, "unknown shape → no guess");
+  // Service addresses for "Other".
+  eq(normaliseBase("localhost:11434"), "http://localhost:11434/v1", "Ollama shorthand");
+  eq(normaliseBase("http://127.0.0.1:1234/v1/"), "http://127.0.0.1:1234/v1", "LM Studio");
+  eq(normaliseBase("https://api.fireworks.ai/inference/v1/chat/completions"), "https://api.fireworks.ai/inference/v1", "pasted full endpoint");
+  eq(normaliseBase("api.perplexity.ai"), "https://api.perplexity.ai", "https added");
+  eq(normaliseBase("http://example.com/v1"), "", "plain http only for this computer");
+  eq(normaliseBase("not a url"), "", "junk rejected");
+
+  const realFetch = window.fetch;
+  try {
+    let seen;
+    window.fetch = async (url, init) => { seen = { url, init }; return new Response("data: " + JSON.stringify({ choices: [{ delta: { content: "- [ai] Hi {#0}" }, finish_reason: "stop" }] }) + "\n\ndata: [DONE]\n\n", { status: 200 }); };
+    const res = await generate({ provider: "custom", key: "", model: "llama3.2", base: "localhost:11434" }, { system: "S", segments: SAMPLE_MEETING.segments, userText: "U" });
+    eq(seen.url, "http://localhost:11434/v1/chat/completions", "custom endpoint");
+    ok(!("authorization" in seen.init.headers), "no key → no auth header (Ollama)");
+    eq(res.lines.map((l) => l.text), ["- [ai] Hi"], "custom reply parsed");
+    await generate({ provider: "xai", key: "xai-k", model: "grok-4" }, { system: "S", segments: [], userText: "U" });
+    eq(seen.url, "https://api.x.ai/v1/chat/completions", "Grok endpoint");
+    await generate({ provider: "deepseek", key: "sk-d", model: "deepseek-chat" }, { system: "S", segments: [], userText: "U" });
+    eq(seen.url, "https://api.deepseek.com/chat/completions", "DeepSeek endpoint");
+    let err = null; try { await generate({ provider: "custom", key: "", model: "m", base: "" }, { system: "S", segments: [], userText: "U" }); } catch (e) { err = e; }
+    ok(err instanceof LLMError && /address/.test(err.message), "custom without an address explains what to do");
+    err = null; try { await generate({ provider: "mistral", key: "", model: "m" }, { system: "S", segments: [], userText: "U" }); } catch (e) { err = e; }
+    ok(err instanceof LLMError && err.kind === "auth", "named providers still need a key");
+    // Together returns a bare array of models with a type; only chat models are offered.
+    window.fetch = async () => new Response(JSON.stringify([{ id: "meta-llama/Llama-3.3-70B", type: "chat" }, { id: "BAAI/bge-large", type: "embedding" }]), { status: 200 });
+    eq(await listModels({ provider: "together", key: "t" }), ["meta-llama/Llama-3.3-70B"], "Together model list");
+    window.fetch = async () => new Response(JSON.stringify({ data: [{ id: "mistral-embed" }, { id: "codestral-latest" }, { id: "mistral-large-latest" }] }), { status: 200 });
+    eq((await listModels({ provider: "mistral", key: "m" }))[0], "mistral-large-latest", "Mistral: best chat model first");
   } finally { window.fetch = realFetch; }
 });
 
@@ -312,6 +354,13 @@ await test("e2e sample → enhance → fill → detail → ask", async () => {
   doc().getElementById("s-key").dispatchEvent(new w.Event("input"));
   eq(doc().getElementById("s-provider").value, "openai", "provider follows the pasted key");
   eq(doc().getElementById("s-key").value, "sk-proj-abcdefghijklmnopqrstuvwxyz", "pasted key kept");
+  ok(doc().getElementById("s-base-row").hidden, "address box hidden for named providers");
+  doc().getElementById("s-provider").value = "custom";
+  doc().getElementById("s-provider").dispatchEvent(new w.Event("change"));
+  ok(!doc().getElementById("s-base-row").hidden, "address box shown for Other");
+  doc().getElementById("s-key").value = "sk-proj-abcdefghijklmnopqrstuvwxyz";
+  doc().getElementById("s-key").dispatchEvent(new w.Event("input"));
+  eq(doc().getElementById("s-provider").value, "custom", "a key typed for Other doesn't switch provider");
   doc().getElementById("s-key").value = "";
   doc().getElementById("s-provider").value = "mock";
   doc().getElementById("s-provider").dispatchEvent(new w.Event("change"));

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- No server, no analytics, no third-party scripts. The page may only talk to the AI/transcription providers you choose. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src https://api.anthropic.com https://api.openai.com https://openrouter.ai https://generativelanguage.googleapis.com https://api.groq.com https://api.deepgram.com wss://api.deepgram.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src https: http://localhost:* http://127.0.0.1:* wss://api.deepgram.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Meeting Notetaker — live transcript + AI notes (open source)</title>
 <meta name="description" content="Open-source AI meeting notepad. Live transcript in your browser, your rough notes, then AI-enhanced notes with Claude or OpenAI using your own key. No server, no account.">
@@ -156,6 +156,7 @@
     <fieldset>
       <legend>AI for notes</legend>
       <label>Provider <select id="s-provider" class="select"></select></label>
+      <label id="s-base-row" hidden>Service address <input id="s-base" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://… or http://localhost:11434"></label>
       <label id="s-key-row">API key
         <span class="row"><input id="s-key" type="password" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="s-check">Check key</button></span>
       </label>

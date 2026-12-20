@@ -1,6 +1,6 @@
 // Meeting Notetaker web demo: record → live transcript + your notes → ✨ Enhance → ask / add detail.
 import { PROMPTS, SAMPLE_MEETING, TEMPLATES } from "./data.js";
-import { generate, listModels, LLMError, PROVIDERS } from "./llm.js";
+import { generate, guessProvider, listModels, LLMError, PROVIDERS } from "./llm.js";
 import { formatTs, reconcile, shortTs, toMarkdown } from "./postprocess.js";
 import * as store from "./store.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
@@ -44,7 +44,7 @@ const escapeXml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 
 function aiConfig() {
   const p = PROVIDERS[settings.provider] || PROVIDERS.anthropic;
-  return { provider: settings.provider, key: keys[settings.provider] || "", model: settings.model || p.defaultModel };
+  return { provider: settings.provider, key: keys[settings.provider] || "", model: settings.model || p.defaultModel, base: p.custom ? settings.customBase || "" : undefined };
 }
 
 function sttKey() {
@@ -154,8 +154,9 @@ function renderEngineLine() {
 
 function setupBanner() {
   const cfg = aiConfig();
-  if (settings.provider !== "mock" && !cfg.key) {
-    banner([h("span", {}, "👋 To write AI notes, add your Anthropic or OpenAI key (it stays in your browser). No key? Use the offline demo AI to see how it works."),
+  const p = PROVIDERS[settings.provider] || {};
+  if (settings.provider !== "mock" && !cfg.key && !(p.keyOptional && cfg.base)) {
+    banner([h("span", {}, "👋 To write AI notes, add a key for any AI — Claude, ChatGPT, Gemini (free tier), Grok, Mistral, DeepSeek and more. It stays in your browser. No key? Use the offline demo AI to see how it works."),
       h("button", { class: "btn primary", onclick: () => openSettings() }, "Add a key"),
       h("button", { class: "btn", onclick: () => { settings.provider = "mock"; settings.model = "mock"; store.saveSettings(settings); renderEngineLine(); banner(null); toast("Using the offline demo AI. Notes are canned, not real — add a key for real ones."); } }, "Use offline demo")]);
   } else if (settings.engine === "browser" && !browserSpeechSupported()) {
@@ -974,20 +975,10 @@ function openSettings(focus) {
   if (focus === "engine") $("s-engine").focus(); else if (!aiConfig().key && settings.provider !== "mock") $("s-key").focus();
 }
 
-/** Guess a provider from a key's prefix (so a key pasted under the wrong provider isn't lost). */
-function guessProvider(key) {
-  if (/^sk-ant-/.test(key)) return "anthropic";
-  if (/^sk-or-/.test(key)) return "openrouter";
-  if (/^gsk_/.test(key)) return "groq";
-  if (/^AIza/.test(key)) return "gemini";
-  if (/^sk-/.test(key)) return "openai";
-  return null;
-}
-
 function syncProviderFields(initial = false) {
   if (shownProvider && PROVIDERS[shownProvider].kind !== "mock") {
     const typed = $("s-key").value.trim();
-    const g = guessProvider(typed);
+    const g = guessProvider(typed, shownProvider);
     if (typed && g && g !== shownProvider && typed !== (keys[shownProvider] || "")) {
       draftKeys[g] = typed;                                 // it was really this provider's key
       draftKeys[shownProvider] = keys[shownProvider] || "";
@@ -996,13 +987,18 @@ function syncProviderFields(initial = false) {
   const id = $("s-provider").value; const p = PROVIDERS[id];
   shownProvider = id;
   $("s-key-row").hidden = p.kind === "mock";
+  $("s-base-row").hidden = !p.custom;
   $("s-key").value = draftKeys[id] || ""; $("s-key").placeholder = p.keyHint;
   $("s-key-help").replaceChildren(...(p.kind === "mock" ? ["Shows the full flow with canned output — no key, no real AI. Pick a real provider for real notes."]
+    : p.custom ? ["For any service that speaks the OpenAI API. Examples: Ollama on this computer → http://localhost:11434 (start it with OLLAMA_ORIGINS=* so browsers may connect); LM Studio → http://localhost:1234; Azure, Fireworks, Perplexity… → the https:// address in their docs. Then press Check key."]
     : ["Get a key: ", h("a", { href: p.keyUrl, target: "_blank", rel: "noopener" }, p.keyUrl.replace(/^https:\/\//, "")),
-      id === "anthropic" ? " → API keys. Add a few dollars of credit; a 1-hour meeting costs roughly 5–30¢." : ". Then press Check key to load the model list."]));
+      id === "anthropic" ? " → API keys. Add a few dollars of credit; a 1-hour meeting costs roughly 5–30¢."
+      : id === "gemini" ? " → Create API key. Free to start (Google may use free-tier data to improve its products). Then press Check key."
+      : ". Then press Check key to load the model list."]));
   $("s-models").replaceChildren(...p.models.map((m) => h("option", { value: m })));
   $("s-model").value = initial && id === settings.provider ? (settings.model || p.defaultModel) : p.defaultModel;
   $("s-model").placeholder = p.kind === "openai" ? "Press Check key, then pick a model" : "";
+  if (initial) $("s-base").value = settings.customBase || "";
 }
 
 function syncEngineFields() {
@@ -1020,7 +1016,7 @@ $("s-provider").addEventListener("change", () => syncProviderFields());
 // Pasted e.g. an OpenAI key while "Anthropic" is selected? Switch the provider to match.
 $("s-key").addEventListener("input", () => {
   const key = $("s-key").value.trim();
-  const g = guessProvider(key);
+  const g = guessProvider(key, $("s-provider").value);
   if (!g || key.length < 20 || g === $("s-provider").value) return;
   $("s-provider").value = g; syncProviderFields();
   const out = $("s-check-result"); out.className = "hint"; out.textContent = `That looks like a ${PROVIDERS[g].label} key, so the provider was switched.`;
@@ -1031,7 +1027,7 @@ $("s-check").addEventListener("click", async () => {
   const out = $("s-check-result");
   out.className = "hint"; out.textContent = "Checking…";
   try {
-    const models = await listModels({ provider: id, key: $("s-key").value });
+    const models = await listModels({ provider: id, key: $("s-key").value, base: $("s-base").value });
     $("s-models").replaceChildren(...models.map((m) => h("option", { value: m })));
     if (!$("s-model").value || !models.includes($("s-model").value)) $("s-model").value = models[0] || "";
     out.className = "hint ok"; out.textContent = `✓ Key works. ${models.length} models available — using ${$("s-model").value}.`;
@@ -1055,6 +1051,7 @@ dlg.addEventListener("close", () => {
   settings.language = $("s-language").value.trim();
   settings.role = $("s-role").value.trim(); settings.company = $("s-company").value.trim();
   settings.rememberKeys = $("s-remember").checked;
+  settings.customBase = $("s-base").value.trim();
   if (PROVIDERS[id].kind !== "mock") draftKeys[id] = $("s-key").value.trim();
   for (const pid of Object.keys(PROVIDERS)) { if (PROVIDERS[pid].kind === "mock") continue; if (draftKeys[pid]) keys[pid] = draftKeys[pid]; else delete keys[pid]; }
   const dg = $("s-deepgram").value.trim(); if (dg) keys.deepgram = dg; else delete keys.deepgram;
