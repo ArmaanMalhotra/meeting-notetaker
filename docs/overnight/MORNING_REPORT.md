@@ -11,8 +11,9 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 6. **Share menu**: copy for Slack, start an email, print / save as PDF, or download Markdown that Obsidian understands (with ticked/unticked tasks).
 7. **Your own recipes**: save questions you ask often as buttons in Ask (e.g. "📣 Investor update"), or tap ☆ next to a question you just asked.
 8. **👥 People pages**: everyone who shows up in your meetings (speakers, attendees, action owners), with a one-tap pre-meeting brief: last time you met, what they owe you, open items, recent decisions. "Prep me with AI" asks only about meetings with that person.
-9. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-10. _(more below as the night goes on)_
+9. **📅 Start from a calendar invite**: drop an .ics file (or press 📅 From invite) and the meeting gets its title, who's coming, and the agenda as your notes. The AI now knows who attended, and People pages pick them up.
+10. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+11. _(more below as the night goes on)_
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
@@ -29,9 +30,11 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | Share menu (Slack, email, print/PDF, Obsidian Markdown) | Sample meeting → ✨ Enhance → **Share ▾** (next to Copy). Try *Copy for Slack* and paste into Slack; *Print / Save as PDF* shows just the notes. Image of the PDF: `docs/overnight/screenshots/print-pdf.png` | 0a69997 |
 | Custom recipes | Sample meeting → **Ask** tab → **＋ Recipe**, give it a label and a question, Save, then tap your new button. ✎ edits it | 3e9192d |
 | 👥 People + pre-meeting brief | Sample meeting → ✨ Enhance → **👥 People** at the top → tap **Priya**. Try *Copy brief*. Screenshot: `docs/overnight/screenshots/people-brief.png` | 1e5165b |
+| 📅 Start from a calendar invite | In Google Calendar open an event → ⋮ → *Export* (Outlook: *Save as*; Apple Calendar: drag the event to the desktop). In the demo press **📅 From invite** and pick that file. Check the title, the "With" row and the `## Agenda` notes. Screenshot of the picker for files with many events: `docs/overnight/screenshots/invite-picker.png` | 8746d6c |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
 
 ## 3. Decisions you might want to reverse
+- **Invite times from other time zones** are read as your local time (no time-zone library). The date and names are right; the hour may be off for invites sent from another zone.
 - **New working folder** `~/Developer/meeting-notetaker` instead of the iCloud folder, because iCloud had offloaded `.git`. If you'd rather keep everything in Documents, free up disk space first.
 - **Consent reminder shows every time** until you tick "Don't show this again" (it can be turned back on in Settings → Privacy). It never shows for the sample meeting.
 - **Lecture template no longer auto-picks for "seminar"**, which now has its own template.
