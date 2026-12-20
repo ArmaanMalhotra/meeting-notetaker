@@ -13,8 +13,11 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 8. **👥 People pages**: everyone who shows up in your meetings (speakers, attendees, action owners), with a one-tap pre-meeting brief: last time you met, what they owe you, open items, recent decisions. "Prep me with AI" asks only about meetings with that person.
 9. **📅 Start from a calendar invite**: drop an .ics file (or press 📅 From invite) and the meeting gets its title, who's coming, and the agenda as your notes. The AI now knows who attended, and People pages pick them up.
 10. **📁 Folders and better search**: put meetings in folders; search ranks the best matches first and shows the matching lines (tap one to jump to that moment). Filters: `with:priya`, `in:lectures`, `after:2026-12-01`, `"exact words"`. A storage meter warns before the browser runs out of space.
-11. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-12. _(more below as the night goes on)_
+11. **18 templates** now: added *Customer check-in / QBR* and *Appointment (doctor, advisor…)*, which copies doses and instructions exactly and never adds advice.
+12. **Fixed a bug in tonight's "check" flag**: it would have flagged most action items, because the AI is told to write "by Friday 18 Dec" when someone says "Friday". Dates like that are now recognised as correct (web and iPhone).
+13. **Three proposed prompt changes to test** (not switched on): TL;DR first, stricter owners/dates, shorter notes. See `prompt-lab/prompts/proposed/README.md`.
+14. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+15. _(more below as the night goes on)_
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
@@ -33,6 +36,9 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | 👥 People + pre-meeting brief | Sample meeting → ✨ Enhance → **👥 People** at the top → tap **Priya**. Try *Copy brief*. Screenshot: `docs/overnight/screenshots/people-brief.png` | 1e5165b |
 | 📅 Start from a calendar invite | Get an .ics file: download the `invite.ics` attached to any meeting-invite email (Gmail and Outlook both attach one), or in Apple Calendar drag an event to the desktop. In the demo press **📅 From invite** and pick that file. Check the title, the "With" row and the `## Agenda` notes. Screenshot of the picker for files with many events: `docs/overnight/screenshots/invite-picker.png` | 8746d6c |
 | 📁 Folders + search | Sample meeting → ✨ Enhance → in the "With" row pick **📁 No folder → ＋ New folder…**. Open **☰**: folder chips at the top; type `pricing` to see highlighted lines; tap a 💬 line to jump there. Screenshot: `docs/overnight/screenshots/library-search.png` | acb2bca |
+| New templates | Template menu next to ✨ Enhance: *Customer check-in / QBR* and *Appointment*. Type a title like "Dr. Patel follow-up" and the menu switches to "Auto: Appointment" | 606eaf1 |
+| "check" flag no longer fires on resolved dates | Automated: `cd prompt-lab && .venv/bin/python -m pytest -q` ("resolved_dates") and the web tests | 713c78e |
+| Proposed prompt variants | Read `prompt-lab/prompts/proposed/README.md`. Trying them needs your API key (commands are in that file) | 6609df2 |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
 
 ## 3. Decisions you might want to reverse
@@ -44,6 +50,7 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 - **Not moving web storage to IndexedDB** (browsers limit localStorage to about 5 MB). I couldn't test it safely here and didn't want to risk losing notes.
 
 ## 4. Needs you
+- **Decide on the proposed prompts**: run the eval with your key (commands in `prompt-lab/prompts/proposed/README.md`, about a few cents per run) and adopt the winners. I didn't change the live prompt.
 - Try a real recording with the consent reminder and the mic warning in Chrome and Safari (headless tests can't use a real microphone).
 - Decide whether the consent wording is right for your audience (`web/index.html`, "Before you record").
 

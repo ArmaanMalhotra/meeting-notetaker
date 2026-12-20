@@ -15,7 +15,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 6. ~~W: People pages + brief~~ (done)
 7. ~~W: .ics import~~ (done)
 8. ~~W: Folders + search filters + ranked snippets + storage meter~~ (done; tags skipped)
-9. B: Templates: sales (BANT), customer success; proposed prompt variants (TL;DR first, strict owners/dates, shorter)
+9. ~~B: Templates + proposed prompt variants~~ (done; sales already had BANT, so added customer check-in + appointment)
 10. B: prompt-lab eval: more synthetic cases, sharper rubric, fake-model offline mode test
 11. W: Personal vocabulary (names/jargon) → STT hints + AI spelling hints
 12. W: Inline transcript editing
@@ -24,7 +24,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 15. E: README, web/README, CHANGELOG, docs/USER_GUIDE.md, morning report
 
 ## In progress
-- Backlog #9: BANT + customer-success templates; proposed prompt variants
+- Backlog #10: eval cases, rubric, fake-model offline eval test
 
 ## Done
 | Item | Commit |
@@ -40,6 +40,9 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | W6. People pages + pre-meeting brief (no-AI brief, Prep with AI); test-runner flake fix | 1e5165b |
 | W7. Calendar invite (.ics) import + editable attendees sent to the AI | 8746d6c |
 | W8. Folders, ranked search with snippets + filters, storage meter | acb2bca |
+| B4. Templates: customer check-in / QBR, appointment (doctor, advisor) | 606eaf1 |
+| B5. Fix: dates the AI resolved from "Friday" were wrongly flagged "check" (Py/JS/Swift + parity) | 713c78e |
+| B6. Proposed prompt variants (TL;DR first, strict owners/dates, shorter) + --system-prompt | 6609df2 |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked
@@ -56,6 +59,8 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 - **Agenda from an invite goes into "My notes" as `## Agenda`**, so the AI reports what was covered and lists the rest under "Not covered" (existing prompt rule).
 - **Folders, not tags:** one folder per meeting (like Granola). Tags would add a second way to organise with little extra value now that search has `with:`, `in:` and date filters.
 - **Storage meter counts characters in localStorage** against ~5 million (the usual browser limit). Audio recordings live elsewhere (IndexedDB) and aren't counted.
+- **Resolved dates:** a day+month in an AI line is accepted when it is the real date of a weekday (or today/tomorrow/yesterday) said in the meeting, from 2 weeks before to 6 weeks after the meeting. Found because the live prompt *asks* for absolute dates, so nearly every action item would have been flagged.
+- **Appointment template never adds advice**: its purpose line tells the AI to copy doses and numbers exactly and add no interpretation.
 - Created a local Python virtualenv in `prompt-lab/.venv` (git-ignored) from the existing `requirements.txt` to run the tests. No new dependencies.
 
 ## Needs the owner
