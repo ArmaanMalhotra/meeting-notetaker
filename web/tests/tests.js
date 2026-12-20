@@ -6,6 +6,7 @@ import { deepgramSegments, RecordingSession, splitSentences } from "../js/transc
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
 import { RecordingWatch } from "../js/watch.js";
+import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, slackText, speakers } from "../js/share.js";
 import { actionsMarkdown, allActions, extractActions, owners, parseItem } from "../js/actions.js";
 import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
 
@@ -368,6 +369,31 @@ await test("action items: across meetings", () => {
   ok(md.includes("- [x] **Marcus**: fix Android login crash (due Friday)") && md.includes("- [ ] call bank") && md.includes("## Launch sync (1970-01-01)"), "Markdown checklist grouped by meeting");
 });
 
+await test("share formats: Markdown file, Slack, email", () => {
+  const L = (kind, body, extra = {}) => ({ kind, body, indent: "", bullet: kind !== "heading" && kind !== "blank", citations: [], flags: [], ...extra });
+  const m = { id: "s1", title: 'Launch "sync"', createdAt: Date.UTC(2026, 11, 20, 15, 4), duration: 1530, notes: "launch date?",
+    segments: [{ idx: 0, start: 32, speaker: "Speaker 1", text: "Move launch to Jan 20" }, { idx: 1, start: 64, speaker: "Priya", text: "I'll send the email" }],
+    enhanced: { templateId: "team_sync", model: "claude-opus-5-5", lines: [
+      L("heading", "## Decisions"), L("ai", "Launch on **January 20**", { citations: [0] }), L("ai", "Beta stays *open*", { indent: "  " }),
+      L("blank", ""), L("heading", "## Action items"), L("ai", "Priya: send the email (by Friday)", { citations: [1] }), L("noted", "Marcus: fix crash") ] } };
+  eq(speakers(m.segments), ["Speaker 1", "Priya"], "speakers in order");
+  const md = markdownExport(m, { isDone: (b) => b.startsWith("Marcus") });
+  ok(md.startsWith('---\ntitle: "Launch \\"sync\\""\ndate: 2026-12-20T15:04:00.000Z\nduration_minutes: 26\nspeakers: ["Speaker 1", "Priya"]\ntemplate: team_sync\nai_model: "claude-opus-5-5"\nsource: meeting-notetaker\n---'), "YAML front matter (quotes escaped)");
+  ok(md.includes("- Launch on **January 20** [00:00:32]"), "timestamps kept in the file");
+  ok(md.includes("- [ ] Priya: send the email (by Friday) [00:01:04]") && md.includes("- [x] Marcus: fix crash"), "action items become tasks; done ones ticked");
+  ok(md.includes("## My notes\n\nlaunch date?") && md.includes("**[00:00:32] Speaker 1** Move launch to Jan 20"), "my notes + transcript");
+  const slack = slackText(m);
+  ok(slack.startsWith('*Launch "sync"*\n*Decisions*\n• Launch on *January 20*'), "Slack: bold title/headings, • bullets, *bold*");
+  ok(slack.includes("  • Beta stays _open_") && slack.includes("☐ Priya: send the email (by Friday)") && !slack.includes("[00:"), "Slack: italics, indent, ☐ tasks, no timestamps");
+  const txt = plainText(m);
+  ok(txt.startsWith("DECISIONS\n- Launch on January 20") && !txt.includes("*"), "plain text for email: no Markdown marks");
+  const mail = mailtoLink(m, { to: "team@example.com" });
+  ok(mail.href.startsWith("mailto:team%40example.com?subject=Notes%3A%20Launch%20%22sync%22&body=DECISIONS") && !mail.truncated, "mailto link");
+  const long = { ...m, enhanced: { lines: Array.from({ length: 400 }, (_, i) => L("ai", `Point number ${i} about something important`)) } };
+  const lm = mailtoLink(long);
+  ok(lm.truncated && lm.href.length < MAILTO_LIMIT + 200 && decodeURIComponent(lm.href).includes("full notes are on your clipboard") && lm.full.includes("Point number 399"), "long notes: cut at a line, full text kept for the clipboard");
+});
+
 await test("browser speech gives up after repeated errors", async () => {
   const realSR = window.SpeechRecognition, realWSR = window.webkitSpeechRecognition;
   let starts = 0;
@@ -669,6 +695,35 @@ await test("e2e action items page", async () => {
   doc().getElementById("btn-actions").click();
   doc().dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   ok(drawer.hidden, "Esc closes it");
+});
+
+await test("e2e share menu", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1");
+  frame.src = "../index.html?demo=enhanced";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  ok(await until(() => doc().body.dataset.ready === "1"), "sample enhanced");
+  let clip = null; let printed = false;
+  Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async (t) => { clip = t; } }, configurable: true });
+  w.print = () => { printed = true; };
+  doc().querySelector("#share-menu summary").click();
+  ok(doc().getElementById("share-menu").open, "menu opens");
+  doc().getElementById("btn-share-slack").click();
+  ok(await until(() => clip), "Slack text copied");
+  ok(clip.startsWith("*Weekly launch sync*") && clip.includes("☐ Marcus: fix Android login crash"), "Slack format");
+  ok(!doc().getElementById("share-menu").open, "menu closes after a choice");
+  doc().querySelector("#share-menu summary").click();
+  doc().getElementById("btn-share-print").click();
+  ok(printed && doc().getElementById("print-title").textContent === "Weekly launch sync", "print with a title");
+  const md = w.__app.enhancedMarkdown();
+  ok(md.startsWith("---\ntitle: \"Weekly launch sync\"") && md.includes("- [ ] Marcus: fix Android login crash (by Friday)"), "download: front matter + tasks");
+  const css = await (await fetch("../app.css")).text();
+  ok(/@media print[\s\S]*\.topbar[\s\S]*display: none/.test(css), "print stylesheet hides the app chrome");
 });
 
 await test("e2e untrusted text is never run as HTML", async () => {

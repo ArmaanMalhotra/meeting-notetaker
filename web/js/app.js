@@ -7,7 +7,8 @@ import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
 import { transcribeFile } from "./upload.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
-import { actionsMarkdown, allActions, owners } from "./actions.js";
+import { actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
+import { mailtoLink, markdownExport, slackText } from "./share.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -736,12 +737,10 @@ async function addDetail(lineIndex) {
   } catch (e) { toast(errorText(e), true); } finally { setBusy(null); }
 }
 
+/** The file version: YAML front matter, notes with timestamps, action items as ticked/unticked tasks, transcript. */
 function enhancedMarkdown() {
-  const e = meeting.enhanced;
-  const head = `# ${meeting.title || "Meeting notes"}\n${new Date(meeting.createdAt).toLocaleString()}\n\n`;
-  const body = e ? toMarkdown(e.lines, meeting.segments, { tagged: false, chips: true }) : userNotes() + "\n";
-  const tr = meeting.segments.length ? "\n## Transcript\n\n" + meeting.segments.map((s) => `[${formatTs(s.start)}] ${s.speaker ? s.speaker + ": " : ""}${s.text}`).join("\n") + "\n" : "";
-  return head + body + tr;
+  const done = new Set(extractActions(meeting).filter((a) => a.done).map((a) => normaliseText(a.text)));
+  return markdownExport({ ...meeting, notes: userNotes() }, { isDone: (body) => done.has(normaliseText(parseItem(body).text)) });
 }
 
 $("btn-copy").onclick = async () => {
@@ -749,9 +748,29 @@ $("btn-copy").onclick = async () => {
   try { await navigator.clipboard.writeText(md); toast("Copied as Markdown."); } catch { toast("Couldn't copy — use Download instead.", true); }
 };
 $("btn-download").onclick = () => {
+  $("share-menu").open = false;
   const a = h("a", { href: URL.createObjectURL(new Blob([enhancedMarkdown()], { type: "text/markdown" })), download: `${(meeting.title || "meeting").replace(/[^\w\- ]+/g, "").trim() || "meeting"}.md` });
-  document.body.append(a); a.click(); a.remove();
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+$("btn-share-slack").onclick = async () => {
+  $("share-menu").open = false;
+  try { await navigator.clipboard.writeText(slackText(meeting)); toast("Copied — paste it into Slack."); } catch { toast("Couldn't copy.", true); }
+};
+$("btn-share-email").onclick = async () => {
+  $("share-menu").open = false;
+  const m = mailtoLink(meeting);
+  if (m.truncated) { try { await navigator.clipboard.writeText(m.full); } catch { /* the email still has the first part */ } toast("Long notes: the email has the start, and the full notes are on your clipboard to paste in.", false, 7000); }
+  lastMailto = m.href;
+  location.href = m.href;
+};
+function setPrintHeader() {
+  $("print-title").textContent = meeting.title || "Meeting notes";
+  $("print-meta").textContent = `${new Date(meeting.createdAt).toLocaleString([], { dateStyle: "long", timeStyle: "short" })}${meeting.duration ? ` · ${Math.max(1, Math.round(meeting.duration / 60))} min` : ""}`;
+}
+window.addEventListener("beforeprint", setPrintHeader);   // ⌘P too, not just the menu
+$("btn-share-print").onclick = () => { $("share-menu").open = false; setPrintHeader(); window.print(); };
+let lastMailto = null;   // for tests (headless Chrome can't open a mail app)
+document.addEventListener("click", (e) => { if (!e.target.closest("#share-menu")) $("share-menu").open = false; });
 
 // ---------------- catch me up ----------------
 
@@ -1232,4 +1251,4 @@ if (params.get("demo")) {
   else document.body.dataset.ready = "1";
   if (params.get("demo") === "consent") $("consent").showModal();
 }
-window.__app = { get meeting() { return meeting; }, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests

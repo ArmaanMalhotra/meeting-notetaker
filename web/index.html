@@ -37,6 +37,7 @@
 <main class="layout">
   <!-- LEFT: notes -->
   <section class="panel notes-panel">
+    <div class="print-title" id="print-title"></div><div class="print-meta" id="print-meta"></div>
     <div class="panel-head">
       <div class="tabs" role="tablist">
         <button role="tab" class="tab active" data-tab="mine" id="tab-mine">My notes</button>
@@ -62,8 +63,16 @@
       <div class="enhanced-tools">
         <span class="legend"><b>Dark</b> = yours · <span class="ai-text">grey</span> = added by AI · <span class="chip mini">0:32</span> = play that moment</span>
         <div class="spacer"></div>
-        <button class="chip-btn" id="btn-copy">Copy</button>
-        <button class="chip-btn" id="btn-download">Download .md</button>
+        <button class="chip-btn" id="btn-copy" title="Copy as Markdown (Notion, Obsidian, Docs and GitHub understand it)">Copy</button>
+        <details class="menu" id="share-menu">
+          <summary class="chip-btn" title="Share these notes">Share ▾</summary>
+          <div class="menu-list" role="menu">
+            <button role="menuitem" id="btn-share-slack">💬 Copy for Slack</button>
+            <button role="menuitem" id="btn-share-email">✉️ Email…</button>
+            <button role="menuitem" id="btn-share-print">🖨 Print / Save as PDF</button>
+            <button role="menuitem" id="btn-download">⬇ Download .md (Obsidian)</button>
+          </div>
+        </details>
       </div>
       <div id="enhanced" class="enhanced"></div>
       <div id="enhanced-empty" class="empty">
