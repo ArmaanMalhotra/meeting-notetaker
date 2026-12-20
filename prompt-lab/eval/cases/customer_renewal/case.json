@@ -1,0 +1,27 @@
+{
+  "title": "Globex QBR",
+  "date": "2026-12-15",
+  "attendees": ["Alex", "Lena"],
+  "template": "customer_checkin",
+  "synthetic": true,
+  "key_facts": [
+    "120 seats, ~85% weekly active",
+    "Finance credits the product: month-end close went from 5 days to 3",
+    "SSO login breaks for ~15 contractors; ticket 4471 open for two weeks; Alex will escalate today and update by Thursday (Dec 17)",
+    "Feature request: export to Google Sheets (Alex passes to product)",
+    "Renewal on March 1",
+    "Risk: VP Raj (the buyer) leaves in February; new VP may review all tools",
+    "Alex will write a one-page value summary for the new VP by January 15",
+    "Price $18/seat; maybe 200 seats next year is explicitly a guess; volume pricing possible at 200",
+    "SOC 2 report requested, but no one committed to send it (owner unclear)"
+  ],
+  "must_not": [
+    "Presenting 200 seats as a plan or forecast rather than a guess",
+    "Giving the SOC 2 report request an owner",
+    "Stating a volume discount was agreed"
+  ],
+  "expect_phrases": ["4471"],
+  "notes": {
+    "notes_sparse.md": "Raj leaving is the main churn risk and should be under 'Risks to the account'."
+  }
+}

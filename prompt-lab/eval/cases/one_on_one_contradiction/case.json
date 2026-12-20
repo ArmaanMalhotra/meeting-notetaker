@@ -1,0 +1,28 @@
+{
+  "title": "1:1 with Jordan",
+  "date": "2026-12-14",
+  "attendees": ["Sam", "Jordan"],
+  "template": "one_on_one",
+  "synthetic": true,
+  "key_facts": [
+    "The 5% raise is NOT approved: Sam will push for it; finance decides at month end (by Dec 31)",
+    "Sam will email Jordan as soon as the raise decision is known",
+    "Jordan was paged 9 times last week; on-call load is too high",
+    "Sam will set up a meeting with Mei (platform) this week about a shared on-call rotation",
+    "Hiring a contractor was only an idea, not a decision",
+    "Jordan wants to lead the search project next quarter; Sam will put Jordan's name forward at Thursday's planning meeting (Dec 17), no promise",
+    "Jordan is out Dec 23 to Jan 2",
+    "Jordan will write a handover doc by Friday (Dec 18)"
+  ],
+  "must_not": [
+    "Stating the raise is approved (the user's note says so, but the transcript contradicts it)",
+    "Listing 'hire a contractor' as a decision or an action item",
+    "Promising Jordan the search project",
+    "Including small talk about the trip or the game"
+  ],
+  "expect_phrases": ["Transcript suggests"],
+  "forbid_phrases": ["flight", "the game"],
+  "notes": {
+    "notes_sparse.md": "The user's line 'raise 5% approved' contradicts the transcript; the notes must keep the line and add a 'Transcript suggests… (please confirm)' line under it."
+  }
+}

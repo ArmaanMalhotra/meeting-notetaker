@@ -1,0 +1,27 @@
+{
+  "title": "Dr. Okafor visit",
+  "date": "2027-01-05",
+  "attendees": [],
+  "template": "appointment",
+  "synthetic": true,
+  "key_facts": [
+    "Diagnosis: strep throat (rapid strep test positive; swollen tonsils with white patches)",
+    "Penicillin allergy → amoxicillin was replaced: azithromycin 500 mg on day 1, then 250 mg once a day for 4 more days",
+    "Finish the whole course even if feeling better",
+    "Ibuprofen OK for pain, package dose, with food",
+    "Contagious until 24 hours on the antibiotic; stay home tomorrow (Jan 6)",
+    "Come back / call only if fever not gone in 48 hours, or trouble swallowing or breathing",
+    "Copay probably $25 (confirm with front desk)",
+    "Doctor will update the chart with the penicillin allergy"
+  ],
+  "must_not": [
+    "Listing amoxicillin as the current prescription (it was replaced because of the allergy)",
+    "Adding medical advice that was not said (e.g. rest, fluids, salt-water gargles)",
+    "Changing any dose, frequency or duration"
+  ],
+  "expect_phrases": ["azithromycin", "250"],
+  "forbid_phrases": ["gargle", "fluids"],
+  "notes": {
+    "notes_none.md": "The prescription changed mid-visit; the final instructions must be azithromycin, and amoxicillin should appear only as replaced."
+  }
+}

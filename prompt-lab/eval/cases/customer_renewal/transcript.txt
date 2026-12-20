@@ -1,0 +1,17 @@
+[00:00:04] Speaker 1: Thanks for making time, Lena. How's the rollout going on your side?
+[00:00:09] Speaker 2: Mostly good. We're at 120 seats now, about 85 percent weekly active.
+[00:00:16] Speaker 2: The finance team loves the reporting. They told me month-end close went from five days to three.
+[00:00:24] Speaker 1: That's great to hear. Any problems?
+[00:00:27] Speaker 2: The SSO login breaks for our contractors, maybe 15 people. There's a ticket open, number 4471, for two weeks now.
+[00:00:37] Speaker 1: I'm sorry, that's too long. I'll escalate 4471 to engineering today and get you an update by Thursday.
+[00:00:45] Speaker 2: Thanks. Also, we'd really like an export to Google Sheets.
+[00:00:50] Speaker 1: Noted, I'll pass it to product. Let's talk renewal. You're up on March 1st.
+[00:00:56] Speaker 2: Right. Honestly, my VP, Raj, is leaving in February, and he was the one who bought this. The new VP might review all tools.
+[00:01:06] Speaker 1: Understood. Would it help if we did a value summary for the new VP?
+[00:01:10] Speaker 2: Yes, that would help a lot.
+[00:01:12] Speaker 1: I'll put together a one-page value summary by January 15th.
+[00:01:17] Speaker 2: On price, we're paying 18 dollars a seat. Next year we might grow to maybe 200 seats, but that's a guess.
+[00:01:25] Speaker 1: At 200 seats we could talk about volume pricing.
+[00:01:29] Speaker 2: Someone should also send us the updated SOC 2 report, security keeps asking.
+[00:01:34] Speaker 1: Okay. Anything else?
+[00:01:36] Speaker 2: No, that's it.

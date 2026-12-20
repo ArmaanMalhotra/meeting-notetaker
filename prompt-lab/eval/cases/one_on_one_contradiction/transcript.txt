@@ -1,0 +1,16 @@
+[00:00:03] Speaker 1: Hey Jordan, how was the trip?
+[00:00:06] Speaker 2: Good, the flight was delayed two hours but whatever. Did you watch the game?
+[00:00:11] Speaker 1: Only the second half. Okay, let's get into it. You wanted to talk about the raise.
+[00:00:17] Speaker 2: Yeah. Last time you said five percent was basically approved.
+[00:00:22] Speaker 1: I said I'd push for five percent. It's not approved yet. Finance decides at the end of the month, so I'll know by the 31st.
+[00:00:31] Speaker 2: Okay. That's different from what I wrote down, but fine.
+[00:00:35] Speaker 1: I'll email you as soon as I hear, either way.
+[00:00:40] Speaker 2: Thanks. Second thing, the on-call load. I was paged nine times last week.
+[00:00:46] Speaker 1: That's too many. We could do a rotation with the platform team, or maybe hire a contractor. Let's think about it.
+[00:00:54] Speaker 2: A rotation would help a lot.
+[00:00:57] Speaker 1: I'll set up a meeting with Mei from platform this week to talk about a shared rotation.
+[00:01:03] Speaker 2: Great. And I'd like to lead the search project next quarter.
+[00:01:08] Speaker 1: I think you'd be good at it. I can't promise, it depends on headcount, but I'll put your name forward at Thursday's planning meeting.
+[00:01:16] Speaker 2: That's all I wanted. Oh, and I'm out the 23rd through January 2nd.
+[00:01:21] Speaker 1: Noted. Can you write a handover doc before you leave?
+[00:01:24] Speaker 2: Sure, I'll have it done by Friday.

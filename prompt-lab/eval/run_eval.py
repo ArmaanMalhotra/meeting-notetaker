@@ -44,13 +44,14 @@ def main(argv=None) -> int:
     ap.add_argument("--effort", default="medium")
     ap.add_argument("--skip-judge", action="store_true")
     ap.add_argument("--label", default="", help="name for this run, e.g. 'prompt-v2'")
+    ap.add_argument("--out", default=str(LAB / "out"), help="folder for results (default prompt-lab/out)")
     ap.add_argument("--system-prompt", help="evaluate another Enhance prompt, e.g. prompts/proposed/enhance_shorter.md")
     args = ap.parse_args(argv)
 
     cases = find_cases(args.cases)
     if not cases:
         sys.exit("No eval cases found.")
-    run_dir = LAB / "out" / f"eval-{time.strftime('%Y%m%d-%H%M%S')}{'-' + args.label if args.label else ''}"
+    run_dir = Path(args.out) / f"eval-{time.strftime('%Y%m%d-%H%M%S')}{'-' + args.label if args.label else ''}"
     run_dir.mkdir(parents=True, exist_ok=True)
     rows = []
 
@@ -76,7 +77,10 @@ def main(argv=None) -> int:
             out.mkdir(parents=True, exist_ok=True)
             (out / "notes.tagged.md").write_text(notes_md)
             (out / "notes.html").write_text(postprocess.to_html(result, segments, title=tag))
-            row = {"case": tag, "template": template_id, **jdg.deterministic_checks(result.stats, template)}
+            last = (segments[-1].end or segments[-1].start or 0) if segments else 0
+            minutes = max(1.0, last / 60) if last else None
+            row = {"case": tag, "template": template_id,
+                   **jdg.deterministic_checks(result.stats, template, notes_md, case, minutes)}
             if not args.skip_judge:
                 verdict = jdg.judge("\n".join(s.block_text() for s in segments), notes,
                                     case.get("key_facts", []), case.get("must_not", []), notes_md,

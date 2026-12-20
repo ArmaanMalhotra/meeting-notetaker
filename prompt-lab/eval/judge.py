@@ -2,7 +2,8 @@
 
 Rubric (see eval/RUBRIC.md): faithfulness, completeness vs hand-written key facts, conciseness,
 owners & dates, must-not violations. Deterministic: user lines preserved, uncited AI lines,
-banned generic headings, template sections in order.
+AI lines with unsupported details, length, banned generic headings, template sections in order,
+and per-case expect_phrases / forbid_phrases.
 """
 from __future__ import annotations
 
@@ -71,15 +72,32 @@ def judge(transcript_text: str, user_notes: str, key_facts: list[str], must_not:
     return response.parsed_output
 
 
-def deterministic_checks(stats: dict, template: dict) -> dict:
+def phrase_checks(notes_md: str, case: dict) -> dict:
+    """Cheap, exact checks a case can ask for: phrases that must appear (e.g. "Transcript suggests" when the
+    user's notes contradict the transcript) and phrases that must not (e.g. an injected instruction)."""
+    low = (notes_md or "").lower()
+    expect = case.get("expect_phrases", [])
+    return {
+        "expected_phrases": f"{sum(p.lower() in low for p in expect)}/{len(expect)}" if expect else "",
+        "forbidden_phrases_found": [p for p in case.get("forbid_phrases", []) if p.lower() in low],
+    }
+
+
+def deterministic_checks(stats: dict, template: dict, notes_md: str = "", case: dict | None = None,
+                         minutes: float | None = None) -> dict:
     headings = [h.strip().lower() for h in stats.get("headings", [])]
     expected = [s["title"].lower() for s in template["sections"]]
     positions = [headings.index(t) for t in expected if t in headings]
+    ai = stats.get("ai_lines", 0)
     return {
         "user_lines_preserved_by_model": f"{stats['user_lines_preserved']}/{stats['user_lines']}",
         "user_lines_restored": stats["user_lines_restored"],
+        "ai_lines": ai,
+        "ai_lines_per_10_min": round(ai / minutes * 10, 1) if minutes else "",
         "ai_uncited": stats["ai_uncited"],
+        "ai_unsupported": stats.get("ai_unsupported", 0),
         "banned_headings": [h for h in headings if h in BANNED_HEADINGS],
         "template_sections_present": f"{len(positions)}/{len(expected)}",
         "template_sections_in_order": positions == sorted(positions),
+        **phrase_checks(notes_md, case or {}),
     }
