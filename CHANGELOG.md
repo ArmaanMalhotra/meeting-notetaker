@@ -1,0 +1,43 @@
+# Changelog
+
+Plain-English list of what changed. Newest first.
+
+## Unreleased (branch `overnight-2026-12-21`)
+
+### Web demo
+- **Recording-consent reminder** before each real recording, with a line you can copy and say. Turn it off in Settings → Privacy.
+- **Silent-mic warning** if the microphone goes quiet for 15 seconds, or no words arrive for 90 seconds, while recording.
+- **✅ Action items across all meetings**: owners and due dates, tick off, filter by person, jump to the moment it was said, export as a checklist.
+- **👥 People pages**: everyone from your meetings (speakers, attendees, owners) with a pre-meeting brief: last time you met, what they owe, open items, recent decisions. "Prep me with AI" asks only about meetings with that person.
+- **📅 Start from a calendar invite (.ics)**: title, attendees (names only, never emails) and the agenda as your notes. Files with many events open a picker.
+- **"With" row** on every meeting: attendees are editable, searchable, and sent to the AI.
+- **📁 Folders** and **ranked search** with highlighted snippets (tap one to jump to that moment). Filters: `with:`, `in:`, `before:`, `after:`, `"exact phrase"`.
+- **Storage meter** in the library, plus a warning before browser storage fills up.
+- **Share menu**: copy for Slack, start an email, print or save as PDF, or download Markdown (with YAML front matter and `- [ ]` tasks for Obsidian).
+- **Your own recipes** in Ask: save prompts you use often, or ☆ a question you just asked.
+- **"Words to get right"** (Settings): names and jargon sent as hints to Deepgram (English) or OpenAI transcription, and to the AI as correct spellings.
+- **Correct the transcript**: ✎ edits a line in place; 🔤 *Fix a word* replaces a misheard word everywhere and can remember the spelling.
+- **"check" flag** on AI lines that mention a number, date or owner found nowhere in the transcript or your notes. Dates the AI correctly worked out from "Friday" or "tomorrow" aren't flagged.
+- **Sturdier AI calls**: automatic retries for brief outages and rate limits (never for "out of credit"), and plain-English errors for "meeting too long for this model" and "Claude is overloaded".
+- **Phones and screen readers**: checked at iPhone width (390 px); every control has a readable name.
+- Tests: about 500 browser checks, including tests that hostile text in notes, transcripts or AI answers never runs as code.
+
+### Note quality (all platforms)
+- **18 templates** (was 8): project kickoff, brainstorm, retro, investor pitch, board meeting, coffee chat, seminar, interview/podcast, customer check-in / QBR, appointment (doctor, advisor…).
+- **Auto-pick** uses the title and the first 3 minutes of conversation, with the same rules in Python, the web demo and the iPhone app.
+- **Invented-details check** in Python, JavaScript and Swift, kept identical by shared test vectors.
+
+### prompt-lab
+- Three **proposed** Enhance prompt variants (TL;DR first, stricter owners and dates, shorter), not switched on. See `prompt-lab/prompts/proposed/README.md`.
+- `--system-prompt` to try a variant, `--vocab` for spellings.
+- Eval: 4 new hand-written tricky cases, free automatic checks (phrases that must / mustn't appear, length, unsupported details), and an offline test of the whole eval runner.
+
+### iPhone app (logic only; **untested on a device**)
+- 18 templates with the new auto-pick.
+- "check" label on AI lines with unsupported details, including the resolved-date rule.
+
+## 2026-12-20
+- Web demo: any AI provider (Claude, ChatGPT, Gemini, Grok, Mistral, DeepSeek, OpenRouter, Groq, Together, Cerebras, or any OpenAI-compatible address such as Ollama).
+- Web demo: Ask across all meetings; rename speakers; auto-title; library search; backup and restore; install as an app; upload recordings to transcribe.
+- Web demo: live transcript, bring-your-own-key AI notes, fill a section (⌘J) and add detail.
+- First version: iPhone app code (SwiftUI), prompt lab, research and setup docs.

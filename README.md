@@ -31,8 +31,8 @@ A private, open-source notepad for real-world conversations, for iPhone and the 
 | Phase | What | Status |
 |---|---|---|
 | 0 | Mac + Apple setup ([docs/SETUP_CHECKLIST.md](docs/SETUP_CHECKLIST.md)) | **You:** to do (needs your Apple ID, Mac password, iPhone) |
-| 1 | Prompt lab: tune note quality before shipping ([prompt-lab/](prompt-lab/)) | Built and tested offline (15 tests). Real runs need an Anthropic key |
-| 2 | iPhone MVP (SwiftUI) | **Code written.** Core logic passes 90 checks; the whole app typechecks on this Mac. It hasn't been built with Xcode or run on a phone yet |
+| 1 | Prompt lab: tune note quality before shipping ([prompt-lab/](prompt-lab/)) | Built and tested offline (29 tests, 5 eval cases). Real runs need an Anthropic key |
+| 2 | iPhone MVP (SwiftUI) | **Code written.** Core logic passes 165 checks; the whole app typechecks on this Mac. It hasn't been built with Xcode or run on a phone yet |
 | 3 | v1: Live Activity, on-device speaker labels, iCloud sync, TestFlight, App Store | Later |
 
 ### What the iPhone app does today
@@ -41,7 +41,8 @@ A private, open-source notepad for real-world conversations, for iPhone and the 
 - **My notes:** type while it records.
 - **Enhance:**
   - Engines: Apple Intelligence (free, on-device, iOS 26+) or Claude (your key).
-  - 8 templates.
+  - 18 templates, picked automatically from the title and the first 3 minutes.
+  - A "check" label on AI lines that mention a detail found nowhere in the transcript (untested on a device).
   - Your lines dark, AI lines grey.
   - Tap a ▶ timestamp chip to hear that moment.
   - Regenerate and keep earlier versions.
@@ -52,6 +53,9 @@ A private, open-source notepad for real-world conversations, for iPhone and the 
 - **Export:** Markdown file or text, plus share audio. Files appear in the Files app under *On My iPhone*.
 - **Speaker labels:** optional Deepgram re-transcription.
 - **Privacy:** consent screens before anything goes to Anthropic or Deepgram. No accounts, no analytics.
+
+## Web demo extras
+The web demo also has action items across meetings, people pages with a pre-meeting brief, calendar-invite import, folders and ranked search, sharing to Slack / email / PDF, custom recipes, "words to get right" and transcript corrections. See the [user guide](docs/USER_GUIDE.md) and the [changelog](CHANGELOG.md).
 
 ## License
 
