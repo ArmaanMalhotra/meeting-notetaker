@@ -14,7 +14,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 5. ~~W: Custom recipes~~ (done)
 6. ~~W: People pages + brief~~ (done)
 7. ~~W: .ics import~~ (done)
-8. W: Folders/tags + search filters + ranked results with snippets; storage meter
+8. ~~W: Folders + search filters + ranked snippets + storage meter~~ (done; tags skipped)
 9. B: Templates: sales (BANT), customer success; proposed prompt variants (TL;DR first, strict owners/dates, shorter)
 10. B: prompt-lab eval: more synthetic cases, sharper rubric, fake-model offline mode test
 11. W: Personal vocabulary (names/jargon) → STT hints + AI spelling hints
@@ -24,7 +24,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 15. E: README, web/README, CHANGELOG, docs/USER_GUIDE.md, morning report
 
 ## In progress
-- Backlog #8: folders/tags, search filters, ranked snippets, storage meter
+- Backlog #9: BANT + customer-success templates; proposed prompt variants
 
 ## Done
 | Item | Commit |
@@ -39,6 +39,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | W5. Custom recipes (save/edit/delete, scope, ☆ from a question, in backups) | 3e9192d |
 | W6. People pages + pre-meeting brief (no-AI brief, Prep with AI); test-runner flake fix | 1e5165b |
 | W7. Calendar invite (.ics) import + editable attendees sent to the AI | 8746d6c |
+| W8. Folders, ranked search with snippets + filters, storage meter | acb2bca |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked
@@ -53,6 +54,8 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 - **.ics time zones:** times with a TZID are read as your local time (a full time-zone table would be a dependency). Right for invites in your own zone; an invite from another zone may show the wrong hour, but the date and names are still right.
 - **Attendee emails are never stored**, only names (privacy; nothing here needs them).
 - **Agenda from an invite goes into "My notes" as `## Agenda`**, so the AI reports what was covered and lists the rest under "Not covered" (existing prompt rule).
+- **Folders, not tags:** one folder per meeting (like Granola). Tags would add a second way to organise with little extra value now that search has `with:`, `in:` and date filters.
+- **Storage meter counts characters in localStorage** against ~5 million (the usual browser limit). Audio recordings live elsewhere (IndexedDB) and aren't counted.
 - Created a local Python virtualenv in `prompt-lab/.venv` (git-ignored) from the existing `requirements.txt` to run the tests. No new dependencies.
 
 ## Needs the owner

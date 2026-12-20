@@ -12,8 +12,9 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 7. **Your own recipes**: save questions you ask often as buttons in Ask (e.g. "📣 Investor update"), or tap ☆ next to a question you just asked.
 8. **👥 People pages**: everyone who shows up in your meetings (speakers, attendees, action owners), with a one-tap pre-meeting brief: last time you met, what they owe you, open items, recent decisions. "Prep me with AI" asks only about meetings with that person.
 9. **📅 Start from a calendar invite**: drop an .ics file (or press 📅 From invite) and the meeting gets its title, who's coming, and the agenda as your notes. The AI now knows who attended, and People pages pick them up.
-10. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-11. _(more below as the night goes on)_
+10. **📁 Folders and better search**: put meetings in folders; search ranks the best matches first and shows the matching lines (tap one to jump to that moment). Filters: `with:priya`, `in:lectures`, `after:2026-12-01`, `"exact words"`. A storage meter warns before the browser runs out of space.
+11. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+12. _(more below as the night goes on)_
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
@@ -31,9 +32,11 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | Custom recipes | Sample meeting → **Ask** tab → **＋ Recipe**, give it a label and a question, Save, then tap your new button. ✎ edits it | 3e9192d |
 | 👥 People + pre-meeting brief | Sample meeting → ✨ Enhance → **👥 People** at the top → tap **Priya**. Try *Copy brief*. Screenshot: `docs/overnight/screenshots/people-brief.png` | 1e5165b |
 | 📅 Start from a calendar invite | Get an .ics file: download the `invite.ics` attached to any meeting-invite email (Gmail and Outlook both attach one), or in Apple Calendar drag an event to the desktop. In the demo press **📅 From invite** and pick that file. Check the title, the "With" row and the `## Agenda` notes. Screenshot of the picker for files with many events: `docs/overnight/screenshots/invite-picker.png` | 8746d6c |
+| 📁 Folders + search | Sample meeting → ✨ Enhance → in the "With" row pick **📁 No folder → ＋ New folder…**. Open **☰**: folder chips at the top; type `pricing` to see highlighted lines; tap a 💬 line to jump there. Screenshot: `docs/overnight/screenshots/library-search.png` | acb2bca |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
 
 ## 3. Decisions you might want to reverse
+- **Folders only, no tags** (one folder per meeting, like Granola). Search filters cover most of what tags would do.
 - **Invite times from other time zones** are read as your local time (no time-zone library). The date and names are right; the hour may be off for invites sent from another zone.
 - **New working folder** `~/Developer/meeting-notetaker` instead of the iCloud folder, because iCloud had offloaded `.git`. If you'd rather keep everything in Documents, free up disk space first.
 - **Consent reminder shows every time** until you tick "Don't show this again" (it can be turned back on in Settings → Privacy). It never shows for the sample meeting.
