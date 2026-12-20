@@ -608,7 +608,7 @@ function pickInvite(events) {
 /** Read a .ics file: one event fills the meeting straight away; several open a picker. */
 async function importInvite(file) {
   if (!file) return;
-  if (file.size > 5_000_000) { toast("That calendar file is too big. Export just the one event (most calendars: open the event → ⋯ → Export / Download).", true); return; }
+  if (file.size > 5_000_000) { toast("That calendar file is too big. Use the invite.ics attached to the invitation email, or export just one event.", true); return; }
   let events = [];
   try { events = parseIcs(await file.text()); } catch { /* unreadable → handled below */ }
   if (!events.length) { toast("No meetings found in that file. Export a single event from your calendar as an .ics file.", true); return; }

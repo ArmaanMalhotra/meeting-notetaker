@@ -30,7 +30,7 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | Share menu (Slack, email, print/PDF, Obsidian Markdown) | Sample meeting → ✨ Enhance → **Share ▾** (next to Copy). Try *Copy for Slack* and paste into Slack; *Print / Save as PDF* shows just the notes. Image of the PDF: `docs/overnight/screenshots/print-pdf.png` | 0a69997 |
 | Custom recipes | Sample meeting → **Ask** tab → **＋ Recipe**, give it a label and a question, Save, then tap your new button. ✎ edits it | 3e9192d |
 | 👥 People + pre-meeting brief | Sample meeting → ✨ Enhance → **👥 People** at the top → tap **Priya**. Try *Copy brief*. Screenshot: `docs/overnight/screenshots/people-brief.png` | 1e5165b |
-| 📅 Start from a calendar invite | In Google Calendar open an event → ⋮ → *Export* (Outlook: *Save as*; Apple Calendar: drag the event to the desktop). In the demo press **📅 From invite** and pick that file. Check the title, the "With" row and the `## Agenda` notes. Screenshot of the picker for files with many events: `docs/overnight/screenshots/invite-picker.png` | 8746d6c |
+| 📅 Start from a calendar invite | Get an .ics file: download the `invite.ics` attached to any meeting-invite email (Gmail and Outlook both attach one), or in Apple Calendar drag an event to the desktop. In the demo press **📅 From invite** and pick that file. Check the title, the "With" row and the `## Agenda` notes. Screenshot of the picker for files with many events: `docs/overnight/screenshots/invite-picker.png` | 8746d6c |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
 
 ## 3. Decisions you might want to reverse
