@@ -516,6 +516,8 @@ await test("personal vocabulary", () => {
   eq(deepgramKeyterms(["A&B", "C"], "en"), "&keyterm=A%26B&keyterm=C", "encoded keyterms");
   eq(deepgramKeyterms(["A"], ""), "", "unknown language → none");
   eq(deepgramKeyterms([], "en"), "", "nothing to add");
+  const long = Array.from({ length: 50 }, (_, i) => "y".repeat(38) + i);
+  ok(decodeURIComponent(deepgramKeyterms(long, "en")).replace(/&keyterm=/g, "").length <= 1000, "keyterms stay under Deepgram's 500-token limit");
   ok(transcriptionPrompt(Array.from({ length: 50 }, () => "x".repeat(39)).map((t, i) => t + i)).length <= 601, "prompt kept short");
   eq(transcriptionPrompt([]), "", "no prompt without words");
 });

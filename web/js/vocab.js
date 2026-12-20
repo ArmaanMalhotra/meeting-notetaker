@@ -5,6 +5,7 @@
 export const MAX_TERMS = 50;
 const MAX_TERM_LENGTH = 40;
 const MAX_PROMPT_CHARS = 600;     // OpenAI's prompt is short (whisper-1 reads ~224 tokens)
+const MAX_KEYTERM_CHARS = 1000;   // Deepgram allows 500 tokens across all keyterms; ~1000 characters stays well under
 
 /** "Priya, Kubernetes\nOKRs, priya" → ["Priya", "Kubernetes", "OKRs"] (trimmed, de-duplicated, capped). */
 export function parseVocab(text) {
@@ -20,11 +21,18 @@ export function parseVocab(text) {
 
 /**
  * Deepgram Nova-3 "keyterm prompting" as extra query parameters ("&keyterm=Priya&keyterm=OKRs").
- * Only sent for English, where Deepgram documents support for it, so other languages never risk an error.
+ * One parameter per term (Deepgram docs: developers.deepgram.com/docs/keyterm), at most ~1000 characters in
+ * total. Only sent for English: Nova-3 supports keyterms in many languages but not all, and a wrong guess
+ * would make transcription fail.
  */
 export function deepgramKeyterms(terms, lang) {
   if (!terms?.length || !/^en\b/i.test(lang || "")) return "";
-  return terms.map((t) => `&keyterm=${encodeURIComponent(t)}`).join("");
+  let used = 0, out = "";
+  for (const t of terms) {
+    if (used + t.length > MAX_KEYTERM_CHARS) break;
+    used += t.length; out += `&keyterm=${encodeURIComponent(t)}`;
+  }
+  return out;
 }
 
 /** A short prompt for OpenAI transcription that nudges spellings ("Names and terms: Priya, OKRs."). */
