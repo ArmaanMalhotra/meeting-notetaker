@@ -185,6 +185,10 @@ public enum PostProcess {
             case "blank":
                 out.append(NoteLine(id: id, kind: .blank, body: ""))
             case "heading":
+                // A heading the user typed ("## Pricing") that the notes kept as a section counts as preserved.
+                for (i, u) in users.enumerated() where !covered[i] && coverage(userLine: u, outLine: p.body) >= overlapNoted {
+                    covered[i] = true
+                }
                 out.append(NoteLine(id: id, kind: .heading, body: p.body, level: p.level))
             default:
                 var kind: LineKind = p.kind == "noted" ? .noted : .ai

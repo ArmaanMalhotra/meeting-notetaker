@@ -33,6 +33,13 @@ CASES = [
         {"type": "text", "text": "\n- [ai] Budget approved: "},
         {"type": "text", "text": "$15K", "citations": [cite(15)]},
         {"type": "text", "text": "\n"}]},
+    # The user's own headings become sections and count as preserved (Granola-style "fill my headings").
+    {"name": "user_headings", "notes": "## Launch date\n## Budget\n- 10K?\n## Hiring plan\n", "blocks": [
+        {"type": "text", "text": "## Launch date\n- [ai] Moved to Jan 20"},
+        {"type": "text", "text": "", "citations": [cite(4)]},
+        {"type": "text", "text": "\n## Budget\n- [noted] 10K? "},
+        {"type": "text", "text": "Approved at $15K", "citations": [cite(15)]},
+        {"type": "text", "text": "\n"}]},
 ]
 
 segs = tr.load(LAB / "samples" / "demo_meeting.txt")
@@ -47,6 +54,9 @@ for c in CASES:
         "expected_user_lines": pp.user_note_lines(c["notes"]),
         "expected_stats": {k: v for k, v in res.stats.items() if k != "headings"},
     })
-dest = LAB.parent / "ios" / "Packages" / "NotepadCore" / "Fixtures" / "parity.json"
-dest.write_text(json.dumps(out, indent=2, ensure_ascii=False))
-print(f"wrote {dest} ({len(out['cases'])} cases)")
+text = json.dumps(out, indent=2, ensure_ascii=False)
+for dest in [LAB.parent / "ios" / "Packages" / "NotepadCore" / "Fixtures" / "parity.json",
+             LAB.parent / "web" / "tests" / "parity.json"]:          # the web demo's JS port checks the same vectors
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(text)
+    print(f"wrote {dest} ({len(out['cases'])} cases)")

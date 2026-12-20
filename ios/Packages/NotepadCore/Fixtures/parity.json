@@ -341,6 +341,53 @@
         "retagged_ai_to_noted": 0,
         "retagged_noted_to_ai": 0
       }
+    },
+    {
+      "name": "user_headings",
+      "notes": "## Launch date\n## Budget\n- 10K?\n## Hiring plan\n",
+      "blocks": [
+        {
+          "text": "## Launch date\n- [ai] Moved to Jan 20",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            4
+          ]
+        },
+        {
+          "text": "\n## Budget\n- [noted] 10K? ",
+          "cited": []
+        },
+        {
+          "text": "Approved at $15K",
+          "cited": [
+            15
+          ]
+        },
+        {
+          "text": "\n",
+          "cited": []
+        }
+      ],
+      "expected_markdown": "## Launch date\n- [ai] Moved to Jan 20 [00:00:32]\n## Budget\n- [noted] 10K? Approved at $15K [00:01:33]\n\n## From your notes\n- [noted] Hiring plan\n",
+      "expected_user_lines": [
+        "Launch date",
+        "Budget",
+        "10K?",
+        "Hiring plan"
+      ],
+      "expected_stats": {
+        "user_lines": 4,
+        "user_lines_preserved": 3,
+        "user_lines_restored": 1,
+        "noted_lines": 2,
+        "ai_lines": 1,
+        "ai_uncited": 0,
+        "retagged_ai_to_noted": 0,
+        "retagged_noted_to_ai": 0
+      }
     }
   ]
 }

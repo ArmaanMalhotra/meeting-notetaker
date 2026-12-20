@@ -2,7 +2,14 @@
 
 > Not affiliated with Granola Labs Ltd. GRANOLA is their registered trademark; it's mentioned here only to describe what this project is an alternative to. "Meeting Notetaker" is a working name. See [docs/NAMING.md](docs/NAMING.md).
 
-A private, open-source iPhone notepad for real-world conversations. It is an open-source alternative to tools like Granola and Otter.
+A private, open-source notepad for real-world conversations, for iPhone and the web. It is an open-source alternative to tools like Granola and Otter.
+
+### ▶ [Try the web demo](https://armaanmalhotra.github.io/meeting-notetaker/)
+- **Without a key:** press **Try sample meeting** to see the whole flow.
+- **With a key:** add your Anthropic or OpenAI key for real AI notes. The key stays in your browser.
+- **Live:** record a real conversation with your browser's speech recognition, which is free.
+
+![Web demo: enhanced notes with citations next to the live transcript](docs/images/web-demo.png)
 
 1. **Record** in-person meetings, lectures and calls on speakerphone. Recording keeps going when the screen locks, and a crash doesn't lose the recording.
 2. **Take rough notes** while a live transcript runs on the phone itself.

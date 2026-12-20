@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- No server, no analytics, no third-party scripts. The page may only talk to the AI/transcription providers you choose. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src https://api.anthropic.com https://api.openai.com https://openrouter.ai https://generativelanguage.googleapis.com https://api.groq.com https://api.deepgram.com wss://api.deepgram.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Meeting Notetaker — live transcript + AI notes (open source)</title>
+<meta name="description" content="Open-source AI meeting notepad. Live transcript in your browser, your rough notes, then AI-enhanced notes with Claude or OpenAI using your own key. No server, no account.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn" id="btn-library" title="Your meetings" aria-label="Your meetings">☰</button>
+  <div class="brand"><img src="icon.png" alt="" width="22" height="22"> <span>Meeting Notetaker</span></div>
+  <input id="title" class="title-input" placeholder="Untitled meeting" aria-label="Meeting title" maxlength="120">
+  <div class="spacer"></div>
+  <span id="status-pill" class="pill" hidden></span>
+  <button class="btn ghost" id="btn-new" title="Start a new meeting">＋<span class="lbl"> New</span></button>
+  <button class="btn ghost" id="btn-settings" title="Settings">⚙︎<span class="lbl"> Settings</span></button>
+  <a class="btn ghost hide-sm" href="https://github.com/ArmaanMalhotra/meeting-notetaker" target="_blank" rel="noopener">GitHub</a>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main class="layout">
+  <!-- LEFT: notes -->
+  <section class="panel notes-panel">
+    <div class="panel-head">
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-tab="mine" id="tab-mine">My notes</button>
+        <button role="tab" class="tab" data-tab="enhanced" id="tab-enhanced">✨ Enhanced</button>
+      </div>
+      <div class="spacer"></div>
+      <select id="template" class="select" aria-label="Note template" title="Note template"></select>
+      <button class="btn primary" id="btn-enhance">✨ Enhance</button>
+    </div>
+
+    <div class="tab-body" id="body-mine">
+      <div class="editor-tools">
+        <button class="chip-btn" id="btn-fill" title="Put your cursor on a heading or line, then press ⌘J / Ctrl+J">✨ Fill section <kbd>⌘J</kbd></button>
+        <span class="hint" id="editor-hint">Type rough notes. Write a heading like <code>## Budget</code> and press ⌘J to fill it from the conversation.</span>
+      </div>
+      <div class="editor-wrap">
+        <div class="editor-backdrop" id="editor-backdrop" aria-hidden="true"></div>
+        <textarea id="editor" class="editor" spellcheck="true" placeholder="## Agenda&#10;- launch date?&#10;- budget 10K&#10;&#10;Jot a few words while you listen — the transcript catches the rest."></textarea>
+      </div>
+    </div>
+
+    <div class="tab-body" id="body-enhanced" hidden>
+      <div class="enhanced-tools">
+        <span class="legend"><b>Dark</b> = yours · <span class="ai-text">grey</span> = added by AI · <span class="chip mini">0:32</span> = play that moment</span>
+        <div class="spacer"></div>
+        <button class="chip-btn" id="btn-copy">Copy</button>
+        <button class="chip-btn" id="btn-download">Download .md</button>
+      </div>
+      <div id="enhanced" class="enhanced"></div>
+      <div id="enhanced-empty" class="empty">
+        <h3>No enhanced notes yet</h3>
+        <p>Record a conversation (or play the sample), then press <b>✨ Enhance</b>. Your lines stay as you wrote them; AI fills in the details, each linked to the moment it was said.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: transcript + ask -->
+  <section class="panel side-panel">
+    <div class="record-bar">
+      <button class="btn record" id="btn-record">● Record</button>
+      <button class="btn" id="btn-pause" hidden>❚❚ Pause</button>
+      <button class="btn danger" id="btn-stop" hidden>■ Stop</button>
+      <span class="timer" id="timer">0:00</span>
+      <span class="meter" id="meter" aria-hidden="true"><i></i></span>
+      <div class="spacer"></div>
+      <button class="chip-btn" id="btn-sample" title="Plays a 3-minute sample meeting at 5× speed — no microphone needed">▶ Try sample meeting</button>
+    </div>
+    <div class="engine-line"><span id="engine-label"></span> · <button class="link" id="btn-engine">change</button></div>
+
+    <div class="tabs small" role="tablist">
+      <button role="tab" class="tab active" data-side="transcript" id="side-transcript">Transcript</button>
+      <button role="tab" class="tab" data-side="ask" id="side-ask">Ask</button>
+      <div class="spacer"></div>
+      <button class="chip-btn" id="btn-catchup" title="Summarise the last few minutes">⏪ Catch me up</button>
+    </div>
+
+    <div id="catchup" class="card" hidden></div>
+
+    <div class="side-body" id="body-transcript">
+      <div id="transcript-empty" class="empty small">
+        <p>The live transcript appears here. Press <b>● Record</b>, or <b>▶ Try sample meeting</b> to see it work without a microphone.</p>
+      </div>
+      <div id="transcript" class="transcript" aria-live="polite"></div>
+      <div id="interim" class="interim"></div>
+    </div>
+
+    <div class="side-body" id="body-ask" hidden>
+      <div class="recipes" id="recipes"></div>
+      <div id="chat" class="chat"></div>
+      <form id="ask-form" class="ask-form">
+        <input id="ask-input" placeholder="Ask about this meeting…" autocomplete="off" aria-label="Ask about this meeting">
+        <button class="btn primary" type="submit">Ask</button>
+      </form>
+    </div>
+
+    <audio id="audio" preload="metadata" hidden></audio>
+    <div id="player" class="player" hidden>
+      <button class="icon-btn" id="btn-play" aria-label="Play">▶</button>
+      <input type="range" id="seek" min="0" max="1" step="0.1" value="0" aria-label="Seek">
+      <span class="timer" id="play-time">0:00</span>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  Open source (MIT) · No server, no account, no tracking — keys and notes stay in your browser and go only to the provider you pick ·
+  <a href="https://github.com/ArmaanMalhotra/meeting-notetaker" target="_blank" rel="noopener">Source &amp; iPhone app</a>
+</footer>
+
+<!-- Library drawer -->
+<aside id="library" class="drawer" hidden aria-label="Your meetings">
+  <div class="drawer-head"><h2>Your meetings</h2><button class="icon-btn" id="btn-library-close" aria-label="Close">✕</button></div>
+  <p class="hint">Saved in this browser only.</p>
+  <ul id="library-list" class="library-list"></ul>
+</aside>
+
+<!-- Settings -->
+<dialog id="settings" class="dialog">
+  <form method="dialog" class="dialog-body" id="settings-form">
+    <h2>Settings</h2>
+
+    <fieldset>
+      <legend>AI for notes</legend>
+      <label>Provider <select id="s-provider" class="select"></select></label>
+      <label id="s-key-row">API key
+        <span class="row"><input id="s-key" type="password" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="s-check">Check key</button></span>
+      </label>
+      <p class="hint" id="s-key-help"></p>
+      <label>Model <input id="s-model" list="s-models" autocomplete="off" spellcheck="false"><datalist id="s-models"></datalist></label>
+      <p class="hint" id="s-check-result"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Live transcript</legend>
+      <label>Engine <select id="s-engine" class="select"></select></label>
+      <label id="s-dg-row">Deepgram key <input id="s-deepgram" type="password" autocomplete="off" spellcheck="false"></label>
+      <p class="hint" id="s-dg-help">New Deepgram accounts get free credit at <a href="https://console.deepgram.com/signup" target="_blank" rel="noopener">deepgram.com</a>. Adds speaker labels.</p>
+      <label id="s-oai-row">OpenAI key for transcription <input id="s-openai" type="password" autocomplete="off" spellcheck="false" placeholder="Uses your AI key if the provider is OpenAI"></label>
+      <label>Language <input id="s-language" placeholder="Browser default (e.g. en-US)"></label>
+      <p class="hint" id="s-engine-help"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>About you (optional — helps the AI decide what matters)</legend>
+      <span class="row"><input id="s-role" placeholder="Role, e.g. Product manager, Student"><input id="s-company" placeholder="Company or school"></span>
+    </fieldset>
+
+    <fieldset>
+      <legend>Privacy</legend>
+      <label class="check"><input type="checkbox" id="s-remember"> Remember keys on this device (otherwise they're forgotten when you close the tab)</label>
+      <p class="hint">Keys go straight from this page to the provider. There's no server in between, and the page's security policy blocks it from talking to anyone else.</p>
+      <span class="row"><button type="button" class="btn" id="s-forget">Forget keys</button><button type="button" class="btn danger" id="s-wipe">Delete all meetings</button></span>
+    </fieldset>
+
+    <div class="dialog-actions"><button class="btn primary" value="save" id="s-save">Done</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<div id="popover" class="popover" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

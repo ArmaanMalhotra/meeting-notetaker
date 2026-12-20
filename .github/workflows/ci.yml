@@ -13,6 +13,19 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m pytest -q          # offline tests, no API key needed
 
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Bundled prompts match prompt-lab
+        run: |
+          python web/tools/build_data.py
+          git diff --exit-code -- web/js/data.js || (echo "::error::Run 'python3 web/tools/build_data.py' and commit web/js/data.js" && exit 1)
+      - name: Browser tests (headless Chrome)
+        run: python web/tools/run_tests.py
+
   ios:
     runs-on: macos-latest
     defaults: { run: { working-directory: ios } }

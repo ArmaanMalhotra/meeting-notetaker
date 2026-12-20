@@ -1,0 +1,75 @@
+// Local-only storage: meetings in localStorage, audio blobs in IndexedDB, settings + keys in
+// localStorage (keys only if "remember" is on, otherwise sessionStorage). Nothing leaves the browser.
+
+const MEETINGS = "mn.meetings.v1";
+const SETTINGS = "mn.settings.v1";
+const KEYS = "mn.keys.v1";
+
+export function loadMeetings() {
+  try { return JSON.parse(localStorage.getItem(MEETINGS) || "[]"); } catch { return []; }
+}
+
+export function saveMeetings(list) {
+  try { localStorage.setItem(MEETINGS, JSON.stringify(list)); return true; }
+  catch { return false; } // quota: caller shows a warning
+}
+
+export function upsertMeeting(m) {
+  const list = loadMeetings().filter((x) => x.id !== m.id);
+  list.unshift({ ...m, updatedAt: Date.now() });
+  return saveMeetings(list);
+}
+
+export function deleteMeeting(id) {
+  saveMeetings(loadMeetings().filter((x) => x.id !== id));
+  deleteAudio(id).catch(() => {});
+}
+
+export const DEFAULT_SETTINGS = {
+  provider: "anthropic", model: "claude-opus-5-5", engine: "browser", language: "",
+  template: "auto", rememberKeys: false, role: "", company: "", openaiSttModel: "gpt-4o-transcribe",
+};
+
+export function loadSettings() {
+  try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS) || "{}") }; } catch { return { ...DEFAULT_SETTINGS }; }
+}
+
+export function saveSettings(s) { localStorage.setItem(SETTINGS, JSON.stringify(s)); }
+
+/** Keys live in sessionStorage (gone when the tab closes) unless the user ticks "remember on this device". */
+export function loadKeys() {
+  try { return JSON.parse(localStorage.getItem(KEYS) || sessionStorage.getItem(KEYS) || "{}"); } catch { return {}; }
+}
+
+export function saveKeys(keys, remember) {
+  const v = JSON.stringify(keys);
+  if (remember) { localStorage.setItem(KEYS, v); sessionStorage.removeItem(KEYS); }
+  else { sessionStorage.setItem(KEYS, v); localStorage.removeItem(KEYS); }
+}
+
+export function forgetKeys() { localStorage.removeItem(KEYS); sessionStorage.removeItem(KEYS); }
+
+// ---------- audio (IndexedDB) ----------
+
+function db() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("mn-audio", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("audio");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function tx(mode, fn) {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const t = d.transaction("audio", mode);
+    const r = fn(t.objectStore("audio"));
+    t.oncomplete = () => resolve(r?.result);
+    t.onerror = () => reject(t.error);
+  });
+}
+
+export const saveAudio = (id, blob) => tx("readwrite", (s) => s.put(blob, id));
+export const loadAudio = (id) => tx("readonly", (s) => s.get(id));
+export const deleteAudio = (id) => tx("readwrite", (s) => s.delete(id));

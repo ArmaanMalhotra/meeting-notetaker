@@ -5,6 +5,7 @@ An open-source iPhone app that records conversations, transcribes them, and merg
 
 ## Current state
 - `prompt-lab/` (Python 3.12+) is the Phase 1 tool for tuning the Enhance prompt. It works now.
+- `web/` is the browser demo (static ES modules, no build step, no dependencies), published to GitHub Pages by `.github/workflows/pages.yml`. `web/js/data.js` is generated from prompt-lab by `web/tools/build_data.py`, and `web/js/postprocess.js` must stay in parity with Python and Swift.
 - `ios/` is the iPhone app (SwiftUI, iOS 17+, Apple Intelligence features gated to iOS 26).
   - `ios/Packages/NotepadCore` holds all non-UI logic. It is Swift 5.8-compatible and checked on macOS.
   - `ios/App` holds the screens plus the iOS services (AudioRecorder, LiveTranscriber, AppleModel, Keychain).
@@ -17,7 +18,8 @@ An open-source iPhone app that records conversations, transcribes them, and merg
 3. **Never copy GPL/AGPL code.** MIT/Apache snippets need attribution in `THIRD_PARTY_NOTICES.md` plus a header comment. Never use the names or logos of Yogurt, Meetlaud or Granola.
 4. **Never lose audio.** Any change to the recorder needs the on-device checks in the "Verification" section of `docs/ARCHITECTURE.md`.
 5. **The user's notes are canonical.** Enhance must keep every line the user typed. `prompt-lab/postprocess.py` checks this deterministically, and the Swift port must too.
-6. **Keep the prompts in one place.** `prompt-lab/prompts/` and `prompt-lab/templates/` are the source of truth. The iOS app ships copies generated from them. Don't let the two drift apart.
+6. **Keep the prompts in one place.** `prompt-lab/prompts/` and `prompt-lab/templates/` are the source of truth. The iOS app (`ios/scripts/sync-prompts.sh`) and the web demo (`web/tools/build_data.py`) ship generated copies; CI fails if they drift.
+7. **The web demo never loads third-party code** (no CDNs, no npm runtime deps) and keeps its Content-Security-Policy tight: it handles users' API keys.
 
 ## Commands
 ```bash
@@ -28,6 +30,11 @@ python -m pytest -q                       # offline tests, no API key needed
 python enhance.py --help
 ```
 ```bash
+# web demo
+python3 web/tools/build_data.py  # regenerate web/js/data.js after prompt/template changes
+python3 web/tools/run_tests.py   # browser tests in headless Chrome
+python3 -m http.server 8000      # then open http://localhost:8000/web/
+
 # iOS — work without Xcode (Command Line Tools only)
 ios/scripts/check-core.sh        # builds NotepadCore with swiftc and runs 90+ logic checks
 ios/scripts/typecheck-app.sh     # typechecks every App/*.swift file against the macOS SDK

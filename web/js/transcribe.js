@@ -1,0 +1,331 @@
+// Live transcription for the web demo. One RecordingSession owns the microphone, the audio recording
+// (kept locally for tap-to-play citations), the level meter, the clock, and one transcription engine:
+//   - "browser":  the Web Speech API (free, no key). Chrome sends audio to Google; Safari uses Apple.
+//   - "deepgram": Deepgram streaming over a WebSocket (your key). Speaker labels, any modern browser.
+//   - "openai":   OpenAI transcription in ~12 s chunks (your key). Any modern browser; a few seconds behind.
+//   - "sample":   plays a built-in sample meeting (no mic, no key), so anyone can try the full flow.
+
+export const ENGINES = {
+  browser: { label: "Browser speech recognition (free)", needsKey: false },
+  deepgram: { label: "Deepgram live (your key, speaker labels)", needsKey: true },
+  openai: { label: "OpenAI transcription (your key, ~12 s delay)", needsKey: true },
+  sample: { label: "Sample meeting playback (no microphone)", needsKey: false },
+};
+
+export function browserSpeechSupported() {
+  return typeof window !== "undefined" && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+/** Split a final transcript into sentence-sized segments spread across [start, end]. */
+export function splitSentences(text, start, end) {
+  const parts = (text.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || []).map((s) => s.trim()).filter(Boolean);
+  if (parts.length <= 1) return [{ start, end, text: text.trim() }];
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  let t = start;
+  return parts.map((p) => {
+    const d = ((end - start) * p.length) / total;
+    const seg = { start: t, end: t + d, text: p };
+    t += d;
+    return seg;
+  });
+}
+
+/** Group Deepgram words into segments at speaker changes (exported for tests). */
+export function deepgramSegments(msg) {
+  const alt = msg?.channel?.alternatives?.[0];
+  if (!alt || !alt.transcript?.trim()) return [];
+  const words = alt.words || [];
+  if (!words.length) return [{ start: msg.start ?? 0, end: (msg.start ?? 0) + (msg.duration ?? 0), speaker: null, text: alt.transcript.trim() }];
+  const out = [];
+  for (const w of words) {
+    const speaker = w.speaker == null ? null : `Speaker ${w.speaker + 1}`;
+    const last = out[out.length - 1];
+    const word = w.punctuated_word || w.word;
+    if (last && last.speaker === speaker) { last.text += " " + word; last.end = w.end; }
+    else out.push({ start: w.start, end: w.end, speaker, text: word });
+  }
+  return out;
+}
+
+export class RecordingSession {
+  /**
+   * @param {object} o
+   * @param {string} o.engine  one of ENGINES
+   * @param {string} [o.key]   Deepgram/OpenAI key
+   * @param {string} [o.language] BCP-47, e.g. "en-US"
+   * @param {object} [o.sample] {segments:[{start,end,speaker,text}]}
+   * @param {number} [o.sampleSpeed] playback speed for the sample
+   */
+  constructor(o) {
+    Object.assign(this, { engine: o.engine, key: o.key || "", language: o.language || navigator.language || "en-US",
+      sample: o.sample, sampleSpeed: o.sampleSpeed || 4, openaiModel: o.openaiModel || "gpt-4o-transcribe" });
+    this.onSegment = () => {}; this.onInterim = () => {}; this.onStatus = () => {}; this.onLevel = () => {};
+    this.state = "idle"; // idle | recording | paused | stopped
+    this._acc = 0; this._runStart = 0;
+    this._chunks = []; this.audioBlob = null; this.audioType = "";
+    this._timers = [];
+  }
+
+  elapsed() { return this._acc + (this.state === "recording" ? (performance.now() - this._runStart) / 1000 : 0); }
+
+  async start() {
+    if (this.engine !== "sample") {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser can't access the microphone. Try Chrome, Edge or Safari over https.");
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (e) {
+        throw new Error(e.name === "NotAllowedError" ? "Microphone permission was denied. Allow it in the address bar, then try again." : `Couldn't open the microphone: ${e.message}`);
+      }
+      this._startMeter();
+      this._startRecorder();
+    }
+    this.state = "recording"; this._runStart = performance.now();
+    if (this.engine === "browser") this._startBrowser();
+    else if (this.engine === "deepgram") await this._startDeepgram();
+    else if (this.engine === "openai") this._startOpenAI();
+    else if (this.engine === "sample") this._startSample();
+  }
+
+  pause() {
+    if (this.state !== "recording") return;
+    this._acc = this.elapsed(); this.state = "paused";
+    if (this.recorder?.state === "recording") this.recorder.pause();
+    if (this.rec) { this._restartBrowser = false; try { this.rec.stop(); } catch { /* already stopped */ } }
+    if (this.engine === "openai") this._flushOpenAIChunk();
+    this.onInterim("");
+  }
+
+  resume() {
+    if (this.state !== "paused") return;
+    this.state = "recording"; this._runStart = performance.now();
+    if (this.recorder?.state === "paused") this.recorder.resume();
+    if (this.engine === "browser") this._startBrowser();
+    if (this.engine === "openai") this._startOpenAIChunk();
+    if (this.engine === "sample") this._scheduleSample();
+  }
+
+  /** Stops everything; resolves once the last transcript pieces and the audio blob are in. */
+  async stop() {
+    if (this.state === "idle" || this.state === "stopped") return;
+    this._acc = this.elapsed();
+    this.state = "stopped";
+    this._timers.forEach(clearTimeout); this._timers = [];
+    clearInterval(this._keepAlive); clearInterval(this._chunkTimer);
+    const waits = [];
+    if (this.rec) { this._restartBrowser = false; try { this.rec.stop(); } catch { /* fine */ } waits.push(new Promise((r) => setTimeout(r, 800))); }
+    if (this.ws) waits.push(this._closeDeepgram());
+    if (this.engine === "openai") waits.push(this._flushOpenAIChunk(true));
+    if (this.recorder && this.recorder.state !== "inactive") {
+      waits.push(new Promise((r) => { this.recorder.addEventListener("stop", r, { once: true }); this.recorder.stop(); }));
+    }
+    await Promise.all(waits);
+    if (this._chunks.length) this.audioBlob = new Blob(this._chunks, { type: this.audioType || "audio/webm" });
+    this.stream?.getTracks().forEach((t) => t.stop());
+    this.audioCtx?.close().catch(() => {});
+    cancelAnimationFrame(this._meterFrame);
+    this.onInterim(""); this.onLevel(0);
+  }
+
+  _emit(seg) { if (seg.text && seg.text.trim()) this.onSegment({ ...seg, text: seg.text.trim() }); }
+
+  // ---------- audio recording + level meter ----------
+
+  _startRecorder() {
+    if (typeof MediaRecorder === "undefined") { this.onStatus("Audio playback won't be available: this browser can't record audio.", "warn"); return; }
+    const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((t) => MediaRecorder.isTypeSupported?.(t)) || "";
+    try {
+      this.recorder = new MediaRecorder(this.stream, type ? { mimeType: type } : undefined);
+      this.audioType = this.recorder.mimeType || type;
+      this.recorder.ondataavailable = (e) => { if (e.data.size) this._chunks.push(e.data); };
+      this.recorder.start(1000);
+    } catch (e) { this.onStatus(`Audio won't be saved (${e.message}).`, "warn"); }
+  }
+
+  _startMeter() {
+    try {
+      this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = this.audioCtx.createMediaStreamSource(this.stream);
+      const an = this.audioCtx.createAnalyser(); an.fftSize = 512; src.connect(an);
+      this._source = src;
+      const data = new Uint8Array(an.fftSize);
+      const tick = () => {
+        an.getByteTimeDomainData(data);
+        let sum = 0; for (const v of data) { const x = (v - 128) / 128; sum += x * x; }
+        this.onLevel(this.state === "recording" ? Math.min(1, Math.sqrt(sum / data.length) * 4) : 0);
+        this._meterFrame = requestAnimationFrame(tick);
+      };
+      tick();
+    } catch { /* meter is cosmetic */ }
+  }
+
+  // ---------- browser speech ----------
+
+  _startBrowser() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { this.onStatus("This browser has no built-in speech recognition. Use Chrome, Edge or Safari — or pick Deepgram/OpenAI in Settings.", "error"); return; }
+    const rec = new SR();
+    rec.continuous = true; rec.interimResults = true; rec.lang = this.language;
+    let utteranceStart = null;
+    rec.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (utteranceStart == null) utteranceStart = Math.max(0, this.elapsed() - 1.5);
+        if (r.isFinal) {
+          const end = this.elapsed();
+          for (const s of splitSentences(r[0].transcript, utteranceStart, end)) this._emit({ ...s, speaker: null });
+          utteranceStart = null;
+        } else interim += r[0].transcript;
+      }
+      this.onInterim(interim);
+    };
+    rec.onerror = (e) => {
+      if (e.error === "no-speech" || e.error === "aborted") return;
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") { this._restartBrowser = false; this.onStatus("Speech recognition was blocked. Allow the microphone, or pick another transcription engine in Settings.", "error"); }
+      else if (e.error === "network") this.onStatus("Speech recognition needs an internet connection in this browser. Retrying…", "warn");
+      else this.onStatus(`Speech recognition: ${e.error}. Retrying…`, "warn");
+    };
+    // Browsers end recognition after silence or ~60 s; restart while we're recording.
+    rec.onend = () => { if (this._restartBrowser && this.state === "recording") setTimeout(() => { if (this.state === "recording") this._startBrowser(); }, 250); };
+    this.rec = rec; this._restartBrowser = true;
+    try { rec.start(); } catch (e) { this.onStatus(`Couldn't start speech recognition: ${e.message}`, "error"); }
+  }
+
+  // ---------- Deepgram (streaming, linear16 PCM) ----------
+
+  async _startDeepgram() {
+    if (!this.key) throw new Error("Add your Deepgram key in Settings (free credit at deepgram.com).");
+    const rate = 16000;
+    const lang = this.language.toLowerCase().startsWith("en") ? "en" : this.language.split("-")[0];
+    const url = `wss://api.deepgram.com/v1/listen?model=nova-3&language=${encodeURIComponent(lang)}&smart_format=true&punctuate=true&interim_results=true&diarize=true&encoding=linear16&sample_rate=${rate}&channels=1`;
+    const ws = new WebSocket(url, ["token", this.key]);
+    ws.binaryType = "arraybuffer";
+    this.ws = ws;
+    await new Promise((resolve, reject) => {
+      ws.onopen = resolve;
+      ws.onerror = () => reject(new Error("Couldn't connect to Deepgram. Check your key (and that it has streaming access)."));
+    });
+    ws.onmessage = (ev) => {
+      let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+      if (msg.type !== "Results") return;
+      if (msg.is_final) { for (const s of deepgramSegments(msg)) this._emit(s); this.onInterim(""); }
+      else this.onInterim(msg.channel?.alternatives?.[0]?.transcript || "");
+    };
+    ws.onclose = (ev) => { if (this.state === "recording" || this.state === "paused") this.onStatus(`Deepgram disconnected (${ev.code}${ev.reason ? ": " + ev.reason : ""}). Audio is still being recorded.`, "error"); };
+    this._keepAlive = setInterval(() => { if (ws.readyState === 1) ws.send(JSON.stringify({ type: "KeepAlive" })); }, 5000);
+    // Capture PCM: downsample the mic to 16 kHz mono Int16.
+    const ctx = this.audioCtx;
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const ratio = ctx.sampleRate / rate;
+    proc.onaudioprocess = (e) => {
+      if (this.state !== "recording" || ws.readyState !== 1) return;
+      const input = e.inputBuffer.getChannelData(0);
+      const out = new Int16Array(Math.floor(input.length / ratio));
+      for (let i = 0; i < out.length; i++) {
+        const s = Math.max(-1, Math.min(1, input[Math.floor(i * ratio)]));
+        out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+      ws.send(out.buffer);
+    };
+    this._source.connect(proc);
+    const mute = ctx.createGain(); mute.gain.value = 0; proc.connect(mute); mute.connect(ctx.destination);
+    this._proc = proc;
+  }
+
+  _closeDeepgram() {
+    const ws = this.ws; this.ws = null;
+    return new Promise((resolve) => {
+      if (!ws || ws.readyState > 1) return resolve();
+      const done = () => resolve();
+      ws.addEventListener("close", done, { once: true });
+      setTimeout(() => { try { ws.close(); } catch { /* fine */ } resolve(); }, 2500);
+      try { ws.send(JSON.stringify({ type: "CloseStream" })); } catch { resolve(); }
+    });
+  }
+
+  // ---------- OpenAI (chunked uploads) ----------
+
+  _startOpenAI() {
+    if (!this.key) throw new Error("Add your OpenAI key in Settings.");
+    this._queue = Promise.resolve();
+    this._startOpenAIChunk();
+    this.onStatus("OpenAI transcribes in ~12-second pieces, so text appears a little behind.", "info");
+  }
+
+  _startOpenAIChunk() {
+    if (this.state !== "recording") return;
+    const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((t) => MediaRecorder.isTypeSupported?.(t)) || "";
+    const parts = [];
+    const r = new MediaRecorder(this.stream, type ? { mimeType: type } : undefined);
+    const startAt = this.elapsed();
+    r.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    this._chunk = { r, parts, startAt, type: r.mimeType || type };
+    r.start();
+    this.onInterim("(listening…)");
+    clearInterval(this._chunkTimer);
+    this._chunkTimer = setInterval(() => { this._flushOpenAIChunk().then(() => this._startOpenAIChunk()); }, 12000);
+  }
+
+  _flushOpenAIChunk(final = false) {
+    clearInterval(this._chunkTimer);
+    const c = this._chunk; this._chunk = null;
+    if (!c || c.r.state === "inactive") return this._queue || Promise.resolve();
+    const endAt = this.elapsed();
+    const stopped = new Promise((r) => { c.r.addEventListener("stop", r, { once: true }); c.r.stop(); });
+    this._queue = this._queue.then(async () => {
+      await stopped;
+      const blob = new Blob(c.parts, { type: c.type });
+      if (blob.size < 2000) return;
+      try {
+        const text = await this._openAITranscribe(blob, c.type);
+        for (const s of splitSentences(text, c.startAt, endAt)) this._emit({ ...s, speaker: null });
+      } catch (e) { this.onStatus(e.message, "error"); }
+      if (!final) this.onInterim("(listening…)");
+    });
+    return this._queue;
+  }
+
+  async _openAITranscribe(blob, type) {
+    const ext = type.includes("mp4") ? "mp4" : "webm";
+    for (const model of [this.openaiModel, "whisper-1"]) {
+      const form = new FormData();
+      form.append("file", blob, `chunk.${ext}`);
+      form.append("model", model);
+      if (this.language) form.append("language", this.language.split("-")[0]);
+      const res = await fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: { authorization: `Bearer ${this.key}` }, body: form });
+      if (res.ok) return (await res.json()).text || "";
+      const err = await res.json().catch(() => ({}));
+      if ((res.status === 400 || res.status === 404) && model !== "whisper-1") continue; // model unavailable: fall back
+      throw new Error(`OpenAI transcription error ${res.status}: ${err?.error?.message || res.statusText}`);
+    }
+    return "";
+  }
+
+  // ---------- sample playback ----------
+
+  _startSample() { this._samplePos = 0; this._scheduleSample(); }
+
+  _scheduleSample() {
+    const segs = this.sample?.segments || [];
+    const step = () => {
+      if (this.state !== "recording") return;
+      const s = segs[this._samplePos];
+      if (!s) { this.onInterim(""); this.onStatus("Sample meeting finished. Press Stop, then Enhance.", "info"); return; }
+      const now = this.elapsed() * this.sampleSpeed;
+      if (now >= (s.end ?? s.start + 4)) {
+        this._emit({ start: s.start, end: s.end, speaker: s.speaker, text: s.text });
+        this._samplePos++;
+        this.onInterim("");
+      } else if (now >= s.start) {
+        const frac = (now - s.start) / Math.max(0.5, (s.end ?? s.start + 4) - s.start);
+        const words = s.text.split(" ");
+        this.onInterim(words.slice(0, Math.max(1, Math.ceil(words.length * frac))).join(" "));
+      }
+      this._timers.push(setTimeout(step, 120));
+    };
+    step();
+  }
+
+  /** Recording time in transcript seconds (the sample plays faster than real time). */
+  transcriptTime() { return this.engine === "sample" ? this.elapsed() * this.sampleSpeed : this.elapsed(); }
+}

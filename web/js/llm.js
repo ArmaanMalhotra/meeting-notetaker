@@ -1,0 +1,322 @@
+// AI providers for the web demo. Keys go straight from the browser to the provider; there is no server.
+// - Anthropic (Claude): Messages API, streaming, with the transcript as a citations-enabled document
+//   (one block per segment), so every AI line links to the exact transcript moment. Mirrors the
+//   iOS ClaudeClient (same API version, effort and fallback settings).
+// - OpenAI and OpenAI-compatible services (OpenRouter, Gemini, Groq): Chat Completions, streaming. These
+//   have no native citations, so transcript lines are numbered and the model cites them as {#12}.
+// - Mock: deterministic and offline, for tests and screenshots (?mock in the URL).
+//
+// Raw fetch on purpose: the page is static and dependency-free, so no third-party code ever runs on a
+// page where people paste API keys.
+
+import { citationSegments, extractRefMarkers, formatTs, linesFromBlocks, tokens, userNoteLines } from "./postprocess.js";
+
+export const ANTHROPIC_VERSION = "2026-10-21";
+export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
+
+export const PROVIDERS = {
+  anthropic: {
+    label: "Anthropic (Claude)", kind: "anthropic", base: "https://api.anthropic.com/v1",
+    models: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"], defaultModel: "claude-opus-5-5",
+    keyHint: "sk-ant-…", keyUrl: "https://platform.claude.com/",
+  },
+  openai: {
+    label: "OpenAI (ChatGPT models)", kind: "openai", base: "https://api.openai.com/v1",
+    models: [], defaultModel: "", keyHint: "sk-…", keyUrl: "https://platform.openai.com/api-keys",
+  },
+  openrouter: {
+    label: "OpenRouter (hundreds of models)", kind: "openai", base: "https://openrouter.ai/api/v1",
+    models: [], defaultModel: "", keyHint: "sk-or-…", keyUrl: "https://openrouter.ai/keys",
+  },
+  gemini: {
+    label: "Google Gemini", kind: "openai", base: "https://generativelanguage.googleapis.com/v1beta/openai",
+    models: [], defaultModel: "", keyHint: "AIza…", keyUrl: "https://aistudio.google.com/apikey",
+  },
+  groq: {
+    label: "Groq (fast open models)", kind: "openai", base: "https://api.groq.com/openai/v1",
+    models: [], defaultModel: "", keyHint: "gsk_…", keyUrl: "https://console.groq.com/keys",
+  },
+  mock: {
+    label: "Offline demo AI (no key, canned output)", kind: "mock", base: "", models: ["mock"], defaultModel: "mock",
+    keyHint: "", keyUrl: "",
+  },
+};
+
+export class LLMError extends Error {
+  constructor(message, { status, kind } = {}) { super(message); this.status = status; this.kind = kind; }
+}
+
+const CITE_INSTRUCTION = `
+
+How to cite (this replaces any other citation method): the transcript lines are numbered like "[#12 00:03:14]". Wherever you are asked to cite a segment, end that line with its number in braces, for example {#12} or {#12,#13}. Use only numbers that appear in the transcript.`;
+
+function transcriptText(segments) {
+  return "<transcript>\n" + segments.map((s, i) => `[#${i} ${formatTs(s.start)}] ${s.speaker ? s.speaker + ": " : ""}${s.text}`).join("\n") + "\n</transcript>";
+}
+
+export function blockText(s) {
+  return `[${formatTs(s.start)}] ${s.speaker ? s.speaker + ": " : ""}${s.text}`;
+}
+
+/** Build the Anthropic request body (exported for tests). */
+export function anthropicBody({ model, system, segments, userText, maxTokens = 16000, effort = "medium", cite = true }) {
+  const content = [];
+  if (segments.length) {
+    content.push({
+      type: "document",
+      source: { type: "content", content: segments.map((s) => ({ type: "text", text: blockText(s) })) },
+      title: "Meeting transcript",
+      citations: { enabled: cite },
+      cache_control: { type: "ephemeral" },
+    });
+  }
+  content.push({ type: "text", text: userText });
+  const body = { model, max_tokens: maxTokens, system, messages: [{ role: "user", content }], output_config: { effort }, stream: true };
+  if (!model.includes("haiku")) body.fallbacks = "default";
+  return body;
+}
+
+function anthropicHeaders(key, model) {
+  const h = {
+    "content-type": "application/json",
+    "x-api-key": key,
+    "anthropic-version": ANTHROPIC_VERSION,
+    "anthropic-dangerous-direct-browser-access": "true",
+  };
+  if (model && !model.includes("haiku")) h["anthropic-beta"] = FALLBACK_BETA;
+  return h;
+}
+
+async function httpError(res, providerLabel) {
+  let msg = "";
+  try { const j = await res.json(); msg = j?.error?.message || j?.message || JSON.stringify(j).slice(0, 300); } catch { msg = res.statusText; }
+  if (res.status === 401 || res.status === 403) return new LLMError(`${providerLabel} rejected the API key (${res.status}). Check it in Settings. ${msg}`, { status: res.status, kind: "auth" });
+  if (res.status === 429) return new LLMError(`${providerLabel} rate limit or credit limit reached. ${msg}`, { status: 429, kind: "rate" });
+  if (res.status === 404) return new LLMError(`${providerLabel}: model not found. Pick another model in Settings. ${msg}`, { status: 404, kind: "model" });
+  return new LLMError(`${providerLabel} error ${res.status}: ${msg}`, { status: res.status });
+}
+
+/** Parse a Server-Sent Events stream, calling onEvent(eventName, dataString) for each event. */
+export async function readSSE(body, onEvent) {
+  const reader = body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.search(/\r?\n\r?\n/)) >= 0) {
+      const raw = buf.slice(0, i);
+      buf = buf.slice(i).replace(/^\r?\n\r?\n/, "");
+      let event = "message"; const data = [];
+      for (const line of raw.split(/\r?\n/)) {
+        if (line.startsWith("event:")) event = line.slice(6).trim();
+        else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+      }
+      if (data.length) onEvent(event, data.join("\n"));
+    }
+    if (done) break;
+  }
+}
+
+/** Accumulates Anthropic stream events into text blocks with cited segment sets (exported for tests). */
+export function anthropicAccumulator() {
+  const blocks = [];
+  const state = { model: "", stopReason: null, blocks };
+  state.handle = (event, data) => {
+    const ev = JSON.parse(data);
+    switch (ev.type) {
+      case "message_start": state.model = ev.message?.model || ""; break;
+      case "content_block_start":
+        if (ev.content_block?.type === "text") {
+          const cited = new Set();
+          for (const c of ev.content_block.citations || []) citationSegments(c).forEach((x) => cited.add(x));
+          blocks[ev.index] = { text: ev.content_block.text || "", cited };
+        }
+        break;
+      case "content_block_delta": {
+        const b = blocks[ev.index];
+        if (!b) break;
+        if (ev.delta?.type === "text_delta") b.text += ev.delta.text;
+        else if (ev.delta?.type === "citations_delta") citationSegments(ev.delta.citation).forEach((x) => b.cited.add(x));
+        break;
+      }
+      case "message_delta": state.stopReason = ev.delta?.stop_reason ?? state.stopReason; break;
+      case "error": throw new LLMError(`Anthropic stream error: ${ev.error?.message || data}`);
+      default: break;
+    }
+  };
+  state.text = () => blocks.filter(Boolean).map((b) => b.text).join("");
+  return state;
+}
+
+/**
+ * Generate text about a meeting.
+ * @returns {Promise<{lines:{text:string,citations:Set<number>}[], text:string, model:string}>}
+ * lines carry transcript-segment citations (indices into `segments`).
+ */
+export async function generate(cfg, { system, segments, userText, maxTokens = 16000, effort = "medium", onText, signal }) {
+  const p = PROVIDERS[cfg.provider];
+  if (!p) throw new LLMError("Choose an AI provider in Settings.");
+  if (p.kind === "mock") return mockGenerate({ system, segments, userText, onText, signal });
+  const key = (cfg.key || "").trim();
+  if (!key) throw new LLMError(`Add your ${p.label} API key in Settings first.`, { kind: "auth" });
+  const model = (cfg.model || p.defaultModel || "").trim();
+  if (!model) throw new LLMError(`Choose a ${p.label} model in Settings (press "Check key" to load the list).`, { kind: "model" });
+
+  if (p.kind === "anthropic") {
+    const res = await fetch(`${p.base}/messages`, {
+      method: "POST", signal, headers: anthropicHeaders(key, model),
+      body: JSON.stringify(anthropicBody({ model, system, segments, userText, maxTokens, effort })),
+    });
+    if (!res.ok) throw await httpError(res, p.label);
+    const acc = anthropicAccumulator();
+    await readSSE(res.body, (event, data) => { acc.handle(event, data); if (onText) onText(acc.text()); });
+    if (acc.stopReason === "refusal") throw new LLMError("Claude declined this request. Try rephrasing or another model.", { kind: "refusal" });
+    return { lines: linesFromBlocks(acc.blocks.filter(Boolean)), text: acc.text(), model: acc.model || model, truncated: acc.stopReason === "max_tokens" };
+  }
+
+  // OpenAI-compatible
+  const messages = [
+    { role: "system", content: system + (segments.length ? CITE_INSTRUCTION : "") },
+    { role: "user", content: (segments.length ? transcriptText(segments) + "\n\n" : "") + userText },
+  ];
+  const res = await fetch(`${cfg.base || p.base}/chat/completions`, {
+    method: "POST", signal,
+    headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model, messages, stream: true }),
+  });
+  if (!res.ok) throw await httpError(res, p.label);
+  let text = "", finish = null, usedModel = model;
+  await readSSE(res.body, (_event, data) => {
+    if (data.trim() === "[DONE]") return;
+    const j = JSON.parse(data);
+    if (j.error) throw new LLMError(`${p.label}: ${j.error.message || JSON.stringify(j.error)}`);
+    usedModel = j.model || usedModel;
+    const ch = j.choices?.[0];
+    if (ch?.delta?.content) { text += ch.delta.content; if (onText) onText(text.replace(/\s*\{#[0-9#,\s]*\}?/g, "")); }
+    if (ch?.finish_reason) finish = ch.finish_reason;
+  });
+  const lines = extractRefMarkers(text).map((l) => ({ text: l.text, citations: new Set([...l.citations].filter((i) => i >= 0 && i < segments.length)) }));
+  return { lines, text: lines.map((l) => l.text).join("\n"), model: usedModel, truncated: finish === "length" };
+}
+
+/** Check a key and list available models. */
+export async function listModels(cfg) {
+  const p = PROVIDERS[cfg.provider];
+  if (p.kind === "mock") return ["mock"];
+  const key = (cfg.key || "").trim();
+  if (!key) throw new LLMError("Paste a key first.", { kind: "auth" });
+  if (p.kind === "anthropic") {
+    const res = await fetch(`${p.base}/models?limit=100`, { headers: anthropicHeaders(key) });
+    if (!res.ok) throw await httpError(res, p.label);
+    const j = await res.json();
+    const ids = (j.data || []).map((m) => m.id);
+    return [...new Set([...p.models.filter((m) => ids.includes(m)), ...ids])];
+  }
+  const res = await fetch(`${cfg.base || p.base}/models`, { headers: { authorization: `Bearer ${key}` } });
+  if (!res.ok) throw await httpError(res, p.label);
+  const j = await res.json();
+  const ids = (j.data || []).map((m) => (m.id || "").replace(/^models\//, "")).filter(Boolean);
+  return sortChatModels(ids);
+}
+
+/** Drop obviously non-chat models and put likely-good defaults first (exported for tests). */
+export function sortChatModels(ids) {
+  const skip = /(embed|whisper|tts|dall-e|image|audio|realtime|moderation|transcribe|search|babbage|davinci|guard|vision-preview)/i;
+  const prefs = [/^gpt-5(\.\d+)?$/, /^gpt-5/, /^gpt-4\.1$/, /^gpt-4o$/, /gemini-.*pro/, /gemini-.*flash/, /claude/, /llama-3\.3-70b/, /llama/];
+  const rank = (id) => { const i = prefs.findIndex((r) => r.test(id)); return i < 0 ? prefs.length : i; };
+  return ids.filter((id) => !skip.test(id)).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
+
+// ---------- offline mock (deterministic) ----------
+
+function bestSegment(line, segments, used) {
+  const t = tokens(line);
+  let best = -1, score = 0;
+  segments.forEach((s, i) => {
+    let n = 0; tokens(s.text).forEach((w) => { if (t.has(w)) n++; });
+    if (n > score && !used.has(i)) { best = i; score = n; }
+  });
+  return best;
+}
+
+async function mockGenerate({ system, segments, userText, onText, signal }) {
+  const blocks = [];
+  const used = new Set();
+  const notes = (userText.match(/<user_notes>\n([\s\S]*?)\n<\/user_notes>/) || [])[1] || "";
+  const add = (text, cite) => blocks.push({ text, cited: new Set(cite >= 0 ? [cite] : []) });
+  const isEnhance = system.startsWith("You write meeting notes");
+  const isFill = system.startsWith("You help the user take notes");
+  if (isEnhance && segments[0]?.text?.startsWith("Morning everyone. Did anyone actually")) {
+    // The built-in sample meeting: show a hand-written example of what real notes look like.
+    for (const [text, cites] of sampleExample(/hiring plan/i.test(notes))) blocks.push({ text, cited: new Set(cites) }, { text: "\n", cited: new Set() });
+    return streamMock(blocks, onText, signal, "example notes (pre-written, offline)");
+  }
+  if (isEnhance) {
+    add("## Topics\n");
+    const userLines = notes.startsWith("(") ? [] : userNoteLines(notes.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
+    for (const u of userLines) {
+      add(`### ${u.replace(/\?$/, "")}\n- [noted] ${u}\n`);
+      const i = bestSegment(u, segments, used);
+      if (i >= 0) { used.add(i); add(`  - [ai] ${segments[i].text.slice(0, 110)}`, i); add("\n"); }
+    }
+    const extra = segments.map((_, i) => i).filter((i) => !used.has(i)).slice(0, 3);
+    if (!userLines.length || extra.length) add("### Also discussed\n");
+    for (const i of extra) { add(`- [ai] ${segments[i].text.slice(0, 110)}`, i); add("\n"); }
+    add("## Action items\n- [ai] (Offline demo: connect a real AI provider in Settings for real notes.)\n");
+  } else if (isFill) {
+    const target = (userText.match(/<target>\n?([\s\S]*?)\n?<\/target>/) || [])[1] || "";
+    const i = bestSegment(target, segments, used);
+    if (i >= 0) { add(`- [ai] ${segments[i].text.slice(0, 120)}`, i); add("\n"); }
+    else add("- [ai] Nothing noted yet.\n");
+  } else {
+    const last = segments.slice(-3);
+    for (const s of last) { const i = segments.indexOf(s); add(`- ${s.text.slice(0, 100)}`, i); add("\n"); }
+    if (!last.length) add("- Nothing yet — the transcript is empty.\n");
+  }
+  return streamMock(blocks, onText, signal, "offline-demo");
+}
+
+async function streamMock(blocks, onText, signal, model) {
+  let shown = "";
+  for (const b of blocks) {
+    for (const ch of b.text.match(/.{1,12}/gs) || []) {
+      if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+      shown += ch; if (onText) onText(shown);
+      await new Promise((r) => setTimeout(r, 4));
+    }
+  }
+  return { lines: linesFromBlocks(blocks), text: shown, model, truncated: false };
+}
+
+/** Hand-written notes for the sample meeting, in the same tagged + cited form a real model returns. */
+function sampleExample(withHiring) {
+  return [
+    ["## Status by project", []],
+    ["### Launch", []],
+    ["- [noted] Launch date: moved from Jan 13 to **Jan 20**", [4, 8]],
+    ["  - [ai] Why: App Store review takes 4–6 days, leaving no buffer if it's rejected once", [3, 4]],
+    ["- [noted] Budget: $10K", []],
+    ["  - [ai] Transcript suggests finance approved **$15K**, not $10K (please confirm)", [15]],
+    ["- [ai] Month-one signups: ~50K — explicitly a rough guess, not for decks", [18]],
+    ["### Beta quality", []],
+    ["- [noted] Crash rate: 1.8% across 412 beta testers, mostly one Android login bug", [9]],
+    ["  - [ai] Launch target is under 1%; iOS already at 0.4%", [10, 12]],
+    ["### Onboarding", []],
+    ["- [ai] Three versions of the screens; final screens due Monday the 21st", [13]],
+    ["### Pricing", []],
+    ["- [ai] $4.99 vs $6.99/month still open — Priya leans $6.99 but wants the survey first (closes Wednesday)", [22, 23, 24, 25]],
+    ...(withHiring ? [["## Hiring plan", []], ["- [ai] Nothing noted.", []]] : []),
+    ["## Risks & mitigations", []],
+    ["- [ai] Android login crash keeps the crash rate above the <1% launch target — Marcus fixing it by Friday", [9, 10]],
+    ["- [ai] Pricing can't be finalised until the survey results are in", [25]],
+    ["## Decisions", []],
+    ["- [ai] Decided: public launch on **January 20th**", [8]],
+    ["## Action items", []],
+    ["- [noted] Marcus: fix Android login crash (by Friday)", [10]],
+    ["- [ai] Dana: final onboarding screens (by Monday the 21st)", [13]],
+    ["- [ai] Priya: bring survey results to next Tuesday's meeting", [26]],
+    ["- [ai] Priya: draft the press email to the three newsletters (by Thursday)", [27]],
+  ];
+}

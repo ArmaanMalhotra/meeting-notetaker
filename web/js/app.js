@@ -1,0 +1,777 @@
+// Meeting Notetaker web demo: record → live transcript + your notes → ✨ Enhance → ask / add detail.
+import { PROMPTS, SAMPLE_MEETING, TEMPLATES } from "./data.js";
+import { generate, listModels, LLMError, PROVIDERS } from "./llm.js";
+import { formatTs, reconcile, shortTs, toMarkdown } from "./postprocess.js";
+import * as store from "./store.js";
+import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+
+/** Tiny element builder: never uses innerHTML for user/AI text. */
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style") Object.assign(el.style, v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+  return el;
+}
+
+// ---------------- state ----------------
+
+let settings = store.loadSettings();
+let keys = store.loadKeys();
+let meeting = newMeeting();
+let session = null;              // RecordingSession while recording
+let audioURL = null;
+let busy = null;                 // label of the running AI job
+let currentAbort = null;
+const pendingAiLines = new Set();
+
+function newMeeting() {
+  return { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), title: "", createdAt: Date.now(), duration: 0,
+    notes: "", aiLines: [], segments: [], enhanced: null, chat: [], engine: "" };
+}
+
+const escapeXml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function aiConfig() {
+  const p = PROVIDERS[settings.provider] || PROVIDERS.anthropic;
+  return { provider: settings.provider, key: keys[settings.provider] || "", model: settings.model || p.defaultModel };
+}
+
+function sttKey() {
+  if (settings.engine === "deepgram") return keys.deepgram || "";
+  if (settings.engine === "openai") return keys.openaiStt || (settings.provider === "openai" ? keys.openai : "") || "";
+  return "";
+}
+
+// ---------------- persistence ----------------
+
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    if (!meeting.notes.trim() && !meeting.segments.length && !meeting.enhanced) return; // don't save empty meetings
+    if (!store.upsertMeeting(meeting)) toast("Browser storage is full — download your notes and delete old meetings.", true);
+    renderLibrary();
+  }, 400);
+}
+
+// ---------------- UI helpers ----------------
+
+let toastTimer = null;
+function toast(msg, isError = false, ms = 4200) {
+  const t = $("toast");
+  t.textContent = msg; t.className = "toast" + (isError ? " error" : ""); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+}
+
+function banner(content, kind = "") {
+  const b = $("banner");
+  if (!content) { b.hidden = true; return; }
+  b.replaceChildren(...(Array.isArray(content) ? content : [content])); b.className = "banner " + kind; b.hidden = false;
+}
+
+function setBusy(label) {
+  busy = label;
+  for (const id of ["btn-enhance", "btn-fill", "btn-catchup"]) $(id).disabled = !!label;
+  renderStatus();
+}
+
+function errorText(e) {
+  if (e?.name === "AbortError") return "Stopped.";
+  if (e instanceof LLMError) return e.message;
+  if (e instanceof TypeError && /fetch|network/i.test(e.message)) return "Network error — check your connection (or the provider may not allow browser requests).";
+  return e?.message || String(e);
+}
+
+function showTab(name) {
+  for (const t of document.querySelectorAll("[data-tab]")) t.classList.toggle("active", t.dataset.tab === name);
+  $("body-mine").hidden = name !== "mine";
+  $("body-enhanced").hidden = name !== "enhanced";
+}
+
+function showSide(name) {
+  for (const t of document.querySelectorAll("[data-side]")) t.classList.toggle("active", t.dataset.side === name);
+  $("body-transcript").hidden = name !== "transcript";
+  $("body-ask").hidden = name !== "ask";
+}
+
+function renderStatus() {
+  const pill = $("status-pill");
+  if (session && session.state === "recording") { pill.textContent = "● Recording"; pill.className = "pill"; pill.hidden = false; }
+  else if (session && session.state === "paused") { pill.textContent = "❚❚ Paused"; pill.className = "pill paused"; pill.hidden = false; }
+  else if (busy) { pill.textContent = busy; pill.className = "pill busy"; pill.hidden = false; }
+  else pill.hidden = true;
+  const live = session && (session.state === "recording" || session.state === "paused");
+  $("btn-record").hidden = live;
+  $("btn-pause").hidden = !live;
+  $("btn-stop").hidden = !live;
+  $("btn-sample").hidden = live;
+  $("btn-pause").textContent = session?.state === "paused" ? "▶ Resume" : "❚❚ Pause";
+  $("btn-record").textContent = meeting.segments.length ? "● Continue recording" : "● Record";
+}
+
+function renderEngineLine() {
+  const e = ENGINES[settings.engine] || ENGINES.browser;
+  const p = PROVIDERS[settings.provider];
+  $("engine-label").textContent = `Transcript: ${e.label} · Notes AI: ${p.label}${settings.provider === "mock" ? "" : " — " + (aiConfig().model || "no model")}`;
+}
+
+function setupBanner() {
+  const cfg = aiConfig();
+  if (settings.provider !== "mock" && !cfg.key) {
+    banner([h("span", {}, "👋 To write AI notes, add your Anthropic or OpenAI key (it stays in your browser). No key? Use the offline demo AI to see how it works."),
+      h("button", { class: "btn primary", onclick: () => openSettings() }, "Add a key"),
+      h("button", { class: "btn", onclick: () => { settings.provider = "mock"; settings.model = "mock"; store.saveSettings(settings); renderEngineLine(); banner(null); toast("Using the offline demo AI. Notes are canned, not real — add a key for real ones."); } }, "Use offline demo")]);
+  } else if (settings.engine === "browser" && !browserSpeechSupported()) {
+    banner([h("span", {}, "This browser has no built-in speech recognition (Firefox doesn't). Use Chrome, Edge or Safari — or pick Deepgram/OpenAI transcription in Settings. The sample meeting works everywhere."),
+      h("button", { class: "btn", onclick: () => openSettings() }, "Settings")], "warn");
+  } else banner(null);
+}
+
+// ---------------- editor (my notes) ----------------
+
+const editor = $("editor");
+const backdrop = $("editor-backdrop");
+
+function renderBackdrop() {
+  const ai = new Set(meeting.aiLines.map((l) => l.trim()));
+  const frag = document.createDocumentFragment();
+  editor.value.split("\n").forEach((line, i, arr) => {
+    const t = line.trim();
+    if (t && (ai.has(t) || pendingAiLines.has(t))) {
+      const lead = line.match(/^\s*/)[0];
+      frag.append(lead, h("mark", { class: pendingAiLines.has(t) ? "pending" : "" }, line.slice(lead.length)));
+    } else frag.append(line);
+    if (i < arr.length - 1) frag.append("\n");
+  });
+  frag.append("\n");
+  backdrop.replaceChildren(frag);
+  backdrop.scrollTop = editor.scrollTop;
+}
+
+editor.addEventListener("input", () => {
+  meeting.notes = editor.value;
+  // An AI line the user edits becomes theirs (it no longer matches, so it's treated as their note).
+  const present = new Set(editor.value.split("\n").map((l) => l.trim()));
+  meeting.aiLines = meeting.aiLines.filter((l) => present.has(l.trim()));
+  renderBackdrop(); save();
+});
+editor.addEventListener("scroll", () => { backdrop.scrollTop = editor.scrollTop; });
+editor.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") { e.preventDefault(); fillAtCursor(); }
+  // Keep bullet lists going on Enter
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    const pos = editor.selectionStart;
+    const lineStart = editor.value.lastIndexOf("\n", pos - 1) + 1;
+    const line = editor.value.slice(lineStart, pos);
+    const m = line.match(/^(\s*)([-*•])\s+(.*)$/);
+    if (m) {
+      e.preventDefault();
+      if (!m[3].trim()) { editor.setRangeText("", lineStart, pos, "end"); }
+      else editor.setRangeText(`\n${m[1]}${m[2]} `, pos, editor.selectionEnd, "end");
+      editor.dispatchEvent(new Event("input"));
+    }
+  }
+});
+
+/** The user's notes without unedited AI-inserted lines (those aren't theirs). */
+function userNotes() {
+  const ai = new Set(meeting.aiLines.map((l) => l.trim()));
+  return meeting.notes.split("\n").filter((l) => !ai.has(l.trim()) || !l.trim()).join("\n");
+}
+
+/** ⌘J: fill the heading (or expand the line) at the cursor from the transcript. */
+async function fillAtCursor() {
+  if (busy) return;
+  if (!meeting.segments.length) { toast("Nothing in the transcript yet — record (or play the sample) first."); return; }
+  const text = editor.value;
+  const pos = editor.selectionStart;
+  const lineStart = text.lastIndexOf("\n", pos - 1) + 1;
+  let lineEnd = text.indexOf("\n", pos); if (lineEnd < 0) lineEnd = text.length;
+  const line = text.slice(lineStart, lineEnd);
+  if (!line.trim()) { toast("Put your cursor on a heading (like “## Budget”) or a line, then press ⌘J."); return; }
+  const isHeading = /^\s*#/.test(line);
+  // Insert after the whole section for a heading, or right under the line otherwise.
+  let insertAt = lineEnd;
+  if (isHeading) {
+    const rest = text.slice(lineEnd);
+    const next = rest.search(/\n\s*#/);
+    insertAt = next < 0 ? text.length : lineEnd + next;
+    while (insertAt > lineEnd && text[insertAt - 1] === "\n") insertAt--;
+  }
+  const indent = isHeading ? "" : line.match(/^\s*/)[0] + (/^\s*[-*•]/.test(line) ? "  " : "");
+  const target = line.trim();
+  const placeholder = `${indent}- ✨ filling “${target.replace(/^#+\s*/, "").slice(0, 40)}”…`;
+  editor.setRangeText("\n" + placeholder, insertAt, insertAt, "preserve");
+  pendingAiLines.add(placeholder.trim()); renderBackdrop();
+  setBusy("✨ Filling…");
+  try {
+    const res = await generate(aiConfig(), {
+      system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 1500,
+      userText: `<user_notes>\n${escapeXml(userNotes().trim() || "(empty)")}\n</user_notes>\n\n<target>\n${escapeXml(target)}\n</target>\n\nWrite the bullets for <target> now.`,
+    });
+    const bullets = res.lines.map((l) => l.text.trim()).filter(Boolean)
+      .map((t) => t.replace(/^[-*•]\s*/, "").replace(/^\[(ai|noted)\]\s*/i, "").replace(/^[-*•]\s*/, ""))
+      .filter((t) => t && !/^nothing noted/i.test(t));
+    const v = editor.value;
+    const at = v.indexOf("\n" + placeholder);
+    if (at < 0) return; // user deleted the placeholder
+    if (!bullets.length) {
+      editor.setRangeText("", at, at + placeholder.length + 1, "preserve");
+      toast(`Nothing about “${target.replace(/^#+\s*/, "")}” in the transcript yet.`);
+    } else {
+      const lines = bullets.map((b) => `${indent}- ${b}`);
+      editor.setRangeText("\n" + lines.join("\n"), at, at + placeholder.length + 1, "preserve");
+      meeting.aiLines.push(...lines.map((l) => l.trim()));
+    }
+  } catch (e) {
+    const v = editor.value; const at = v.indexOf("\n" + placeholder);
+    if (at >= 0) editor.setRangeText("", at, at + placeholder.length + 1, "preserve");
+    toast(errorText(e), true);
+  } finally {
+    pendingAiLines.delete(placeholder.trim());
+    meeting.notes = editor.value; renderBackdrop(); save(); setBusy(null);
+  }
+}
+
+// ---------------- transcript ----------------
+
+function addSegment(seg) {
+  const s = { idx: meeting.segments.length, start: seg.start, end: seg.end, speaker: seg.speaker || null, text: seg.text };
+  meeting.segments.push(s);
+  appendSegmentEl(s);
+  $("transcript-empty").hidden = true;
+  save();
+}
+
+function segmentEl(s) {
+  return h("div", { class: "seg", id: `seg-${s.idx}`, title: "Play from here", onclick: () => playAt(s.start, s.idx) },
+    h("span", { class: "ts" }, shortTs(s.start)), s.speaker ? h("span", { class: "spk" }, s.speaker + ":") : null, s.text);
+}
+
+function appendSegmentEl(s) {
+  const box = $("transcript");
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.append(segmentEl(s));
+  if (atBottom) box.scrollTop = box.scrollHeight;
+}
+
+function renderTranscript() {
+  $("transcript").replaceChildren(...meeting.segments.map(segmentEl));
+  $("transcript-empty").hidden = meeting.segments.length > 0;
+  $("interim").textContent = "";
+}
+
+function highlightSegment(idx) {
+  document.querySelectorAll(".seg.hl").forEach((el) => el.classList.remove("hl"));
+  const el = $(`seg-${idx}`);
+  if (el) { showSide("transcript"); el.classList.add("hl"); el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+}
+
+// ---------------- audio playback ----------------
+
+const audio = $("audio");
+async function loadMeetingAudio() {
+  if (audioURL) { URL.revokeObjectURL(audioURL); audioURL = null; }
+  audio.removeAttribute("src");
+  $("player").hidden = true;
+  try {
+    const blob = await store.loadAudio(meeting.id);
+    if (blob) { audioURL = URL.createObjectURL(blob); audio.src = audioURL; $("player").hidden = false; }
+  } catch { /* no audio */ }
+}
+
+function playAt(seconds, idx) {
+  if (idx != null) highlightSegment(idx);
+  if (!audio.src || seconds == null) return;
+  audio.currentTime = Math.max(0, seconds - 0.5);
+  audio.play().catch(() => {});
+}
+
+$("btn-play").onclick = () => (audio.paused ? audio.play() : audio.pause());
+audio.addEventListener("play", () => { $("btn-play").textContent = "❚❚"; });
+audio.addEventListener("pause", () => { $("btn-play").textContent = "▶"; });
+audio.addEventListener("loadedmetadata", () => { if (isFinite(audio.duration)) $("seek").max = audio.duration; });
+audio.addEventListener("timeupdate", () => { $("seek").value = audio.currentTime; $("play-time").textContent = shortTs(audio.currentTime); });
+$("seek").addEventListener("input", (e) => { audio.currentTime = +e.target.value; });
+
+// ---------------- recording ----------------
+
+let timerFrame = null;
+function tickTimer() {
+  if (!session) return;
+  $("timer").textContent = shortTs(session.transcriptTime());
+  timerFrame = requestAnimationFrame(tickTimer);
+}
+
+async function startRecording(engine = settings.engine) {
+  if (session) return;
+  if (engine === "browser" && !browserSpeechSupported()) { setupBanner(); openSettings("engine"); return; }
+  const key = engine === "sample" ? "" : sttKey();
+  if (ENGINES[engine].needsKey && !key) { toast(`Add your ${engine === "deepgram" ? "Deepgram" : "OpenAI"} key in Settings first.`, true); openSettings("engine"); return; }
+  if (meeting.segments.length && engine === "sample") { meeting = newMeeting(); loadIntoUI(); }
+  const offset = meeting.segments.length ? (meeting.segments[meeting.segments.length - 1].end ?? meeting.segments[meeting.segments.length - 1].start ?? 0) + 1 : 0;
+  session = new RecordingSession({ engine, key, language: settings.language || undefined, sample: SAMPLE_MEETING, sampleSpeed: 5, openaiModel: settings.openaiSttModel });
+  session.onSegment = (s) => addSegment({ ...s, start: (s.start ?? 0) + (engine === "sample" ? 0 : offset), end: s.end != null ? s.end + (engine === "sample" ? 0 : offset) : null });
+  session.onInterim = (t) => { $("interim").textContent = t; if (t) $("transcript-empty").hidden = true; };
+  session.onStatus = (msg, level) => { if (level === "error") toast(msg, true, 7000); else if (level === "warn") toast(msg); else $("interim").textContent = msg; };
+  session.onLevel = (v) => { $("meter").firstElementChild.style.width = `${Math.round(v * 100)}%`; };
+  meeting.engine = engine;
+  if (!meeting.title) { meeting.title = engine === "sample" ? SAMPLE_MEETING.title : `Meeting ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`; $("title").value = meeting.title; autoTemplate(); }
+  try {
+    await session.start();
+  } catch (e) {
+    session = null; renderStatus(); toast(errorText(e), true, 8000); return;
+  }
+  renderStatus(); tickTimer(); showSide("transcript");
+  if (engine !== "sample") editor.focus();
+}
+
+async function stopRecording() {
+  if (!session) return;
+  const s = session;
+  cancelAnimationFrame(timerFrame);
+  $("btn-stop").disabled = true;
+  await s.stop();
+  $("btn-stop").disabled = false;
+  meeting.duration = Math.max(meeting.duration, meeting.segments.length ? (meeting.segments.at(-1).end ?? meeting.segments.at(-1).start ?? 0) : s.transcriptTime());
+  if (s.audioBlob && s.audioBlob.size) {
+    try {
+      // Continuing a recording: keep the first audio (a single blob can't be appended to reliably).
+      const existing = await store.loadAudio(meeting.id).catch(() => null);
+      if (!existing) await store.saveAudio(meeting.id, s.audioBlob);
+    } catch { toast("Couldn't save the audio in this browser (storage full?). The transcript is safe.", true); }
+  }
+  session = null;
+  renderStatus(); save(); await loadMeetingAudio();
+  if (meeting.segments.length) {
+    toast("Stopped. Press ✨ Enhance to turn your notes + transcript into full notes.");
+    $("btn-enhance").classList.add("pulse");
+  }
+}
+
+// ---------------- templates ----------------
+
+function fillTemplates() {
+  const sel = $("template");
+  sel.replaceChildren(h("option", { value: "auto" }, "Auto template"), ...TEMPLATES.map((t) => h("option", { value: t.id }, t.name)));
+  sel.value = settings.template || "auto";
+}
+
+function autoSelectTemplate(title) {
+  const t = (title || "").toLowerCase();
+  let best = "general", hits = 0;
+  for (const tpl of TEMPLATES) {
+    if (tpl.id === "general") continue;
+    const n = tpl.auto_select_hints.filter((x) => t.includes(x)).length;
+    if (n > hits) { best = tpl.id; hits = n; }
+  }
+  return best;
+}
+
+function autoTemplate() { $("template").options[0].textContent = `Auto: ${TEMPLATES.find((t) => t.id === autoSelectTemplate(meeting.title))?.name}`; }
+
+function chosenTemplate() {
+  const v = $("template").value;
+  const id = v === "auto" ? autoSelectTemplate(meeting.title) : v;
+  return TEMPLATES.find((t) => t.id === id) || TEMPLATES[0];
+}
+
+function renderTemplate(t) {
+  return [`<template name="${escapeXml(t.name)}">`, `<purpose>${escapeXml(t.purpose)}</purpose>`,
+    ...t.sections.map((s) => `<section title="${escapeXml(s.title)}">${escapeXml(s.guidance)}</section>`), "</template>"].join("\n");
+}
+
+function contextBlock() {
+  const rows = [];
+  if (meeting.title) rows.push(`Title: ${meeting.title}`);
+  const d = new Date(meeting.createdAt);
+  rows.push(`Date: ${d.toISOString().slice(0, 10)} (${d.toLocaleDateString("en-US", { weekday: "long" })})`);
+  const who = [["role", settings.role], ["company", settings.company]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ");
+  if (who) rows.push(`The user: ${who}`);
+  return `<meeting_context>\n${escapeXml(rows.join("\n"))}\n</meeting_context>`;
+}
+
+// ---------------- ✨ Enhance ----------------
+
+async function enhance() {
+  if (busy) return;
+  if (session) await stopRecording();
+  const notes = userNotes();
+  if (!meeting.segments.length && !notes.trim()) { toast("Record something (or play the sample) first."); return; }
+  const tpl = chosenTemplate();
+  showTab("enhanced");
+  $("btn-enhance").classList.remove("pulse");
+  const box = $("enhanced");
+  $("enhanced-empty").hidden = true;
+  const live = h("div", { class: "streaming" });
+  box.replaceChildren(live);
+  setBusy("✨ Enhancing…");
+  currentAbort = new AbortController();
+  try {
+    const res = await generate(aiConfig(), {
+      system: PROMPTS.enhance, segments: meeting.segments, effort: "medium", maxTokens: 16000, signal: currentAbort.signal,
+      userText: [contextBlock(), `<user_notes>\n${notes.trim() ? escapeXml(notes.trim()) : "(The user wrote no notes.)"}\n</user_notes>`, renderTemplate(tpl),
+        "Write the notes now, using the template above. Before you write each [ai] line, find the transcript segment that supports it."].join("\n\n"),
+      onText: (t) => { live.textContent = t; box.scrollTop = box.scrollHeight; },
+    });
+    const r = reconcile(res.lines, notes, { haveCitations: meeting.segments.length > 0 });
+    meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: settings.provider, templateId: tpl.id, createdAt: Date.now() };
+    save(); renderEnhanced();
+    if (res.truncated) toast("The notes were cut off (output limit). Try a shorter template or another model.", true);
+    else if (r.stats.user_lines_restored) toast(`Kept all your notes — ${r.stats.user_lines_restored} line(s) the AI skipped are under “From your notes”.`);
+  } catch (e) {
+    renderEnhanced();
+    toast(errorText(e), true, 9000);
+    if (e instanceof LLMError && (e.kind === "auth" || e.kind === "model")) openSettings();
+  } finally { setBusy(null); currentAbort = null; }
+}
+
+function renderInline(text) {
+  // **bold** and *italic* only; everything else is plain text
+  const out = []; const re = /\*\*(.+?)\*\*|\*(.+?)\*/g; let last = 0, m;
+  while ((m = re.exec(text))) { out.push(text.slice(last, m.index), m[1] ? h("b", {}, m[1]) : h("i", {}, m[2])); last = re.lastIndex; }
+  out.push(text.slice(last));
+  return out;
+}
+
+function chips(citations) {
+  return citations.filter((i) => meeting.segments[i]).slice(0, 4).map((i) => {
+    const s = meeting.segments[i];
+    return h("button", { class: "chip", title: `${formatTs(s.start)} ${s.speaker ? s.speaker + ": " : ""}${s.text}`,
+      onclick: (e) => { e.stopPropagation(); playAt(s.start, i); },
+      onmouseenter: (e) => showPopover(e.target, s), onmouseleave: hidePopover }, shortTs(s.start));
+  });
+}
+
+function showPopover(anchor, s) {
+  const p = $("popover");
+  p.replaceChildren(h("div", { class: "ts" }, `${formatTs(s.start)}${s.speaker ? " · " + s.speaker : ""}${audio.src ? " · click to play" : ""}`), h("div", {}, `“${s.text}”`));
+  const r = anchor.getBoundingClientRect();
+  p.hidden = false;
+  p.style.left = `${Math.min(window.innerWidth - p.offsetWidth - 8, Math.max(8, r.left - 20))}px`;
+  p.style.top = `${r.bottom + 6}px`;
+}
+function hidePopover() { $("popover").hidden = true; }
+
+function renderEnhanced(newIds = new Set()) {
+  const box = $("enhanced");
+  const e = meeting.enhanced;
+  $("enhanced-empty").hidden = !!e;
+  if (!e) { box.replaceChildren(); return; }
+  const els = e.lines.map((l, i) => {
+    if (l.kind === "blank") return h("div", { style: { height: "6px" } });
+    if (l.kind === "heading") {
+      const level = Math.min(3, (l.body.match(/^#+/) || ["##"])[0].length);
+      return h("div", { class: `nl h${level}${newIds.has(i) ? " new" : ""}` }, ...renderInline(l.body.replace(/^#+\s*/, "")),
+        h("span", { class: "actions" }, h("button", { title: "Add more from the transcript to this section", onclick: () => addDetail(i) }, "✨ Fill more")));
+    }
+    const indent = (l.indent || "").replace(/\t/g, "  ").length;
+    return h("div", { class: `nl ${l.kind}${l.bullet ? " bullet" : ""}${newIds.has(i) ? " new" : ""}`, style: { marginLeft: `${(l.bullet ? 16 : 0) + indent * 9}px` } },
+      ...renderInline(l.body), ...chips(l.citations || []),
+      (l.flags || []).includes("restored") ? h("span", { class: "flag", title: "The AI left this out, so it was put back. Your notes are never dropped." }, "from your notes") : null,
+      (l.flags || []).includes("uncited") ? h("span", { class: "flag", title: "No supporting transcript segment — double-check it" }, "no source") : null,
+      h("span", { class: "actions" }, h("button", { title: "Add detail under this line from the transcript", onclick: () => addDetail(i) }, "＋ More detail")));
+  });
+  const p = PROVIDERS[e.provider];
+  els.push(h("p", { class: "hint", style: { marginTop: "18px" } }, `Written by ${p ? p.label : e.provider} (${e.model}) with the “${TEMPLATES.find((t) => t.id === e.templateId)?.name || e.templateId}” template · ${e.stats.user_lines_preserved + e.stats.user_lines_restored}/${e.stats.user_lines} of your lines kept · ${e.stats.ai_lines} AI lines`));
+  box.replaceChildren(...els);
+}
+
+// Phones: tap a line to reveal its actions.
+$("enhanced").addEventListener("click", (e) => {
+  const line = e.target.closest(".nl");
+  if (!line || e.target.closest("button")) return;
+  document.querySelectorAll(".nl.sel").forEach((el) => { if (el !== line) el.classList.remove("sel"); });
+  line.classList.toggle("sel");
+});
+
+/** "＋ More detail" / "✨ Fill more" on a line of the enhanced notes. */
+async function addDetail(lineIndex) {
+  if (busy || !meeting.enhanced) return;
+  if (!meeting.segments.length) { toast("There's no transcript to pull detail from."); return; }
+  const lines = meeting.enhanced.lines;
+  const target = lines[lineIndex];
+  const isHeading = target.kind === "heading";
+  let insertAt = lineIndex + 1;
+  if (isHeading) { while (insertAt < lines.length && lines[insertAt].kind !== "heading") insertAt++; while (insertAt > lineIndex + 1 && lines[insertAt - 1].kind === "blank") insertAt--; }
+  else { const ind = (target.indent || "").length; while (insertAt < lines.length && lines[insertAt].kind !== "heading" && (lines[insertAt].indent || "").length > ind) insertAt++; }
+  const baseIndent = isHeading ? "" : (target.indent || "") + "  ";
+  const plain = toMarkdown(lines, meeting.segments, { tagged: false, chips: false });
+  setBusy("✨ Adding detail…");
+  try {
+    const res = await generate(aiConfig(), {
+      system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 1500,
+      userText: `<user_notes>\n${escapeXml(plain)}\n</user_notes>\n\n<target>\n${escapeXml(target.body)}\n</target>\n\nWrite the bullets for <target> now.`,
+    });
+    const add = res.lines.filter((l) => l.text.trim()).map((l) => {
+      const body = l.text.trim().replace(/^[-*•]\s*/, "").replace(/^\[(ai|noted)\]\s*/i, "").replace(/^[-*•]\s*/, "");
+      return { kind: "ai", body, indent: baseIndent, bullet: true, citations: [...l.citations].sort((a, b) => a - b), flags: l.citations.size ? [] : ["uncited"] };
+    }).filter((l) => l.body && !/^nothing noted/i.test(l.body));
+    if (!add.length) { toast("Nothing more about that in the transcript."); return; }
+    lines.splice(insertAt, 0, ...add);
+    meeting.enhanced.stats.ai_lines += add.length;
+    save(); renderEnhanced(new Set(add.map((_, k) => insertAt + k)));
+  } catch (e) { toast(errorText(e), true); } finally { setBusy(null); }
+}
+
+function enhancedMarkdown() {
+  const e = meeting.enhanced;
+  const head = `# ${meeting.title || "Meeting notes"}\n${new Date(meeting.createdAt).toLocaleString()}\n\n`;
+  const body = e ? toMarkdown(e.lines, meeting.segments, { tagged: false, chips: true }) : userNotes() + "\n";
+  const tr = meeting.segments.length ? "\n## Transcript\n\n" + meeting.segments.map((s) => `[${formatTs(s.start)}] ${s.speaker ? s.speaker + ": " : ""}${s.text}`).join("\n") + "\n" : "";
+  return head + body + tr;
+}
+
+$("btn-copy").onclick = async () => {
+  const md = toMarkdown(meeting.enhanced?.lines || [], meeting.segments, { tagged: false, chips: false });
+  try { await navigator.clipboard.writeText(md); toast("Copied as Markdown."); } catch { toast("Couldn't copy — use Download instead.", true); }
+};
+$("btn-download").onclick = () => {
+  const a = h("a", { href: URL.createObjectURL(new Blob([enhancedMarkdown()], { type: "text/markdown" })), download: `${(meeting.title || "meeting").replace(/[^\w\- ]+/g, "").trim() || "meeting"}.md` });
+  document.body.append(a); a.click(); a.remove();
+};
+
+// ---------------- catch me up ----------------
+
+async function catchUp() {
+  if (busy) return;
+  const now = session ? session.transcriptTime() : (meeting.segments.at(-1)?.end ?? meeting.segments.at(-1)?.start ?? 0);
+  const recent = meeting.segments.filter((s) => (s.start ?? 0) >= now - 300);
+  const segs = recent.length ? recent : meeting.segments.slice(-12);
+  if (!segs.length) { toast("Nothing to catch up on yet."); return; }
+  const card = $("catchup");
+  const body = h("div", { class: "streaming" });
+  card.replaceChildren(h("h4", {}, "⏪ The last few minutes"), h("button", { class: "icon-btn close", onclick: () => { card.hidden = true; }, "aria-label": "Close" }, "✕"), body);
+  card.hidden = false;
+  setBusy("⏪ Catching up…");
+  try {
+    const res = await generate(aiConfig(), { system: PROMPTS.catchUp, segments: segs, effort: "low", maxTokens: 800,
+      userText: `<user_notes>\n${escapeXml(userNotes().trim() || "(none)")}\n</user_notes>\n\nCatch me up on the transcript above.`, onText: (t) => { body.textContent = t; } });
+    body.className = ""; body.replaceChildren(markdownBlock(res.lines));
+  } catch (e) { body.className = "err"; body.textContent = errorText(e); } finally { setBusy(null); }
+}
+
+/** Minimal Markdown (bullets/paragraphs/headings) with optional citation chips. */
+function markdownBlock(lines) {
+  const root = h("div");
+  let ul = null;
+  for (const l of lines) {
+    const t = l.text.replace(/\s+$/, "");
+    const cites = l.citations ? [...l.citations].sort((a, b) => a - b) : [];
+    const b = t.match(/^\s*[-*•]\s+(.*)$/);
+    if (b) { if (!ul) { ul = h("ul"); root.append(ul); } ul.append(h("li", {}, ...renderInline(b[1]), ...chips(cites))); continue; }
+    ul = null;
+    if (!t.trim()) continue;
+    const hd = t.match(/^#+\s*(.*)$/);
+    root.append(hd ? h("p", {}, h("b", {}, hd[1])) : h("p", {}, ...renderInline(t), ...chips(cites)));
+  }
+  return root;
+}
+
+// ---------------- ask ----------------
+
+const RECIPES = [
+  ["✉️ Follow-up email", "Write a short follow-up email to the attendees: thanks, decisions, action items with owners and dates."],
+  ["✅ My action items", "List the action items, grouped by owner. Mark anything with an unclear owner."],
+  ["🧭 What did I miss?", "What were the most important moments I might have missed? Lead with anything that needs my reply."],
+  ["📋 Summary for my manager", "Write a 5-line summary for my manager: outcome, decisions, risks, next steps."],
+  ["❓ Open questions", "What questions were raised but not answered?"],
+];
+
+function renderRecipes() {
+  $("recipes").replaceChildren(...RECIPES.map(([label, q]) => h("button", { class: "chip-btn", onclick: () => ask(q, label) }, label)));
+}
+
+function renderChat() {
+  $("chat").replaceChildren(...meeting.chat.map((m) => m.role === "user"
+    ? h("div", { class: "msg user" }, m.label || m.text)
+    : h("div", { class: "msg assistant" },
+      h("button", { class: "chip-btn copy", onclick: () => navigator.clipboard.writeText(m.text).then(() => toast("Copied.")) }, "Copy"),
+      markdownBlock((m.lines || [{ text: m.text }]).map((l) => ({ text: l.text, citations: new Set(l.citations || []) }))))));
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+
+async function ask(question, label) {
+  if (busy) return;
+  if (!meeting.segments.length && !meeting.notes.trim()) { toast("Record something first — Ask answers from this meeting."); return; }
+  showSide("ask");
+  meeting.chat.push({ role: "user", text: question, label });
+  const live = h("div", { class: "msg assistant streaming" });
+  renderChat(); $("chat").append(live);
+  setBusy("💬 Answering…");
+  const history = meeting.chat.slice(-7, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${m.text}`).join("\n\n");
+  const enhancedMd = meeting.enhanced ? toMarkdown(meeting.enhanced.lines, meeting.segments, { tagged: false, chips: false }) : "";
+  try {
+    const res = await generate(aiConfig(), { system: PROMPTS.ask, segments: meeting.segments, effort: "medium", maxTokens: 4000,
+      userText: [contextBlock(), `<user_notes>\n${escapeXml(userNotes().trim() || "(none)")}\n</user_notes>`,
+        enhancedMd ? `<enhanced_notes>\n${escapeXml(enhancedMd)}\n</enhanced_notes>` : "",
+        history ? `<conversation_so_far>\n${escapeXml(history)}\n</conversation_so_far>` : "",
+        `<question>\n${escapeXml(question)}\n</question>`].filter(Boolean).join("\n\n"),
+      onText: (t) => { live.textContent = t; $("chat").scrollTop = $("chat").scrollHeight; } });
+    meeting.chat.push({ role: "assistant", text: res.lines.map((l) => l.text).join("\n"), lines: res.lines.map((l) => ({ text: l.text, citations: [...l.citations] })) });
+  } catch (e) {
+    meeting.chat.push({ role: "assistant", text: "⚠️ " + errorText(e) });
+  } finally { setBusy(null); renderChat(); save(); }
+}
+
+$("ask-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = $("ask-input").value.trim();
+  if (q) { $("ask-input").value = ""; ask(q); }
+});
+
+// ---------------- library ----------------
+
+function renderLibrary() {
+  const list = store.loadMeetings();
+  $("library-list").replaceChildren(...(list.length ? list.map((m) => h("li", { class: m.id === meeting.id ? "current" : "", onclick: () => openMeeting(m.id) },
+    h("div", { class: "grow" }, h("div", { class: "t" }, m.title || "Untitled meeting"),
+      h("div", { class: "meta" }, `${new Date(m.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · ${shortTs(m.duration)}${m.enhanced ? " · ✨" : ""}`)),
+    h("button", { class: "icon-btn", title: "Delete", "aria-label": "Delete meeting", onclick: (e) => { e.stopPropagation(); if (confirm(`Delete “${m.title || "Untitled"}”?`)) { store.deleteMeeting(m.id); if (m.id === meeting.id) { meeting = newMeeting(); loadIntoUI(); } renderLibrary(); } } }, "🗑")))
+    : [h("li", { class: "meta" }, "No saved meetings yet.")]));
+}
+
+async function openMeeting(id) {
+  if (session) { toast("Stop the recording first."); return; }
+  const m = store.loadMeetings().find((x) => x.id === id);
+  if (!m) return;
+  meeting = { ...newMeeting(), ...m };
+  loadIntoUI();
+  $("library").hidden = true;
+}
+
+function loadIntoUI() {
+  $("title").value = meeting.title;
+  editor.value = meeting.notes; renderBackdrop();
+  renderTranscript(); renderEnhanced(); renderChat(); autoTemplate();
+  $("catchup").hidden = true;
+  showTab(meeting.enhanced ? "enhanced" : "mine");
+  $("timer").textContent = shortTs(meeting.duration);
+  renderStatus(); renderLibrary(); loadMeetingAudio();
+}
+
+// ---------------- settings ----------------
+
+const dlg = $("settings");
+function openSettings(focus) {
+  const sp = $("s-provider");
+  sp.replaceChildren(...Object.entries(PROVIDERS).map(([id, p]) => h("option", { value: id }, p.label)));
+  sp.value = settings.provider;
+  $("s-engine").replaceChildren(...Object.entries(ENGINES).filter(([id]) => id !== "sample").map(([id, e]) => h("option", { value: id }, e.label + (id === "browser" && !browserSpeechSupported() ? " — not in this browser" : ""))));
+  $("s-engine").value = settings.engine === "sample" ? "browser" : settings.engine;
+  $("s-deepgram").value = keys.deepgram || ""; $("s-openai").value = keys.openaiStt || "";
+  $("s-language").value = settings.language || ""; $("s-role").value = settings.role || ""; $("s-company").value = settings.company || "";
+  $("s-remember").checked = !!settings.rememberKeys;
+  syncProviderFields(true); syncEngineFields();
+  $("s-check-result").textContent = "";
+  dlg.showModal();
+  if (focus === "engine") $("s-engine").focus(); else if (!aiConfig().key && settings.provider !== "mock") $("s-key").focus();
+}
+
+function syncProviderFields(initial = false) {
+  const id = $("s-provider").value; const p = PROVIDERS[id];
+  $("s-key-row").hidden = p.kind === "mock";
+  $("s-key").value = keys[id] || ""; $("s-key").placeholder = p.keyHint;
+  $("s-key-help").replaceChildren(...(p.kind === "mock" ? ["Shows the full flow with canned output — no key, no real AI. Pick a real provider for real notes."]
+    : ["Get a key: ", h("a", { href: p.keyUrl, target: "_blank", rel: "noopener" }, p.keyUrl.replace(/^https:\/\//, "")),
+      id === "anthropic" ? " → API keys. Add a few dollars of credit; a 1-hour meeting costs roughly 5–30¢." : ". Then press Check key to load the model list."]));
+  $("s-models").replaceChildren(...p.models.map((m) => h("option", { value: m })));
+  $("s-model").value = initial && id === settings.provider ? (settings.model || p.defaultModel) : p.defaultModel;
+  $("s-model").placeholder = p.kind === "openai" ? "Press Check key, then pick a model" : "";
+}
+
+function syncEngineFields() {
+  const e = $("s-engine").value;
+  $("s-dg-row").hidden = $("s-dg-help").hidden = e !== "deepgram";
+  $("s-oai-row").hidden = e !== "openai";
+  $("s-engine-help").textContent = {
+    browser: browserSpeechSupported() ? "Free, built into Chrome, Edge and Safari (including iPhone). Chrome sends audio to Google to transcribe; Safari uses Apple. No speaker labels." : "Not available in this browser (Firefox has no speech recognition). Pick Deepgram or OpenAI, or use Chrome/Edge/Safari.",
+    deepgram: "Streams audio to Deepgram with your key. Accurate, fast, labels speakers (Speaker 1, 2…).",
+    openai: "Sends ~12-second audio chunks to OpenAI with your key. Accurate; text appears a few seconds behind.",
+  }[e] || "";
+}
+
+$("s-provider").addEventListener("change", () => syncProviderFields());
+$("s-engine").addEventListener("change", syncEngineFields);
+$("s-check").addEventListener("click", async () => {
+  const id = $("s-provider").value;
+  const out = $("s-check-result");
+  out.className = "hint"; out.textContent = "Checking…";
+  try {
+    const models = await listModels({ provider: id, key: $("s-key").value });
+    $("s-models").replaceChildren(...models.map((m) => h("option", { value: m })));
+    if (!$("s-model").value || !models.includes($("s-model").value)) $("s-model").value = models[0] || "";
+    out.className = "hint ok"; out.textContent = `✓ Key works. ${models.length} models available — using ${$("s-model").value}.`;
+  } catch (e) { out.className = "hint err"; out.textContent = errorText(e); }
+});
+$("s-forget").addEventListener("click", () => { store.forgetKeys(); keys = {}; $("s-key").value = ""; $("s-deepgram").value = ""; $("s-openai").value = ""; toast("Keys forgotten."); });
+$("s-wipe").addEventListener("click", () => {
+  if (!confirm("Delete all meetings saved in this browser? This can't be undone.")) return;
+  for (const m of store.loadMeetings()) store.deleteMeeting(m.id);
+  meeting = newMeeting(); loadIntoUI(); toast("All meetings deleted.");
+});
+dlg.addEventListener("close", () => {
+  const id = $("s-provider").value;
+  settings.provider = id;
+  settings.model = $("s-model").value.trim() || PROVIDERS[id].defaultModel;
+  settings.engine = $("s-engine").value;
+  settings.language = $("s-language").value.trim();
+  settings.role = $("s-role").value.trim(); settings.company = $("s-company").value.trim();
+  settings.rememberKeys = $("s-remember").checked;
+  if (PROVIDERS[id].kind !== "mock") { const k = $("s-key").value.trim(); if (k) keys[id] = k; else delete keys[id]; }
+  const dg = $("s-deepgram").value.trim(); if (dg) keys.deepgram = dg; else delete keys.deepgram;
+  const oa = $("s-openai").value.trim(); if (oa) keys.openaiStt = oa; else delete keys.openaiStt;
+  store.saveSettings(settings); store.saveKeys(keys, settings.rememberKeys);
+  renderEngineLine(); setupBanner();
+});
+
+// ---------------- wiring ----------------
+
+$("btn-record").onclick = () => startRecording();
+$("btn-sample").onclick = () => {
+  if (!meeting.notes.trim() && !meeting.segments.length) {
+    editor.value = meeting.notes = SAMPLE_MEETING.notes; renderBackdrop();
+    toast("Playing a sample team meeting at 5× speed. We added some rough notes — type your own too, or try ⌘J on a line.", false, 6500);
+  } else if (meeting.segments.length) { meeting = newMeeting(); loadIntoUI(); editor.value = meeting.notes = SAMPLE_MEETING.notes; renderBackdrop(); }
+  startRecording("sample");
+};
+$("btn-pause").onclick = () => { if (!session) return; if (session.state === "paused") session.resume(); else session.pause(); renderStatus(); };
+$("btn-stop").onclick = stopRecording;
+$("btn-enhance").onclick = enhance;
+$("btn-fill").onclick = fillAtCursor;
+$("btn-catchup").onclick = catchUp;
+$("btn-settings").onclick = () => openSettings();
+$("btn-engine").onclick = () => openSettings("engine");
+$("btn-library").onclick = () => { renderLibrary(); $("library").hidden = false; };
+$("btn-library-close").onclick = () => { $("library").hidden = true; };
+$("btn-new").onclick = () => { if (session) { toast("Stop the recording first."); return; } meeting = newMeeting(); loadIntoUI(); editor.focus(); };
+$("title").addEventListener("input", (e) => { meeting.title = e.target.value; autoTemplate(); save(); });
+$("template").addEventListener("change", (e) => { settings.template = e.target.value; store.saveSettings(settings); });
+for (const t of document.querySelectorAll("[data-tab]")) t.onclick = () => showTab(t.dataset.tab);
+for (const t of document.querySelectorAll("[data-side]")) t.onclick = () => showSide(t.dataset.side);
+window.addEventListener("beforeunload", (e) => { if (session) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { hidePopover(); $("library").hidden = true; if (currentAbort) currentAbort.abort(); } });
+
+// ---------------- start ----------------
+
+fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); setupBanner();
+
+// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded)
+if (params.get("demo")) {
+  settings.provider = "mock"; settings.model = "mock"; banner(null); renderEngineLine();
+  meeting = newMeeting(); meeting.title = SAMPLE_MEETING.title; meeting.notes = SAMPLE_MEETING.notes + "\n## Hiring plan\n";
+  meeting.segments = SAMPLE_MEETING.segments.map((s) => ({ ...s })); meeting.duration = 160;
+  loadIntoUI();
+  if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
+  else document.body.dataset.ready = "1";
+}
+window.__app = { get meeting() { return meeting; }, enhance, fillAtCursor, addDetail, ask, catchUp }; // for tests

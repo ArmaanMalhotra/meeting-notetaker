@@ -140,6 +140,11 @@ def reconcile(lines: list[NoteLine], user_notes: str, *, have_citations: bool = 
 
     for nl in lines:
         ol = parse_line(nl)
+        if ol.kind == "heading":
+            # A heading the user typed ("## Pricing") that the notes kept as a section counts as preserved.
+            for i, u in enumerate(users):
+                if not covered[i] and coverage(u, ol.body) >= OVERLAP_NOTED:
+                    covered[i] = True
         if ol.kind in ("noted", "ai", "text"):
             best_i, best = -1, 0.0
             for i, u in enumerate(users):
