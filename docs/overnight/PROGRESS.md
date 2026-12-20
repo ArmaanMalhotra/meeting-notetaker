@@ -20,12 +20,12 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 11. ~~W: Personal vocabulary~~ (done)
 12. ~~W: Inline transcript editing~~ (done)
 13. ~~W: 390 px layout + accessibility pass~~ (done). Command palette + more samples moved to the end of the backlog (lower value)
-14. D: Port action items, export formats, custom recipes to NotepadCore with checks
-15. E: README, web/README, CHANGELOG, docs/USER_GUIDE.md, morning report
+14. ~~D: Port action items to NotepadCore with shared vectors~~ (done). Export formats / recipes skipped: no iPhone screen to use them yet, and screens can't be tested without a device
+15. ~~E: README, web/README, CHANGELOG, USER_GUIDE~~ (done; morning report kept current)
 16. W: more sample meetings (lecture, 1:1, appointment) in "Try sample"; command palette (⌘K)
 
 ## In progress
-- Backlog #15: docs (README, web/README, CHANGELOG, USER_GUIDE), then #14 iOS ports
+- Re-reading COMPETITOR_NOTES for the next items
 
 ## Done
 | Item | Commit |
@@ -48,6 +48,8 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | W9. Personal vocabulary → Deepgram keyterms / OpenAI prompt / AI spellings | 6e0d884, 3933993 |
 | W10. Correct the transcript: edit a line, fix a word everywhere (+ remember spelling) | 336c0bd |
 | W11. Phone layout (true 390 px screenshots) + accessibility names + a11y test | 141bd77 |
+| E1. Docs: USER_GUIDE, CHANGELOG, READMEs | 56468bf |
+| D1. Fix "Nothing noted." becoming an action item; Swift port of action items + shared vectors (untested on device) | 56d3fd3 |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked

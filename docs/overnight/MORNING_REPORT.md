@@ -20,8 +20,10 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 15. **"Words to get right"** (Settings): list names and jargon once. They help Deepgram/OpenAI transcribe them and tell the AI how to spell them.
 16. **Fix transcript mistakes**: tap ✎ on a line to correct it, or use 🔤 *Fix a word* to replace a misheard name everywhere (transcript and notes). It offers to remember the right spelling.
 17. **Works better on phones and with screen readers**: checked at iPhone width (390 px), the meeting title is no longer squeezed, and every button has a name a screen reader can read.
-18. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-19. _(more below as the night goes on)_
+18. **New docs**: a plain-English [user guide](../USER_GUIDE.md) and a [changelog](../../CHANGELOG.md); the READMEs are up to date.
+19. **Fixed**: an empty "Action items" section ("Nothing noted.") used to show up as an action item. The iPhone app's core now has the same action-item logic as the web (logic only, untested on a device).
+20. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+21. _(more below as the night goes on)_
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
@@ -47,6 +49,8 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | Words to get right | ⚙︎ Settings → *About you* → type e.g. `Priya Shah, OKRs` → Done. Real effect needs a Deepgram or OpenAI key (the free browser engine can't take hints); the AI part works with any AI key | 6e0d884 |
 | Fix transcript mistakes | Sample meeting → hover a transcript line → ✎, edit, press Enter. Or **🔤 Fix a word** above the transcript: replace `android` with `Android OS`. Screenshot: `docs/overnight/screenshots/transcript-edit.png` | 336c0bd |
 | Phone layout + accessibility | Open the demo on your phone. Screenshots: `docs/overnight/screenshots/phone-390-*.png` | 141bd77 |
+| Docs | Open `docs/USER_GUIDE.md` and `CHANGELOG.md` on GitHub after merging, or in any editor | 56468bf |
+| "Nothing noted." fix + iPhone action items | Automated: web tests ("action items: shared vectors") and `ios/scripts/check-core.sh` | 56d3fd3 |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
 
 ## 3. Decisions you might want to reverse
