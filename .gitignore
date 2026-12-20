@@ -25,3 +25,4 @@ prompt-lab/profile.json
 ios/Packages/NotepadCore/.build/
 ios/.build/
 .chrome-test-profile/
+.chrome-shot-profile/

@@ -212,3 +212,8 @@ body.dropping::after { content: "Drop the recording to transcribe it"; position:
 .ask-scope { display: inline-flex; margin: 10px 12px 0; border: 1px solid var(--line); border-radius: 999px; padding: 2px; align-self: flex-start; }
 .seg-btn { border: 0; background: none; border-radius: 999px; padding: 3px 12px; font-size: 13px; cursor: pointer; color: var(--muted); }
 .seg-btn.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+
+/* consent reminder */
+#consent blockquote { margin: 6px 0 10px; padding: 10px 12px; border-left: 3px solid var(--accent, #3b6ef5); background: var(--bg, rgba(0,0,0,0.03)); border-radius: 6px; }
+#consent .dialog-actions { gap: 8px; }
+.banner.warn.mic { font-weight: 500; }

@@ -5,6 +5,7 @@ import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessPro
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
+import { RecordingWatch } from "../js/watch.js";
 import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
 
 const results = [];
@@ -286,6 +287,23 @@ await test("template auto-select (shared vectors with Python + Swift)", async ()
   ok(!hasHint("client onboarding", "board") && hasHint("two lectures", "lecture"), "whole words only");
   eq(transcriptStart([{ start: 10, text: "a" }, { start: 200, text: "b" }]), "a", "first 3 minutes only");
   for (const t of TEMPLATES) ok(t.sections.length >= 2 && t.purpose.length > 40, `${t.id} has a purpose and sections`);
+});
+
+await test("silent microphone / no-words watch", () => {
+  const w = new RecordingWatch({ silentAfter: 15, noWordsAfter: 90 });
+  w.reset(0);
+  eq(w.level(0.3, 1), null, "sound: nothing to report");
+  eq(w.level(0, 10), null, "short quiet is fine");
+  eq(w.level(0, 16.5), "silent", "15 s of digital silence → warn");
+  eq(w.level(0, 20), null, "warned once, not every frame");
+  eq(w.level(0.2, 21), "ok", "sound again → clear the warning");
+  w.words(21);
+  eq(w.level(0.2, 100), null, "words recently → ok");
+  eq(w.level(0.2, 112), "no-words", "sound but no words for 90 s → warn");
+  w.words(113);
+  eq(w.level(0.2, 113.1), "ok", "words again → clear");
+  w.reset(500);
+  eq(w.level(0, 505), null, "resume resets the clocks (pauses aren't silence)");
 });
 
 await test("browser speech gives up after repeated errors", async () => {
@@ -573,6 +591,57 @@ await test("e2e untrusted text is never run as HTML", async () => {
   ok(doc().getElementById("enhanced").textContent.includes("<img src=x"), "payload shown as plain text instead");
   ok(doc().getElementById("transcript").textContent.includes("<script>"), "transcript shows it as text");
   ok(!window.__pwned && !w.__pwned, "nothing ran");
+});
+
+await test("e2e consent reminder before real recordings", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "deepgram" }));
+  sessionStorage.setItem("mn.keys.v1", JSON.stringify({ deepgram: "dg-test" }));
+  localStorage.removeItem("mn.meetings.v1");
+  frame.src = "../index.html";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  await until(() => w.__app);
+  // No real microphone or network in this test: getUserMedia fails fast, so nothing is sent to Deepgram.
+  w.navigator.mediaDevices.getUserMedia = async () => { throw new w.DOMException("No mic in tests", "NotFoundError"); };
+  w.WebSocket = class { constructor() { throw new Error("no network in tests"); } };
+  try {
+    const d = doc().getElementById("consent");
+    let done = false; w.__app.startRecording("deepgram").finally(() => { done = true; });
+    ok(await until(() => d.open), "reminder shown before recording");
+    ok(doc().getElementById("consent-line").textContent.includes("AI assistant"), "has a line to say");
+    doc().getElementById("consent-cancel").click();
+    ok(await until(() => done), "cancel returns");
+    ok(!d.open && !w.__app.session, "cancel → no recording");
+    // Esc also cancels, and doesn't count as consent.
+    done = false; w.__app.startRecording("deepgram").finally(() => { done = true; });
+    await until(() => d.open);
+    d.dispatchEvent(new w.Event("cancel")); d.close();   // what Esc does
+    ok(await until(() => done) && !w.__app.session, "Esc → no recording");
+    // Opt out: tick "don't show again" and go ahead (headless has no mic, so the recording itself fails — fine).
+    done = false; w.__app.startRecording("deepgram").finally(() => { done = true; });
+    await until(() => d.open);
+    doc().getElementById("consent-skip").checked = true;
+    doc().getElementById("consent-ok").click();
+    ok(await until(() => done, 15000), "start continues after consent");
+    ok(JSON.parse(localStorage.getItem("mn.settings.v1")).consentSkip === true, "opt-out remembered");
+    if (w.__app.session) await w.__app.stopRecording();
+    done = false; w.__app.startRecording("deepgram").finally(() => { done = true; });
+    await until(() => done, 15000);
+    ok(!d.open, "not shown again after opting out");
+    if (w.__app.session) await w.__app.stopRecording();
+    // Settings can turn it back on.
+    doc().getElementById("btn-settings").click();
+    ok(!doc().getElementById("s-consent").checked, "settings shows it off");
+    doc().getElementById("s-consent").checked = true;
+    doc().getElementById("s-save").click();
+    ok(await until(() => JSON.parse(localStorage.getItem("mn.settings.v1")).consentSkip === false), "turned back on in Settings");
+    // The sample meeting never asks (no real people).
+    localStorage.setItem("mn.settings.v1", JSON.stringify({ ...JSON.parse(localStorage.getItem("mn.settings.v1")), engine: "browser" }));
+  } finally { sessionStorage.removeItem("mn.keys.v1"); }
 });
 
 await test("source code never uses HTML-string sinks", async () => {

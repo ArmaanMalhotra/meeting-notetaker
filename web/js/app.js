@@ -6,6 +6,7 @@ import * as store from "./store.js";
 import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
 import { transcribeFile } from "./upload.js";
+import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -404,14 +405,25 @@ async function startRecording(engine = settings.engine) {
   const key = engine === "sample" ? "" : sttKey();
   if (ENGINES[engine].needsKey && !key) { toast(`Add your ${engine === "deepgram" ? "Deepgram" : "OpenAI"} key in Settings first.`, true); openSettings("engine"); return; }
   if (meeting.segments.length && engine === "sample") { if (!canSwitch()) return; switchTo(newMeeting()); }
+  if (engine !== "sample" && !settings.consentSkip && !(await askConsent())) return;
+  if (session || !notBusy()) return;   // something else started while the reminder was open
   const last = meeting.segments.at(-1);
   const offset = engine === "sample" || !last ? 0 : Math.max(meeting.duration || 0, (last.end ?? last.start ?? 0) + 1);
   sessionOffset = offset;
   session = new RecordingSession({ engine, key, language: settings.language || undefined, sample: SAMPLE_MEETING, sampleSpeed: 5, openaiModel: settings.openaiSttModel });
-  session.onSegment = (s) => addSegment({ ...s, start: (s.start ?? 0) + offset, end: s.end != null ? s.end + offset : null });
-  session.onInterim = (t) => { $("interim").textContent = t; if (t) $("transcript-empty").hidden = true; };
+  const watch = new RecordingWatch();
+  const now = () => performance.now() / 1000;
+  session.onSegment = (s) => { watch.words(now()); addSegment({ ...s, start: (s.start ?? 0) + offset, end: s.end != null ? s.end + offset : null }); };
+  session.onInterim = (t) => { if (t) watch.words(now()); $("interim").textContent = t; if (t) $("transcript-empty").hidden = true; };
   session.onStatus = (msg, level) => { if (level === "error") toast(msg, true, 7000); else if (level === "warn") toast(msg); else $("interim").textContent = msg; };
-  session.onLevel = (v) => { $("meter").firstElementChild.style.width = `${Math.round(v * 100)}%`; };
+  session.onLevel = (v) => {
+    $("meter").firstElementChild.style.width = `${Math.round(v * 100)}%`;
+    if (engine === "sample") return;
+    if (session?.state !== "recording") { watch.reset(now()); return; }   // paused time isn't silence
+    const change = watch.level(v, now());
+    if (change) micWarning(change === "ok" ? null : WATCH_MESSAGES[change]);
+  };
+  meeting.consent = engine === "sample" ? meeting.consent : { remindedAt: Date.now(), skipped: !!settings.consentSkip };
   meeting.engine = engine;
   if (!meeting.title) { meeting.title = engine === "sample" ? SAMPLE_MEETING.title : `Meeting ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`; meeting.autoTitle = engine !== "sample"; $("title").value = meeting.title; autoTemplate(); }
   try {
@@ -421,6 +433,34 @@ async function startRecording(engine = settings.engine) {
   }
   renderStatus(); tickTimer(); showSide("transcript");
   if (engine !== "sample") editor.focus();
+}
+
+/** A warning banner while recording (mic silent / no words); null clears it. */
+function micWarning(msg) {
+  if (msg) { banner([h("span", {}, msg)], "warn mic"); toast(msg, true, 6000); }
+  else if ($("banner")?.classList.contains("mic")) banner(null);
+}
+
+/** The "tell everyone you're recording" reminder. Resolves true to go ahead. */
+function askConsent() {
+  const d = $("consent");
+  $("consent-skip").checked = false;
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (go) => {
+      if (settled) return; settled = true;
+      d.removeEventListener("close", onClose); d.removeEventListener("cancel", onClose);
+      if (go && $("consent-skip").checked) { settings.consentSkip = true; store.saveSettings(settings); }
+      if (d.open) d.close();
+      resolve(go);
+    };
+    const onClose = () => done(false);       // Esc fires "cancel" (then "close"); either means no
+    d.addEventListener("cancel", onClose); d.addEventListener("close", onClose);
+    $("consent-form").onsubmit = (e) => { e.preventDefault(); done(true); };
+    $("consent-cancel").onclick = () => done(false);
+    $("consent-copy").onclick = () => navigator.clipboard.writeText($("consent-line").textContent).then(() => toast("Copied — paste it in the meeting chat."), () => toast("Couldn't copy — select the text instead.", true));
+    d.showModal();
+  });
 }
 
 let stopping = null;   // the in-flight stop, so a second Stop/Enhance click waits for the same one
@@ -433,6 +473,7 @@ function stopRecording() {
 async function doStopRecording() {
   const s = session;
   cancelAnimationFrame(timerFrame);
+  micWarning(null);
   $("btn-stop").disabled = true;
   await s.stop();
   $("btn-stop").disabled = false;
@@ -962,6 +1003,7 @@ function openSettings(focus) {
   $("s-deepgram").value = keys.deepgram || ""; $("s-openai").value = keys.openaiStt || "";
   $("s-language").value = settings.language || ""; $("s-role").value = settings.role || ""; $("s-company").value = settings.company || "";
   $("s-remember").checked = !!settings.rememberKeys;
+  $("s-consent").checked = !settings.consentSkip;
   syncProviderFields(true); syncEngineFields();
   $("s-check-result").textContent = "";
   dlg.showModal();
@@ -1035,8 +1077,10 @@ $("s-wipe").addEventListener("click", () => {
   savePending = null; switchTo(newMeeting()); renderChat(); toast("All meetings deleted.");
 });
 // Close in JS too, rather than relying on <form method="dialog"> under a strict CSP (form-action 'none').
-$("settings-form").addEventListener("submit", (e) => { e.preventDefault(); dlg.close(); });
-dlg.addEventListener("close", () => {
+$("settings-form").addEventListener("submit", (e) => { e.preventDefault(); applySettings(); dlg.close(); });
+// Saved on Done and again on close (Esc / backdrop); applying twice is harmless.
+dlg.addEventListener("close", () => applySettings());
+function applySettings() {
   const id = $("s-provider").value;
   settings.provider = id;
   settings.model = $("s-model").value.trim() || PROVIDERS[id].defaultModel;
@@ -1044,6 +1088,7 @@ dlg.addEventListener("close", () => {
   settings.language = $("s-language").value.trim();
   settings.role = $("s-role").value.trim(); settings.company = $("s-company").value.trim();
   settings.rememberKeys = $("s-remember").checked;
+  settings.consentSkip = !$("s-consent").checked;
   settings.customBase = $("s-base").value.trim();
   if (PROVIDERS[id].kind !== "mock") draftKeys[id] = $("s-key").value.trim();
   for (const pid of Object.keys(PROVIDERS)) { if (PROVIDERS[pid].kind === "mock") continue; if (draftKeys[pid]) keys[pid] = draftKeys[pid]; else delete keys[pid]; }
@@ -1051,7 +1096,7 @@ dlg.addEventListener("close", () => {
   const oa = $("s-openai").value.trim(); if (oa) keys.openaiStt = oa; else delete keys.openaiStt;
   store.saveSettings(settings); store.saveKeys(keys, settings.rememberKeys);
   renderEngineLine(); setupBanner();
-});
+}
 
 // ---------------- wiring ----------------
 
@@ -1082,7 +1127,7 @@ window.addEventListener("beforeunload", (e) => { flushSave(); if (session) { e.p
 document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.isComposing) return;
-  if (dlg.open) return;                                   // Esc closes Settings — nothing else
+  if (dlg.open || $("consent").open) return;             // Esc closes the dialog — nothing else
   const closing = !$("popover").hidden || !$("library").hidden;
   hidePopover(); $("library").hidden = true;
   if (!closing && !e.defaultPrevented) stopAI();          // Esc on its own stops the running AI job
@@ -1098,7 +1143,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:" && !params.has
 
 fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); setupBanner();
 
-// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded)
+// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent
 if (params.get("demo")) {
   settings.provider = "mock"; settings.model = "mock"; banner(null); renderEngineLine();
   meeting = newMeeting(); meeting.title = SAMPLE_MEETING.title; meeting.notes = SAMPLE_MEETING.notes + "\n## Hiring plan\n";
@@ -1106,5 +1151,6 @@ if (params.get("demo")) {
   loadIntoUI();
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
+  if (params.get("demo") === "consent") $("consent").showModal();
 }
-window.__app = { get meeting() { return meeting; }, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests

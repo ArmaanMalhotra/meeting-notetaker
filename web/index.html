@@ -183,11 +183,25 @@
     <fieldset>
       <legend>Privacy</legend>
       <label class="check"><input type="checkbox" id="s-remember"> Remember keys on this device (otherwise they're forgotten when you close the tab)</label>
-      <p class="hint">Keys go straight from this page to the provider. There's no server in between, and the page's security policy blocks it from talking to anyone else.</p>
+      <p class="hint">Keys go straight from this page to the provider you pick. There's no server in between, and the page never loads code from other sites.</p>
+      <label class="check"><input type="checkbox" id="s-consent"> Remind me to ask for consent before each recording</label>
       <span class="row"><button type="button" class="btn" id="s-forget">Forget keys</button><button type="button" class="btn danger" id="s-wipe">Delete all meetings</button></span>
     </fieldset>
 
     <div class="dialog-actions"><button class="btn primary" value="save" id="s-save">Done</button></div>
+  </form>
+</dialog>
+
+<!-- Recording consent reminder (shown before real recordings until the user opts out) -->
+<dialog id="consent" class="dialog">
+  <form class="dialog-body" id="consent-form">
+    <h2>Before you record</h2>
+    <p>Tell everyone you're recording and taking AI notes. In many places, including the EU, Canada and about a dozen US states (such as California, Florida and Illinois), recording a conversation without <b>everyone's</b> consent is illegal. Classes often need the instructor's permission.</p>
+    <p class="hint">Something you can say or paste in the chat:</p>
+    <blockquote id="consent-line">Heads up: I'm recording this conversation so an AI assistant can help me take notes. Let me know if you'd rather I didn't.</blockquote>
+    <span class="row"><button type="button" class="btn" id="consent-copy">Copy that line</button></span>
+    <label class="check"><input type="checkbox" id="consent-skip"> Don't show this again</label>
+    <div class="dialog-actions"><button type="button" class="btn" id="consent-cancel">Cancel</button> <button type="submit" class="btn primary" id="consent-ok">Everyone knows, start recording</button></div>
   </form>
 </dialog>
 
