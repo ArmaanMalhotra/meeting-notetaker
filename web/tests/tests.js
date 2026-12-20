@@ -1046,6 +1046,49 @@ await test("e2e folders + ranked search + storage meter", async () => {
   ok(doc().getElementById("storage-bar").value > 0, "storage bar filled");
 });
 
+await test("e2e correct the transcript (edit a line, fix a word everywhere)", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
+  frame.src = "../index.html?demo=enhanced";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  ok(await until(() => doc().body.dataset.ready === "1"), "sample enhanced");
+  ok(!doc().getElementById("transcript-tools").hidden, "correction tools shown once there's a transcript");
+  const seg = w.__app.meeting.segments[2];
+  const before = seg.text;
+  // Edit one line: Enter saves.
+  doc().querySelector(`#seg-${seg.idx} .seg-edit`).click();
+  const box = doc().querySelector(`#seg-${seg.idx} textarea`);
+  ok(box && box.value === before, "line opens for editing");
+  box.value = "  Okay, let's get going. Priya, do you want to start with the launch date?  ";
+  box.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  eq(w.__app.meeting.segments[2].text, "Okay, let's get going. Priya, do you want to start with the launch date?", "edited text saved (tidied)");
+  ok(doc().querySelector(`#seg-${seg.idx} .edited`), "marked as edited");
+  // Esc cancels; an empty line keeps the original.
+  doc().querySelector(`#seg-${seg.idx} .seg-edit`).click();
+  let b2 = doc().querySelector(`#seg-${seg.idx} textarea`); b2.value = "nonsense";
+  b2.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  ok(w.__app.meeting.segments[2].text.startsWith("Okay, let's get going."), "Esc cancels");
+  doc().querySelector(`#seg-${seg.idx} .seg-edit`).click();
+  b2 = doc().querySelector(`#seg-${seg.idx} textarea`); b2.value = "   ";
+  b2.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  ok(w.__app.meeting.segments.length === 29 && w.__app.meeting.segments[2].text.startsWith("Okay"), "empty edit keeps the line (citations stay aligned)");
+  // Fix a word everywhere (transcript + AI notes), then remember the spelling.
+  w.confirm = () => true;
+  const n = w.__app.fixWord("android", "Android OS");
+  ok(n >= 2, `fixed in several transcript lines (${n})`);
+  ok(w.__app.meeting.segments.every((x) => !/\bandroid\b(?! OS)/i.test(x.text)), "no old spelling left in the transcript");
+  ok(w.__app.meeting.enhanced.lines.some((l) => (l.body || "").includes("Android OS")), "AI notes updated too");
+  ok(JSON.parse(localStorage.getItem("mn.settings.v1")).vocabulary.includes("Android OS"), "added to Words to get right");
+  eq(w.__app.fixWord("zzzz", "y"), 0, "word not found → nothing changes");
+  ok(doc().getElementById("toast").textContent.includes("isn't in this transcript"), "says so");
+  w.__app.flushSave?.();
+});
+
 await test("e2e untrusted text is never run as HTML", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";

@@ -297,8 +297,67 @@ function segmentEl(s) {
   return h("div", { class: "seg", id: `seg-${s.idx}`, title: "Play from here", onclick: () => playAt(s.start, s.idx) },
     h("span", { class: "ts" }, shortTs(s.start)),
     s.speaker ? h("button", { class: "spk", title: `Rename “${s.speaker}” everywhere`, onclick: (e) => { e.stopPropagation(); renameSpeaker(s.speaker); } }, s.speaker + ":") : null,
-    s.text);
+    h("span", { class: "seg-text" }, s.text),
+    s.edited ? h("span", { class: "edited", title: "You corrected this line" }, " (edited)") : null,
+    h("button", { class: "seg-edit", title: "Correct this line", "aria-label": "Correct this line", onclick: (e) => { e.stopPropagation(); editSegment(s); } }, "✎"));
 }
+
+const editBlocked = () => { if (session || busy) { toast("Edit the transcript once the recording / AI has finished."); return true; } return false; };
+
+/** Correct one transcript line in place: Enter (or leaving the box) saves, Esc cancels. */
+function editSegment(s) {
+  if (editBlocked()) return;
+  const el = $(`seg-${s.idx}`);
+  if (!el || el.querySelector("textarea")) return;
+  const box = h("textarea", { class: "seg-input", rows: "2", "aria-label": "Transcript line" });
+  box.value = s.text;
+  let done = false;
+  const finish = (keep) => {
+    if (done) return; done = true;
+    const v = box.value.replace(/\s+/g, " ").trim();
+    if (keep && v !== s.text.trim()) {
+      // Lines can't be deleted: AI-note citations point at lines by position, so removing one would shift them.
+      if (!v) toast("A line can't be empty, so the original was kept.");
+      else { s.text = v; s.edited = true; save(); }
+    }
+    renderTranscript();
+  };
+  box.addEventListener("click", (e) => e.stopPropagation());
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); finish(true); }
+    else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+  });
+  box.addEventListener("blur", () => finish(true));
+  el.querySelector(".seg-text").replaceWith(box);
+  el.querySelector(".seg-edit")?.remove();
+  box.focus(); box.setSelectionRange(box.value.length, box.value.length);
+}
+
+/** Whole-word, case-insensitive pattern (also for accented / non-Latin words; \b only knows ASCII). */
+const wordPattern = (w) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "giu");
+
+/** Replace a misheard word everywhere in this meeting (transcript, AI notes, chat); offer to remember the spelling. */
+function fixWord(from, to) {
+  if (editBlocked()) return 0;
+  from = (from ?? prompt("Which word or name was misheard? (as it appears in the transcript)") ?? "").trim();
+  if (!from) return 0;
+  to = (to ?? prompt(`Replace “${from}” with:`, from) ?? "").trim();
+  if (!to || to === from) return 0;
+  const re = wordPattern(from);
+  let n = 0;
+  for (const s of meeting.segments) { const t = s.text.replace(re, () => { n++; return to; }); if (t !== s.text) { s.text = t; s.edited = true; } }
+  if (!n) { toast(`“${from}” isn't in this transcript.`); return 0; }
+  if (meeting.enhanced) for (const l of meeting.enhanced.lines) if (l.body) l.body = l.body.replace(re, to);
+  for (const m of meeting.chat) { m.text = m.text.replace(re, to); for (const l of m.lines || []) l.text = l.text.replace(re, to); }
+  renderTranscript(); renderEnhanced(); renderChat(); save();
+  const vocab = parseVocab(settings.vocabulary);
+  if (!vocab.some((v) => v.toLowerCase() === to.toLowerCase()) && confirm(`Fixed ${n} place${n === 1 ? "" : "s"}. Add “${to}” to Words to get right, so it's spelled right next time?`)) {
+    settings.vocabulary = [...vocab, to].join(", "); store.saveSettings(settings);
+    toast(`Added “${to}” to Words to get right.`);
+  } else toast(`Fixed ${n} place${n === 1 ? "" : "s"}.`);
+  return n;
+}
+$("btn-fixword").onclick = () => fixWord();
 
 /** Rename a speaker in the transcript and in the enhanced notes (e.g. "Speaker 2" → "Priya"). */
 function renameSpeaker(from) {
@@ -325,6 +384,7 @@ function appendSegmentEl(s) {
 function renderTranscript() {
   $("transcript").replaceChildren(...meeting.segments.map(segmentEl));
   $("transcript-empty").hidden = meeting.segments.length > 0;
+  $("transcript-tools").hidden = !meeting.segments.length;
   $("interim").textContent = "";
 }
 
@@ -1500,6 +1560,7 @@ if (params.get("demo")) {
     importMeetings({ meetings: [{ id: "demo-lecture", title: "Econ 201: pricing & elasticity", createdAt: Date.now() - 864e5, folder: "Lectures", notes: "## Elasticity\n- pricing power", segments: [{ idx: 0, start: 754, speaker: "Professor", text: "Pricing power comes down to how elastic demand is for your product." }] }] });
     $("btn-library").click(); $("library-search").value = "pricing"; renderLibrary(); document.body.dataset.ready = "1";
   });
+  else if (params.get("demo") === "edit") enhance().then(() => { meeting.segments[1].edited = true; renderTranscript(); editSegment(meeting.segments[2]); document.body.dataset.ready = "1"; });
   else if (params.get("demo") === "actions") enhance().then(() => { flushSave(); $("btn-actions").click(); document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
   if (params.get("demo") === "consent") $("consent").showModal();
@@ -1512,4 +1573,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { get meeting() { return meeting; }, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
