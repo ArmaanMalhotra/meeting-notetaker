@@ -25,11 +25,11 @@ HERE = Path(__file__).parent
 
 
 def enhance(segments, notes: str, template: dict, *, title=None, date=None, attendees=None,
-            profile=None, model=None, effort="medium", fallback=True, echo=True):
+            profile=None, model=None, effort="medium", fallback=True, echo=True, system_path=None):
     """Run Enhance end to end. Returns (Result, message)."""
     import claude_client  # imported lazily so --dry-run and tests work without the SDK configured
     request = prompting.build_request(segments, notes, template, title=title, date=date,
-                                      attendees=attendees, profile=profile)
+                                      attendees=attendees, profile=profile, system_path=system_path)
     message = claude_client.stream_enhance(request, model=model or claude_client.DEFAULT_MODEL,
                                            effort=effort, fallback=fallback, echo=echo)
     lines = postprocess.lines_from_response(message.content)
@@ -58,6 +58,7 @@ def main(argv=None) -> int:
     ap.add_argument("--no-fallback", action="store_true", help="disable server-side refusal fallback")
     ap.add_argument("--out", default=str(HERE / "out"))
     ap.add_argument("--dry-run", action="store_true", help="print the request instead of calling Claude")
+    ap.add_argument("--system-prompt", help="try another Enhance prompt, e.g. prompts/proposed/enhance_tldr_first.md")
     args = ap.parse_args(argv)
 
     if args.audio:
@@ -76,7 +77,7 @@ def main(argv=None) -> int:
 
     if args.dry_run:
         req = prompting.build_request(segments, notes, template, title=args.title, date=args.date,
-                                      attendees=attendees, profile=profile)
+                                      attendees=attendees, profile=profile, system_path=args.system_prompt)
         print(json.dumps(req, indent=2, ensure_ascii=False))
         return 0
 
@@ -84,7 +85,7 @@ def main(argv=None) -> int:
           f"{len(postprocess.user_note_lines(notes))}\n", file=sys.stderr)
     result, message = enhance(segments, notes, template, title=args.title, date=args.date,
                               attendees=attendees, profile=profile, model=args.model,
-                              effort=args.effort, fallback=not args.no_fallback)
+                              effort=args.effort, fallback=not args.no_fallback, system_path=args.system_prompt)
 
     import claude_client
     run_dir = Path(args.out) / f"{time.strftime('%Y%m%d-%H%M%S')}-{_slug(args.title)}"
@@ -95,7 +96,8 @@ def main(argv=None) -> int:
                                         encoding="utf-8")
     tr.save_json(segments, run_dir / "transcript.json")
     (run_dir / "run.json").write_text(json.dumps({
-        "template": template_id, "effort": args.effort, "stats": result.stats,
+        "template": template_id, "effort": args.effort, "system_prompt": args.system_prompt or "prompts/enhance_system.md",
+        "stats": result.stats,
         "usage": claude_client.usage_summary(message)}, indent=2), encoding="utf-8")
 
     s = result.stats

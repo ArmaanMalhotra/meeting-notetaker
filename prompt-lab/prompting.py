@@ -21,8 +21,9 @@ FINAL_INSTRUCTION = (
 )
 
 
-def system_prompt() -> str:
-    return SYSTEM_PROMPT_PATH.read_text(encoding="utf-8").strip()
+def system_prompt(path: str | Path | None = None) -> str:
+    """The live Enhance prompt, or another file (e.g. prompts/proposed/*.md) to try a variant."""
+    return Path(path or SYSTEM_PROMPT_PATH).read_text(encoding="utf-8").strip()
 
 
 def transcript_document(segments: list[Segment]) -> dict:
@@ -58,7 +59,8 @@ def context_block(title: str | None, date: str | None, attendees: list[str] | No
 
 def build_request(segments: list[Segment], user_notes: str, template: dict, *,
                   title: str | None = None, date: str | None = None,
-                  attendees: list[str] | None = None, profile: dict | None = None) -> dict:
+                  attendees: list[str] | None = None, profile: dict | None = None,
+                  system_path: str | Path | None = None) -> dict:
     """Return the kwargs (system + messages) for messages.create / messages.stream."""
     notes = user_notes.strip()
     tail = "\n\n".join([
@@ -68,7 +70,7 @@ def build_request(segments: list[Segment], user_notes: str, template: dict, *,
         FINAL_INSTRUCTION,
     ])
     return {
-        "system": system_prompt(),
+        "system": system_prompt(system_path),
         "messages": [{
             "role": "user",
             "content": [transcript_document(segments), {"type": "text", "text": tail}],

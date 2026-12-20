@@ -44,6 +44,7 @@ def main(argv=None) -> int:
     ap.add_argument("--effort", default="medium")
     ap.add_argument("--skip-judge", action="store_true")
     ap.add_argument("--label", default="", help="name for this run, e.g. 'prompt-v2'")
+    ap.add_argument("--system-prompt", help="evaluate another Enhance prompt, e.g. prompts/proposed/enhance_shorter.md")
     args = ap.parse_args(argv)
 
     cases = find_cases(args.cases)
@@ -68,7 +69,8 @@ def main(argv=None) -> int:
             print(f"▶ {tag} …", file=sys.stderr)
             result, message = enh.enhance(segments, notes, template, title=case.get("title"),
                                           date=case.get("date"), attendees=case.get("attendees"),
-                                          model=args.model, effort=args.effort, echo=False)
+                                          model=args.model, effort=args.effort, echo=False,
+                                          system_path=args.system_prompt)
             notes_md = postprocess.to_markdown(result, segments)
             out = run_dir / case_dir.name / vfile.stem
             out.mkdir(parents=True, exist_ok=True)
