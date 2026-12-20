@@ -13,7 +13,8 @@ LAB = ROOT / "prompt-lab"
 sys.path.insert(0, str(LAB))
 import transcript as tr  # noqa: E402
 
-ORDER = ["general", "one_on_one", "standup", "team_sync", "customer_discovery", "sales_call", "hiring_interview", "lecture"]
+ORDER = ["general", "one_on_one", "standup", "team_sync", "project_kickoff", "brainstorm", "retrospective", "customer_discovery", "sales_call", "investor_pitch", "hiring_interview", "board_meeting", "coffee_chat", "lecture", "seminar", "interview_podcast"]
+assert sorted(ORDER) == sorted(p.stem for p in (LAB / "templates").glob("*.json")), "add new templates to ORDER"
 
 prompts = {
     "enhance": (LAB / "prompts" / "enhance_system.md").read_text(encoding="utf-8"),

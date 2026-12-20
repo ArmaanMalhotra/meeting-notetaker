@@ -1,0 +1,39 @@
+{
+  "id": "project_kickoff",
+  "name": "Project kickoff",
+  "purpose": "Kickoffs set expectations everyone will be held to: the user needs the goal, scope, owners and dates agreed, and the risks named on day one.",
+  "sections": [
+    {
+      "title": "Goal & success criteria",
+      "guidance": "Why the project exists and how success will be measured."
+    },
+    {
+      "title": "Scope",
+      "guidance": "What is in, and explicitly what is out."
+    },
+    {
+      "title": "Roles & owners",
+      "guidance": "Who owns what, including the decision maker."
+    },
+    {
+      "title": "Timeline & milestones",
+      "guidance": "Dates and milestones as stated (absolute dates)."
+    },
+    {
+      "title": "Risks & dependencies",
+      "guidance": "Risks, dependencies on other teams, open unknowns."
+    },
+    {
+      "title": "Action items",
+      "guidance": "Owner: task (by when)."
+    }
+  ],
+  "auto_select_hints": [
+    "kickoff",
+    "kick-off",
+    "kick off",
+    "project launch",
+    "onboarding a client",
+    "scoping"
+  ]
+}

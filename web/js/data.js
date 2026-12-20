@@ -88,7 +88,9 @@ export const TEMPLATES = [
    "standup",
    "stand-up",
    "daily",
-   "scrum"
+   "scrum",
+   "blockers",
+   "yesterday i"
   ]
  },
  {
@@ -119,6 +121,117 @@ export const TEMPLATES = [
    "project",
    "team meeting",
    "planning"
+  ]
+ },
+ {
+  "id": "project_kickoff",
+  "name": "Project kickoff",
+  "purpose": "Kickoffs set expectations everyone will be held to: the user needs the goal, scope, owners and dates agreed, and the risks named on day one.",
+  "sections": [
+   {
+    "title": "Goal & success criteria",
+    "guidance": "Why the project exists and how success will be measured."
+   },
+   {
+    "title": "Scope",
+    "guidance": "What is in, and explicitly what is out."
+   },
+   {
+    "title": "Roles & owners",
+    "guidance": "Who owns what, including the decision maker."
+   },
+   {
+    "title": "Timeline & milestones",
+    "guidance": "Dates and milestones as stated (absolute dates)."
+   },
+   {
+    "title": "Risks & dependencies",
+    "guidance": "Risks, dependencies on other teams, open unknowns."
+   },
+   {
+    "title": "Action items",
+    "guidance": "Owner: task (by when)."
+   }
+  ],
+  "auto_select_hints": [
+   "kickoff",
+   "kick-off",
+   "kick off",
+   "project launch",
+   "onboarding a client",
+   "scoping"
+  ]
+ },
+ {
+  "id": "brainstorm",
+  "name": "Brainstorm / workshop",
+  "purpose": "Brainstorms generate more than anyone can remember: the user needs every idea captured and grouped, which ones the group liked, and what happens next — not a judgement on each idea.",
+  "sections": [
+   {
+    "title": "Goal",
+    "guidance": "The problem or question the session set out to solve, and any constraints given."
+   },
+   {
+    "title": "Ideas by theme",
+    "guidance": "One '### ' sub-heading per theme; each idea as a short bullet, attributed if clear. Keep half-formed ideas too."
+   },
+   {
+    "title": "Favourites",
+    "guidance": "Ideas the group reacted to most or chose to pursue, and why."
+   },
+   {
+    "title": "Concerns & constraints",
+    "guidance": "Objections, risks or limits raised about the ideas."
+   },
+   {
+    "title": "Next steps",
+    "guidance": "Owner: task (by when) — experiments, prototypes, research."
+   }
+  ],
+  "auto_select_hints": [
+   "brainstorm",
+   "brainstorming",
+   "ideation",
+   "workshop",
+   "whiteboard",
+   "design sprint",
+   "hackathon"
+  ]
+ },
+ {
+  "id": "retrospective",
+  "name": "Retrospective / post-mortem",
+  "purpose": "Retros only matter if they change the next cycle: the user needs what went well, what didn't and why, and concrete changes with owners.",
+  "sections": [
+   {
+    "title": "What went well",
+    "guidance": "Specific wins, with the reason they worked."
+   },
+   {
+    "title": "What didn't",
+    "guidance": "Problems, incidents or frustrations, with root causes if discussed. Blameless wording."
+   },
+   {
+    "title": "Timeline",
+    "guidance": "For incidents: key events in order with times, if discussed."
+   },
+   {
+    "title": "Changes we'll make",
+    "guidance": "Agreed improvements to process, tools or ways of working."
+   },
+   {
+    "title": "Action items",
+    "guidance": "Owner: task (by when)."
+   }
+  ],
+  "auto_select_hints": [
+   "retro",
+   "retrospective",
+   "post-mortem",
+   "postmortem",
+   "post mortem",
+   "lessons learned",
+   "incident review"
   ]
  },
  {
@@ -205,6 +318,50 @@ export const TEMPLATES = [
   ]
  },
  {
+  "id": "investor_pitch",
+  "name": "Investor / pitch meeting",
+  "purpose": "Pitch meetings are judged later against other deals or followed up on: the user needs the facts behind the story (numbers, team, ask) and what each side promised to send.",
+  "sections": [
+   {
+    "title": "The company & the ask",
+    "guidance": "What they do in one line, stage, how much is being raised and on what terms, if said."
+   },
+   {
+    "title": "Traction & numbers",
+    "guidance": "Revenue, growth, users, retention, burn, runway — exact figures as stated, with the period they cover."
+   },
+   {
+    "title": "Team",
+    "guidance": "Who the founders are and relevant background mentioned."
+   },
+   {
+    "title": "Market & competition",
+    "guidance": "Market size claims, competitors named, why they say they win."
+   },
+   {
+    "title": "Questions & concerns",
+    "guidance": "Hard questions asked, how they were answered, and any unanswered or weak answers. Attribute who raised each."
+   },
+   {
+    "title": "Next steps",
+    "guidance": "Materials to send, intros, follow-up meeting, decision timing. Owner: task (by when)."
+   }
+  ],
+  "auto_select_hints": [
+   "pitch",
+   "investor",
+   "investors",
+   "vc",
+   "fundraise",
+   "fundraising",
+   "seed",
+   "series a",
+   "valuation",
+   "term sheet",
+   "runway"
+  ]
+ },
+ {
   "id": "hiring_interview",
   "name": "Hiring interview",
   "purpose": "Interview notes support a fair hiring decision: the user needs evidence per competency, not impressions.",
@@ -242,6 +399,81 @@ export const TEMPLATES = [
   ]
  },
  {
+  "id": "board_meeting",
+  "name": "Board meeting",
+  "purpose": "Board minutes are a formal record: the user needs exactly what was approved, by whom, the numbers presented, and the follow-ups owed to the board — no editorialising.",
+  "sections": [
+   {
+    "title": "Attendance",
+    "guidance": "Who attended, if stated; note if quorum was mentioned."
+   },
+   {
+    "title": "Business update",
+    "guidance": "Key metrics and results presented, with exact figures and periods."
+   },
+   {
+    "title": "Agenda items",
+    "guidance": "One '### ' sub-heading per agenda item: what was presented and the substance of the discussion."
+   },
+   {
+    "title": "Resolutions & votes",
+    "guidance": "Each motion or approval: what exactly was approved, who moved/seconded if said, and the outcome."
+   },
+   {
+    "title": "Risks & concerns",
+    "guidance": "Concerns raised by directors and the response."
+   },
+   {
+    "title": "Action items",
+    "guidance": "Owner: task (by when) — including materials promised to the board."
+   }
+  ],
+  "auto_select_hints": [
+   "board meeting",
+   "board of directors",
+   "board call",
+   "board update",
+   "directors",
+   "bod"
+  ]
+ },
+ {
+  "id": "coffee_chat",
+  "name": "Networking / coffee chat",
+  "purpose": "Networking chats pay off weeks later: the user needs to remember who this person is, what they care about, the advice given and every promised intro or follow-up.",
+  "sections": [
+   {
+    "title": "About them",
+    "guidance": "Role, organisation, background and current focus, as they described it."
+   },
+   {
+    "title": "What we talked about",
+    "guidance": "The main threads of conversation, by subject."
+   },
+   {
+    "title": "Advice & ideas",
+    "guidance": "Specific advice, recommendations, resources or names they mentioned."
+   },
+   {
+    "title": "Intros & offers",
+    "guidance": "Introductions or help offered in either direction, with names."
+   },
+   {
+    "title": "Follow-up",
+    "guidance": "What the user should send or do next, and a personal detail worth remembering for next time."
+   }
+  ],
+  "auto_select_hints": [
+   "coffee",
+   "coffee chat",
+   "networking",
+   "intro",
+   "introduction",
+   "informational",
+   "meet and greet"
+  ]
+ },
+ {
   "id": "lecture",
   "name": "Lecture / Learning",
   "purpose": "Lecture notes are for studying later: the user needs the main ideas, definitions and examples in a reviewable form.",
@@ -270,9 +502,85 @@ export const TEMPLATES = [
   "auto_select_hints": [
    "lecture",
    "class",
-   "seminar",
    "lesson",
-   "course"
+   "course",
+   "professor",
+   "midterm",
+   "homework"
+  ]
+ },
+ {
+  "id": "seminar",
+  "name": "Seminar / class discussion",
+  "purpose": "Discussion sections are about arguments, not facts: the user needs who argued what, the evidence used, and the questions still open for the essay or exam.",
+  "sections": [
+   {
+    "title": "Question or reading",
+    "guidance": "The text, case or question under discussion."
+   },
+   {
+    "title": "Positions & arguments",
+    "guidance": "Each position taken and its reasoning, attributed to the speaker (or 'a student' if unknown)."
+   },
+   {
+    "title": "Evidence & examples",
+    "guidance": "Passages, data or examples cited in support or against."
+   },
+   {
+    "title": "Instructor's points",
+    "guidance": "Framing, corrections or conclusions from the instructor."
+   },
+   {
+    "title": "Open questions",
+    "guidance": "Disagreements left unresolved and questions worth thinking about further."
+   },
+   {
+    "title": "Announcements",
+    "guidance": "Readings, deadlines and assignments — with absolute dates."
+   }
+  ],
+  "auto_select_hints": [
+   "seminar",
+   "discussion section",
+   "tutorial",
+   "reading group",
+   "precept"
+  ]
+ },
+ {
+  "id": "interview_podcast",
+  "name": "Interview / podcast",
+  "purpose": "Interviews are mined later for stories and quotes: the user needs the guest's key points in their own framing, memorable lines they can quote accurately, and facts to check before publishing.",
+  "sections": [
+   {
+    "title": "Guest & context",
+    "guidance": "Who the guest is and the topic of the conversation."
+   },
+   {
+    "title": "Key points",
+    "guidance": "The guest's main arguments or stories, in the order told."
+   },
+   {
+    "title": "Quotable lines",
+    "guidance": "Short, striking lines worth quoting. Quote exactly from the transcript (marked with quotation marks) and always cite them."
+   },
+   {
+    "title": "Facts to check",
+    "guidance": "Names, numbers, dates and claims that should be verified before use."
+   },
+   {
+    "title": "Follow-up questions",
+    "guidance": "Threads worth asking about next time or in a follow-up."
+   }
+  ],
+  "auto_select_hints": [
+   "podcast",
+   "episode",
+   "interview with",
+   "oral history",
+   "journalism",
+   "press interview",
+   "q&a with"
   ]
  }
 ];

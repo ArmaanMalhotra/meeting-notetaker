@@ -69,10 +69,10 @@ test("tokens and coverage") {
 // MARK: - Templates & prompt
 
 test("templates load from bundle") {
-    equal(Templates.all.count, 8, "template count")
+    equal(Templates.all.count, 16, "template count")
     equal(Templates.autoSelect(title: "Daily standup"), "standup")
-    equal(Templates.autoSelect(title: "CS 161 lecture 4"), "lecture")
-    equal(Templates.autoSelect(title: "Coffee with Sam"), "general")
+    equal(Templates.transcriptStart([Segment(idx: 0, start: 10, end: nil, speaker: nil, text: "a"),
+                                     Segment(idx: 1, start: 200, end: nil, speaker: nil, text: "b")]), "a")
     check(Resources.enhanceSystemPrompt.contains("senior note-taker"), "system prompt loaded")
     check(Templates.render(Templates.template("team_sync")).contains("<section title=\"Status by project\">"))
 }
@@ -83,6 +83,14 @@ test("templates match prompt-lab (single source of truth)") {
     if FileManager.default.fileExists(atPath: lab.path) {
         let a = try String(contentsOf: lab.appendingPathComponent("prompts/enhance_system.md")).trimmingCharacters(in: .whitespacesAndNewlines)
         equal(Resources.enhanceSystemPrompt, a, "enhance_system.md out of sync — run ios/scripts/sync-prompts.sh")
+        let labIDs = try FileManager.default.contentsOfDirectory(atPath: lab.appendingPathComponent("templates").path)
+            .filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) }.sorted()
+        equal(Templates.order.sorted(), labIDs, "Templates.order must list every prompt-lab template")
+        // Template auto-select: shared cases with Python and the web demo.
+        struct Vectors: Decodable { struct Case: Decodable { let title: String; let transcript: String; let expected: String }; let cases: [Case] }
+        let v = try JSONDecoder().decode(Vectors.self, from: Data(contentsOf: lab.appendingPathComponent("tests/autoselect_vectors.json")))
+        check(v.cases.count >= 20, "auto-select vectors loaded")
+        for c in v.cases { equal(Templates.autoSelect(title: c.title, transcriptStart: c.transcript), c.expected, "auto-select: \(c.title) / \(c.transcript.prefix(30))") }
         for t in Templates.all {
             let d = try Data(contentsOf: lab.appendingPathComponent("templates/\(t.id).json"))
             equal(try JSONDecoder().decode(NoteTemplate.self, from: d), t, "\(t.id).json out of sync — run ios/scripts/sync-prompts.sh")

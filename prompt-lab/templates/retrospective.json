@@ -1,0 +1,36 @@
+{
+  "id": "retrospective",
+  "name": "Retrospective / post-mortem",
+  "purpose": "Retros only matter if they change the next cycle: the user needs what went well, what didn't and why, and concrete changes with owners.",
+  "sections": [
+    {
+      "title": "What went well",
+      "guidance": "Specific wins, with the reason they worked."
+    },
+    {
+      "title": "What didn't",
+      "guidance": "Problems, incidents or frustrations, with root causes if discussed. Blameless wording."
+    },
+    {
+      "title": "Timeline",
+      "guidance": "For incidents: key events in order with times, if discussed."
+    },
+    {
+      "title": "Changes we'll make",
+      "guidance": "Agreed improvements to process, tools or ways of working."
+    },
+    {
+      "title": "Action items",
+      "guidance": "Owner: task (by when)."
+    }
+  ],
+  "auto_select_hints": [
+    "retro",
+    "retrospective",
+    "post-mortem",
+    "postmortem",
+    "post mortem",
+    "lessons learned",
+    "incident review"
+  ]
+}

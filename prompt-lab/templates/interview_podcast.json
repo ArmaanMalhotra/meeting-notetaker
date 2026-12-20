@@ -1,0 +1,36 @@
+{
+  "id": "interview_podcast",
+  "name": "Interview / podcast",
+  "purpose": "Interviews are mined later for stories and quotes: the user needs the guest's key points in their own framing, memorable lines they can quote accurately, and facts to check before publishing.",
+  "sections": [
+    {
+      "title": "Guest & context",
+      "guidance": "Who the guest is and the topic of the conversation."
+    },
+    {
+      "title": "Key points",
+      "guidance": "The guest's main arguments or stories, in the order told."
+    },
+    {
+      "title": "Quotable lines",
+      "guidance": "Short, striking lines worth quoting. Quote exactly from the transcript (marked with quotation marks) and always cite them."
+    },
+    {
+      "title": "Facts to check",
+      "guidance": "Names, numbers, dates and claims that should be verified before use."
+    },
+    {
+      "title": "Follow-up questions",
+      "guidance": "Threads worth asking about next time or in a follow-up."
+    }
+  ],
+  "auto_select_hints": [
+    "podcast",
+    "episode",
+    "interview with",
+    "oral history",
+    "journalism",
+    "press interview",
+    "q&a with"
+  ]
+}

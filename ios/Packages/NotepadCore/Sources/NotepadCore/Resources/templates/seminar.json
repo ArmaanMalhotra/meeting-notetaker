@@ -1,0 +1,38 @@
+{
+  "id": "seminar",
+  "name": "Seminar / class discussion",
+  "purpose": "Discussion sections are about arguments, not facts: the user needs who argued what, the evidence used, and the questions still open for the essay or exam.",
+  "sections": [
+    {
+      "title": "Question or reading",
+      "guidance": "The text, case or question under discussion."
+    },
+    {
+      "title": "Positions & arguments",
+      "guidance": "Each position taken and its reasoning, attributed to the speaker (or 'a student' if unknown)."
+    },
+    {
+      "title": "Evidence & examples",
+      "guidance": "Passages, data or examples cited in support or against."
+    },
+    {
+      "title": "Instructor's points",
+      "guidance": "Framing, corrections or conclusions from the instructor."
+    },
+    {
+      "title": "Open questions",
+      "guidance": "Disagreements left unresolved and questions worth thinking about further."
+    },
+    {
+      "title": "Announcements",
+      "guidance": "Readings, deadlines and assignments \u2014 with absolute dates."
+    }
+  ],
+  "auto_select_hints": [
+    "seminar",
+    "discussion section",
+    "tutorial",
+    "reading group",
+    "precept"
+  ]
+}

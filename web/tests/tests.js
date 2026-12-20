@@ -4,6 +4,7 @@ import { citationSegments, extractRefMarkers, linesFromBlocks, reconcile, toMark
 import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, retryPolicy, sortChatModels } from "../js/llm.js";
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
+import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
 import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
 
 const results = [];
@@ -278,6 +279,15 @@ await test("long meetings (2.5 hours)", async () => {
   eq(r.stats.user_lines_preserved + r.stats.user_lines_restored, 60, "every user line kept");
 });
 
+await test("template auto-select (shared vectors with Python + Swift)", async () => {
+  const v = await (await fetch("../../prompt-lab/tests/autoselect_vectors.json")).json();
+  ok(v.cases.length >= 20, "vectors loaded");
+  for (const c of v.cases) eq(autoSelectTemplate(c.title, c.transcript), c.expected, `${c.title || "(no title)"} / ${c.transcript.slice(0, 30)}`);
+  ok(!hasHint("client onboarding", "board") && hasHint("two lectures", "lecture"), "whole words only");
+  eq(transcriptStart([{ start: 10, text: "a" }, { start: 200, text: "b" }]), "a", "first 3 minutes only");
+  for (const t of TEMPLATES) ok(t.sections.length >= 2 && t.purpose.length > 40, `${t.id} has a purpose and sections`);
+});
+
 await test("browser speech gives up after repeated errors", async () => {
   const realSR = window.SpeechRecognition, realWSR = window.webkitSpeechRecognition;
   let starts = 0;
@@ -356,7 +366,7 @@ await test("helpers", () => {
   const ss = splitSentences("First one. Second one here! Third?", 0, 9);
   eq(ss.map((s) => s.text), ["First one.", "Second one here!", "Third?"], "sentence split");
   ok(Math.abs(ss.at(-1).end - 9) < 1e-9, "times span the range");
-  eq(TEMPLATES.length, 8, "8 templates bundled");
+  eq(TEMPLATES.length, 16, "16 templates bundled");
   ok(PROMPTS.enhance.includes("Headings the user wrote"), "enhance prompt has heading rule");
   ok(PROMPTS.fill && PROMPTS.catchUp && PROMPTS.ask, "all prompts bundled");
 });

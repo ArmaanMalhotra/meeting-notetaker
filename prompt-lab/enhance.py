@@ -68,7 +68,7 @@ def main(argv=None) -> int:
         sys.exit("The transcript is empty.")
 
     notes = Path(args.notes).read_text(encoding="utf-8") if args.notes else ""
-    template_id = tpl_mod.auto_select(args.title) if args.template == "auto" else args.template
+    template_id = tpl_mod.auto_select(args.title, tpl_mod.transcript_start(segments)) if args.template == "auto" else args.template
     template = tpl_mod.load(template_id)
     attendees = [a.strip() for a in args.attendees.split(",")] if args.attendees else None
     profile = json.loads(Path(args.profile).read_text()) if args.profile and Path(args.profile).exists() else None

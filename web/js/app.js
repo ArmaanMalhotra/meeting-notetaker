@@ -3,6 +3,7 @@ import { PROMPTS, SAMPLE_MEETING, TEMPLATES } from "./data.js";
 import { generate, guessProvider, listModels, LLMError, PROVIDERS } from "./llm.js";
 import { formatTs, reconcile, shortTs, toMarkdown } from "./postprocess.js";
 import * as store from "./store.js";
+import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
 import { transcribeFile } from "./upload.js";
 
@@ -278,6 +279,7 @@ function addSegment(seg) {
   const s = { idx: meeting.segments.length, start: seg.start, end: seg.end, speaker: seg.speaker || null, text: seg.text };
   meeting.segments.push(s);
   appendSegmentEl(s);
+  if (s.start == null || s.start < 180) autoTemplate();   // the first minutes help pick a template
   $("transcript-empty").hidden = true;
   save();
 }
@@ -518,22 +520,12 @@ function fillTemplates() {
   sel.value = settings.template || "auto";
 }
 
-function autoSelectTemplate(title) {
-  const t = (title || "").toLowerCase();
-  let best = "general", hits = 0;
-  for (const tpl of TEMPLATES) {
-    if (tpl.id === "general") continue;
-    const n = tpl.auto_select_hints.filter((x) => t.includes(x)).length;
-    if (n > hits) { best = tpl.id; hits = n; }
-  }
-  return best;
-}
-
-function autoTemplate() { $("template").options[0].textContent = `Auto: ${TEMPLATES.find((t) => t.id === autoSelectTemplate(meeting.title))?.name}`; }
+const autoPick = () => autoSelectTemplate(meeting.title, transcriptStart(meeting.segments));
+function autoTemplate() { $("template").options[0].textContent = `Auto: ${TEMPLATES.find((t) => t.id === autoPick())?.name}`; }
 
 function chosenTemplate() {
   const v = $("template").value;
-  const id = v === "auto" ? autoSelectTemplate(meeting.title) : v;
+  const id = v === "auto" ? autoPick() : v;
   return TEMPLATES.find((t) => t.id === id) || TEMPLATES[0];
 }
 

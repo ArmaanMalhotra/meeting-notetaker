@@ -1,0 +1,44 @@
+{
+  "id": "investor_pitch",
+  "name": "Investor / pitch meeting",
+  "purpose": "Pitch meetings are judged later against other deals or followed up on: the user needs the facts behind the story (numbers, team, ask) and what each side promised to send.",
+  "sections": [
+    {
+      "title": "The company & the ask",
+      "guidance": "What they do in one line, stage, how much is being raised and on what terms, if said."
+    },
+    {
+      "title": "Traction & numbers",
+      "guidance": "Revenue, growth, users, retention, burn, runway \u2014 exact figures as stated, with the period they cover."
+    },
+    {
+      "title": "Team",
+      "guidance": "Who the founders are and relevant background mentioned."
+    },
+    {
+      "title": "Market & competition",
+      "guidance": "Market size claims, competitors named, why they say they win."
+    },
+    {
+      "title": "Questions & concerns",
+      "guidance": "Hard questions asked, how they were answered, and any unanswered or weak answers. Attribute who raised each."
+    },
+    {
+      "title": "Next steps",
+      "guidance": "Materials to send, intros, follow-up meeting, decision timing. Owner: task (by when)."
+    }
+  ],
+  "auto_select_hints": [
+    "pitch",
+    "investor",
+    "investors",
+    "vc",
+    "fundraise",
+    "fundraising",
+    "seed",
+    "series a",
+    "valuation",
+    "term sheet",
+    "runway"
+  ]
+}

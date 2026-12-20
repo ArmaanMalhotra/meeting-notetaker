@@ -1,0 +1,27 @@
+{
+  "_comment": "Template auto-select cases shared by Python (tests/test_templates.py), the web demo (web/tests/tests.js) and Swift (CoreChecks). Change the rules in all three together.",
+  "cases": [
+    {"title": "Daily standup", "transcript": "", "expected": "standup"},
+    {"title": "CS 161 lecture 4", "transcript": "", "expected": "lecture"},
+    {"title": "Lectures week 2", "transcript": "", "expected": "lecture"},
+    {"title": "Coffee with Sam", "transcript": "", "expected": "coffee_chat"},
+    {"title": "Lunch with Sam", "transcript": "", "expected": "general"},
+    {"title": "User interview #3", "transcript": "", "expected": "customer_discovery"},
+    {"title": "Interview with Jane for the podcast", "transcript": "", "expected": "interview_podcast"},
+    {"title": "Frontend candidate interview", "transcript": "", "expected": "hiring_interview"},
+    {"title": "Seed pitch: Acme", "transcript": "", "expected": "investor_pitch"},
+    {"title": "Q3 board meeting", "transcript": "", "expected": "board_meeting"},
+    {"title": "Client onboarding", "transcript": "", "expected": "general"},
+    {"title": "Sprint retro", "transcript": "", "expected": "retrospective"},
+    {"title": "Retroactive pricing", "transcript": "", "expected": "sales_call"},
+    {"title": "Website kick-off", "transcript": "", "expected": "project_kickoff"},
+    {"title": "Ideation workshop", "transcript": "", "expected": "brainstorm"},
+    {"title": "PHIL 101 seminar", "transcript": "", "expected": "seminar"},
+    {"title": "1:1 with Priya", "transcript": "", "expected": "one_on_one"},
+    {"title": "Meeting Dec 20, 3:04 PM", "transcript": "Thanks for making time. So how much are you raising, and what's the valuation? Our runway is about 14 months.", "expected": "investor_pitch"},
+    {"title": "Meeting Dec 20, 3:04 PM", "transcript": "Okay, yesterday I finished the API. No blockers for me.", "expected": "standup"},
+    {"title": "Meeting Dec 20, 3:04 PM", "transcript": "Let's get started, the deal is on the table.", "expected": "general"},
+    {"title": "Weekly sync", "transcript": "We need to brainstorm names for the launch.", "expected": "team_sync"},
+    {"title": "", "transcript": "", "expected": "general"}
+  ]
+}

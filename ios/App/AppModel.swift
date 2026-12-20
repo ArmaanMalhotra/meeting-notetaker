@@ -261,7 +261,9 @@ final class AppModel: ObservableObject {
 
     func templateFor(_ m: Meeting) -> NoteTemplate {
         if let t = m.templateID { return Templates.template(t) }
-        return Templates.template(defaultTemplate == "auto" ? Templates.autoSelect(title: m.title) : defaultTemplate)
+        guard defaultTemplate == "auto" else { return Templates.template(defaultTemplate) }
+        let start = Templates.transcriptStart((try? store.segments(m.id)) ?? [])
+        return Templates.template(Templates.autoSelect(title: m.title, transcriptStart: start))
     }
 
     /// Runs Enhance with the chosen engine and stores a new version.

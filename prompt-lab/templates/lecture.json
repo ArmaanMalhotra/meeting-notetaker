@@ -27,8 +27,10 @@
   "auto_select_hints": [
     "lecture",
     "class",
-    "seminar",
     "lesson",
-    "course"
+    "course",
+    "professor",
+    "midterm",
+    "homework"
   ]
 }

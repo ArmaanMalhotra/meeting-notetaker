@@ -57,7 +57,7 @@ def main(argv=None) -> int:
         case = json.loads((case_dir / "case.json").read_text())
         tfile = next((case_dir / n for n in ("transcript.json", "transcript.txt") if (case_dir / n).exists()))
         segments = tr.load(tfile)
-        template_id = case.get("template") or tpl_mod.auto_select(case.get("title", ""))
+        template_id = case.get("template") or tpl_mod.auto_select(case.get("title", ""), tpl_mod.transcript_start(segments))
         template = tpl_mod.load(template_id)
         variants = sorted(case_dir.glob("notes_*.md"))
         if args.variants:

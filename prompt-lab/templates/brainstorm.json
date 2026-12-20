@@ -1,0 +1,36 @@
+{
+  "id": "brainstorm",
+  "name": "Brainstorm / workshop",
+  "purpose": "Brainstorms generate more than anyone can remember: the user needs every idea captured and grouped, which ones the group liked, and what happens next \u2014 not a judgement on each idea.",
+  "sections": [
+    {
+      "title": "Goal",
+      "guidance": "The problem or question the session set out to solve, and any constraints given."
+    },
+    {
+      "title": "Ideas by theme",
+      "guidance": "One '### ' sub-heading per theme; each idea as a short bullet, attributed if clear. Keep half-formed ideas too."
+    },
+    {
+      "title": "Favourites",
+      "guidance": "Ideas the group reacted to most or chose to pursue, and why."
+    },
+    {
+      "title": "Concerns & constraints",
+      "guidance": "Objections, risks or limits raised about the ideas."
+    },
+    {
+      "title": "Next steps",
+      "guidance": "Owner: task (by when) \u2014 experiments, prototypes, research."
+    }
+  ],
+  "auto_select_hints": [
+    "brainstorm",
+    "brainstorming",
+    "ideation",
+    "workshop",
+    "whiteboard",
+    "design sprint",
+    "hackathon"
+  ]
+}

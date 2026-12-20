@@ -1,0 +1,39 @@
+{
+  "id": "board_meeting",
+  "name": "Board meeting",
+  "purpose": "Board minutes are a formal record: the user needs exactly what was approved, by whom, the numbers presented, and the follow-ups owed to the board \u2014 no editorialising.",
+  "sections": [
+    {
+      "title": "Attendance",
+      "guidance": "Who attended, if stated; note if quorum was mentioned."
+    },
+    {
+      "title": "Business update",
+      "guidance": "Key metrics and results presented, with exact figures and periods."
+    },
+    {
+      "title": "Agenda items",
+      "guidance": "One '### ' sub-heading per agenda item: what was presented and the substance of the discussion."
+    },
+    {
+      "title": "Resolutions & votes",
+      "guidance": "Each motion or approval: what exactly was approved, who moved/seconded if said, and the outcome."
+    },
+    {
+      "title": "Risks & concerns",
+      "guidance": "Concerns raised by directors and the response."
+    },
+    {
+      "title": "Action items",
+      "guidance": "Owner: task (by when) \u2014 including materials promised to the board."
+    }
+  ],
+  "auto_select_hints": [
+    "board meeting",
+    "board of directors",
+    "board call",
+    "board update",
+    "directors",
+    "bod"
+  ]
+}

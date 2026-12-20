@@ -1,0 +1,36 @@
+{
+  "id": "coffee_chat",
+  "name": "Networking / coffee chat",
+  "purpose": "Networking chats pay off weeks later: the user needs to remember who this person is, what they care about, the advice given and every promised intro or follow-up.",
+  "sections": [
+    {
+      "title": "About them",
+      "guidance": "Role, organisation, background and current focus, as they described it."
+    },
+    {
+      "title": "What we talked about",
+      "guidance": "The main threads of conversation, by subject."
+    },
+    {
+      "title": "Advice & ideas",
+      "guidance": "Specific advice, recommendations, resources or names they mentioned."
+    },
+    {
+      "title": "Intros & offers",
+      "guidance": "Introductions or help offered in either direction, with names."
+    },
+    {
+      "title": "Follow-up",
+      "guidance": "What the user should send or do next, and a personal detail worth remembering for next time."
+    }
+  ],
+  "auto_select_hints": [
+    "coffee",
+    "coffee chat",
+    "networking",
+    "intro",
+    "introduction",
+    "informational",
+    "meet and greet"
+  ]
+}
