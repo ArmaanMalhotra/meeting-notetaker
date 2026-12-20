@@ -79,7 +79,7 @@ public struct ClaudeEnhancer {
         let content = EnhancePrompt.claudeContent(segments: segments, notes: notes, template: template, context: context)
         let resp = try await client.send(system: Resources.enhanceSystemPrompt, content: content)
         let raw = PostProcess.lines(from: resp.blocks)
-        let r = PostProcess.reconcile(raw, userNotes: notes, haveCitations: true)
+        let r = PostProcess.reconcile(raw, userNotes: notes, haveCitations: true, transcript: PostProcess.transcriptText(segments))
         return EnhanceResult(lines: r.lines, stats: r.stats, model: resp.model.isEmpty ? client.model : resp.model)
     }
 }
@@ -158,7 +158,7 @@ public struct MapReduceEnhancer {
         let out = try await model.respond(instructions: MapReduceEnhancer.reduceInstructions,
                                           prompt: reducePrompt(facts: factText, notes: notes, template: template, context: context))
         let raw = MapReduceEnhancer.citeTimestamps(out, segments: segments)
-        let r = PostProcess.reconcile(raw, userNotes: notes, haveCitations: false)
+        let r = PostProcess.reconcile(raw, userNotes: notes, haveCitations: false, transcript: PostProcess.transcriptText(segments))
         return EnhanceResult(lines: r.lines, stats: r.stats, model: "apple-on-device")
     }
 

@@ -1,7 +1,7 @@
 // Meeting Notetaker web demo: record → live transcript + your notes → ✨ Enhance → ask / add detail.
 import { PROMPTS, SAMPLE_MEETING, TEMPLATES } from "./data.js";
 import { generate, guessProvider, listModels, LLMError, PROVIDERS } from "./llm.js";
-import { formatTs, reconcile, shortTs, toMarkdown } from "./postprocess.js";
+import { describeDetail, formatTs, reconcile, shortTs, toMarkdown, transcriptText, unsupportedDetails } from "./postprocess.js";
 import * as store from "./store.js";
 import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
@@ -613,7 +613,7 @@ async function enhance() {
         "Write the notes now, using the template above. Before you write each [ai] line, find the transcript segment that supports it."].join("\n\n"),
       onText: (t) => { if (!t) return; live.classList.remove("thinking"); live.textContent = t; box.scrollTop = box.scrollHeight; },
     });
-    const r = reconcile(res.lines, notes, { haveCitations: meeting.segments.length > 0 });
+    const r = reconcile(res.lines, notes, { haveCitations: meeting.segments.length > 0, transcript: meeting.segments.length ? transcriptText(meeting.segments) : null });
     meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: settings.provider, templateId: tpl.id, createdAt: Date.now() };
     save(); renderEnhanced();
     if (meeting.autoTitle && !res.truncated) await suggestTitle();
@@ -669,6 +669,11 @@ function showPopover(anchor, s) {
 }
 function hidePopover() { $("popover").hidden = true; }
 
+function unsupportedTitle(body) {
+  const d = unsupportedDetails(body, transcriptText(meeting.segments), meeting.notes, { checkOwner: true }).map(describeDetail);
+  return `${d.length ? `Mentions ${d.join(", ")}` : "Mentions a detail"} that isn't in the transcript or your notes. The AI may have made it up. Double-check it.`;
+}
+
 function renderEnhanced(newIds = new Set()) {
   const box = $("enhanced");
   const e = meeting.enhanced;
@@ -686,6 +691,7 @@ function renderEnhanced(newIds = new Set()) {
       ...renderInline(l.body), ...chips(l.citations || []),
       (l.flags || []).includes("restored") ? h("span", { class: "flag", title: "The AI left this out, so it was put back. Your notes are never dropped." }, "from your notes") : null,
       (l.flags || []).includes("uncited") ? h("span", { class: "flag", title: "No supporting transcript segment — double-check it" }, "no source") : null,
+      (l.flags || []).includes("unsupported") ? h("span", { class: "flag warn", title: unsupportedTitle(l.body) }, "check") : null,
       h("span", { class: "actions" }, h("button", { title: "Add detail under this line from the transcript", onclick: () => addDetail(i) }, "＋ More detail")));
   });
   const p = PROVIDERS[e.provider];

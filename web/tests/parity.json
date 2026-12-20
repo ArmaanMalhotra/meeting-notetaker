@@ -249,9 +249,28 @@
         "noted_lines": 4,
         "ai_lines": 3,
         "ai_uncited": 1,
+        "ai_unsupported": 0,
         "retagged_ai_to_noted": 1,
         "retagged_noted_to_ai": 0
-      }
+      },
+      "expected_flags": [
+        [],
+        [],
+        [],
+        [],
+        [
+          "uncited"
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          "restored"
+        ]
+      ]
     },
     {
       "name": "nested_and_variants",
@@ -296,9 +315,33 @@
         "noted_lines": 3,
         "ai_lines": 4,
         "ai_uncited": 2,
+        "ai_unsupported": 1,
         "retagged_ai_to_noted": 0,
         "retagged_noted_to_ai": 1
-      }
+      },
+      "expected_flags": [
+        [],
+        [],
+        [],
+        [
+          "unsupported"
+        ],
+        [
+          "untagged",
+          "uncited"
+        ],
+        [],
+        [],
+        [
+          "claimed-as-user-note",
+          "uncited"
+        ],
+        [],
+        [],
+        [
+          "restored"
+        ]
+      ]
     },
     {
       "name": "no_notes",
@@ -338,9 +381,99 @@
         "noted_lines": 0,
         "ai_lines": 2,
         "ai_uncited": 0,
+        "ai_unsupported": 0,
         "retagged_ai_to_noted": 0,
         "retagged_noted_to_ai": 0
-      }
+      },
+      "expected_flags": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "name": "unsupported_details",
+      "notes": "budget 15K?\n",
+      "blocks": [
+        {
+          "text": "## Topics\n- [ai] Public launch moved to January 20th",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            8
+          ]
+        },
+        {
+          "text": "\n- [ai] Launch party on Jan 23",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            8
+          ]
+        },
+        {
+          "text": "\n- [noted] Budget 15K? approved\n- [ai] May we ship early? Unclear.\n## Action items\n- [ai] Marcus: fix the Android login crash (by Friday)",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            10
+          ]
+        },
+        {
+          "text": "\n- [ai] Sam: send the deck by Thursday",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            10
+          ]
+        },
+        {
+          "text": "\n- [ai] Owner unclear: book the venue\n",
+          "cited": []
+        }
+      ],
+      "expected_markdown": "## Topics\n- [ai] Public launch moved to January 20th [00:00:49]\n- [ai] Launch party on Jan 23 [00:00:49]\n- [noted] Budget 15K? approved\n- [ai] May we ship early? Unclear.\n## Action items\n- [ai] Marcus: fix the Android login crash (by Friday) [00:01:04]\n- [ai] Sam: send the deck by Thursday [00:01:04]\n- [ai] Owner unclear: book the venue\n",
+      "expected_user_lines": [
+        "budget 15K?"
+      ],
+      "expected_stats": {
+        "user_lines": 1,
+        "user_lines_preserved": 1,
+        "user_lines_restored": 0,
+        "noted_lines": 1,
+        "ai_lines": 6,
+        "ai_uncited": 2,
+        "ai_unsupported": 2,
+        "retagged_ai_to_noted": 0,
+        "retagged_noted_to_ai": 0
+      },
+      "expected_flags": [
+        [],
+        [],
+        [
+          "unsupported"
+        ],
+        [],
+        [
+          "uncited"
+        ],
+        [],
+        [],
+        [
+          "unsupported"
+        ],
+        [
+          "uncited"
+        ]
+      ]
     },
     {
       "name": "user_headings",
@@ -385,9 +518,21 @@
         "noted_lines": 2,
         "ai_lines": 1,
         "ai_uncited": 0,
+        "ai_unsupported": 0,
         "retagged_ai_to_noted": 0,
         "retagged_noted_to_ai": 0
-      }
+      },
+      "expected_flags": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          "restored"
+        ]
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 // Browser tests for the web demo. Run: python3 web/tools/run_tests.py  (headless Chrome), or open
 // http://localhost:8123/web/tests/ while serving the repo root.
-import { citationSegments, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, userNoteLines } from "../js/postprocess.js";
+import { citationSegments, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, transcriptText, unsupportedDetails, userNoteLines } from "../js/postprocess.js";
 import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, retryPolicy, sortChatModels } from "../js/llm.js";
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
@@ -34,12 +34,28 @@ const parity = await (await fetch("parity.json")).json();
 for (const c of parity.cases) {
   await test(`parity ${c.name}`, () => {
     const lines = linesFromBlocks(c.blocks.map((b) => ({ text: b.text, cited: b.cited })));
-    const r = reconcile(lines, c.notes);
+    const r = reconcile(lines, c.notes, { transcript: transcriptText(parity.segments) });
     eq(toMarkdown(r.lines, parity.segments), c.expected_markdown, "markdown");
+    eq(r.lines.map((l) => l.flags), c.expected_flags, "flags");
     eq(userNoteLines(c.notes), c.expected_user_lines, "user lines");
     eq(r.stats, c.expected_stats, "stats");
   });
 }
+
+await test("unsupported details (same cases as Python)", () => {
+  const T = "Speaker 1: Launch moves to January 20th. Marcus will fix the crash by Friday.\nSpeaker 2: We have twelve testers and a 1.8 percent crash rate. Budget is 10K.";
+  eq(unsupportedDetails("Launch on Jan 20", T), [], "date in transcript");
+  eq(unsupportedDetails("Launch on Jan 23", T), ["23"], "invented day");
+  eq(unsupportedDetails("12 testers, 1.8% crash rate", T), [], "spoken 'twelve' counts");
+  eq(unsupportedDetails("Budget $15K", T), ["15"], "invented amount");
+  eq(unsupportedDetails("Due Thursday", T), ["d:thursday"], "invented weekday");
+  eq(unsupportedDetails("Ship by March 3", T), ["3", "m:mar"], "invented month + day");
+  eq(unsupportedDetails("May we ship?", T), [], "'may' the verb");
+  eq(unsupportedDetails("Budget $15K", T, "budget 15K?"), [], "user's notes count");
+  eq(unsupportedDetails("Sam: fix crash", T, "", { checkOwner: true }), ["owner:Sam"], "invented owner");
+  eq(unsupportedDetails("Marcus: fix crash (by Friday)", T, "", { checkOwner: true }), [], "real owner");
+  eq(unsupportedDetails("Sam: fix crash", T), [], "owner only checked in action items");
+});
 
 await test("citations", () => {
   eq(citationSegments({ type: "content_block_location", start_block_index: 3, end_block_index: 5 }), [3, 4], "end exclusive");

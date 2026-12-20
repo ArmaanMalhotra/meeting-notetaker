@@ -33,7 +33,7 @@ def enhance(segments, notes: str, template: dict, *, title=None, date=None, atte
     message = claude_client.stream_enhance(request, model=model or claude_client.DEFAULT_MODEL,
                                            effort=effort, fallback=fallback, echo=echo)
     lines = postprocess.lines_from_response(message.content)
-    return postprocess.reconcile(lines, notes), message
+    return postprocess.reconcile(lines, notes, transcript=postprocess.transcript_text(segments)), message
 
 
 def _slug(text: str) -> str:

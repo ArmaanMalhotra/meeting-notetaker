@@ -229,3 +229,5 @@ body.dropping::after { content: "Drop the recording to transcribe it"; position:
 .actions-list .due { font-size: 12px; padding: 1px 6px; border-radius: 6px; background: var(--bg); margin-left: 4px; white-space: nowrap; }
 .actions-list .meta button { background: none; border: 0; padding: 0; color: var(--link, #3b6ef5); cursor: pointer; font: inherit; text-decoration: underline; }
 .check.small { font-size: 13px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.flag.warn { background: #fde2c8; color: #9a3d07; }
+@media (prefers-color-scheme: dark) { .flag.warn { background: #5a2d0c; color: #ffcf9e; } }

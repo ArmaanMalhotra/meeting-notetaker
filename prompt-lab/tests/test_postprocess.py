@@ -71,3 +71,43 @@ def test_render_markdown_and_html():
     assert "[ai]" not in pp.to_markdown(res, segs, tagged=False)
     html = pp.to_html(res, segs, title="T")
     assert 'href="#seg-4"' in html and 'id="seg-28"' in html and 'class="line ai"' in html
+
+
+# ---------- unsupported details (invented numbers / dates / owners) ----------
+
+T = ("Speaker 1: Launch moves to January 20th. Marcus will fix the crash by Friday.\n"
+     "Speaker 2: We have twelve testers and a 1.8 percent crash rate. Budget is 10K.")
+
+
+def test_unsupported_details_numbers_dates():
+    assert pp.unsupported_details("Launch on Jan 20", T) == []
+    assert pp.unsupported_details("Launch on Jan 23", T) == ["23"]
+    assert pp.unsupported_details("12 testers, 1.8% crash rate", T) == []          # spoken "twelve" counts
+    assert pp.unsupported_details("Budget $15K", T) == ["15"]
+    assert pp.unsupported_details("Due Thursday", T) == ["d:thursday"]
+    assert pp.unsupported_details("Ship by March 3", T) == ["3", "m:mar"]
+    assert pp.unsupported_details("May we ship?", T) == []                           # "may" the verb
+    assert pp.unsupported_details("Budget $15K", T, "budget 15K?") == []            # the user's notes count too
+
+
+def test_unsupported_owner_only_in_action_items():
+    assert pp.unsupported_details("Sam: fix crash", T, check_owner=True) == ["owner:Sam"]
+    assert pp.unsupported_details("Marcus: fix crash (by Friday)", T, check_owner=True) == []
+    assert pp.unsupported_details("Owner unclear: book venue", T, check_owner=True) == []
+    assert pp.unsupported_details("Sam: fix crash", T) == []
+
+
+def test_reconcile_flags_unsupported():
+    lines = [pp.NoteLine("## Topics"), pp.NoteLine("- [ai] Launch on Jan 23", {0}),
+             pp.NoteLine("## Action items"), pp.NoteLine("- [ai] Sam: send the deck", {1}),
+             pp.NoteLine("- [ai] Marcus: fix the crash (by Friday)", {1})]
+    r = pp.reconcile(lines, "", transcript=T)
+    flags = {l.body: l.flags for l in r.lines if l.kind == "ai"}
+    assert flags == {"Launch on Jan 23": ["unsupported"], "Sam: send the deck": ["unsupported"],
+                     "Marcus: fix the crash (by Friday)": []}
+    assert r.stats["ai_unsupported"] == 2
+    assert pp.reconcile(lines, "").stats["ai_unsupported"] == 0                      # no transcript → no check
+
+
+def test_transcript_text():
+    assert pp.transcript_text([{"speaker": "Speaker 1", "text": "Hi"}, {"speaker": None, "text": "Yo"}]) == "Speaker 1: Hi\nYo"

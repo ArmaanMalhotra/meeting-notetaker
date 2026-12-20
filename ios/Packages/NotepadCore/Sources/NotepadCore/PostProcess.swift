@@ -32,6 +32,7 @@ public enum PostProcess {
         public var notedLines = 0
         public var aiLines = 0
         public var aiUncited = 0
+        public var aiUnsupported = 0
         public var retaggedAIToNoted = 0
         public var retaggedNotedToAI = 0
     }
@@ -170,13 +171,89 @@ public enum PostProcess {
         return Parsed(kind: "text", body: t.trimmingCharacters(in: .whitespaces), indent: indent, bullet: bullet, level: 0)
     }
 
+    // MARK: unsupported details (invented numbers, dates, owners)
+    // Same rules as `unsupported_details` in prompt-lab/postprocess.py and web/js/postprocess.js.
+
+    static let months: [String: String] = ["january": "jan", "february": "feb", "march": "mar", "april": "apr", "may": "may",
+        "june": "jun", "july": "jul", "august": "aug", "september": "sep", "october": "oct", "november": "nov", "december": "dec"]
+    static let monthAbbr: Set<String> = ["jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec"]
+    static let weekdays: Set<String> = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+    static let numberWords: [String: String] = {
+        var d: [String: String] = [:]
+        for (i, w) in "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(separator: " ").enumerated() { d[String(w)] = String(i) }
+        for (w, n) in [("thirty", "30"), ("forty", "40"), ("fifty", "50"), ("sixty", "60"), ("seventy", "70"), ("eighty", "80"), ("ninety", "90")] { d[w] = n }
+        return d
+    }()
+    static let notOwners: Set<String> = ["me", "i", "we", "us", "you", "team", "everyone", "all", "owner unclear", "unclear", "unassigned", "tbd",
+        "decision", "decided", "note", "update", "question", "risk", "context", "status", "next", "action", "todo"]
+    // swiftlint:disable force_try — constant patterns
+    static let numberRE = try! NSRegularExpression(pattern: "\\d+(?:[.,]\\d+)*")
+    static let wordRE = try! NSRegularExpression(pattern: "[\\p{L}\\p{N}]+")
+    static let ownerRE = try! NSRegularExpression(pattern: "^\\**([A-Z]\\p{L}*(?: [A-Z]\\p{L}*){0,2})\\**\\s*:\\s+\\S")
+    static let actionHeadingRE = try! NSRegularExpression(pattern: "^(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?)\\b", options: .caseInsensitive)
+
+    static func matches(_ re: NSRegularExpression, _ s: String) -> [String] {
+        let ns = s as NSString
+        return re.matches(in: s, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) }
+    }
+    static func words(_ s: String) -> [String] { matches(wordRE, s.lowercased()) }
+    static func startsWithDigit(_ w: String?) -> Bool { w?.unicodeScalars.first.map { CharacterSet.decimalDigits.contains($0) } ?? false }
+
+    /// Numbers ("1,200" → "1200"), months ("m:jan") and weekdays ("d:friday"); spoken also reads "twenty" → "20".
+    public static func detailTokens(_ text: String, spoken: Bool = false) -> Set<String> {
+        let low = text.lowercased()
+        var out = Set(matches(numberRE, low).map { $0.replacingOccurrences(of: ",", with: "") })
+        let ws = words(low)
+        for (i, w) in ws.enumerated() {
+            let next = i + 1 < ws.count ? ws[i + 1] : nil, prev = i > 0 ? ws[i - 1] : nil
+            if let m = months[w] {
+                // "may" is usually the verb: only a month next to a number ("May 5", "5 May")
+                if w != "may" || startsWithDigit(next) || startsWithDigit(prev) { out.insert("m:" + m) }
+            } else if monthAbbr.contains(w) && startsWithDigit(next) {
+                out.insert("m:" + String(w.prefix(3)))
+            } else if weekdays.contains(w) {
+                out.insert("d:" + w)
+            } else if spoken, let n = numberWords[w] {
+                out.insert(n)
+            }
+        }
+        return out
+    }
+
+    /// "Marcus: fix the crash" → "Marcus" (a capitalised name of up to 3 words), else nil.
+    public static func ownerOf(_ body: String) -> String? {
+        let t = body.trimmingCharacters(in: .whitespaces)
+        let ns = t as NSString
+        guard let m = ownerRE.firstMatch(in: t, range: NSRange(location: 0, length: ns.length)) else { return nil }
+        let name = ns.substring(with: m.range(at: 1))
+        return notOwners.contains(name.lowercased()) ? nil : name
+    }
+
+    /// The transcript as one string ("Speaker 1: text" per line).
+    public static func transcriptText(_ segments: [Segment]) -> String {
+        segments.map { s in s.speaker.map { "\($0): \(s.text)" } ?? s.text }.joined(separator: "\n")
+    }
+
+    /// Details in an AI line found nowhere in the transcript or notes, e.g. ["23", "m:jan", "owner:Sam"].
+    public static func unsupportedDetails(_ body: String, transcript: String, notes: String = "", checkOwner: Bool = false) -> [String] {
+        let hay = transcript + "\n" + notes
+        var missing = detailTokens(body).subtracting(detailTokens(hay, spoken: true)).sorted()
+        if checkOwner, let owner = ownerOf(body), !Set(words(owner)).isSubset(of: Set(words(hay))) {
+            missing.append("owner:" + owner)
+        }
+        return missing
+    }
+
     // MARK: reconcile
 
-    public static func reconcile(_ raw: [RawLine], userNotes: String, haveCitations: Bool = true) -> (lines: [NoteLine], stats: Stats) {
+    /// `transcript` (see `transcriptText`) enables the "unsupported" check for invented details; nil skips it.
+    public static func reconcile(_ raw: [RawLine], userNotes: String, haveCitations: Bool = true,
+                                 transcript: String? = nil) -> (lines: [NoteLine], stats: Stats) {
         let users = userNoteLines(userNotes)
         var covered = Array(repeating: false, count: users.count)
         var out: [NoteLine] = []
         var stats = Stats()
+        var inActions = false
 
         for r in raw {
             let p = parse(r.text)
@@ -185,6 +262,9 @@ public enum PostProcess {
             case "blank":
                 out.append(NoteLine(id: id, kind: .blank, body: ""))
             case "heading":
+                var h = Substring(p.body).drop(while: { $0 == "#" }).trimmingCharacters(in: .whitespaces)
+                h = h.trimmingCharacters(in: CharacterSet(charactersIn: "*"))
+                inActions = actionHeadingRE.firstMatch(in: h, range: NSRange(location: 0, length: (h as NSString).length)) != nil
                 // A heading the user typed ("## Pricing") that the notes kept as a section counts as preserved.
                 for (i, u) in users.enumerated() where !covered[i] && coverage(userLine: u, outLine: p.body) >= overlapNoted {
                     covered[i] = true
@@ -214,6 +294,10 @@ public enum PostProcess {
                 if kind == .ai && haveCitations && r.citations.isEmpty && !p.body.lowercased().hasPrefix("nothing noted") {
                     flags.append("uncited")
                 }
+                if kind == .ai, let t = transcript,
+                   !unsupportedDetails(p.body, transcript: t, notes: userNotes, checkOwner: inActions).isEmpty {
+                    flags.append("unsupported")
+                }
                 out.append(NoteLine(id: id, kind: kind, body: p.body, level: p.indent / 2, bullet: p.bullet,
                                     citations: r.citations.sorted(), flags: flags))
             }
@@ -234,6 +318,7 @@ public enum PostProcess {
         stats.notedLines = out.filter { $0.kind == .noted }.count
         stats.aiLines = ai.count
         stats.aiUncited = ai.filter { $0.flags.contains("uncited") }.count
+        stats.aiUnsupported = ai.filter { $0.flags.contains("unsupported") }.count
         return (out, stats)
     }
 

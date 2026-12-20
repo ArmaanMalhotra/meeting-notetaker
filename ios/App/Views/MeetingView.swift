@@ -326,7 +326,8 @@ struct EnhancedNoteView: View {
                     Text(line.body)
                         .foregroundColor(line.kind == .ai ? .secondary : .primary)
                         .fontWeight(line.kind == .noted ? .medium : .regular)
-                    if !line.citations.isEmpty || line.flags.contains("restored") || line.flags.contains("uncited") {
+                    if !line.citations.isEmpty || line.flags.contains("restored") || line.flags.contains("uncited")
+                        || line.flags.contains("unsupported") {
                         chips(line)
                     }
                 }
@@ -352,6 +353,11 @@ struct EnhancedNoteView: View {
             }
             if line.flags.contains("restored") {
                 Text("from your notes").font(.caption2).foregroundColor(.secondary)
+            }
+            if line.flags.contains("unsupported") && line.kind == .ai {
+                // A number, date or owner that isn't in the transcript or the user's notes (untested on device).
+                Text("check").font(.caption2.bold()).foregroundColor(.orange)
+                    .accessibilityLabel("Mentions a detail that isn't in the transcript. Double-check it.")
             }
         }
     }

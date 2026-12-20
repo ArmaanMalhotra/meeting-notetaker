@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate post-processing parity vectors for the Swift port (ios/Packages/NotepadCore/Fixtures/parity.json).
-Re-run after changing postprocess.py:  python tools/make_parity_vectors.py"""
+Re-run after changing postprocess.py:  python tools/make_parity_vectors.py
+Each case runs reconcile with the transcript, so the "unsupported" check is covered too."""
 import json
 import sys
 from pathlib import Path
@@ -33,6 +34,17 @@ CASES = [
         {"type": "text", "text": "\n- [ai] Budget approved: "},
         {"type": "text", "text": "$15K", "citations": [cite(15)]},
         {"type": "text", "text": "\n"}]},
+    # Invented details: a date and an owner that never appear in the transcript get flagged "unsupported".
+    {"name": "unsupported_details", "notes": "budget 15K?\n", "blocks": [
+        {"type": "text", "text": "## Topics\n- [ai] Public launch moved to January 20th"},
+        {"type": "text", "text": "", "citations": [cite(8)]},
+        {"type": "text", "text": "\n- [ai] Launch party on Jan 23"},
+        {"type": "text", "text": "", "citations": [cite(8)]},
+        {"type": "text", "text": "\n- [noted] Budget 15K? approved\n- [ai] May we ship early? Unclear.\n## Action items\n- [ai] Marcus: fix the Android login crash (by Friday)"},
+        {"type": "text", "text": "", "citations": [cite(10)]},
+        {"type": "text", "text": "\n- [ai] Sam: send the deck by Thursday"},
+        {"type": "text", "text": "", "citations": [cite(10)]},
+        {"type": "text", "text": "\n- [ai] Owner unclear: book the venue\n"}]},
     # The user's own headings become sections and count as preserved (Granola-style "fill my headings").
     {"name": "user_headings", "notes": "## Launch date\n## Budget\n- 10K?\n## Hiring plan\n", "blocks": [
         {"type": "text", "text": "## Launch date\n- [ai] Moved to Jan 20"},
@@ -46,13 +58,14 @@ segs = tr.load(LAB / "samples" / "demo_meeting.txt")
 out = {"segments": [{"idx": s.idx, "start": s.start, "end": s.end, "speaker": s.speaker, "text": s.text} for s in segs], "cases": []}
 for c in CASES:
     lines = pp.lines_from_response(c["blocks"])
-    res = pp.reconcile(lines, c["notes"])
+    res = pp.reconcile(lines, c["notes"], transcript=pp.transcript_text(segs))
     out["cases"].append({
         "name": c["name"], "notes": c["notes"],
         "blocks": [{"text": b["text"], "cited": sorted(set().union(*[pp.citation_segments(x) for x in b.get("citations", [])]) if b.get("citations") else set())} for b in c["blocks"]],
         "expected_markdown": pp.to_markdown(res, segs),
         "expected_user_lines": pp.user_note_lines(c["notes"]),
         "expected_stats": {k: v for k, v in res.stats.items() if k != "headings"},
+        "expected_flags": [l.flags for l in res.lines],
     })
 text = json.dumps(out, indent=2, ensure_ascii=False)
 for dest in [LAB.parent / "ios" / "Packages" / "NotepadCore" / "Fixtures" / "parity.json",

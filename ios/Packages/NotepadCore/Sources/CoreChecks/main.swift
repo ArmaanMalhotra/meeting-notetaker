@@ -35,9 +35,25 @@ struct ParityFile: Decodable {
     struct Case: Decodable {
         var name: String; var notes: String; var blocks: [Block]
         var expected_markdown: String; var expected_user_lines: [String]; var expected_stats: [String: Int]
+        var expected_flags: [[String]]
     }
     var segments: [Segment]
     var cases: [Case]
+}
+
+test("unsupported details (same cases as Python)") {
+    let t = "Speaker 1: Launch moves to January 20th. Marcus will fix the crash by Friday.\nSpeaker 2: We have twelve testers and a 1.8 percent crash rate. Budget is 10K."
+    equal(PostProcess.unsupportedDetails("Launch on Jan 20", transcript: t), [])
+    equal(PostProcess.unsupportedDetails("Launch on Jan 23", transcript: t), ["23"])
+    equal(PostProcess.unsupportedDetails("12 testers, 1.8% crash rate", transcript: t), [])
+    equal(PostProcess.unsupportedDetails("Budget $15K", transcript: t), ["15"])
+    equal(PostProcess.unsupportedDetails("Due Thursday", transcript: t), ["d:thursday"])
+    equal(PostProcess.unsupportedDetails("Ship by March 3", transcript: t), ["3", "m:mar"])
+    equal(PostProcess.unsupportedDetails("May we ship?", transcript: t), [])
+    equal(PostProcess.unsupportedDetails("Budget $15K", transcript: t, notes: "budget 15K?"), [])
+    equal(PostProcess.unsupportedDetails("Sam: fix crash", transcript: t, checkOwner: true), ["owner:Sam"])
+    equal(PostProcess.unsupportedDetails("Marcus: fix crash (by Friday)", transcript: t, checkOwner: true), [])
+    equal(PostProcess.unsupportedDetails("Sam: fix crash", transcript: t), [])
 }
 
 test("parity with Python post-processing") {
@@ -46,7 +62,9 @@ test("parity with Python post-processing") {
     check(p.cases.count >= 3, "need parity cases")
     for c in p.cases {
         let blocks = c.blocks.map { PostProcess.TextBlock(text: $0.text, citedSegments: Set($0.cited)) }
-        let r = PostProcess.reconcile(PostProcess.lines(from: blocks), userNotes: c.notes)
+        let r = PostProcess.reconcile(PostProcess.lines(from: blocks), userNotes: c.notes,
+                                      transcript: PostProcess.transcriptText(p.segments))
+        equal(r.lines.map { $0.flags }, c.expected_flags, "\(c.name) flags")
         equal(PostProcess.userNoteLines(c.notes), c.expected_user_lines, "\(c.name) user lines")
         let md = PostProcess.markdown(r.lines, segments: p.segments)
         if md != c.expected_markdown { print("--- \(c.name) Swift:\n\(md)--- Python:\n\(c.expected_markdown)") }
@@ -54,7 +72,7 @@ test("parity with Python post-processing") {
         let s = r.stats
         let got: [String: Int] = ["user_lines": s.userLines, "user_lines_preserved": s.userLinesPreserved,
                                   "user_lines_restored": s.userLinesRestored, "noted_lines": s.notedLines, "ai_lines": s.aiLines,
-                                  "ai_uncited": s.aiUncited, "retagged_ai_to_noted": s.retaggedAIToNoted,
+                                  "ai_uncited": s.aiUncited, "ai_unsupported": s.aiUnsupported, "retagged_ai_to_noted": s.retaggedAIToNoted,
                                   "retagged_noted_to_ai": s.retaggedNotedToAI]
         equal(got, c.expected_stats, "\(c.name) stats")
     }
