@@ -1,11 +1,12 @@
 // Browser tests for the web demo. Run: python3 web/tools/run_tests.py  (headless Chrome), or open
 // http://localhost:8123/web/tests/ while serving the repo root.
 import { citationSegments, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, userNoteLines } from "../js/postprocess.js";
-import { anthropicAccumulator, anthropicBody, generate, LLMError, readSSE, sortChatModels } from "../js/llm.js";
-import { deepgramSegments, splitSentences } from "../js/transcribe.js";
+import { anthropicAccumulator, anthropicBody, generate, listModels, LLMError, readSSE, sortChatModels } from "../js/llm.js";
+import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
 
 const results = [];
+const skipped = [];
 let current = "";
 const eq = (a, b, msg) => {
   const ok = JSON.stringify(a) === JSON.stringify(b);
@@ -14,6 +15,7 @@ const eq = (a, b, msg) => {
 const ok = (cond, msg) => eq(!!cond, true, msg);
 async function test(name, fn) {
   current = name;
+  document.getElementById("results").textContent = `running: ${name} (${results.length} checks so far)`;   // shows where a hang is
   try { await fn(); } catch (e) { results.push({ ok: false, name: `${name}: threw`, detail: `\n    ${e.stack || e}` }); }
 }
 function streamOf(text, chunk = 7) {
@@ -121,6 +123,54 @@ await test("openai-compatible generate (mock fetch)", async () => {
   } finally { window.fetch = realFetch; }
 });
 
+await test("openai: retries without streaming for unverified orgs (mock fetch)", async () => {
+  const realFetch = window.fetch;
+  const bodies = [];
+  window.fetch = async (url, init) => {
+    const b = JSON.parse(init.body); bodies.push(b);
+    if (b.stream) return new Response(JSON.stringify({ error: { message: "Your organization must be verified to stream this model." } }), { status: 400 });
+    return new Response(JSON.stringify({ model: "gpt-5", choices: [{ message: { content: "- [ai] Launch moved {#4}" }, finish_reason: "stop" }] }), { status: 200 });
+  };
+  try {
+    const res = await generate({ provider: "openai", key: "sk-o", model: "gpt-5" }, { system: "S", segments: SAMPLE_MEETING.segments, userText: "U" });
+    eq(bodies.map((b) => b.stream), [true, false], "streamed, then not");
+    eq(res.lines.map((l) => [l.text, [...l.citations]]), [["- [ai] Launch moved", [4]]], "non-streamed reply parsed");
+  } finally { window.fetch = realFetch; }
+});
+
+await test("check key (mock fetch)", async () => {
+  const realFetch = window.fetch;
+  try {
+    // OpenRouter's model list is public, so the key itself must be checked.
+    window.fetch = async (url) => url.endsWith("/key") ? new Response("{}", { status: 401 }) : new Response(JSON.stringify({ data: [{ id: "x/y" }] }), { status: 200 });
+    let err = null; try { await listModels({ provider: "openrouter", key: "sk-or-bad" }); } catch (e) { err = e; }
+    ok(err instanceof LLMError && err.kind === "auth", "bad OpenRouter key rejected");
+    // Anthropic: hide models that can't take output_config.effort (they'd fail with 400).
+    window.fetch = async () => new Response(JSON.stringify({ data: [
+      { id: "claude-old-1", capabilities: { effort: { supported: false } } },
+      { id: "claude-opus-5-5", capabilities: { effort: { supported: true } } },
+      { id: "claude-sonnet-5-5" }] }), { status: 200 });
+    eq(await listModels({ provider: "anthropic", key: "k" }), ["claude-opus-5-5", "claude-sonnet-5-5"], "only models that accept effort");
+  } finally { window.fetch = realFetch; }
+});
+
+await test("browser speech gives up after repeated errors", async () => {
+  const realSR = window.SpeechRecognition, realWSR = window.webkitSpeechRecognition;
+  let starts = 0;
+  class FakeSR { start() { starts++; setTimeout(() => { this.onerror?.({ error: "network" }); this.onend?.(); }, 10); } stop() {} }
+  window.SpeechRecognition = FakeSR;
+  const s = new RecordingSession({ engine: "browser" });
+  const msgs = [];
+  s.onStatus = (m, level) => msgs.push(level);
+  try {
+    s.state = "recording"; s._runStart = performance.now();
+    s._startBrowser();
+    await new Promise((r) => setTimeout(r, 2000));
+    eq(starts, 3, "stopped retrying after 3 failures");
+    eq(msgs, ["warn", "error"], "one retry notice, then one clear error");
+  } finally { s.state = "stopped"; window.SpeechRecognition = realSR; window.webkitSpeechRecognition = realWSR; }
+});
+
 await test("helpers", () => {
   eq(sortChatModels(["text-embedding-3", "whisper-1", "gpt-4o", "gpt-5", "o4-mini"]).slice(0, 2), ["gpt-5", "gpt-4o"], "chat models first");
   const segs = deepgramSegments({ channel: { alternatives: [{ transcript: "hi there yes", words: [
@@ -168,13 +218,50 @@ await test("e2e sample → enhance → fill → detail → ask", async () => {
   ok(!app.meeting.chat[1].text.startsWith("⚠️"), "ask had no error");
   await app.catchUp();
   ok(!doc().getElementById("catchup").hidden, "catch-up card shown");
+  // The offline AI cites the last 3 segments of the excerpt; chips must show those moments (2:27, 2:32, 2:37).
+  eq([...doc().querySelectorAll("#catchup .chip")].map((c) => c.textContent), ["2:27", "2:32", "2:37"], "catch-up chips point at the right moments");
   ok(doc().querySelectorAll(".seg").length === 29, "transcript intact");
+  // Can't switch meetings while the AI is writing into this one.
+  const id = app.meeting.id;
+  const running = app.enhance();
+  doc().getElementById("btn-new").click();
+  eq(app.meeting.id, id, "New is blocked while enhancing");
+  await running;
+  doc().getElementById("btn-new").click();
+  ok(app.meeting.id !== id, "New works once the AI is done");
+  // Esc that closes Settings must not cancel a running Enhance.
+  const w = frame.contentWindow;
+  // The new meeting is empty; give it the sample transcript so Enhance has something to do.
+  app.meeting.segments = SAMPLE_MEETING.segments.map((x) => ({ ...x }));
+  const running2 = app.enhance();
+  doc().getElementById("btn-settings").click();
+  doc().dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  doc().getElementById("settings").close();
+  await running2;
+  ok(app.meeting.enhanced && !doc().getElementById("toast").textContent.startsWith("Stopped"), "Esc in Settings doesn't stop Enhance");
+  // A key pasted under the wrong provider switches the provider instead of being lost.
+  const dlg = doc().getElementById("settings");
+  doc().getElementById("btn-settings").click();
+  doc().getElementById("s-provider").value = "anthropic";
+  doc().getElementById("s-provider").dispatchEvent(new w.Event("change"));
+  doc().getElementById("s-key").value = "sk-proj-abcdefghijklmnopqrstuvwxyz";
+  doc().getElementById("s-key").dispatchEvent(new w.Event("input"));
+  eq(doc().getElementById("s-provider").value, "openai", "provider follows the pasted key");
+  eq(doc().getElementById("s-key").value, "sk-proj-abcdefghijklmnopqrstuvwxyz", "pasted key kept");
+  doc().getElementById("s-key").value = "";
+  doc().getElementById("s-provider").value = "mock";
+  doc().getElementById("s-provider").dispatchEvent(new w.Event("change"));
+  dlg.close();
+  ok(!dlg.open, "settings closed");
 });
 
 await test("e2e live sample playback → stop → enhance", async () => {
+  const frame = document.getElementById("app");
+  // Unload the previous page first: it saves its meeting on unload, which would land after our reset.
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
   localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser" }));
   localStorage.removeItem("mn.meetings.v1");
-  const frame = document.getElementById("app");
   frame.src = "../index.html";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
   const doc = () => frame.contentDocument;
@@ -185,18 +272,47 @@ await test("e2e live sample playback → stop → enhance", async () => {
   ok(!doc().getElementById("btn-stop").hidden, "stop button shown while playing");
   ok(doc().getElementById("editor").value.includes("budget 10K"), "sample rough notes added");
   ok(await until(() => doc().querySelectorAll(".seg").length === 29), "whole sample plays");
-  doc().getElementById("btn-stop").click();
-  ok(await until(() => !doc().getElementById("btn-record").hidden), "stopped");
+  // Enhance while still recording: it first finishes the transcript, and can't be started twice meanwhile.
   doc().getElementById("btn-enhance").click();
+  ok(doc().getElementById("btn-enhance").disabled, "Enhance can't be clicked twice while the transcript finishes");
+  ok(await until(() => !doc().getElementById("btn-record").hidden), "stopped");
   ok(await until(() => doc().querySelectorAll(".nl.noted").length >= 4 && !frame.contentWindow.__app.meeting.enhanced === false), "enhanced after live playback");
   ok(doc().querySelector("#enhanced").textContent.includes("Transcript suggests finance approved"), "example notes flag the $15K vs $10K conflict");
   ok(await until(() => JSON.parse(localStorage.getItem("mn.meetings.v1") || "[]").length === 1), "meeting saved locally");
+});
+
+await test("recording session with a (fake) microphone", async () => {
+  // Needs a (fake) microphone. Headless Chrome on macOS never answers getUserMedia, so skip there.
+  const probe = await Promise.race([
+    navigator.mediaDevices?.getUserMedia({ audio: true }).then((st) => { st.getTracks().forEach((t) => t.stop()); return true; }, () => false),
+    new Promise((r) => setTimeout(() => r(false), 3000)),
+  ]);
+  if (!probe) { skipped.push("recording session (no microphone in this browser)"); return; }
+  // A failed engine start must release the microphone.
+  const bad = new RecordingSession({ engine: "deepgram", key: "" });
+  let err; try { await bad.start(); } catch (e) { err = e; }
+  ok(err && /Deepgram key/.test(err.message), "missing Deepgram key reported");
+  ok(bad.stream && bad.stream.getTracks().every((t) => t.readyState === "ended"), "mic released after failed start");
+  // The audio recording works and survives pause/resume.
+  const s = new RecordingSession({ engine: "browser" });
+  s.onStatus = () => {};
+  await s.start();
+  await new Promise((r) => setTimeout(r, 1500));
+  s.pause(); ok(s.state === "paused", "paused");
+  const t = s.elapsed();
+  await new Promise((r) => setTimeout(r, 500));
+  ok(Math.abs(s.elapsed() - t) < 0.01, "clock stops while paused");
+  s.resume(); await new Promise((r) => setTimeout(r, 800));
+  await s.stop();
+  ok(s.audioBlob && s.audioBlob.size > 0, `audio recorded (${s.audioBlob?.size || 0} bytes)`);
+  ok(s.stream.getTracks().every((tr) => tr.readyState === "ended"), "mic released after stop");
 });
 
 // ---------- report ----------
 const failed = results.filter((r) => !r.ok);
 const out = document.getElementById("results");
 out.textContent = `${failed.length ? "FAIL" : "PASS"} ${results.length - failed.length}/${results.length}\n` +
-  results.map((r) => `${r.ok ? "✓" : "✗"} ${r.name}${r.detail}`).join("\n");
+  results.map((r) => `${r.ok ? "✓" : "✗"} ${r.name}${r.detail}`).join("\n") +
+  skipped.map((n) => `\n- skipped: ${n}`).join("");
 out.className = failed.length ? "fail" : "pass";
 document.body.dataset.done = failed.length ? "fail" : "pass";

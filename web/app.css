@@ -95,6 +95,8 @@ code { font-family: var(--mono); font-size: 0.9em; background: var(--ai-bg); pad
 .flag { font-size: 11px; background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 0 6px; margin-left: 6px; }
 .streaming { white-space: pre-wrap; color: var(--ai); font-size: 15px; }
 .streaming::after { content: "▍"; color: var(--accent); animation: blink 1s steps(2) infinite; }
+.streaming.thinking { color: var(--muted, #888); font-style: italic; }
+.pill.busy { cursor: pointer; }
 @keyframes blink { 50% { opacity: 0; } }
 
 .empty { color: var(--muted); padding: 24px; text-align: center; }

@@ -77,20 +77,43 @@ export class RecordingSession {
         throw new Error(e.name === "NotAllowedError" ? "Microphone permission was denied. Allow it in the address bar, then try again." : `Couldn't open the microphone: ${e.message}`);
       }
       this._startMeter();
+      // Safari (and sometimes Chrome) create AudioContexts suspended; a suspended context feeds silence.
+      // Don't wait forever: resume() can stay pending (e.g. no output device), which would freeze Record.
+      if (this.audioCtx?.state === "suspended") {
+        await Promise.race([this.audioCtx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
+      }
       this._startRecorder();
     }
     this.state = "recording"; this._runStart = performance.now();
-    if (this.engine === "browser") this._startBrowser();
-    else if (this.engine === "deepgram") await this._startDeepgram();
-    else if (this.engine === "openai") this._startOpenAI();
-    else if (this.engine === "sample") this._startSample();
+    try {
+      if (this.engine === "browser") this._startBrowser();
+      else if (this.engine === "deepgram") await this._startDeepgram();
+      else if (this.engine === "openai") this._startOpenAI();
+      else if (this.engine === "sample") this._startSample();
+    } catch (e) {
+      this._release();   // never leave the microphone open after a failed start
+      this.state = "idle";
+      throw e;
+    }
+  }
+
+  _release() {
+    this._timers.forEach(clearTimeout); this._timers = [];
+    clearInterval(this._keepAlive); clearInterval(this._chunkTimer);
+    try { if (this.recorder && this.recorder.state !== "inactive") this.recorder.stop(); } catch { /* fine */ }
+    try { this.ws?.close(); } catch { /* fine */ }
+    this.ws = null;
+    this.stream?.getTracks().forEach((t) => t.stop());
+    this.audioCtx?.close().catch(() => {});
+    cancelAnimationFrame(this._meterFrame);
+    this.onLevel(0);
   }
 
   pause() {
     if (this.state !== "recording") return;
     this._acc = this.elapsed(); this.state = "paused";
     if (this.recorder?.state === "recording") this.recorder.pause();
-    if (this.rec) { this._restartBrowser = false; try { this.rec.stop(); } catch { /* already stopped */ } }
+    if (this.rec) { const r = this.rec; this.rec = null; try { r.stop(); } catch { /* already stopped */ } }
     if (this.engine === "openai") this._flushOpenAIChunk();
     this.onInterim("");
   }
@@ -112,7 +135,7 @@ export class RecordingSession {
     this._timers.forEach(clearTimeout); this._timers = [];
     clearInterval(this._keepAlive); clearInterval(this._chunkTimer);
     const waits = [];
-    if (this.rec) { this._restartBrowser = false; try { this.rec.stop(); } catch { /* fine */ } waits.push(new Promise((r) => setTimeout(r, 800))); }
+    if (this.rec) { const r = this.rec; this.rec = null; try { r.stop(); } catch { /* fine */ } waits.push(new Promise((res) => setTimeout(res, 800))); }
     if (this.ws) waits.push(this._closeDeepgram());
     if (this.engine === "openai") waits.push(this._flushOpenAIChunk(true));
     if (this.recorder && this.recorder.state !== "inactive") {
@@ -167,6 +190,7 @@ export class RecordingSession {
     rec.continuous = true; rec.interimResults = true; rec.lang = this.language;
     let utteranceStart = null;
     rec.onresult = (e) => {
+      this._srErrors = 0;   // it works — reset the failure count
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
@@ -181,13 +205,23 @@ export class RecordingSession {
     };
     rec.onerror = (e) => {
       if (e.error === "no-speech" || e.error === "aborted") return;
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") { this._restartBrowser = false; this.onStatus("Speech recognition was blocked. Allow the microphone, or pick another transcription engine in Settings.", "error"); }
-      else if (e.error === "network") this.onStatus("Speech recognition needs an internet connection in this browser. Retrying…", "warn");
-      else this.onStatus(`Speech recognition: ${e.error}. Retrying…`, "warn");
+      const giveUp = (msg) => { if (this.rec === rec) this.rec = null; this.onStatus(msg, "error"); };
+      const other = " Pick Deepgram or OpenAI transcription in Settings, or try the sample meeting.";
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") return giveUp("Speech recognition was blocked. Allow the microphone, or pick another transcription engine in Settings.");
+      if (e.error === "language-not-supported") return giveUp(`Speech recognition doesn't support the language “${this.language}”. Change it in Settings.`);
+      if (e.error === "audio-capture") return giveUp("Speech recognition couldn't use the microphone (another app or tab may have it)." + other);
+      // Some browsers (e.g. Brave, Opera) expose the API but it always fails — don't retry forever.
+      this._srErrors = (this._srErrors || 0) + 1;
+      if (this._srErrors >= 3) return giveUp((e.error === "network" ? "This browser's speech recognition isn't working (it needs Google's servers, which some browsers block)." : `Speech recognition keeps failing (${e.error}).`) + other);
+      if (this._srErrors === 1) this.onStatus(e.error === "network" ? "Speech recognition needs an internet connection in this browser. Retrying…" : `Speech recognition: ${e.error}. Retrying…`, "warn");
     };
-    // Browsers end recognition after silence or ~60 s; restart while we're recording.
-    rec.onend = () => { if (this._restartBrowser && this.state === "recording") setTimeout(() => { if (this.state === "recording") this._startBrowser(); }, 250); };
-    this.rec = rec; this._restartBrowser = true;
+    // Browsers end recognition after silence or ~60 s; restart while we're recording — but only if this
+    // recognizer is still the current one (a pause/resume may already have started a new one).
+    rec.onend = () => {
+      if (this.rec !== rec || this.state !== "recording") return;
+      setTimeout(() => { if (this.rec === rec && this.state === "recording") this._startBrowser(); }, 250);
+    };
+    this.rec = rec;
     try { rec.start(); } catch (e) { this.onStatus(`Couldn't start speech recognition: ${e.message}`, "error"); }
   }
 
@@ -252,22 +286,33 @@ export class RecordingSession {
     this.onStatus("OpenAI transcribes in ~12-second pieces, so text appears a little behind.", "info");
   }
 
+  /** Starts a new chunk recorder and the 12 s rotation timer (called on start and on resume). */
   _startOpenAIChunk() {
     if (this.state !== "recording") return;
+    this._newOpenAIRecorder();
+    clearInterval(this._chunkTimer);
+    // Rotate: close the current chunk (it's transcribed in the background queue) and start the next one
+    // immediately, so no audio falls between chunks.
+    this._chunkTimer = setInterval(() => {
+      if (this.state !== "recording") return;
+      this._flushOpenAIChunk();
+      this._newOpenAIRecorder();
+    }, 12000);
+  }
+
+  _newOpenAIRecorder() {
     const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((t) => MediaRecorder.isTypeSupported?.(t)) || "";
     const parts = [];
     const r = new MediaRecorder(this.stream, type ? { mimeType: type } : undefined);
-    const startAt = this.elapsed();
     r.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
-    this._chunk = { r, parts, startAt, type: r.mimeType || type };
+    this._chunk = { r, parts, startAt: this.elapsed(), type: r.mimeType || type };
     r.start();
     this.onInterim("(listening…)");
-    clearInterval(this._chunkTimer);
-    this._chunkTimer = setInterval(() => { this._flushOpenAIChunk().then(() => this._startOpenAIChunk()); }, 12000);
   }
 
+  /** Closes the current chunk and queues its transcription. Pause/stop also stop the rotation timer. */
   _flushOpenAIChunk(final = false) {
-    clearInterval(this._chunkTimer);
+    if (final || this.state !== "recording") clearInterval(this._chunkTimer);
     const c = this._chunk; this._chunk = null;
     if (!c || c.r.state === "inactive") return this._queue || Promise.resolve();
     const endAt = this.elapsed();
@@ -280,7 +325,7 @@ export class RecordingSession {
         const text = await this._openAITranscribe(blob, c.type);
         for (const s of splitSentences(text, c.startAt, endAt)) this._emit({ ...s, speaker: null });
       } catch (e) { this.onStatus(e.message, "error"); }
-      if (!final) this.onInterim("(listening…)");
+      if (!final && this.state === "recording") this.onInterim("(listening…)");
     });
     return this._queue;
   }
@@ -293,7 +338,7 @@ export class RecordingSession {
       form.append("model", model);
       if (this.language) form.append("language", this.language.split("-")[0]);
       const res = await fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: { authorization: `Bearer ${this.key}` }, body: form });
-      if (res.ok) return (await res.json()).text || "";
+      if (res.ok) { this.openaiModel = model; return (await res.json()).text || ""; }   // remember a working model
       const err = await res.json().catch(() => ({}));
       if ((res.status === 400 || res.status === 404) && model !== "whisper-1") continue; // model unavailable: fall back
       throw new Error(`OpenAI transcription error ${res.status}: ${err?.error?.message || res.statusText}`);
@@ -307,8 +352,9 @@ export class RecordingSession {
 
   _scheduleSample() {
     const segs = this.sample?.segments || [];
+    const gen = (this._sampleGen = (this._sampleGen || 0) + 1);   // a quick pause/resume must not leave two loops
     const step = () => {
-      if (this.state !== "recording") return;
+      if (this.state !== "recording" || gen !== this._sampleGen) return;
       const s = segs[this._samplePos];
       if (!s) { this.onInterim(""); this.onStatus("Sample meeting finished. Press Stop, then Enhance.", "info"); return; }
       const now = this.elapsed() * this.sampleSpeed;

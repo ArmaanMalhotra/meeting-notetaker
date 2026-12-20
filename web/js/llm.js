@@ -13,6 +13,9 @@ import { citationSegments, extractRefMarkers, formatTs, linesFromBlocks, tokens,
 
 export const ANTHROPIC_VERSION = "2026-10-21";
 export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
+// Server-side fallback is only sent for models we know support it (Haiku doesn't; older models may not).
+const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);
+const usesFallback = (model) => FALLBACK_MODELS.has(model);
 
 export const PROVIDERS = {
   anthropic: {
@@ -25,7 +28,7 @@ export const PROVIDERS = {
     models: [], defaultModel: "", keyHint: "sk-…", keyUrl: "https://platform.openai.com/api-keys",
   },
   openrouter: {
-    label: "OpenRouter (hundreds of models)", kind: "openai", base: "https://openrouter.ai/api/v1",
+    label: "OpenRouter (hundreds of models)", kind: "openai", base: "https://openrouter.ai/api/v1", keyCheck: "/key", // its /models list is public
     models: [], defaultModel: "", keyHint: "sk-or-…", keyUrl: "https://openrouter.ai/keys",
   },
   gemini: {
@@ -72,7 +75,7 @@ export function anthropicBody({ model, system, segments, userText, maxTokens = 1
   }
   content.push({ type: "text", text: userText });
   const body = { model, max_tokens: maxTokens, system, messages: [{ role: "user", content }], output_config: { effort }, stream: true };
-  if (!model.includes("haiku")) body.fallbacks = "default";
+  if (usesFallback(model)) body.fallbacks = "default";
   return body;
 }
 
@@ -83,7 +86,7 @@ function anthropicHeaders(key, model) {
     "anthropic-version": ANTHROPIC_VERSION,
     "anthropic-dangerous-direct-browser-access": "true",
   };
-  if (model && !model.includes("haiku")) h["anthropic-beta"] = FALLBACK_BETA;
+  if (model && usesFallback(model)) h["anthropic-beta"] = FALLBACK_BETA;
   return h;
 }
 
@@ -181,12 +184,28 @@ export async function generate(cfg, { system, segments, userText, maxTokens = 16
     { role: "system", content: system + (segments.length ? CITE_INSTRUCTION : "") },
     { role: "user", content: (segments.length ? transcriptText(segments) + "\n\n" : "") + userText },
   ];
-  const res = await fetch(`${cfg.base || p.base}/chat/completions`, {
+  const post = (stream) => fetch(`${cfg.base || p.base}/chat/completions`, {
     method: "POST", signal,
     headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model, messages, stream: true }),
+    body: JSON.stringify({ model, messages, stream }),
   });
-  if (!res.ok) throw await httpError(res, p.label);
+  const done = (text, usedModel, finish) => {
+    const lines = extractRefMarkers(text).map((l) => ({ text: l.text, citations: new Set([...l.citations].filter((i) => i >= 0 && i < segments.length)) }));
+    return { lines, text: lines.map((l) => l.text).join("\n"), model: usedModel, truncated: finish === "length" };
+  };
+  const res = await post(true);
+  if (!res.ok) {
+    const err = await httpError(res, p.label);
+    // OpenAI won't stream some models for unverified organisations; fall back to one non-streamed reply.
+    if (res.status !== 400 || !/verif/i.test(err.message) || !/stream/i.test(err.message)) throw err;
+    const r2 = await post(false);
+    if (!r2.ok) throw await httpError(r2, p.label);
+    const j = await r2.json();
+    const ch = j.choices?.[0];
+    const text = ch?.message?.content || "";
+    if (onText) onText(text.replace(/\s*\{#[0-9#,\s]*\}?/g, ""));
+    return done(text, j.model || model, ch?.finish_reason);
+  }
   let text = "", finish = null, usedModel = model;
   await readSSE(res.body, (_event, data) => {
     if (data.trim() === "[DONE]") return;
@@ -197,8 +216,7 @@ export async function generate(cfg, { system, segments, userText, maxTokens = 16
     if (ch?.delta?.content) { text += ch.delta.content; if (onText) onText(text.replace(/\s*\{#[0-9#,\s]*\}?/g, "")); }
     if (ch?.finish_reason) finish = ch.finish_reason;
   });
-  const lines = extractRefMarkers(text).map((l) => ({ text: l.text, citations: new Set([...l.citations].filter((i) => i >= 0 && i < segments.length)) }));
-  return { lines, text: lines.map((l) => l.text).join("\n"), model: usedModel, truncated: finish === "length" };
+  return done(text, usedModel, finish);
 }
 
 /** Check a key and list available models. */
@@ -211,8 +229,14 @@ export async function listModels(cfg) {
     const res = await fetch(`${p.base}/models?limit=100`, { headers: anthropicHeaders(key) });
     if (!res.ok) throw await httpError(res, p.label);
     const j = await res.json();
-    const ids = (j.data || []).map((m) => m.id);
+    // Only offer models that accept what we send (output_config.effort); older ones would fail with 400.
+    const ok = (j.data || []).filter((m) => m.capabilities?.effort?.supported !== false);
+    const ids = ok.map((m) => m.id);
     return [...new Set([...p.models.filter((m) => ids.includes(m)), ...ids])];
+  }
+  if (p.keyCheck) {
+    const kr = await fetch(`${cfg.base || p.base}${p.keyCheck}`, { headers: { authorization: `Bearer ${key}` } });
+    if (!kr.ok) throw await httpError(kr, p.label);
   }
   const res = await fetch(`${cfg.base || p.base}/models`, { headers: { authorization: `Bearer ${key}` } });
   if (!res.ok) throw await httpError(res, p.label);

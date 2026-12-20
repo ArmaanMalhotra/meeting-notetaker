@@ -28,6 +28,7 @@ let settings = store.loadSettings();
 let keys = store.loadKeys();
 let meeting = newMeeting();
 let session = null;              // RecordingSession while recording
+let sessionOffset = 0;           // transcript seconds already recorded before this session (continue recording)
 let audioURL = null;
 let busy = null;                 // label of the running AI job
 let currentAbort = null;
@@ -54,14 +55,28 @@ function sttKey() {
 // ---------------- persistence ----------------
 
 let saveTimer = null;
+let savePending = null;
 function save() {
+  savePending = meeting;            // the meeting that changed — not whichever is open when the timer fires
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    if (!meeting.notes.trim() && !meeting.segments.length && !meeting.enhanced) return; // don't save empty meetings
-    if (!store.upsertMeeting(meeting)) toast("Browser storage is full — download your notes and delete old meetings.", true);
-    renderLibrary();
-  }, 400);
+  saveTimer = setTimeout(flushSave, 400);
 }
+function flushSave() {
+  clearTimeout(saveTimer);
+  const m = savePending; savePending = null;
+  if (!m || (!m.notes.trim() && !m.segments.length && !m.enhanced)) return; // don't save empty meetings
+  if (!store.upsertMeeting(m)) toast("Browser storage is full — download your notes and delete old meetings.", true);
+  renderLibrary();
+}
+
+/** Switching meetings is only safe when nothing is recording or streaming into the current one. */
+function canSwitch() {
+  if (session) { toast("Stop the recording first."); return false; }
+  if (busy) { toast("Wait for the AI to finish (or tap the blue label to stop it)."); return false; }
+  flushSave();
+  return true;
+}
+function switchTo(m) { meeting = m; loadIntoUI(); }
 
 // ---------------- UI helpers ----------------
 
@@ -80,9 +95,20 @@ function banner(content, kind = "") {
 
 function setBusy(label) {
   busy = label;
+  currentAbort = label ? new AbortController() : null;   // every AI job can be stopped (Esc, or tap the pill)
   for (const id of ["btn-enhance", "btn-fill", "btn-catchup"]) $(id).disabled = !!label;
   renderStatus();
 }
+
+/** False (with a hint) if an AI job is already running — so clicks never silently do nothing. */
+function notBusy() {
+  if (!busy) return true;
+  toast(`${busy.replace(/…$/, "")} — wait for it to finish, or tap the blue label to stop it.`);
+  return false;
+}
+
+/** Stop the running AI job. */
+function stopAI() { if (currentAbort) currentAbort.abort(); }
 
 function errorText(e) {
   if (e?.name === "AbortError") return "Stopped.";
@@ -107,7 +133,7 @@ function renderStatus() {
   const pill = $("status-pill");
   if (session && session.state === "recording") { pill.textContent = "● Recording"; pill.className = "pill"; pill.hidden = false; }
   else if (session && session.state === "paused") { pill.textContent = "❚❚ Paused"; pill.className = "pill paused"; pill.hidden = false; }
-  else if (busy) { pill.textContent = busy; pill.className = "pill busy"; pill.hidden = false; }
+  else if (busy) { pill.textContent = busy + " ✕"; pill.title = "Stop"; pill.className = "pill busy"; pill.hidden = false; }
   else pill.hidden = true;
   const live = session && (session.state === "recording" || session.state === "paused");
   $("btn-record").hidden = live;
@@ -190,7 +216,7 @@ function userNotes() {
 
 /** ⌘J: fill the heading (or expand the line) at the cursor from the transcript. */
 async function fillAtCursor() {
-  if (busy) return;
+  if (!notBusy()) return;
   if (!meeting.segments.length) { toast("Nothing in the transcript yet — record (or play the sample) first."); return; }
   const text = editor.value;
   const pos = editor.selectionStart;
@@ -215,7 +241,7 @@ async function fillAtCursor() {
   setBusy("✨ Filling…");
   try {
     const res = await generate(aiConfig(), {
-      system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 1500,
+      system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 8000, signal: currentAbort.signal,
       userText: `<user_notes>\n${escapeXml(userNotes().trim() || "(empty)")}\n</user_notes>\n\n<target>\n${escapeXml(target)}\n</target>\n\nWrite the bullets for <target> now.`,
     });
     const bullets = res.lines.map((l) => l.text.trim()).filter(Boolean)
@@ -226,7 +252,7 @@ async function fillAtCursor() {
     if (at < 0) return; // user deleted the placeholder
     if (!bullets.length) {
       editor.setRangeText("", at, at + placeholder.length + 1, "preserve");
-      toast(`Nothing about “${target.replace(/^#+\s*/, "")}” in the transcript yet.`);
+      toast(res.truncated ? "The AI ran out of room before answering — try again, or pick a different model." : `Nothing about “${target.replace(/^#+\s*/, "")}” in the transcript yet.`, res.truncated);
     } else {
       const lines = bullets.map((b) => `${indent}- ${b}`);
       editor.setRangeText("\n" + lines.join("\n"), at, at + placeholder.length + 1, "preserve");
@@ -279,28 +305,65 @@ function highlightSegment(idx) {
 // ---------------- audio playback ----------------
 
 const audio = $("audio");
-async function loadMeetingAudio() {
+let audioParts = [];      // [{offset, blob}] — one per recording session
+let partIndex = -1;
+
+/** Stored audio is a list of parts; older saves were a single Blob. */
+async function loadAudioParts(id) {
+  const v = await store.loadAudio(id).catch(() => null);
+  if (!v) return [];
+  return v instanceof Blob ? [{ offset: 0, blob: v }] : v;
+}
+
+function usePart(i) {
+  if (i === partIndex) return;
   if (audioURL) { URL.revokeObjectURL(audioURL); audioURL = null; }
-  audio.removeAttribute("src");
+  partIndex = i;
+  audioURL = URL.createObjectURL(audioParts[i].blob);
+  audio.src = audioURL;
+  updateSeekMax();
+}
+
+/** Chrome's recorded WebM files report duration = Infinity, so fall back to the meeting timeline. */
+function partLength(i) {
+  if (isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+  const p = audioParts[i]; if (!p) return 1;
+  const next = audioParts[i + 1]?.offset ?? meeting.duration ?? 0;
+  return Math.max(1, next - p.offset);
+}
+function updateSeekMax() { $("seek").max = partLength(partIndex); }
+
+async function loadMeetingAudio() {
+  const id = meeting.id;
+  audio.pause();
+  if (audioURL) { URL.revokeObjectURL(audioURL); audioURL = null; }
+  audio.removeAttribute("src"); audio.load();
+  audioParts = []; partIndex = -1;
   $("player").hidden = true;
-  try {
-    const blob = await store.loadAudio(meeting.id);
-    if (blob) { audioURL = URL.createObjectURL(blob); audio.src = audioURL; $("player").hidden = false; }
-  } catch { /* no audio */ }
+  const parts = await loadAudioParts(id);
+  if (id !== meeting.id || !parts.length) return;   // switched meetings meanwhile, or no audio
+  audioParts = parts.sort((a, b) => a.offset - b.offset);
+  usePart(0);
+  $("player").hidden = false;
 }
 
 function playAt(seconds, idx) {
   if (idx != null) highlightSegment(idx);
-  if (!audio.src || seconds == null) return;
-  audio.currentTime = Math.max(0, seconds - 0.5);
-  audio.play().catch(() => {});
+  if (!audioParts.length || seconds == null) return;
+  let i = 0;
+  audioParts.forEach((p, k) => { if (p.offset <= seconds) i = k; });
+  usePart(i);
+  const t = Math.max(0, seconds - audioParts[i].offset - 0.5);
+  const go = () => { audio.currentTime = t; audio.play().catch(() => {}); };
+  if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
 }
 
 $("btn-play").onclick = () => (audio.paused ? audio.play() : audio.pause());
 audio.addEventListener("play", () => { $("btn-play").textContent = "❚❚"; });
 audio.addEventListener("pause", () => { $("btn-play").textContent = "▶"; });
-audio.addEventListener("loadedmetadata", () => { if (isFinite(audio.duration)) $("seek").max = audio.duration; });
-audio.addEventListener("timeupdate", () => { $("seek").value = audio.currentTime; $("play-time").textContent = shortTs(audio.currentTime); });
+audio.addEventListener("loadedmetadata", updateSeekMax);
+audio.addEventListener("durationchange", updateSeekMax);
+audio.addEventListener("timeupdate", () => { $("seek").value = audio.currentTime; $("play-time").textContent = shortTs((audioParts[partIndex]?.offset || 0) + audio.currentTime); });
 $("seek").addEventListener("input", (e) => { audio.currentTime = +e.target.value; });
 
 // ---------------- recording ----------------
@@ -308,7 +371,7 @@ $("seek").addEventListener("input", (e) => { audio.currentTime = +e.target.value
 let timerFrame = null;
 function tickTimer() {
   if (!session) return;
-  $("timer").textContent = shortTs(session.transcriptTime());
+  $("timer").textContent = shortTs(sessionOffset + session.transcriptTime());
   timerFrame = requestAnimationFrame(tickTimer);
 }
 
@@ -317,10 +380,12 @@ async function startRecording(engine = settings.engine) {
   if (engine === "browser" && !browserSpeechSupported()) { setupBanner(); openSettings("engine"); return; }
   const key = engine === "sample" ? "" : sttKey();
   if (ENGINES[engine].needsKey && !key) { toast(`Add your ${engine === "deepgram" ? "Deepgram" : "OpenAI"} key in Settings first.`, true); openSettings("engine"); return; }
-  if (meeting.segments.length && engine === "sample") { meeting = newMeeting(); loadIntoUI(); }
-  const offset = meeting.segments.length ? (meeting.segments[meeting.segments.length - 1].end ?? meeting.segments[meeting.segments.length - 1].start ?? 0) + 1 : 0;
+  if (meeting.segments.length && engine === "sample") { if (!canSwitch()) return; switchTo(newMeeting()); }
+  const last = meeting.segments.at(-1);
+  const offset = engine === "sample" || !last ? 0 : Math.max(meeting.duration || 0, (last.end ?? last.start ?? 0) + 1);
+  sessionOffset = offset;
   session = new RecordingSession({ engine, key, language: settings.language || undefined, sample: SAMPLE_MEETING, sampleSpeed: 5, openaiModel: settings.openaiSttModel });
-  session.onSegment = (s) => addSegment({ ...s, start: (s.start ?? 0) + (engine === "sample" ? 0 : offset), end: s.end != null ? s.end + (engine === "sample" ? 0 : offset) : null });
+  session.onSegment = (s) => addSegment({ ...s, start: (s.start ?? 0) + offset, end: s.end != null ? s.end + offset : null });
   session.onInterim = (t) => { $("interim").textContent = t; if (t) $("transcript-empty").hidden = true; };
   session.onStatus = (msg, level) => { if (level === "error") toast(msg, true, 7000); else if (level === "warn") toast(msg); else $("interim").textContent = msg; };
   session.onLevel = (v) => { $("meter").firstElementChild.style.width = `${Math.round(v * 100)}%`; };
@@ -335,19 +400,27 @@ async function startRecording(engine = settings.engine) {
   if (engine !== "sample") editor.focus();
 }
 
-async function stopRecording() {
-  if (!session) return;
+let stopping = null;   // the in-flight stop, so a second Stop/Enhance click waits for the same one
+function stopRecording() {
+  if (!session) return Promise.resolve();
+  if (!stopping) stopping = doStopRecording().finally(() => { stopping = null; });
+  return stopping;
+}
+
+async function doStopRecording() {
   const s = session;
   cancelAnimationFrame(timerFrame);
   $("btn-stop").disabled = true;
   await s.stop();
   $("btn-stop").disabled = false;
-  meeting.duration = Math.max(meeting.duration, meeting.segments.length ? (meeting.segments.at(-1).end ?? meeting.segments.at(-1).start ?? 0) : s.transcriptTime());
+  const m = meeting;
+  m.duration = Math.max(m.duration || 0, sessionOffset + s.transcriptTime(), m.segments.at(-1)?.end ?? m.segments.at(-1)?.start ?? 0);
   if (s.audioBlob && s.audioBlob.size) {
     try {
-      // Continuing a recording: keep the first audio (a single blob can't be appended to reliably).
-      const existing = await store.loadAudio(meeting.id).catch(() => null);
-      if (!existing) await store.saveAudio(meeting.id, s.audioBlob);
+      // Each recording session is one audio part, placed at its offset on the meeting's timeline.
+      const parts = await loadAudioParts(m.id);
+      parts.push({ offset: sessionOffset, blob: s.audioBlob });
+      await store.saveAudio(m.id, parts);
     } catch { toast("Couldn't save the audio in this browser (storage full?). The transcript is safe.", true); }
   }
   session = null;
@@ -394,7 +467,8 @@ function contextBlock() {
   const rows = [];
   if (meeting.title) rows.push(`Title: ${meeting.title}`);
   const d = new Date(meeting.createdAt);
-  rows.push(`Date: ${d.toISOString().slice(0, 10)} (${d.toLocaleDateString("en-US", { weekday: "long" })})`);
+  const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;  // local, not UTC
+  rows.push(`Date: ${ymd} (${d.toLocaleDateString("en-US", { weekday: "long" })})`);
   const who = [["role", settings.role], ["company", settings.company]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ");
   if (who) rows.push(`The user: ${who}`);
   return `<meeting_context>\n${escapeXml(rows.join("\n"))}\n</meeting_context>`;
@@ -403,8 +477,12 @@ function contextBlock() {
 // ---------------- ✨ Enhance ----------------
 
 async function enhance() {
-  if (busy) return;
-  if (session) await stopRecording();
+  if (!notBusy()) return;
+  if (session) {
+    // Wait for the last transcript pieces before writing notes; block double clicks meanwhile.
+    setBusy("Finishing the transcript…");
+    try { await stopRecording(); } finally { setBusy(null); }
+  }
   const notes = userNotes();
   if (!meeting.segments.length && !notes.trim()) { toast("Record something (or play the sample) first."); return; }
   const tpl = chosenTemplate();
@@ -412,16 +490,15 @@ async function enhance() {
   $("btn-enhance").classList.remove("pulse");
   const box = $("enhanced");
   $("enhanced-empty").hidden = true;
-  const live = h("div", { class: "streaming" });
+  const live = h("div", { class: "streaming thinking" }, "Reading the transcript and your notes…");
   box.replaceChildren(live);
   setBusy("✨ Enhancing…");
-  currentAbort = new AbortController();
   try {
     const res = await generate(aiConfig(), {
       system: PROMPTS.enhance, segments: meeting.segments, effort: "medium", maxTokens: 16000, signal: currentAbort.signal,
       userText: [contextBlock(), `<user_notes>\n${notes.trim() ? escapeXml(notes.trim()) : "(The user wrote no notes.)"}\n</user_notes>`, renderTemplate(tpl),
         "Write the notes now, using the template above. Before you write each [ai] line, find the transcript segment that supports it."].join("\n\n"),
-      onText: (t) => { live.textContent = t; box.scrollTop = box.scrollHeight; },
+      onText: (t) => { if (!t) return; live.classList.remove("thinking"); live.textContent = t; box.scrollTop = box.scrollHeight; },
     });
     const r = reconcile(res.lines, notes, { haveCitations: meeting.segments.length > 0 });
     meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: settings.provider, templateId: tpl.id, createdAt: Date.now() };
@@ -432,7 +509,7 @@ async function enhance() {
     renderEnhanced();
     toast(errorText(e), true, 9000);
     if (e instanceof LLMError && (e.kind === "auth" || e.kind === "model")) openSettings();
-  } finally { setBusy(null); currentAbort = null; }
+  } finally { setBusy(null); }
 }
 
 function renderInline(text) {
@@ -448,7 +525,7 @@ function chips(citations) {
     const s = meeting.segments[i];
     return h("button", { class: "chip", title: `${formatTs(s.start)} ${s.speaker ? s.speaker + ": " : ""}${s.text}`,
       onclick: (e) => { e.stopPropagation(); playAt(s.start, i); },
-      onmouseenter: (e) => showPopover(e.target, s), onmouseleave: hidePopover }, shortTs(s.start));
+      onpointerenter: (e) => { if (e.pointerType === "mouse") showPopover(e.target, s); }, onpointerleave: hidePopover }, shortTs(s.start));
   });
 }
 
@@ -496,7 +573,7 @@ $("enhanced").addEventListener("click", (e) => {
 
 /** "＋ More detail" / "✨ Fill more" on a line of the enhanced notes. */
 async function addDetail(lineIndex) {
-  if (busy || !meeting.enhanced) return;
+  if (!meeting.enhanced || !notBusy()) return;
   if (!meeting.segments.length) { toast("There's no transcript to pull detail from."); return; }
   const lines = meeting.enhanced.lines;
   const target = lines[lineIndex];
@@ -509,14 +586,14 @@ async function addDetail(lineIndex) {
   setBusy("✨ Adding detail…");
   try {
     const res = await generate(aiConfig(), {
-      system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 1500,
+      system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 8000, signal: currentAbort.signal,
       userText: `<user_notes>\n${escapeXml(plain)}\n</user_notes>\n\n<target>\n${escapeXml(target.body)}\n</target>\n\nWrite the bullets for <target> now.`,
     });
     const add = res.lines.filter((l) => l.text.trim()).map((l) => {
       const body = l.text.trim().replace(/^[-*•]\s*/, "").replace(/^\[(ai|noted)\]\s*/i, "").replace(/^[-*•]\s*/, "");
       return { kind: "ai", body, indent: baseIndent, bullet: true, citations: [...l.citations].sort((a, b) => a - b), flags: l.citations.size ? [] : ["uncited"] };
     }).filter((l) => l.body && !/^nothing noted/i.test(l.body));
-    if (!add.length) { toast("Nothing more about that in the transcript."); return; }
+    if (!add.length) { toast(res.truncated ? "The AI ran out of room before answering — try again, or pick a different model." : "Nothing more about that in the transcript.", res.truncated); return; }
     lines.splice(insertAt, 0, ...add);
     meeting.enhanced.stats.ai_lines += add.length;
     save(); renderEnhanced(new Set(add.map((_, k) => insertAt + k)));
@@ -543,8 +620,8 @@ $("btn-download").onclick = () => {
 // ---------------- catch me up ----------------
 
 async function catchUp() {
-  if (busy) return;
-  const now = session ? session.transcriptTime() : (meeting.segments.at(-1)?.end ?? meeting.segments.at(-1)?.start ?? 0);
+  if (!notBusy()) return;
+  const now = session ? sessionOffset + session.transcriptTime() : (meeting.segments.at(-1)?.end ?? meeting.segments.at(-1)?.start ?? 0);
   const recent = meeting.segments.filter((s) => (s.start ?? 0) >= now - 300);
   const segs = recent.length ? recent : meeting.segments.slice(-12);
   if (!segs.length) { toast("Nothing to catch up on yet."); return; }
@@ -554,9 +631,12 @@ async function catchUp() {
   card.hidden = false;
   setBusy("⏪ Catching up…");
   try {
-    const res = await generate(aiConfig(), { system: PROMPTS.catchUp, segments: segs, effort: "low", maxTokens: 800,
+    const res = await generate(aiConfig(), { system: PROMPTS.catchUp, segments: segs, effort: "low", maxTokens: 6000, signal: currentAbort.signal,
       userText: `<user_notes>\n${escapeXml(userNotes().trim() || "(none)")}\n</user_notes>\n\nCatch me up on the transcript above.`, onText: (t) => { body.textContent = t; } });
-    body.className = ""; body.replaceChildren(markdownBlock(res.lines));
+    // Citations index into the excerpt we sent; map them back to positions in the full transcript.
+    const lines = res.lines.map((l) => ({ text: l.text, citations: new Set([...l.citations].map((i) => segs[i]?.idx).filter((i) => i != null)) }));
+    body.className = ""; body.replaceChildren(markdownBlock(lines));
+    if (res.truncated) body.append(h("p", { class: "hint" }, "(Cut off — the AI hit its output limit.)"));
   } catch (e) { body.className = "err"; body.textContent = errorText(e); } finally { setBusy(null); }
 }
 
@@ -601,7 +681,7 @@ function renderChat() {
 }
 
 async function ask(question, label) {
-  if (busy) return;
+  if (!notBusy()) return false;
   if (!meeting.segments.length && !meeting.notes.trim()) { toast("Record something first — Ask answers from this meeting."); return; }
   showSide("ask");
   meeting.chat.push({ role: "user", text: question, label });
@@ -611,13 +691,15 @@ async function ask(question, label) {
   const history = meeting.chat.slice(-7, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${m.text}`).join("\n\n");
   const enhancedMd = meeting.enhanced ? toMarkdown(meeting.enhanced.lines, meeting.segments, { tagged: false, chips: false }) : "";
   try {
-    const res = await generate(aiConfig(), { system: PROMPTS.ask, segments: meeting.segments, effort: "medium", maxTokens: 4000,
+    const res = await generate(aiConfig(), { system: PROMPTS.ask, segments: meeting.segments, effort: "medium", maxTokens: 12000, signal: currentAbort.signal,
       userText: [contextBlock(), `<user_notes>\n${escapeXml(userNotes().trim() || "(none)")}\n</user_notes>`,
         enhancedMd ? `<enhanced_notes>\n${escapeXml(enhancedMd)}\n</enhanced_notes>` : "",
         history ? `<conversation_so_far>\n${escapeXml(history)}\n</conversation_so_far>` : "",
         `<question>\n${escapeXml(question)}\n</question>`].filter(Boolean).join("\n\n"),
       onText: (t) => { live.textContent = t; $("chat").scrollTop = $("chat").scrollHeight; } });
-    meeting.chat.push({ role: "assistant", text: res.lines.map((l) => l.text).join("\n"), lines: res.lines.map((l) => ({ text: l.text, citations: [...l.citations] })) });
+    const lines = res.lines.map((l) => ({ text: l.text, citations: [...l.citations] }));
+    if (res.truncated) lines.push({ text: "_(Cut off — the AI hit its output limit.)_", citations: [] });
+    meeting.chat.push({ role: "assistant", text: lines.map((l) => l.text).join("\n"), lines });
   } catch (e) {
     meeting.chat.push({ role: "assistant", text: "⚠️ " + errorText(e) });
   } finally { setBusy(null); renderChat(); save(); }
@@ -626,7 +708,7 @@ async function ask(question, label) {
 $("ask-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const q = $("ask-input").value.trim();
-  if (q) { $("ask-input").value = ""; ask(q); }
+  if (q && notBusy()) { $("ask-input").value = ""; ask(q); }   // keep the typed question if we can't send it yet
 });
 
 // ---------------- library ----------------
@@ -636,16 +718,15 @@ function renderLibrary() {
   $("library-list").replaceChildren(...(list.length ? list.map((m) => h("li", { class: m.id === meeting.id ? "current" : "", onclick: () => openMeeting(m.id) },
     h("div", { class: "grow" }, h("div", { class: "t" }, m.title || "Untitled meeting"),
       h("div", { class: "meta" }, `${new Date(m.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · ${shortTs(m.duration)}${m.enhanced ? " · ✨" : ""}`)),
-    h("button", { class: "icon-btn", title: "Delete", "aria-label": "Delete meeting", onclick: (e) => { e.stopPropagation(); if (confirm(`Delete “${m.title || "Untitled"}”?`)) { store.deleteMeeting(m.id); if (m.id === meeting.id) { meeting = newMeeting(); loadIntoUI(); } renderLibrary(); } } }, "🗑")))
+    h("button", { class: "icon-btn", title: "Delete", "aria-label": "Delete meeting", onclick: (e) => { e.stopPropagation(); if (m.id === meeting.id && (session || busy)) { toast("Stop the recording / AI first."); return; } if (confirm(`Delete “${m.title || "Untitled"}”?`)) { store.deleteMeeting(m.id); if (m.id === meeting.id) { if (savePending === meeting) savePending = null; switchTo(newMeeting()); } renderLibrary(); } } }, "🗑")))
     : [h("li", { class: "meta" }, "No saved meetings yet.")]));
 }
 
 async function openMeeting(id) {
-  if (session) { toast("Stop the recording first."); return; }
+  if (!canSwitch()) return;
   const m = store.loadMeetings().find((x) => x.id === id);
   if (!m) return;
-  meeting = { ...newMeeting(), ...m };
-  loadIntoUI();
+  switchTo({ ...newMeeting(), ...m });
   $("library").hidden = true;
 }
 
@@ -662,7 +743,10 @@ function loadIntoUI() {
 // ---------------- settings ----------------
 
 const dlg = $("settings");
+let draftKeys = {};          // keys typed in the dialog but not saved yet, per provider
+let shownProvider = null;
 function openSettings(focus) {
+  draftKeys = { ...keys }; shownProvider = null;
   const sp = $("s-provider");
   sp.replaceChildren(...Object.entries(PROVIDERS).map(([id, p]) => h("option", { value: id }, p.label)));
   sp.value = settings.provider;
@@ -677,10 +761,29 @@ function openSettings(focus) {
   if (focus === "engine") $("s-engine").focus(); else if (!aiConfig().key && settings.provider !== "mock") $("s-key").focus();
 }
 
+/** Guess a provider from a key's prefix (so a key pasted under the wrong provider isn't lost). */
+function guessProvider(key) {
+  if (/^sk-ant-/.test(key)) return "anthropic";
+  if (/^sk-or-/.test(key)) return "openrouter";
+  if (/^gsk_/.test(key)) return "groq";
+  if (/^AIza/.test(key)) return "gemini";
+  if (/^sk-/.test(key)) return "openai";
+  return null;
+}
+
 function syncProviderFields(initial = false) {
+  if (shownProvider && PROVIDERS[shownProvider].kind !== "mock") {
+    const typed = $("s-key").value.trim();
+    const g = guessProvider(typed);
+    if (typed && g && g !== shownProvider && typed !== (keys[shownProvider] || "")) {
+      draftKeys[g] = typed;                                 // it was really this provider's key
+      draftKeys[shownProvider] = keys[shownProvider] || "";
+    } else draftKeys[shownProvider] = typed;
+  }
   const id = $("s-provider").value; const p = PROVIDERS[id];
+  shownProvider = id;
   $("s-key-row").hidden = p.kind === "mock";
-  $("s-key").value = keys[id] || ""; $("s-key").placeholder = p.keyHint;
+  $("s-key").value = draftKeys[id] || ""; $("s-key").placeholder = p.keyHint;
   $("s-key-help").replaceChildren(...(p.kind === "mock" ? ["Shows the full flow with canned output — no key, no real AI. Pick a real provider for real notes."]
     : ["Get a key: ", h("a", { href: p.keyUrl, target: "_blank", rel: "noopener" }, p.keyUrl.replace(/^https:\/\//, "")),
       id === "anthropic" ? " → API keys. Add a few dollars of credit; a 1-hour meeting costs roughly 5–30¢." : ". Then press Check key to load the model list."]));
@@ -701,6 +804,14 @@ function syncEngineFields() {
 }
 
 $("s-provider").addEventListener("change", () => syncProviderFields());
+// Pasted e.g. an OpenAI key while "Anthropic" is selected? Switch the provider to match.
+$("s-key").addEventListener("input", () => {
+  const key = $("s-key").value.trim();
+  const g = guessProvider(key);
+  if (!g || key.length < 20 || g === $("s-provider").value) return;
+  $("s-provider").value = g; syncProviderFields();
+  const out = $("s-check-result"); out.className = "hint"; out.textContent = `That looks like a ${PROVIDERS[g].label} key, so the provider was switched.`;
+});
 $("s-engine").addEventListener("change", syncEngineFields);
 $("s-check").addEventListener("click", async () => {
   const id = $("s-provider").value;
@@ -713,12 +824,15 @@ $("s-check").addEventListener("click", async () => {
     out.className = "hint ok"; out.textContent = `✓ Key works. ${models.length} models available — using ${$("s-model").value}.`;
   } catch (e) { out.className = "hint err"; out.textContent = errorText(e); }
 });
-$("s-forget").addEventListener("click", () => { store.forgetKeys(); keys = {}; $("s-key").value = ""; $("s-deepgram").value = ""; $("s-openai").value = ""; toast("Keys forgotten."); });
+$("s-forget").addEventListener("click", () => { store.forgetKeys(); keys = {}; draftKeys = {}; $("s-key").value = ""; $("s-deepgram").value = ""; $("s-openai").value = ""; toast("Keys forgotten."); });
 $("s-wipe").addEventListener("click", () => {
+  if (session || busy) { toast("Stop the recording / AI first."); return; }
   if (!confirm("Delete all meetings saved in this browser? This can't be undone.")) return;
   for (const m of store.loadMeetings()) store.deleteMeeting(m.id);
-  meeting = newMeeting(); loadIntoUI(); toast("All meetings deleted.");
+  savePending = null; switchTo(newMeeting()); toast("All meetings deleted.");
 });
+// Close in JS too, rather than relying on <form method="dialog"> under a strict CSP (form-action 'none').
+$("settings-form").addEventListener("submit", (e) => { e.preventDefault(); dlg.close(); });
 dlg.addEventListener("close", () => {
   const id = $("s-provider").value;
   settings.provider = id;
@@ -727,7 +841,8 @@ dlg.addEventListener("close", () => {
   settings.language = $("s-language").value.trim();
   settings.role = $("s-role").value.trim(); settings.company = $("s-company").value.trim();
   settings.rememberKeys = $("s-remember").checked;
-  if (PROVIDERS[id].kind !== "mock") { const k = $("s-key").value.trim(); if (k) keys[id] = k; else delete keys[id]; }
+  if (PROVIDERS[id].kind !== "mock") draftKeys[id] = $("s-key").value.trim();
+  for (const pid of Object.keys(PROVIDERS)) { if (PROVIDERS[pid].kind === "mock") continue; if (draftKeys[pid]) keys[pid] = draftKeys[pid]; else delete keys[pid]; }
   const dg = $("s-deepgram").value.trim(); if (dg) keys.deepgram = dg; else delete keys.deepgram;
   const oa = $("s-openai").value.trim(); if (oa) keys.openaiStt = oa; else delete keys.openaiStt;
   store.saveSettings(settings); store.saveKeys(keys, settings.rememberKeys);
@@ -741,7 +856,7 @@ $("btn-sample").onclick = () => {
   if (!meeting.notes.trim() && !meeting.segments.length) {
     editor.value = meeting.notes = SAMPLE_MEETING.notes; renderBackdrop();
     toast("Playing a sample team meeting at 5× speed. We added some rough notes — type your own too, or try ⌘J on a line.", false, 6500);
-  } else if (meeting.segments.length) { meeting = newMeeting(); loadIntoUI(); editor.value = meeting.notes = SAMPLE_MEETING.notes; renderBackdrop(); }
+  } else if (meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); editor.value = meeting.notes = SAMPLE_MEETING.notes; renderBackdrop(); }
   startRecording("sample");
 };
 $("btn-pause").onclick = () => { if (!session) return; if (session.state === "paused") session.resume(); else session.pause(); renderStatus(); };
@@ -753,13 +868,21 @@ $("btn-settings").onclick = () => openSettings();
 $("btn-engine").onclick = () => openSettings("engine");
 $("btn-library").onclick = () => { renderLibrary(); $("library").hidden = false; };
 $("btn-library-close").onclick = () => { $("library").hidden = true; };
-$("btn-new").onclick = () => { if (session) { toast("Stop the recording first."); return; } meeting = newMeeting(); loadIntoUI(); editor.focus(); };
+$("btn-new").onclick = () => { if (!canSwitch()) return; switchTo(newMeeting()); editor.focus(); };
 $("title").addEventListener("input", (e) => { meeting.title = e.target.value; autoTemplate(); save(); });
 $("template").addEventListener("change", (e) => { settings.template = e.target.value; store.saveSettings(settings); });
 for (const t of document.querySelectorAll("[data-tab]")) t.onclick = () => showTab(t.dataset.tab);
 for (const t of document.querySelectorAll("[data-side]")) t.onclick = () => showSide(t.dataset.side);
-window.addEventListener("beforeunload", (e) => { if (session) { e.preventDefault(); e.returnValue = ""; } });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { hidePopover(); $("library").hidden = true; if (currentAbort) currentAbort.abort(); } });
+window.addEventListener("beforeunload", (e) => { flushSave(); if (session) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.isComposing) return;
+  if (dlg.open) return;                                   // Esc closes Settings — nothing else
+  const closing = !$("popover").hidden || !$("library").hidden;
+  hidePopover(); $("library").hidden = true;
+  if (!closing && !e.defaultPrevented) stopAI();          // Esc on its own stops the running AI job
+});
+$("status-pill").addEventListener("click", () => { if (busy) stopAI(); });
 
 // ---------------- start ----------------
 
