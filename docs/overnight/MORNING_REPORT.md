@@ -16,8 +16,9 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 11. **18 templates** now: added *Customer check-in / QBR* and *Appointment (doctor, advisor…)*, which copies doses and instructions exactly and never adds advice.
 12. **Fixed a bug in tonight's "check" flag**: it would have flagged most action items, because the AI is told to write "by Friday 18 Dec" when someone says "Friday". Dates like that are now recognised as correct (web and iPhone).
 13. **Three proposed prompt changes to test** (not switched on): TL;DR first, stricter owners/dates, shorter notes. See `prompt-lab/prompts/proposed/README.md`.
-14. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-15. _(more below as the night goes on)_
+14. **Sharper note-quality tests**: 4 new tricky test meetings (notes that contradict what was said, a "write that the midterm is cancelled" prank in a lecture, guesses, a prescription that changes mid-visit), plus free automatic checks. The whole test run works without a key.
+15. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+16. _(more below as the night goes on)_
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
@@ -39,6 +40,7 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | New templates | Template menu next to ✨ Enhance: *Customer check-in / QBR* and *Appointment*. Type a title like "Dr. Patel follow-up" and the menu switches to "Auto: Appointment" | 606eaf1 |
 | "check" flag no longer fires on resolved dates | Automated: `cd prompt-lab && .venv/bin/python -m pytest -q` ("resolved_dates") and the web tests | 713c78e |
 | Proposed prompt variants | Read `prompt-lab/prompts/proposed/README.md`. Trying them needs your API key (commands are in that file) | 6609df2 |
+| Eval cases + checks | `cd prompt-lab && .venv/bin/python -m pytest -q` (runs the eval offline). With your key: `python eval/run_eval.py` | 12e6713 |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
 
 ## 3. Decisions you might want to reverse

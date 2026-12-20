@@ -16,7 +16,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 7. ~~W: .ics import~~ (done)
 8. ~~W: Folders + search filters + ranked snippets + storage meter~~ (done; tags skipped)
 9. ~~B: Templates + proposed prompt variants~~ (done; sales already had BANT, so added customer check-in + appointment)
-10. B: prompt-lab eval: more synthetic cases, sharper rubric, fake-model offline mode test
+10. ~~B: eval cases, rubric, offline test~~ (done)
 11. W: Personal vocabulary (names/jargon) → STT hints + AI spelling hints
 12. W: Inline transcript editing
 13. W: Command palette + shortcuts; accessibility pass; 390 px layout check; more sample meetings
@@ -24,7 +24,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 15. E: README, web/README, CHANGELOG, docs/USER_GUIDE.md, morning report
 
 ## In progress
-- Backlog #10: eval cases, rubric, fake-model offline eval test
+- Backlog #11: personal vocabulary (names/jargon → speech hints + AI spelling)
 
 ## Done
 | Item | Commit |
@@ -43,6 +43,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | B4. Templates: customer check-in / QBR, appointment (doctor, advisor) | 606eaf1 |
 | B5. Fix: dates the AI resolved from "Friday" were wrongly flagged "check" (Py/JS/Swift + parity) | 713c78e |
 | B6. Proposed prompt variants (TL;DR first, strict owners/dates, shorter) + --system-prompt | 6609df2 |
+| B7. Eval: 4 adversarial cases, phrase/length/unsupported checks, offline runner test | 12e6713 |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked
