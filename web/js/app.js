@@ -812,7 +812,7 @@ function renderInline(text) {
 function chips(citations) {
   return citations.filter((i) => meeting.segments[i]).slice(0, 4).map((i) => {
     const s = meeting.segments[i];
-    return h("button", { class: "chip", title: `${formatTs(s.start)} ${s.speaker ? s.speaker + ": " : ""}${s.text}`,
+    return h("button", { class: "chip", "aria-label": `Play from ${shortTs(s.start)}`, title: `${formatTs(s.start)} ${s.speaker ? s.speaker + ": " : ""}${s.text}`,
       onclick: (e) => { e.stopPropagation(); playAt(s.start, i); },
       onpointerenter: (e) => { if (e.pointerType === "mouse") showPopover(e.target, s); }, onpointerleave: hidePopover }, shortTs(s.start));
   });
@@ -1282,6 +1282,7 @@ function updateActionsCount() {
   clearTimeout(actionsCountTimer);
   const open = allActions(everyMeeting()).filter((it) => !it.done).length;
   $("actions-count").textContent = String(open); $("actions-count").hidden = !open;
+  $("btn-actions").setAttribute("aria-label", open ? `Action items (${open} open)` : "Action items");
 }
 
 function renderActions() {

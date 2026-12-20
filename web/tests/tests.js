@@ -1089,6 +1089,39 @@ await test("e2e correct the transcript (edit a line, fix a word everywhere)", as
   w.__app.flushSave?.();
 });
 
+await test("e2e accessibility: every control has a name (phone width too)", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
+  const oldWidth = frame.style.width;
+  frame.style.width = "390px";
+  frame.src = "../index.html?demo=enhanced";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  try {
+    ok(await until(() => doc().body.dataset.ready === "1"), "sample enhanced");
+    await new Promise((r) => setTimeout(r, 300));
+    const d = doc();
+    const nameOf = (el) => {
+      const lab = el.id ? d.querySelector(`label[for="${el.id}"]`) : null;
+      return el.getAttribute("aria-label") || el.innerText || el.textContent || lab?.innerText || el.closest("label")?.innerText || el.placeholder || el.title || "";
+    };
+    const unnamed = [...d.querySelectorAll("button, input, select, textarea, summary")]
+      .filter((el) => el.type !== "hidden" && el.type !== "file" && el.offsetParent !== null)
+      .filter((el) => !/\p{L}/u.test(nameOf(el)))
+      .map((el) => `${el.tagName}#${el.id}.${el.className} "${nameOf(el).slice(0, 20)}"`);
+    eq(unnamed, [], "controls without a readable name (an emoji alone doesn't count)");
+    ok(d.documentElement.scrollWidth <= 391, `no sideways scrolling at 390 px (${d.documentElement.scrollWidth})`);
+    w.__app.flushSave?.();
+    ok(await until(() => d.getElementById("btn-actions").getAttribute("aria-label").startsWith("Action items (")), `Actions button says how many are open (${d.getElementById("btn-actions").getAttribute("aria-label")})`);
+    const chip = d.querySelector("#enhanced button.chip");
+    ok(chip?.getAttribute("aria-label")?.startsWith("Play from "), `timestamp chips say what they do (${chip?.outerHTML.slice(0, 120)})`);
+  } finally { frame.style.width = oldWidth; }
+});
+
 await test("e2e untrusted text is never run as HTML", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
