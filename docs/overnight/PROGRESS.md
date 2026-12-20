@@ -8,7 +8,7 @@ Checks run before every commit: prompt-lab pytest, `web/tools/run_tests.py`, `we
 ## Backlog (ranked)
 Score = value to a notetaker × buildable + testable here tonight × low risk. (W = web, B = note quality, D = iOS logic, E = docs)
 1. ~~W: consent reminder + silent-mic warning~~ (done)
-2. W: Action items across meetings: extracted (owner, due date), checkable, filter by person/open, export, link back to the moment
+2. ~~W: Action items across meetings~~ (done)
 3. B: Post-processing: flag dates/owners not in the transcript ("TO CONFIRM"); parity Py/JS/Swift + vectors
 4. W: Copy as Slack / email (mailto) / Notion; print/PDF stylesheet; Markdown with YAML front matter + `- [ ]` tasks (parity with iOS)
 5. W: Custom recipes (save/edit/delete, both scopes)
@@ -24,7 +24,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 15. E: README, web/README, CHANGELOG, docs/USER_GUIDE.md, morning report
 
 ## In progress
-- Backlog #2: action items across meetings
+- Backlog #3: post-processing checks for invented dates/owners (Py/JS/Swift parity)
 
 ## Done
 | Item | Commit |
@@ -34,6 +34,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | B. 8 new templates + auto-pick from title and first 3 minutes (Py/JS/Swift parity vectors) | c1bb220 |
 | Phase 1 research → COMPETITOR_NOTES.md (+ research_raw.md) | b56f633 |
 | W1. Consent reminder + silent-mic / no-words warning; screenshot tool | 3adea5b |
+| W2. Action items across meetings (drawer, owner/due parsing, tick off, filter, export, jump to moment) | 789dd63 |
 
 ## Blocked
 

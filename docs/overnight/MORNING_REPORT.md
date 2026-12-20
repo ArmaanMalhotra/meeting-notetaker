@@ -6,8 +6,9 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 1. **Safer, sturdier AI calls.** Short outages now retry on their own, error messages are in plain English, and tests prove AI or transcript text can never run as code on the page.
 2. **16 note templates** (was 8). New: kickoff, brainstorm, retro, investor pitch, board meeting, coffee chat, seminar, interview/podcast. The app also picks one from the title and the first 3 minutes of conversation.
 3. **Recording-consent reminder** before each real recording, with a line you can copy and say, plus a **warning if your mic goes silent** mid-meeting.
-4. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-5. _(more below as the night goes on)_
+4. **✅ Action items across all meetings**: one list with owners and due dates. Tick items off, filter by person, jump to the moment each was said, export as a checklist.
+5. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+6. _(more below as the night goes on)_
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
@@ -19,6 +20,7 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | 2.5-hour meeting test (1,800 transcript lines) through both AI paths | Same test run: "long meetings (2.5 hours)" | 07d8755 |
 | 8 new templates + smarter auto-pick | Press **▶ Try sample meeting**, then open the template menu next to ✨ Enhance. Type a title like "Seed pitch: Acme" and watch "Auto: …" change | c1bb220 |
 | Consent reminder before recording | Press **● Record**: a "Before you record" box appears. Screenshot: `docs/overnight/screenshots/consent-reminder.png` | 3adea5b |
+| ✅ Action items across meetings | Press **▶ Try sample meeting**, then **✨ Enhance**, then **✅ Actions** at the top. Tick one, pick a person in the menu, press ▶ 1:19 to jump to that moment. Screenshot: `docs/overnight/screenshots/action-items.png` | 789dd63 |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
 
 ## 3. Decisions you might want to reverse
