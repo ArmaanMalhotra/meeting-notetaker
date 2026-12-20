@@ -1,0 +1,39 @@
+# Morning report: overnight run, 20–21 Dec 2026
+
+Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of the project at **`~/Developer/meeting-notetaker`**. Nothing was pushed or deployed. (Your iCloud project folder's git is broken because iCloud offloaded it; see "Decisions".)
+
+## 1. Summary
+1. **Safer, sturdier AI calls.** Short outages now retry on their own, error messages are in plain English, and tests prove AI or transcript text can never run as code on the page.
+2. **16 note templates** (was 8). New: kickoff, brainstorm, retro, investor pitch, board meeting, coffee chat, seminar, interview/podcast. The app also picks one from the title and the first 3 minutes of conversation.
+3. **Recording-consent reminder** before each real recording, with a line you can copy and say, plus a **warning if your mic goes silent** mid-meeting.
+4. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+5. _(more below as the night goes on)_
+
+## 2. Each change, and how to check it
+To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
+
+| Change | How to check | Commit |
+|---|---|---|
+| AI calls retry brief outages (3 tries); clear messages for "out of credit", "meeting too long for this model", "Claude overloaded" | Hard to trigger by hand; covered by automated tests ("provider errors" in `web/tests`) | 07d8755 |
+| Tests proving hostile text in notes, transcripts, AI answers or restored backups is shown as plain text, never run | Run `python3 web/tools/run_tests.py`: look for "untrusted text is never run as HTML" | 07d8755 |
+| 2.5-hour meeting test (1,800 transcript lines) through both AI paths | Same test run: "long meetings (2.5 hours)" | 07d8755 |
+| 8 new templates + smarter auto-pick | Press **▶ Try sample meeting**, then open the template menu next to ✨ Enhance. Type a title like "Seed pitch: Acme" and watch "Auto: …" change | c1bb220 |
+| Consent reminder before recording | Press **● Record**: a "Before you record" box appears. Screenshot: `docs/overnight/screenshots/consent-reminder.png` | 3adea5b |
+| Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
+
+## 3. Decisions you might want to reverse
+- **New working folder** `~/Developer/meeting-notetaker` instead of the iCloud folder, because iCloud had offloaded `.git`. If you'd rather keep everything in Documents, free up disk space first.
+- **Consent reminder shows every time** until you tick "Don't show this again" (it can be turned back on in Settings → Privacy). It never shows for the sample meeting.
+- **Lecture template no longer auto-picks for "seminar"**, which now has its own template.
+- **Not moving web storage to IndexedDB** (browsers limit localStorage to about 5 MB). I couldn't test it safely here and didn't want to risk losing notes.
+
+## 4. Needs you
+- Try a real recording with the consent reminder and the mic warning in Chrome and Safari (headless tests can't use a real microphone).
+- Decide whether the consent wording is right for your audience (`web/index.html`, "Before you record").
+
+## 5. Blocked
+_(nothing yet)_
+
+## 6. How to merge (or throw it away)
+- **Keep it:** `cd ~/Developer/meeting-notetaker && git checkout main && git merge overnight-2026-12-21`, then `git push` when you're happy (that updates the live site).
+- **Throw it away:** `git checkout main && git branch -D overnight-2026-12-21`. Nothing outside this folder changed.
