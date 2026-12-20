@@ -1,0 +1,37 @@
+{
+  "id": "hiring_interview",
+  "name": "Hiring interview",
+  "purpose": "Interview notes support a fair hiring decision: the user needs evidence per competency, not impressions.",
+  "sections": [
+    {
+      "title": "Role & candidate background",
+      "guidance": "Role interviewed for; relevant background."
+    },
+    {
+      "title": "Signals by competency",
+      "guidance": "'### Competency' with concrete evidence from answers."
+    },
+    {
+      "title": "Strengths",
+      "guidance": "Backed by examples."
+    },
+    {
+      "title": "Concerns",
+      "guidance": "Backed by examples; note what to probe next."
+    },
+    {
+      "title": "Candidate questions",
+      "guidance": "What they asked."
+    },
+    {
+      "title": "Recommendation & next steps",
+      "guidance": "Only if the user stated one; otherwise 'Not stated'."
+    }
+  ],
+  "auto_select_hints": [
+    "interview",
+    "candidate",
+    "hiring",
+    "screen"
+  ]
+}

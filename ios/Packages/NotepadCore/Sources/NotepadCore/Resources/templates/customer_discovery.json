@@ -1,0 +1,41 @@
+{
+  "id": "customer_discovery",
+  "name": "Customer discovery / User interview",
+  "purpose": "Discovery notes feed product decisions: the user needs the customer's real problems in their own words, not our pitch.",
+  "sections": [
+    {
+      "title": "Background & context",
+      "guidance": "Who they are, role, company, situation."
+    },
+    {
+      "title": "Current workflow",
+      "guidance": "How they do the job today, tools used."
+    },
+    {
+      "title": "Pain points",
+      "guidance": "Problems, with short verbatim quotes where the wording matters."
+    },
+    {
+      "title": "Needs & goals",
+      "guidance": "What they are trying to achieve."
+    },
+    {
+      "title": "Reactions to our solution",
+      "guidance": "What resonated, what didn't, objections."
+    },
+    {
+      "title": "Insights & hypotheses",
+      "guidance": "Patterns worth testing; label as hypotheses."
+    },
+    {
+      "title": "Follow-ups",
+      "guidance": "Owner: task (by when)."
+    }
+  ],
+  "auto_select_hints": [
+    "discovery",
+    "user interview",
+    "customer interview",
+    "research"
+  ]
+}

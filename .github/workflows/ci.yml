@@ -1,0 +1,36 @@
+# Runs on every push / pull request once the repo is on GitHub (free for public repos).
+name: CI
+on: [push, pull_request]
+
+jobs:
+  prompt-lab:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: prompt-lab } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q          # offline tests, no API key needed
+
+  ios:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Core logic checks (90+ checks, macOS)
+        run: ./scripts/check-core.sh
+      - name: Regenerate the Xcode project from project.yml
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+          git diff --quiet -- Notepad.xcodeproj || echo "::warning::Notepad.xcodeproj differs from project.yml — run 'xcodegen generate' in ios/ and commit"
+
+      - name: Build the iPhone app (simulator, unsigned)
+        run: |
+          xcodebuild -project Notepad.xcodeproj -scheme Notepad \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          exit ${PIPESTATUS[0]}

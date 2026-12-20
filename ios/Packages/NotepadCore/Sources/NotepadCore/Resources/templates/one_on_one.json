@@ -1,0 +1,33 @@
+{
+  "id": "one_on_one",
+  "name": "1:1",
+  "purpose": "1:1s are about the relationship and growth over time: the user needs to remember commitments both ways and follow up next time.",
+  "sections": [
+    {
+      "title": "Check-in & updates",
+      "guidance": "Personal or work updates shared."
+    },
+    {
+      "title": "Wins & blockers",
+      "guidance": "What went well; what is stuck and why."
+    },
+    {
+      "title": "Feedback",
+      "guidance": "Feedback given in either direction, specific and attributable."
+    },
+    {
+      "title": "Growth & goals",
+      "guidance": "Career, skills, goals discussed."
+    },
+    {
+      "title": "Commitments",
+      "guidance": "Both sides' commitments, plus follow-ups on earlier ones."
+    }
+  ],
+  "auto_select_hints": [
+    "1:1",
+    "one on one",
+    "1-1",
+    "catch up"
+  ]
+}

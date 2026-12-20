@@ -1,0 +1,30 @@
+{
+  "id": "team_sync",
+  "name": "Team / Project sync",
+  "purpose": "Project syncs keep work on track: the user needs status, risks and decisions per project.",
+  "sections": [
+    {
+      "title": "Status by project",
+      "guidance": "'### Project' per project or milestone: progress vs plan."
+    },
+    {
+      "title": "Risks & mitigations",
+      "guidance": "Risks raised and what will be done."
+    },
+    {
+      "title": "Decisions",
+      "guidance": "Only clear decisions."
+    },
+    {
+      "title": "Action items",
+      "guidance": "Owner: task (by when)."
+    }
+  ],
+  "auto_select_hints": [
+    "sync",
+    "weekly",
+    "project",
+    "team meeting",
+    "planning"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "standup",
+  "name": "Stand-up",
+  "purpose": "Stand-ups exist to unblock people: the user needs who is doing what and what is blocked, at a glance.",
+  "sections": [
+    {
+      "title": "By person",
+      "guidance": "'### Name' per person with Done / Next / Blockers bullets."
+    },
+    {
+      "title": "Blockers & dependencies",
+      "guidance": "Cross-team dependencies and who will unblock them."
+    }
+  ],
+  "auto_select_hints": [
+    "standup",
+    "stand-up",
+    "daily",
+    "scrum"
+  ]
+}

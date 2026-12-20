@@ -1,0 +1,34 @@
+{
+  "id": "lecture",
+  "name": "Lecture / Learning",
+  "purpose": "Lecture notes are for studying later: the user needs the main ideas, definitions and examples in a reviewable form.",
+  "sections": [
+    {
+      "title": "Main ideas",
+      "guidance": "The key concepts in the order taught."
+    },
+    {
+      "title": "Key terms",
+      "guidance": "Term: definition as given."
+    },
+    {
+      "title": "Examples",
+      "guidance": "Worked examples or illustrations used."
+    },
+    {
+      "title": "Announcements",
+      "guidance": "Deadlines, exams, readings \u2014 with absolute dates."
+    },
+    {
+      "title": "To review",
+      "guidance": "Points the user flagged or that were confusing."
+    }
+  ],
+  "auto_select_hints": [
+    "lecture",
+    "class",
+    "seminar",
+    "lesson",
+    "course"
+  ]
+}

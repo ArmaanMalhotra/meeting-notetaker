@@ -1,0 +1,29 @@
+{
+  "id": "general",
+  "name": "General",
+  "purpose": "A record of what happened that the user can skim in 30 seconds weeks later: what matters, what was decided, and who owes what.",
+  "sections": [
+    {
+      "title": "Topics",
+      "guidance": "One '### ' sub-heading per topic, named by its subject (e.g. 'Pricing for Acme renewal'), never 'Discussion' or 'Updates'. User's own topics first, then the most important others."
+    },
+    {
+      "title": "Decisions",
+      "guidance": "Only clear decisions."
+    },
+    {
+      "title": "Action items",
+      "guidance": "Owner: task (by when). Explicit commitments only."
+    },
+    {
+      "title": "Open questions",
+      "guidance": "Unresolved questions someone raised."
+    }
+  ],
+  "auto_select_hints": [
+    "meeting",
+    "sync",
+    "chat",
+    "call"
+  ]
+}

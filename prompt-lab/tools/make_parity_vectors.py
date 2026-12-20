@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Generate post-processing parity vectors for the Swift port (ios/Packages/NotepadCore/Fixtures/parity.json).
+Re-run after changing postprocess.py:  python tools/make_parity_vectors.py"""
+import json
+import sys
+from pathlib import Path
+
+LAB = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(LAB))
+import postprocess as pp  # noqa: E402
+import transcript as tr   # noqa: E402
+
+def cite(a, b=None):
+    return {"type": "content_block_location", "start_block_index": a, "end_block_index": b if b is not None else a + 1}
+
+CASES = [
+    {"name": "basic_mixed", "notes": "launch date?\nbudget 10K\ncrash rate\nmarcus android fix\n", "blocks": [
+        {"type": "text", "text": "## Status by project\n- [noted] Launch date confirmed: "},
+        {"type": "text", "text": "moved from Jan 13 to Jan 20", "citations": [cite(4), cite(5)]},
+        {"type": "text", "text": "\n- [ai] Beta at "},
+        {"type": "text", "text": "412 testers", "citations": [cite(10)]},
+        {"type": "text", "text": "\n- [ai] Crash rate figures and the Android fix\n- [ai] We should totally do Product Hunt\n"
+                                 "- [noted] Marcus will fix android crash\n\n## Decisions\n- [ai] Nothing noted.\n"}]},
+    {"name": "nested_and_variants", "notes": "Agenda\n- pricing decision\n- 1.5M revenue target\n## Questions:\n* ask about tablets\n", "blocks": [
+        {"type": "text", "text": "## Pricing\n[ai] - Options: "},
+        {"type": "text", "text": "$4.99 or $6.99 per month", "citations": [cite(19, 21)]},
+        {"type": "text", "text": "\n  - [noted] Pricing decision still open\n1. [ai] Survey closes Wednesday"},
+        {"type": "text", "text": " (Dec 16)", "citations": [cite(23)]},
+        {"type": "text", "text": "\nUntagged line about revenue goals\n### Not covered\n- [noted] Ask about tablets\n- [noted] Hiring plan for Q2\n"}]},
+    {"name": "no_notes", "notes": "", "blocks": [
+        {"type": "text", "text": "## Topics\n- [ai] Launch moved to Jan 20"},
+        {"type": "text", "text": "", "citations": [cite(4)]},
+        {"type": "text", "text": "\n- [ai] Budget approved: "},
+        {"type": "text", "text": "$15K", "citations": [cite(15)]},
+        {"type": "text", "text": "\n"}]},
+]
+
+segs = tr.load(LAB / "samples" / "demo_meeting.txt")
+out = {"segments": [{"idx": s.idx, "start": s.start, "end": s.end, "speaker": s.speaker, "text": s.text} for s in segs], "cases": []}
+for c in CASES:
+    lines = pp.lines_from_response(c["blocks"])
+    res = pp.reconcile(lines, c["notes"])
+    out["cases"].append({
+        "name": c["name"], "notes": c["notes"],
+        "blocks": [{"text": b["text"], "cited": sorted(set().union(*[pp.citation_segments(x) for x in b.get("citations", [])]) if b.get("citations") else set())} for b in c["blocks"]],
+        "expected_markdown": pp.to_markdown(res, segs),
+        "expected_user_lines": pp.user_note_lines(c["notes"]),
+        "expected_stats": {k: v for k, v in res.stats.items() if k != "headings"},
+    })
+dest = LAB.parent / "ios" / "Packages" / "NotepadCore" / "Fixtures" / "parity.json"
+dest.write_text(json.dumps(out, indent=2, ensure_ascii=False))
+print(f"wrote {dest} ({len(out['cases'])} cases)")

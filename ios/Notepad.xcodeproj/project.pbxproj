@@ -1,0 +1,426 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0525A7845751CEE5BE6B5F49 /* AudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DFFF7F798F3485A460D76C9 /* AudioRecorder.swift */; };
+		11E498DB3FE7C7FF5DDC5FC1 /* LiveTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = E871CA3314C4667AE4571F5D /* LiveTranscriber.swift */; };
+		2762B4DA57C22EFD38F48DF3 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952FD842DC859659133983D9 /* SettingsView.swift */; };
+		2CC8E60EC75D1FB2C0CEDF48 /* AudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4CA30A21E946D36B7FF10F9 /* AudioPlayer.swift */; };
+		3585F379770372A62BA07652 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8D9FE77D53034A95A2BE206D /* Assets.xcassets */; };
+		5A377DA1B54029B0B301CC79 /* MeetingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D39093EC9A116B2A39D9F045 /* MeetingView.swift */; };
+		666AA10E5D60DAF65C7A57DD /* NotepadApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7BBAC5230C5A0FCC4F5DE5 /* NotepadApp.swift */; };
+		6A717178464D0D6143DC262B /* FoldersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30F491004050CD87AC097F3C /* FoldersView.swift */; };
+		8151D30EF36710CA1E8E98BC /* RecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB02BBF5EDF25138CA2BFD2F /* RecordView.swift */; };
+		90AC979255ACF85A35F55E93 /* AppleModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 244DDAF6774977DD10816623 /* AppleModel.swift */; };
+		930A600EC8B743C5046724E9 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE98DAA33829B0B75D5511FD /* AppModel.swift */; };
+		AF684BB2CD0953F34C864741 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7760778F6509CF1601677984 /* Keychain.swift */; };
+		B9B5AC6E689E24CC6ED44BFB /* Platform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8429AB56C5C67367A98CDEB8 /* Platform.swift */; };
+		C74FB567A9959D8DA5EECAD8 /* AskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77657317DED49FBA1070841F /* AskView.swift */; };
+		D0EC1B6BE0F168A30F3430E7 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 810F42F3F1BD7921C762C2F7 /* HomeView.swift */; };
+		F82151DE3C3E770207654672 /* NotepadCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4F045A2F0D0ECBD24E87514D /* NotepadCore */; };
+		FB9202F3C78794F6280E602F /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B2A622484229CC5CD54462 /* OnboardingView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		14B2A622484229CC5CD54462 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		244DDAF6774977DD10816623 /* AppleModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleModel.swift; sourceTree = "<group>"; };
+		30F491004050CD87AC097F3C /* FoldersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoldersView.swift; sourceTree = "<group>"; };
+		3E32F8FD03E6601912EE3E9C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5898D9F8705F5D455919CED7 /* Notepad.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Notepad.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		59170B34A86C19D987497616 /* NotepadCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = NotepadCore; path = Packages/NotepadCore; sourceTree = SOURCE_ROOT; };
+		5DFFF7F798F3485A460D76C9 /* AudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRecorder.swift; sourceTree = "<group>"; };
+		7760778F6509CF1601677984 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		77657317DED49FBA1070841F /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
+		810F42F3F1BD7921C762C2F7 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		8429AB56C5C67367A98CDEB8 /* Platform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform.swift; sourceTree = "<group>"; };
+		8D9FE77D53034A95A2BE206D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		952FD842DC859659133983D9 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A4CA30A21E946D36B7FF10F9 /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayer.swift; sourceTree = "<group>"; };
+		BE98DAA33829B0B75D5511FD /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		D39093EC9A116B2A39D9F045 /* MeetingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingView.swift; sourceTree = "<group>"; };
+		DE7BBAC5230C5A0FCC4F5DE5 /* NotepadApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotepadApp.swift; sourceTree = "<group>"; };
+		E871CA3314C4667AE4571F5D /* LiveTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTranscriber.swift; sourceTree = "<group>"; };
+		EB02BBF5EDF25138CA2BFD2F /* RecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7DE4EB48C402BAC63640D9B0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F82151DE3C3E770207654672 /* NotepadCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		48BB397A57A4AE5E39A5435A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				59170B34A86C19D987497616 /* NotepadCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		7B2B0A05D165DC0DA395658C = {
+			isa = PBXGroup;
+			children = (
+				878E35BB65BC1137EB815C9A /* App */,
+				48BB397A57A4AE5E39A5435A /* Packages */,
+				BE97FB835F53A31F04307276 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		878E35BB65BC1137EB815C9A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BE98DAA33829B0B75D5511FD /* AppModel.swift */,
+				8D9FE77D53034A95A2BE206D /* Assets.xcassets */,
+				3E32F8FD03E6601912EE3E9C /* Info.plist */,
+				DE7BBAC5230C5A0FCC4F5DE5 /* NotepadApp.swift */,
+				8429AB56C5C67367A98CDEB8 /* Platform.swift */,
+				F896A866A7DD57C9E8D41851 /* Services */,
+				B9C2233F32D48B03F6783F0B /* Views */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B9C2233F32D48B03F6783F0B /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				77657317DED49FBA1070841F /* AskView.swift */,
+				30F491004050CD87AC097F3C /* FoldersView.swift */,
+				810F42F3F1BD7921C762C2F7 /* HomeView.swift */,
+				D39093EC9A116B2A39D9F045 /* MeetingView.swift */,
+				14B2A622484229CC5CD54462 /* OnboardingView.swift */,
+				EB02BBF5EDF25138CA2BFD2F /* RecordView.swift */,
+				952FD842DC859659133983D9 /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		BE97FB835F53A31F04307276 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5898D9F8705F5D455919CED7 /* Notepad.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F896A866A7DD57C9E8D41851 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				244DDAF6774977DD10816623 /* AppleModel.swift */,
+				A4CA30A21E946D36B7FF10F9 /* AudioPlayer.swift */,
+				5DFFF7F798F3485A460D76C9 /* AudioRecorder.swift */,
+				7760778F6509CF1601677984 /* Keychain.swift */,
+				E871CA3314C4667AE4571F5D /* LiveTranscriber.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C1A7AEDF7E6A1E8D801CF473 /* Notepad */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5F8602F2F40934487AC5942D /* Build configuration list for PBXNativeTarget "Notepad" */;
+			buildPhases = (
+				EBF618DCE951816500EBF2E4 /* Sources */,
+				F9B9C2BD14738EA26DBF706A /* Resources */,
+				7DE4EB48C402BAC63640D9B0 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Notepad;
+			packageProductDependencies = (
+				4F045A2F0D0ECBD24E87514D /* NotepadCore */,
+			);
+			productName = Notepad;
+			productReference = 5898D9F8705F5D455919CED7 /* Notepad.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		34671AEA8CBE3743703DDE4E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					C1A7AEDF7E6A1E8D801CF473 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 030E6AF9C009F086247A5A6B /* Build configuration list for PBXProject "Notepad" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7B2B0A05D165DC0DA395658C;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5021DE59671845AD59CD6D7A /* XCLocalSwiftPackageReference "Packages/NotepadCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BE97FB835F53A31F04307276 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C1A7AEDF7E6A1E8D801CF473 /* Notepad */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F9B9C2BD14738EA26DBF706A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3585F379770372A62BA07652 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EBF618DCE951816500EBF2E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				930A600EC8B743C5046724E9 /* AppModel.swift in Sources */,
+				90AC979255ACF85A35F55E93 /* AppleModel.swift in Sources */,
+				C74FB567A9959D8DA5EECAD8 /* AskView.swift in Sources */,
+				2CC8E60EC75D1FB2C0CEDF48 /* AudioPlayer.swift in Sources */,
+				0525A7845751CEE5BE6B5F49 /* AudioRecorder.swift in Sources */,
+				6A717178464D0D6143DC262B /* FoldersView.swift in Sources */,
+				D0EC1B6BE0F168A30F3430E7 /* HomeView.swift in Sources */,
+				AF684BB2CD0953F34C864741 /* Keychain.swift in Sources */,
+				11E498DB3FE7C7FF5DDC5FC1 /* LiveTranscriber.swift in Sources */,
+				5A377DA1B54029B0B301CC79 /* MeetingView.swift in Sources */,
+				666AA10E5D60DAF65C7A57DD /* NotepadApp.swift in Sources */,
+				FB9202F3C78794F6280E602F /* OnboardingView.swift in Sources */,
+				B9B5AC6E689E24CC6ED44BFB /* Platform.swift in Sources */,
+				8151D30EF36710CA1E8E98BC /* RecordView.swift in Sources */,
+				2762B4DA57C22EFD38F48DF3 /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		76160E5EE524DD060AC96466 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		9DF65BA6528A19C897B25A4D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C2755A0721F231362239191A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.notepade26c5c.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		ED2563C92E527B63C08B830D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.notepade26c5c.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		030E6AF9C009F086247A5A6B /* Build configuration list for PBXProject "Notepad" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9DF65BA6528A19C897B25A4D /* Debug */,
+				76160E5EE524DD060AC96466 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5F8602F2F40934487AC5942D /* Build configuration list for PBXNativeTarget "Notepad" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ED2563C92E527B63C08B830D /* Debug */,
+				C2755A0721F231362239191A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5021DE59671845AD59CD6D7A /* XCLocalSwiftPackageReference "Packages/NotepadCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/NotepadCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4F045A2F0D0ECBD24E87514D /* NotepadCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotepadCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 34671AEA8CBE3743703DDE4E /* Project object */;
+}

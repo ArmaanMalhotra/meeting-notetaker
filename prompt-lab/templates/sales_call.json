@@ -1,0 +1,42 @@
+{
+  "id": "sales_call",
+  "name": "Sales call",
+  "purpose": "Sales notes drive the next step of a deal and the CRM: the user needs qualification facts, objections and exact commercial terms.",
+  "sections": [
+    {
+      "title": "Company & stakeholders",
+      "guidance": "Who was there, roles, decision makers."
+    },
+    {
+      "title": "Pain & impact",
+      "guidance": "Problems and their business impact, with numbers."
+    },
+    {
+      "title": "Budget, authority, need, timeline",
+      "guidance": "BANT facts actually stated; mark unknowns."
+    },
+    {
+      "title": "Current tools & competitors",
+      "guidance": "What they use now and alternatives considered."
+    },
+    {
+      "title": "Objections",
+      "guidance": "Concerns raised and how they were answered."
+    },
+    {
+      "title": "Pricing & terms discussed",
+      "guidance": "Exact figures as said."
+    },
+    {
+      "title": "Next steps",
+      "guidance": "Owner: task (by when)."
+    }
+  ],
+  "auto_select_hints": [
+    "sales",
+    "demo",
+    "prospect",
+    "deal",
+    "pricing"
+  ]
+}

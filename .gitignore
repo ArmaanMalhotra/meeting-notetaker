@@ -1,0 +1,26 @@
+# secrets
+.env
+*.env
+.env.*
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# prompt-lab outputs and private recordings
+prompt-lab/out/
+prompt-lab/samples/private/
+prompt-lab/eval/datasets/
+
+# macOS / Xcode
+.DS_Store
+DerivedData/
+*.xcuserstate
+xcuserdata/
+build/
+prompt-lab/eval/cases_external/
+prompt-lab/profile.json
+ios/Packages/NotepadCore/.build/
+ios/.build/
