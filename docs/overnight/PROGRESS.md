@@ -17,14 +17,14 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 8. ~~W: Folders + search filters + ranked snippets + storage meter~~ (done; tags skipped)
 9. ~~B: Templates + proposed prompt variants~~ (done; sales already had BANT, so added customer check-in + appointment)
 10. ~~B: eval cases, rubric, offline test~~ (done)
-11. W: Personal vocabulary (names/jargon) → STT hints + AI spelling hints
+11. ~~W: Personal vocabulary~~ (done)
 12. W: Inline transcript editing
 13. W: Command palette + shortcuts; accessibility pass; 390 px layout check; more sample meetings
 14. D: Port action items, export formats, custom recipes to NotepadCore with checks
 15. E: README, web/README, CHANGELOG, docs/USER_GUIDE.md, morning report
 
 ## In progress
-- Backlog #11: personal vocabulary (names/jargon → speech hints + AI spelling)
+- Backlog #12: inline transcript editing
 
 ## Done
 | Item | Commit |
@@ -44,6 +44,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | B5. Fix: dates the AI resolved from "Friday" were wrongly flagged "check" (Py/JS/Swift + parity) | 713c78e |
 | B6. Proposed prompt variants (TL;DR first, strict owners/dates, shorter) + --system-prompt | 6609df2 |
 | B7. Eval: 4 adversarial cases, phrase/length/unsupported checks, offline runner test | 12e6713 |
+| W9. Personal vocabulary → Deepgram keyterms / OpenAI prompt / AI spellings | 6e0d884, 3933993 |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked
@@ -62,6 +63,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 - **Storage meter counts characters in localStorage** against ~5 million (the usual browser limit). Audio recordings live elsewhere (IndexedDB) and aren't counted.
 - **Resolved dates:** a day+month in an AI line is accepted when it is the real date of a weekday (or today/tomorrow/yesterday) said in the meeting, from 2 weeks before to 6 weeks after the meeting. Found because the live prompt *asks* for absolute dates, so nearly every action item would have been flagged.
 - **Appointment template never adds advice**: its purpose line tells the AI to copy doses and numbers exactly and add no interpretation.
+- **Deepgram keyterms only for English** (verified the `keyterm` parameter and 500-token limit in Deepgram's docs). Nova-3 supports keyterms in many languages but not all; sending them for an unsupported one could break transcription.
 - Created a local Python virtualenv in `prompt-lab/.venv` (git-ignored) from the existing `requirements.txt` to run the tests. No new dependencies.
 
 ## Needs the owner
