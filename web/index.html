@@ -26,6 +26,7 @@
   <input id="title" class="title-input" placeholder="Untitled meeting" aria-label="Meeting title" maxlength="120">
   <div class="spacer"></div>
   <span id="status-pill" class="pill" role="status" aria-live="polite" hidden></span>
+  <button class="btn ghost" id="btn-people" title="People you've met, and a brief before you meet them again">👥<span class="lbl"> People</span></button>
   <button class="btn ghost" id="btn-actions" title="Action items from all your meetings">✅<span class="lbl"> Actions</span> <span class="count" id="actions-count" hidden></span></button>
   <button class="btn ghost" id="btn-new" title="Start a new meeting">＋<span class="lbl"> New</span></button>
   <button class="btn ghost" id="btn-settings" title="Settings">⚙︎<span class="lbl"> Settings</span></button>
@@ -156,6 +157,11 @@
     <button class="chip-btn" id="btn-import" title="Restore meetings from a backup file">⬆ Restore</button>
     <input type="file" id="import-input" accept=".json,application/json" hidden>
   </div>
+</aside>
+
+<aside id="people" class="drawer drawer-right" hidden aria-label="People">
+  <div class="drawer-head"><h2 id="people-heading">People</h2><button class="icon-btn" id="btn-people-close" aria-label="Close">✕</button></div>
+  <div id="people-body"></div>
 </aside>
 
 <aside id="actions" class="drawer drawer-right" hidden aria-label="Action items">

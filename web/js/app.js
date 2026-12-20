@@ -9,6 +9,7 @@ import { transcribeFile } from "./upload.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, slackText } from "./share.js";
+import { briefMarkdown, peopleIndex, peopleInMeeting, personBrief } from "./people.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -923,8 +924,8 @@ function everyMeeting() {
   return list;
 }
 
-function allMeetingsContext(budget = 300000) {
-  const list = everyMeeting();
+function allMeetingsContext(budget = 300000, only = null) {
+  const list = everyMeeting().filter((m) => !only || only(m));
   list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   const blocks = []; let used = 0, skipped = 0;
   for (const m of list) {
@@ -943,9 +944,9 @@ function allMeetingsContext(budget = 300000) {
   return { text: blocks.join("\n\n"), count: blocks.length, skipped };
 }
 
-async function askAll(question, label) {
+async function askAll(question, label, { only = null } = {}) {
   if (!notBusy()) return false;
-  const ctx = allMeetingsContext();
+  const ctx = allMeetingsContext(300000, only);
   if (!ctx.count) { toast("No saved meetings yet — record or upload one first."); return; }
   showSide("ask");
   globalChat.push({ role: "user", text: question, label });
@@ -1110,7 +1111,7 @@ async function openAction(it, play = false) {
   if (play && it.at != null) { showSide("transcript"); playAt(it.at, it.citations[0]); }
 }
 
-$("btn-actions").onclick = () => { $("library").hidden = true; renderActions(); $("actions").hidden = false; };
+$("btn-actions").onclick = () => { $("library").hidden = true; $("people").hidden = true; renderActions(); $("actions").hidden = false; };
 $("btn-actions-close").onclick = () => { $("actions").hidden = true; };
 $("actions-owner").onchange = renderActions;
 $("actions-show-done").onchange = renderActions;
@@ -1132,6 +1133,54 @@ function importRecipes(list) {
   }
   customRecipes = [...have.values()]; store.saveRecipes(customRecipes); renderRecipes();
 }
+
+// ---------------- people ----------------
+
+const fmtDate = (ms) => new Date(ms).toLocaleDateString([], { dateStyle: "medium" });
+
+function renderPeople() {
+  $("people-heading").textContent = "People";
+  const all = peopleIndex(everyMeeting());
+  $("people-body").replaceChildren(
+    h("p", { class: "hint" }, "Everyone named in your meetings: renamed speakers, action-item owners and calendar attendees. Click a person for a brief before you meet them again."),
+    h("ul", { class: "library-list people-list" }, ...(all.length ? all.map((p) => h("li", { onclick: () => renderPerson(p.key) },
+      h("div", { class: "grow" }, h("div", { class: "t" }, p.name),
+        h("div", { class: "meta" }, `${p.meetings.length} meeting${p.meetings.length === 1 ? "" : "s"} · last ${fmtDate(p.lastSeen)}`))))
+      : [h("li", { class: "meta" }, "No names yet. Click a speaker label in a transcript (e.g. “Speaker 2:”) to name them, or Enhance a meeting with action items.")])));
+}
+
+function renderPerson(key) {
+  const b = personBrief(everyMeeting(), key);
+  $("people-heading").textContent = b.name;
+  const actionLi = (a, withOwner) => h("li", {}, withOwner && a.owner ? h("b", {}, `${a.owner}: `) : null, a.text, a.due ? h("span", { class: "due" }, ` ⏰ ${a.due}`) : null, " ",
+    h("button", { class: "back-btn src", title: "Open that meeting", onclick: () => { $("people").hidden = true; openMeeting(a.meetingId); } }, `— ${a.meetingTitle}`));
+  const textLi = (x) => h("li", {}, x.text, " ", h("span", { class: "src" }, `— ${x.meetingTitle}`));
+  $("people-body").replaceChildren(
+    h("button", { class: "back-btn", onclick: renderPeople }, "← Everyone"),
+    h("div", { class: "brief" },
+      b.last ? h("p", { class: "hint" }, `Last met ${fmtDate(b.last.date)} in “${b.last.title}” · ${b.meetings.length} meeting${b.meetings.length === 1 ? "" : "s"} together`) : null,
+      h("div", { class: "brief-tools" },
+        h("button", { class: "chip-btn", title: "Ask the AI for a short brief from every meeting with this person", onclick: () => prepWithAI(b) }, "✨ Prep me with AI"),
+        h("button", { class: "chip-btn", onclick: () => navigator.clipboard.writeText(briefMarkdown(b)).then(() => toast("Brief copied."), () => toast("Couldn't copy.", true)) }, "⧉ Copy brief")),
+      b.theirActions.length ? [h("h3", {}, `${b.name} owes`), h("ul", {}, ...b.theirActions.map((a) => actionLi(a, false)))] : null,
+      b.otherActions.length ? [h("h3", {}, "Other open items from your meetings together"), h("ul", {}, ...b.otherActions.map((a) => actionLi(a, true)))] : null,
+      b.decisions.length ? [h("h3", {}, "Recent decisions"), h("ul", {}, ...b.decisions.map(textLi))] : null,
+      b.questions.length ? [h("h3", {}, "Still open"), h("ul", {}, ...b.questions.map(textLi))] : null,
+      h("h3", {}, "Meetings"),
+      h("ul", { class: "library-list" }, ...b.meetings.map((m) => h("li", { onclick: () => { $("people").hidden = true; openMeeting(m.id); } },
+        h("div", { class: "grow" }, h("div", { class: "t" }, m.title), h("div", { class: "meta" }, `${fmtDate(m.date)}${m.enhanced ? " · ✨" : ""}`)))))));
+}
+
+/** "Prep me": Ask across only the meetings with this person, in the All-meetings chat. */
+function prepWithAI(b) {
+  $("people").hidden = true;
+  setAskScope("all"); showSide("ask");
+  askAll(`Prepare me for my next conversation with ${b.name}. In under 200 words: what we last discussed and when, what they're waiting on from me, what they owe me, open questions, and one or two smart things to raise. Cite the meeting for each point.`,
+    `🧭 Prep me: ${b.name}`, { only: (m) => peopleInMeeting(m).some((p) => p.key === b.key) });
+}
+
+$("btn-people").onclick = () => { $("library").hidden = true; $("actions").hidden = true; renderPeople(); $("people").hidden = false; };
+$("btn-people-close").onclick = () => { $("people").hidden = true; };
 
 // ---------------- settings ----------------
 
@@ -1261,7 +1310,7 @@ $("btn-fill").onclick = fillAtCursor;
 $("btn-catchup").onclick = catchUp;
 $("btn-settings").onclick = () => openSettings();
 $("btn-engine").onclick = () => openSettings("engine");
-$("btn-library").onclick = () => { $("actions").hidden = true; renderLibrary(); $("library").hidden = false; };
+$("btn-library").onclick = () => { $("actions").hidden = true; $("people").hidden = true; renderLibrary(); $("library").hidden = false; };
 $("btn-library-close").onclick = () => { $("library").hidden = true; };
 $("btn-new").onclick = () => { if (!canSwitch()) return; switchTo(newMeeting()); editor.focus(); };
 $("title").addEventListener("input", (e) => { meeting.title = e.target.value; meeting.autoTitle = false; autoTemplate(); save(); });
@@ -1273,8 +1322,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) flush
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.isComposing) return;
   if (dlg.open || $("consent").open || $("recipe-dialog").open) return;             // Esc closes the dialog — nothing else
-  const closing = !$("popover").hidden || !$("library").hidden || !$("actions").hidden;
-  hidePopover(); $("library").hidden = true; $("actions").hidden = true;
+  const closing = !$("popover").hidden || !$("library").hidden || !$("actions").hidden || !$("people").hidden;
+  hidePopover(); $("library").hidden = true; $("actions").hidden = true; $("people").hidden = true;
   if (!closing && !e.defaultPrevented) stopAI();          // Esc on its own stops the running AI job
 });
 $("status-pill").addEventListener("click", () => { if (busy) stopAI(); });
@@ -1288,15 +1337,16 @@ if ("serviceWorker" in navigator && location.protocol !== "file:" && !params.has
 
 fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); setupBanner(); updateActionsCount();
 
-// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions
+// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions · ?demo=people
 if (params.get("demo")) {
   settings.provider = "mock"; settings.model = "mock"; banner(null); renderEngineLine();
   meeting = newMeeting(); meeting.title = SAMPLE_MEETING.title; meeting.notes = SAMPLE_MEETING.notes + "\n## Hiring plan\n";
   meeting.segments = SAMPLE_MEETING.segments.map((s) => ({ ...s })); meeting.duration = 160;
   loadIntoUI();
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
+  else if (params.get("demo") === "people") enhance().then(() => { flushSave(); $("btn-people").click(); renderPerson("priya"); document.body.dataset.ready = "1"; });
   else if (params.get("demo") === "actions") enhance().then(() => { flushSave(); $("btn-actions").click(); document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
   if (params.get("demo") === "consent") $("consent").showModal();
 }
-window.__app = { get meeting() { return meeting; }, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests

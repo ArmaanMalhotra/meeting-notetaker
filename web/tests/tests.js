@@ -6,6 +6,7 @@ import { deepgramSegments, RecordingSession, splitSentences } from "../js/transc
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
 import { RecordingWatch } from "../js/watch.js";
+import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
 import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, slackText, speakers } from "../js/share.js";
 import { actionsMarkdown, allActions, extractActions, owners, parseItem } from "../js/actions.js";
 import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
@@ -394,6 +395,28 @@ await test("share formats: Markdown file, Slack, email", () => {
   ok(lm.truncated && lm.href.length < MAILTO_LIMIT + 200 && decodeURIComponent(lm.href).includes("full notes are on your clipboard") && lm.full.includes("Point number 399"), "long notes: cut at a line, full text kept for the clipboard");
 });
 
+await test("people + pre-meeting brief", () => {
+  const L = (kind, body) => ({ kind, body, indent: "", bullet: kind !== "heading", citations: [] });
+  const m1 = { id: "a", title: "Launch sync", createdAt: 1000, segments: [{ idx: 0, start: 0, speaker: "Priya", text: "hi" }, { idx: 1, start: 1, speaker: "Speaker 2", text: "yo" }],
+    enhanced: { lines: [L("heading", "## Decisions"), L("ai", "Launch **Jan 20** in `prod`, keep snake_case_ids"), L("heading", "## Action items"), L("ai", "Priya: send survey (by Friday)"), L("ai", "Marcus: fix crash"), L("heading", "## Open questions"), L("ai", "Price $4.99 or $6.99?")] } };
+  const m2 = { id: "b", title: "1:1 with Priya", createdAt: 3000, attendees: ["priya ", "Me"], segments: [], notes: "- [ ] book offsite" };
+  const m3 = { id: "c", title: "Hiring", createdAt: 2000, segments: [{ idx: 0, start: 0, speaker: "Dana", text: "x" }] };
+  ok(!isRealName("Speaker 3") && !isRealName("Me") && !isRealName("owner unclear") && isRealName("Priya"), "placeholders aren't people");
+  eq(peopleInMeeting(m1).map((p) => [p.name, [...p.roles].sort()]), [["Priya", ["owner", "speaker"]], ["Marcus", ["owner"]]], "speakers + owners");
+  const idx = peopleIndex([m1, m2, m3]);
+  eq(idx.map((p) => [p.name, p.meetings.length]), [["Priya", 2], ["Dana", 1], ["Marcus", 1]], "merged case-insensitively, most recent first");
+  const b = personBrief([m1, m2, m3], "priya");
+  eq(b.meetings.map((m) => m.id), ["b", "a"], "meetings together, newest first");
+  eq(b.last.title, "1:1 with Priya", "last met");
+  eq(b.theirActions.map((a) => a.text), ["send survey"], "what they owe");
+  eq(b.otherActions.map((a) => a.text), ["book offsite", "fix crash"], "other open items (newest meeting first)");
+  eq(b.name, "Priya", "capitalised spelling preferred over 'priya '");
+  eq(b.decisions.map((d) => d.text), ["Launch Jan 20 in prod, keep snake_case_ids"], "recent decisions (Markdown emphasis stripped)");
+  eq(b.questions.map((d) => d.text), ["Price $4.99 or $6.99?"], "still open");
+  const md = briefMarkdown(b);
+  ok(md.startsWith("# Prep: Priya") && md.includes("## Priya owes\n- [ ] send survey (due Friday) — Launch sync"), "brief as Markdown");
+});
+
 await test("browser speech gives up after repeated errors", async () => {
   const realSR = window.SpeechRecognition, realWSR = window.webkitSpeechRecognition;
   let starts = 0;
@@ -780,6 +803,34 @@ await test("e2e custom recipes", async () => {
   doc().querySelector("#recipes .recipe-custom .edit").click();
   doc().getElementById("recipe-delete").click();
   ok(!chips().includes("📣 Update") && w.__app.customRecipes.length === 1, "deleted");
+});
+
+await test("e2e people page + prep", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
+  frame.src = "../index.html?demo=enhanced";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  ok(await until(() => doc().body.dataset.ready === "1"), "sample enhanced");
+  w.__app.importMeetings({ meetings: [{ id: "p-old", title: "Coffee with Dana", createdAt: 5, updatedAt: 5, attendees: ["Dana"], notes: "", segments: [] },
+    { id: "p-other", title: "Unrelated", createdAt: 6, updatedAt: 6, notes: "", segments: [{ idx: 0, start: 0, speaker: "Zed", text: "hello" }] }] });
+  doc().getElementById("btn-people").click();
+  const names = () => [...doc().querySelectorAll("#people-body .people-list .t")].map((x) => x.textContent);
+  ok(!doc().getElementById("people").hidden, "People drawer opens");
+  ok(["Marcus", "Dana", "Priya", "Zed"].every((n) => names().includes(n)), `people from owners, attendees, speakers (${names().join(", ")})`);
+  [...doc().querySelectorAll("#people-body .people-list li")].find((li) => li.textContent.startsWith("Dana")).click();
+  eq(doc().getElementById("people-heading").textContent, "Dana", "person page");
+  const body = doc().getElementById("people-body").textContent;
+  ok(body.includes("Dana owes") && body.includes("final onboarding screens") && body.includes("Coffee with Dana") && body.includes("Weekly launch sync"), "brief: what they owe + meetings together");
+  [...doc().querySelectorAll("#people-body .chip-btn")].find((b) => b.textContent.includes("Prep me")).click();
+  ok(await until(() => w.__app.globalChat.length >= 2), "AI prep ran");
+  const ans = w.__app.globalChat.at(-1).text;
+  ok(ans.includes("Coffee with Dana") && ans.includes("Weekly launch sync") && !ans.includes("Unrelated"), "only meetings with that person were sent");
+  ok(doc().getElementById("people").hidden && !doc().getElementById("body-ask").hidden, "answer shown in Ask");
 });
 
 await test("e2e untrusted text is never run as HTML", async () => {

@@ -266,3 +266,12 @@ body.dropping::after { content: "Drop the recording to transcribe it"; position:
 #recipe-form .dialog-actions { gap: 8px; align-items: center; }
 .msg.user .save-recipe { margin-left: 8px; background: none; border: 0; cursor: pointer; opacity: 0.6; font: inherit; color: inherit; }
 .msg.user .save-recipe:hover { opacity: 1; }
+
+/* people */
+.people-list .t { white-space: normal; }
+.brief h3 { font-size: 14px; margin: 14px 0 4px; }
+.brief ul { margin: 0; padding-left: 18px; }
+.brief li { margin: 3px 0; }
+.brief .src { color: var(--muted); font-size: 12px; }
+.brief-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.back-btn { background: none; border: 0; color: var(--link, #3b6ef5); cursor: pointer; padding: 0; font: inherit; margin-bottom: 6px; }

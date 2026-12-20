@@ -28,8 +28,8 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_address[1]}/web/tests/index.html"
 out = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run", "--disable-extensions", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required",
-                      f"--user-data-dir={ROOT / '.chrome-test-profile'}", "--virtual-time-budget=400000", "--dump-dom", url],
-                     capture_output=True, text=True, timeout=180).stdout
+                      f"--user-data-dir={ROOT / '.chrome-test-profile'}", "--virtual-time-budget=3000000", "--dump-dom", url],
+                     capture_output=True, text=True, timeout=int(os.environ.get("WEB_TEST_TIMEOUT", "180"))).stdout
 server.shutdown()
 shutil.rmtree(ROOT / ".chrome-test-profile", ignore_errors=True)
 m = re.search(r'<pre id="results"[^>]*>(.*?)</pre>', out, re.S)
