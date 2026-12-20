@@ -70,6 +70,38 @@ test("resolved dates aren't flagged (same cases as Python/JS)") {
     check(PostProcess.detailTokens("by 18 Dec").contains("m:dec"), "month abbreviation after a number")
 }
 
+struct ActionVectors: Decodable {
+    struct P: Decodable { var raw: String; var expected: E }
+    struct E: Decodable { var text: String; var owner: String?; var due: String? }
+    struct L: Decodable { var kind: String; var body: String; var indent: Bool; var citations: [Int] }
+    struct X: Decodable { var text: String; var owner: String?; var due: String?; var source: String; var citations: [Int]; var id: String }
+    struct C: Decodable { var name: String; var segment_count: Int; var notes: String; var lines: [L]; var expected: [X] }
+    var parse: [P]
+    var extract: [C]
+}
+
+test("action items match the web demo (shared vectors)") {
+    let root = fixtures.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    let v = try JSONDecoder().decode(ActionVectors.self, from: Data(contentsOf: root.appendingPathComponent("web/tests/actions_vectors.json")))
+    check(v.parse.count >= 5 && v.extract.count >= 2, "need action vectors")
+    for c in v.parse {
+        let p = ActionItems.parse(c.raw)
+        equal([p.text, p.owner ?? "nil", p.due ?? "nil"], [c.expected.text, c.expected.owner ?? "nil", c.expected.due ?? "nil"], "parse: \(c.raw)")
+    }
+    for c in v.extract {
+        let lines = c.lines.map { ActionItems.Line(kind: $0.kind, body: $0.body, indented: $0.indent, citations: $0.citations) }
+        let got = ActionItems.extract(lines: lines, notes: c.notes, segmentCount: c.segment_count, meetingID: "m1")
+        equal(got.map { "\($0.id)|\($0.text)|\($0.owner ?? "nil")|\($0.due ?? "nil")|\($0.source)|\($0.citations)" },
+              c.expected.map { "\($0.id)|\($0.text)|\($0.owner ?? "nil")|\($0.due ?? "nil")|\($0.source)|\($0.citations)" },
+              "extract: \(c.name)")
+    }
+    // The app's stored NoteLine shape converts the same way (indent level > 0 = nested task).
+    let stored = [NoteLine(id: 0, kind: .heading, body: "## Action items", level: 2),
+                  NoteLine(id: 1, kind: .ai, body: "Dana:", bullet: true),
+                  NoteLine(id: 2, kind: .ai, body: "send screens", level: 1, bullet: true, citations: [0])]
+    equal(ActionItems.extract(noteLines: stored, notes: "", segmentCount: 1, meetingID: "m").map { $0.owner ?? "nil" }, ["Dana"], "NoteLine conversion")
+}
+
 test("parity with Python post-processing") {
     let data = try Data(contentsOf: fixtures.appendingPathComponent("parity.json"))
     let p = try JSONDecoder().decode(ParityFile.self, from: data)

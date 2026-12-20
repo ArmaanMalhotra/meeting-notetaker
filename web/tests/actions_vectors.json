@@ -1,0 +1,302 @@
+{
+ "_comment": "Action-item parsing shared by the web demo (web/js/actions.js, web/tests/tests.js) and the iPhone app (ActionItems.swift, CoreChecks). Change both together.",
+ "parse": [
+  {
+   "raw": "Priya: send the deck (by Friday)",
+   "expected": {
+    "text": "send the deck",
+    "owner": "Priya",
+    "due": "Friday"
+   }
+  },
+  {
+   "raw": "**Marcus**: fix Android login crash (by this Friday).",
+   "expected": {
+    "text": "fix Android login crash",
+    "owner": "Marcus",
+    "due": "this Friday"
+   }
+  },
+  {
+   "raw": "Owner unclear: book the venue",
+   "expected": {
+    "text": "book the venue",
+    "owner": null,
+    "due": null
+   }
+  },
+  {
+   "raw": "Send survey results to the team by next week",
+   "expected": {
+    "text": "Send survey results to the team",
+    "owner": null,
+    "due": "next week"
+   }
+  },
+  {
+   "raw": "Decision: launch on Jan 20",
+   "expected": {
+    "text": "Decision: launch on Jan 20",
+    "owner": null,
+    "due": null
+   }
+  },
+  {
+   "raw": "[ ] TODO: email Dana (asap)",
+   "expected": {
+    "text": "email Dana",
+    "owner": null,
+    "due": "asap"
+   }
+  },
+  {
+   "raw": "Dana — final onboarding screens (by Monday, Dec 21)",
+   "expected": {
+    "text": "final onboarding screens",
+    "owner": "Dana",
+    "due": "Monday, Dec 21"
+   }
+  },
+  {
+   "raw": "we should look at pricing (maybe)",
+   "expected": {
+    "text": "we should look at pricing (maybe)",
+    "owner": null,
+    "due": null
+   }
+  },
+  {
+   "raw": "Alex Kim: review the contract before EOW",
+   "expected": {
+    "text": "review the contract",
+    "owner": "Alex Kim",
+    "due": "EOW"
+   }
+  },
+  {
+   "raw": "Note: the room is booked",
+   "expected": {
+    "text": "Note: the room is booked",
+    "owner": null,
+    "due": null
+   }
+  },
+  {
+   "raw": "priya: lower-case owner",
+   "expected": {
+    "text": "priya: lower-case owner",
+    "owner": null,
+    "due": null
+   }
+  },
+  {
+   "raw": "Nothing noted.",
+   "expected": {
+    "text": "Nothing noted",
+    "owner": null,
+    "due": null
+   }
+  }
+ ],
+ "extract": [
+  {
+   "name": "enhanced_sections",
+   "segment_count": 10,
+   "notes": "",
+   "lines": [
+    {
+     "kind": "heading",
+     "body": "## Decisions",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Decided: launch Jan 20",
+     "indent": false,
+     "citations": [
+      1
+     ]
+    },
+    {
+     "kind": "heading",
+     "body": "## Action items",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Marcus: fix crash (by Friday)",
+     "indent": false,
+     "citations": [
+      3
+     ]
+    },
+    {
+     "kind": "noted",
+     "body": "Owner unclear: book venue",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Dana:",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "send screens",
+     "indent": true,
+     "citations": [
+      5
+     ]
+    },
+    {
+     "kind": "ai",
+     "body": "**Priya**: survey (by Tuesday)",
+     "indent": true,
+     "citations": [
+      42
+     ]
+    },
+    {
+     "kind": "ai",
+     "body": "Nothing noted.",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "heading",
+     "body": "### Later",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Marcus: Fix crash (by Friday)",
+     "indent": false,
+     "citations": [
+      3
+     ]
+    },
+    {
+     "kind": "ai",
+     "body": "Lee: plan offsite",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "heading",
+     "body": "## Risks",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Marcus: something risky",
+     "indent": false,
+     "citations": []
+    }
+   ],
+   "expected": [
+    {
+     "text": "fix crash",
+     "owner": "Marcus",
+     "due": "Friday",
+     "source": "ai",
+     "citations": [
+      3
+     ],
+     "id": "m1:77elt7"
+    },
+    {
+     "text": "book venue",
+     "owner": null,
+     "due": null,
+     "source": "noted",
+     "citations": [],
+     "id": "m1:1nq913n"
+    },
+    {
+     "text": "send screens",
+     "owner": "Dana",
+     "due": null,
+     "source": "ai",
+     "citations": [
+      5
+     ],
+     "id": "m1:10wtsam"
+    },
+    {
+     "text": "survey",
+     "owner": "Priya",
+     "due": "Tuesday",
+     "source": "ai",
+     "citations": [],
+     "id": "m1:pua6g7"
+    },
+    {
+     "text": "plan offsite",
+     "owner": "Lee",
+     "due": null,
+     "source": "ai",
+     "citations": [],
+     "id": "m1:n67ie0"
+    }
+   ]
+  },
+  {
+   "name": "only_nothing_noted",
+   "segment_count": 3,
+   "notes": "",
+   "lines": [
+    {
+     "kind": "heading",
+     "body": "## Next steps",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Nothing noted.",
+     "indent": false,
+     "citations": []
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "not_enhanced_checkboxes",
+   "segment_count": 0,
+   "notes": "- [ ] call the bank\nTODO: renew passport (by Jan 5)\n* [x] done thing\nrandom line\naction item - book flights\n",
+   "lines": [],
+   "expected": [
+    {
+     "text": "call the bank",
+     "owner": null,
+     "due": null,
+     "source": "noted",
+     "citations": [],
+     "id": "m1:sh2cek"
+    },
+    {
+     "text": "renew passport",
+     "owner": null,
+     "due": "Jan 5",
+     "source": "noted",
+     "citations": [],
+     "id": "m1:dn8mck"
+    },
+    {
+     "text": "book flights",
+     "owner": null,
+     "due": null,
+     "source": "noted",
+     "citations": [],
+     "id": "m1:1qblnpj"
+    }
+   ]
+  }
+ ]
+}

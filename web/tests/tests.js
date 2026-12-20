@@ -522,6 +522,17 @@ await test("personal vocabulary", () => {
   eq(transcriptionPrompt([]), "", "no prompt without words");
 });
 
+await test("action items: shared vectors (web + iPhone)", async () => {
+  const v = await (await fetch("actions_vectors.json")).json();
+  for (const c of v.parse) eq(parseItem(c.raw), c.expected, `parse: ${c.raw}`);
+  for (const c of v.extract) {
+    const segments = Array.from({ length: c.segment_count }, (_, i) => ({ idx: i, start: i * 10, text: "x" }));
+    const lines = c.lines.map((l) => ({ kind: l.kind, body: l.body, indent: l.indent ? "  " : "", citations: l.citations }));
+    const m = { id: "m1", title: "T", createdAt: 1, segments, notes: c.notes, enhanced: lines.length ? { lines } : null };
+    eq(extractActions(m).map((a) => ({ text: a.text, owner: a.owner, due: a.due, source: a.source, citations: a.citations, id: a.id })), c.expected, `extract: ${c.name}`);
+  }
+});
+
 await test("browser speech gives up after repeated errors", async () => {
   const realSR = window.SpeechRecognition, realWSR = window.webkitSpeechRecognition;
   let starts = 0;

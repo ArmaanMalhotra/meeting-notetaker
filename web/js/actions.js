@@ -4,7 +4,7 @@
 
 const SECTION = /^(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?|changes we'?ll make)\b/i;
 const NO_OWNER = /^(owner unclear|unclear|unassigned|tbd|tbc|\?+|someone|nobody|n\/a|none)$/i;
-const NOTHING = /^(none|nothing|no action items?|n\/a|—|-)\.?$/i;
+const NOTHING = /^(none|nothing(?: noted)?|no action items?(?: noted)?|n\/a|—|-)\.?$/i;   // the prompt writes "Nothing noted." in empty sections
 const DAYS = "(?:mon|tues|wednes|thurs|fri|satur|sun)day";
 const MONTHS = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?";
 const DUE_WORDS = `(?:today|tonight|tomorrow|eod|eow|end of (?:the )?(?:day|week|month|quarter)|next week|this week|next month|${DAYS}|(?:next |this )${DAYS}|${MONTHS} \\d{1,2}(?:st|nd|rd|th)?|\\d{1,2} ${MONTHS}|\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?|\\d{4}-\\d{2}-\\d{2}|q[1-4])`;
