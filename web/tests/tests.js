@@ -6,6 +6,7 @@ import { deepgramSegments, RecordingSession, splitSentences } from "../js/transc
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
 import { RecordingWatch } from "../js/watch.js";
+import { agendaFrom, agendaNotes, parseIcs, parseIcsDate, personName, rankEvents } from "../js/ics.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
 import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, slackText, speakers } from "../js/share.js";
 import { actionsMarkdown, allActions, extractActions, owners, parseItem } from "../js/actions.js";
@@ -415,6 +416,47 @@ await test("people + pre-meeting brief", () => {
   eq(b.questions.map((d) => d.text), ["Price $4.99 or $6.99?"], "still open");
   const md = briefMarkdown(b);
   ok(md.startsWith("# Prep: Priya") && md.includes("## Priya owes\n- [ ] send survey (due Friday) — Launch sync"), "brief as Markdown");
+});
+
+await test("calendar invites (.ics)", () => {
+  const ics = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Google Inc//Google Calendar 70.9054//EN",
+    "BEGIN:VEVENT", "DTSTART:20261222T150000Z", "DTEND:20261222T160000Z", "UID:abc@google.com",
+    "ORGANIZER;CN=Priya Shah:mailto:priya@example.com",
+    'ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;CN="Lee, Marcus":mailto:marcus@example.com',
+    "ATTENDEE;PARTSTAT=NEEDS-ACTION;CN=dana.ortiz@example.com:mailto:dana.ortiz@example.com",
+    "ATTENDEE;PARTSTAT=DECLINED;CN=Nope Person:mailto:nope@example.com",
+    "ATTENDEE;CUTYPE=ROOM;CN=Room 4B:mailto:room@resource.example.com",
+    "ATTENDEE;CN=Priya Shah:mailto:priya@example.com",
+    "SUMMARY:Weekly launch sync\\, Q1",
+    "DESCRIPTION:Agenda:\\n1. Launch date\\n2. Beta crash rate\\n- Pricing ($4.99 vs",
+    "  $6.99)\\n\\n──────────\\nJoin Zoom Meeting\\nhttps://zoom.us/j/123456789\\nMeeting ID: 123 456 789\\nPasscode: 42\\n+1 312 626 6799",
+    "LOCATION:https://zoom.us/j/123456789",
+    "RRULE:FREQ=WEEKLY;BYDAY=TU",
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Reminder", "TRIGGER:-PT10M", "END:VALARM",
+    "END:VEVENT",
+    "BEGIN:VEVENT", "DTSTART;VALUE=DATE:20261224", "SUMMARY:Offsite", "UID:x2", "END:VEVENT",
+    "BEGIN:VEVENT", "DTSTART;TZID=America/Chicago:20261201T090000", "SUMMARY:Cancelled thing", "STATUS:CANCELLED", "END:VEVENT",
+    "END:VCALENDAR"].join("\r\n");
+  const evs = parseIcs(ics);
+  eq(evs.map((e) => e.title), ["Weekly launch sync, Q1", "Offsite"], "two events (cancelled one dropped), escapes undone");
+  const e = evs[0];
+  eq(e.start, Date.UTC(2026, 11, 22, 15), "UTC start");
+  eq(e.attendees, ["Priya Shah", "Lee, Marcus", "Dana Ortiz"], "names only: organizer first, quoted CN, email → name, declined + rooms + duplicates dropped");
+  eq(e.agenda, ["Launch date", "Beta crash rate", "Pricing ($4.99 vs $6.99)"], "agenda from description; folded line joined; Zoom boilerplate removed; VALARM text ignored");
+  ok(e.repeats && !e.allDay && e.location.startsWith("https://"), "repeats / location");
+  ok(!JSON.stringify(evs).includes("@example.com"), "no email addresses are kept");
+  ok(evs[1].allDay && evs[1].start === new Date(2026, 11, 24).getTime(), "all-day event at local midnight");
+  eq(parseIcsDate("20261201T090000"), new Date(2026, 11, 1, 9).getTime(), "floating/TZID time read as local");
+  eq(parseIcsDate("garbage"), null, "bad date → null");
+  eq(personName({}, "mailto:j.r.smith42@x.org"), "J R Smith", "email local part → name");
+  eq(agendaFrom("Join with Google Meet: https://meet.google.com/abc\nJoin by phone\n(US) +1 401-555-0100 PIN: 123#\nInvitation from Google Calendar"), [], "pure boilerplate → no agenda");
+  eq(agendaFrom("<p>Review <b>Q4 plan</b></p><ul><li>Hiring</li></ul>"), ["Review Q4 plan", "Hiring"], "HTML descriptions (Outlook) flattened");
+  eq(agendaNotes(e), "## Agenda\n- Launch date\n- Beta crash rate\n- Pricing ($4.99 vs $6.99)\n", "agenda as notes");
+  const now = new Date(2026, 11, 23, 12).getTime();
+  eq(rankEvents(evs, now).map((x) => x.title), ["Offsite", "Weekly launch sync, Q1"], "upcoming first, then recent past");
+  eq(parseIcs("not a calendar"), [], "junk → no events");
+  eq(parseIcs("BEGIN:VEVENT\nSUMMARY:No end tag"), [], "truncated file → no events");
 });
 
 await test("browser speech gives up after repeated errors", async () => {
@@ -831,6 +873,50 @@ await test("e2e people page + prep", async () => {
   const ans = w.__app.globalChat.at(-1).text;
   ok(ans.includes("Coffee with Dana") && ans.includes("Weekly launch sync") && !ans.includes("Unrelated"), "only meetings with that person were sent");
   ok(doc().getElementById("people").hidden && !doc().getElementById("body-ask").hidden, "answer shown in Ask");
+});
+
+await test("e2e calendar invite → title, attendees, agenda, AI context", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
+  frame.src = "../index.html";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  const one = ["BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:e1", "DTSTART:20261222T150000Z", "DTEND:20261222T160000Z", "SUMMARY:Seed pitch: Acme",
+    "ATTENDEE;CN=Sam Rivera:mailto:sam@vc.example", "ATTENDEE;CN=<img src=x onerror=alert(1)>:mailto:x@y.example",
+    "DESCRIPTION:Traction\\nThe ask", "END:VEVENT", "END:VCALENDAR"].join("\n");
+  await w.__app.importInvite(new w.File([one], "invite.ics", { type: "text/calendar" }));
+  const m = w.__app.meeting;
+  eq(m.title, "Seed pitch: Acme", "title from invite");
+  eq(doc().getElementById("title").value, "Seed pitch: Acme", "title shown");
+  ok(doc().getElementById("attendees").value.startsWith("Sam Rivera, "), "attendees shown");
+  eq(doc().getElementById("editor").value, "## Agenda\n- Traction\n- The ask\n", "agenda becomes your notes");
+  ok(doc().getElementById("cal-when").textContent.startsWith("📅"), "meeting time shown");
+  ok(doc().getElementById("template").options[0].textContent.includes("Investor"), `auto template follows the invite title (${doc().getElementById("template").options[0].textContent})`);
+  ok(!doc().querySelector('img[src="x"]'), "hostile attendee name shown as text");
+  const ctx = w.__app.contextBlock();
+  ok(ctx.includes("Date: 2026-12-22") && ctx.includes("Attendees: Sam Rivera, &lt;img"), "AI gets the invite date + attendees (escaped)");
+  ok(JSON.parse(localStorage.getItem("mn.meetings.v1") || "[]").some((x) => x.id === m.id && x.calendar?.uid === "e1"), "saved right away");
+  // Edit attendees by hand.
+  const inp = doc().getElementById("attendees");
+  inp.value = "Sam Rivera; Jo Park, sam rivera"; inp.dispatchEvent(new w.Event("input"));
+  eq(w.__app.meeting.attendees, ["Sam Rivera", "Jo Park"], "typed attendees parsed + de-duplicated");
+  // A file with several events opens the picker; choosing one starts a new meeting (current one isn't blank).
+  const many = ["BEGIN:VCALENDAR", "BEGIN:VEVENT", "DTSTART:20991201T100000Z", "SUMMARY:Future thing", "END:VEVENT",
+    "BEGIN:VEVENT", "DTSTART:20200101T100000Z", "SUMMARY:Old thing", "ATTENDEE;CN=Lee Kim:mailto:l@k.example", "END:VEVENT", "END:VCALENDAR"].join("\n");
+  await w.__app.importInvite(new w.File([many], "cal.ics"));
+  ok(doc().getElementById("ics-dialog").open, "picker opens");
+  const items = [...doc().querySelectorAll("#ics-list button")];
+  eq(items.map((b) => b.querySelector(".t").textContent), ["Future thing", "Old thing"], "upcoming listed first");
+  items[1].click();
+  ok(await until(() => !doc().getElementById("ics-dialog").open), "picker closes");
+  ok(w.__app.meeting.id !== m.id && w.__app.meeting.title === "Old thing" && w.__app.meeting.attendees[0] === "Lee Kim", "new meeting from the chosen event");
+  ok(JSON.parse(localStorage.getItem("mn.meetings.v1")).some((x) => x.id === m.id && x.attendees.includes("Jo Park")), "previous meeting kept with edited attendees");
+  await w.__app.importInvite(new w.File(["hello"], "bad.ics"));
+  ok(doc().getElementById("toast").textContent.includes("No meetings found"), "clear message for a bad file");
 });
 
 await test("e2e untrusted text is never run as HTML", async () => {

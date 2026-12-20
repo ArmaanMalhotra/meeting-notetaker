@@ -10,6 +10,7 @@ import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, slackText } from "./share.js";
 import { briefMarkdown, peopleIndex, peopleInMeeting, personBrief } from "./people.js";
+import { agendaNotes, parseIcs, rankEvents } from "./ics.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -71,7 +72,7 @@ function save() {
 function flushSave() {
   clearTimeout(saveTimer);
   const m = savePending; savePending = null;
-  if (!m || (!m.notes.trim() && !m.segments.length && !m.enhanced)) return; // don't save empty meetings
+  if (!m || (!m.notes.trim() && !m.segments.length && !m.enhanced && !m.calendar)) return; // don't save empty meetings (an imported invite counts)
   if (!store.upsertMeeting(m)) toast("Browser storage is full — download your notes and delete old meetings.", true);
   renderLibrary(); scheduleActionsCount();
 }
@@ -556,6 +557,73 @@ document.addEventListener("drop", (e) => {
   if (f) { e.preventDefault(); uploadAudio(f); }
 });
 
+// ---------------- calendar invite (.ics) + attendees ----------------
+
+/** "Priya, marcus ; Dana" → ["Priya", "marcus", "Dana"] (case-insensitive duplicates dropped). */
+function parseAttendees(v) {
+  const seen = new Set();
+  return v.split(/[,;\n]/).map((x) => x.trim().replace(/\s+/g, " ")).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()));
+}
+
+function eventWhen(ev) {
+  if (ev.start == null) return "No date";
+  const d = new Date(ev.start);
+  return ev.allDay ? d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+    : d.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+
+function renderMeta() {
+  if (document.activeElement !== $("attendees")) $("attendees").value = (meeting.attendees || []).join(", ");
+  const c = meeting.calendar;
+  const place = c?.location && !/https?:\/\/|www\./i.test(c.location) ? ` · ${c.location}` : "";
+  $("cal-when").textContent = c?.start != null ? `📅 ${eventWhen(c)}${place}` : "";
+}
+
+$("attendees").addEventListener("input", (e) => { meeting.attendees = parseAttendees(e.target.value); save(); });
+$("attendees").addEventListener("change", () => { renderMeta(); scheduleActionsCount(); });
+
+/** Fill the meeting from a calendar event. Uses the open meeting if it's still blank, otherwise starts a new one. */
+function applyInvite(ev) {
+  const blank = !meeting.segments.length && !meeting.notes.trim() && !meeting.enhanced;
+  if (!blank) { if (!canSwitch()) return; switchTo(newMeeting()); }
+  meeting.title = ev.title; meeting.autoTitle = false;
+  meeting.attendees = [...ev.attendees];
+  meeting.calendar = { uid: ev.uid, start: ev.start, end: ev.end, allDay: ev.allDay, location: ev.location };
+  if (!meeting.notes.trim()) meeting.notes = agendaNotes(ev);
+  loadIntoUI(); save(); flushSave();
+  showTab("mine");
+  const bits = [ev.attendees.length && `${ev.attendees.length} ${ev.attendees.length === 1 ? "person" : "people"}`, ev.agenda.length && "the agenda"].filter(Boolean);
+  toast(`Ready: “${ev.title}”${bits.length ? ` with ${bits.join(" and ")}` : ""}. Press ● Record when it starts.`);
+}
+
+function pickInvite(events) {
+  const d = $("ics-dialog");
+  $("ics-list").replaceChildren(...rankEvents(events).slice(0, 40).map((ev) => h("li", {},
+    h("button", { type: "button", onclick: () => { d.close(); applyInvite(ev); } },
+      h("span", { class: "t" }, ev.title),
+      h("span", { class: "meta" }, [eventWhen(ev), ev.attendees.length && `${ev.attendees.length} ${ev.attendees.length === 1 ? "person" : "people"}`, ev.repeats && "repeats"].filter(Boolean).join(" · "))))));
+  d.showModal();
+}
+
+/** Read a .ics file: one event fills the meeting straight away; several open a picker. */
+async function importInvite(file) {
+  if (!file) return;
+  if (file.size > 5_000_000) { toast("That calendar file is too big. Export just the one event (most calendars: open the event → ⋯ → Export / Download).", true); return; }
+  let events = [];
+  try { events = parseIcs(await file.text()); } catch { /* unreadable → handled below */ }
+  if (!events.length) { toast("No meetings found in that file. Export a single event from your calendar as an .ics file.", true); return; }
+  if (events.length === 1) applyInvite(events[0]); else pickInvite(events);
+}
+
+$("btn-ics").onclick = () => $("ics-input").click();
+$("ics-input").addEventListener("change", (e) => { const f = e.target.files?.[0]; e.target.value = ""; importInvite(f); });
+const isIcs = (f) => /\.ics$/i.test(f.name || "") || f.type === "text/calendar";
+document.addEventListener("dragover", (e) => { if ([...(e.dataTransfer?.items || [])].some((i) => i.kind === "file" && (i.type === "text/calendar" || i.type === ""))) e.preventDefault(); });
+document.addEventListener("drop", (e) => {
+  const f = [...(e.dataTransfer?.files || [])].find(isIcs);
+  if (f) { e.preventDefault(); importInvite(f); }
+});
+
 // ---------------- templates ----------------
 
 function fillTemplates() {
@@ -581,9 +649,10 @@ function renderTemplate(t) {
 function contextBlock() {
   const rows = [];
   if (meeting.title) rows.push(`Title: ${meeting.title}`);
-  const d = new Date(meeting.createdAt);
+  const d = new Date(meeting.calendar?.start ?? meeting.createdAt);   // an imported invite knows the real meeting date
   const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;  // local, not UTC
   rows.push(`Date: ${ymd} (${d.toLocaleDateString("en-US", { weekday: "long" })})`);
+  if (meeting.attendees?.length) rows.push(`Attendees: ${meeting.attendees.join(", ")}`);
   const who = [["role", settings.role], ["company", settings.company]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ");
   if (who) rows.push(`The user: ${who}`);
   return `<meeting_context>\n${escapeXml(rows.join("\n"))}\n</meeting_context>`;
@@ -982,7 +1051,7 @@ $("ask-form").addEventListener("submit", (e) => {
 
 function meetingMatches(m, q) {
   if (!q) return true;
-  const hay = [m.title, m.notes, ...(m.segments || []).map((x) => `${x.speaker || ""} ${x.text}`),
+  const hay = [m.title, m.notes, ...(m.attendees || []), ...(m.segments || []).map((x) => `${x.speaker || ""} ${x.text}`),
     ...((m.enhanced?.lines) || []).map((l) => l.body || "")].join("\n").toLowerCase();
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
 }
@@ -1009,6 +1078,7 @@ async function openMeeting(id) {
 
 function loadIntoUI() {
   $("title").value = meeting.title;
+  renderMeta();
   editor.value = meeting.notes; renderBackdrop();
   renderTranscript(); renderEnhanced(); renderChat(); autoTemplate();
   $("catchup").hidden = true;
@@ -1321,7 +1391,7 @@ window.addEventListener("beforeunload", (e) => { flushSave(); if (session) { e.p
 document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.isComposing) return;
-  if (dlg.open || $("consent").open || $("recipe-dialog").open) return;             // Esc closes the dialog — nothing else
+  if (dlg.open || $("consent").open || $("recipe-dialog").open || $("ics-dialog").open) return;             // Esc closes the dialog — nothing else
   const closing = !$("popover").hidden || !$("library").hidden || !$("actions").hidden || !$("people").hidden;
   hidePopover(); $("library").hidden = true; $("actions").hidden = true; $("people").hidden = true;
   if (!closing && !e.defaultPrevented) stopAI();          // Esc on its own stops the running AI job
@@ -1348,5 +1418,13 @@ if (params.get("demo")) {
   else if (params.get("demo") === "actions") enhance().then(() => { flushSave(); $("btn-actions").click(); document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
   if (params.get("demo") === "consent") $("consent").showModal();
+  if (params.get("demo") === "invite") {
+    const day = (n, hr) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(hr, 0, 0, 0); return d.getTime(); };
+    pickInvite([
+      { uid: "1", title: "Weekly launch sync", start: day(0, 10), end: day(0, 11), allDay: false, location: "", attendees: ["Priya Shah", "Marcus Lee", "Dana Ortiz"], agenda: ["Launch date", "Beta crash rate", "Pricing"], repeats: true },
+      { uid: "2", title: "Coffee with Sam (investor)", start: day(1, 15), end: day(1, 16), allDay: false, location: "Blue Bottle", attendees: ["Sam Rivera"], agenda: [], repeats: false },
+      { uid: "3", title: "Design review", start: day(-1, 14), end: day(-1, 15), allDay: false, location: "", attendees: ["Dana Ortiz", "Lee Kim"], agenda: [], repeats: false },
+    ]);
+  }
 }
-window.__app = { get meeting() { return meeting; }, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests

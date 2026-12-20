@@ -52,7 +52,14 @@
     <div class="tab-body" id="body-mine">
       <div class="editor-tools">
         <button class="chip-btn" id="btn-fill" title="Put your cursor on a heading or line, then press ⌘J / Ctrl+J">✨ Fill section <kbd>⌘J</kbd></button>
+        <button class="chip-btn" id="btn-ics" title="Start from a calendar invite (.ics file): fills in the title, who's coming and the agenda. You can also drop the file on the page.">📅 From invite</button>
+        <input type="file" id="ics-input" accept=".ics,text/calendar" hidden>
         <span class="hint" id="editor-hint">Type rough notes. Write a heading like <code>## Budget</code> and press ⌘J to fill it from the conversation.</span>
+      </div>
+      <div class="meeting-meta">
+        <label for="attendees">With</label>
+        <input id="attendees" class="attendees-input" placeholder="Who's in the meeting? (names, comma-separated)" maxlength="400" autocomplete="off">
+        <span class="hint" id="cal-when"></span>
       </div>
       <div class="editor-wrap">
         <div class="editor-backdrop" id="editor-backdrop" aria-hidden="true"></div>
@@ -247,6 +254,15 @@
       <option value="meeting">This meeting</option><option value="all">All meetings</option><option value="both">Both</option>
     </select></label>
     <div class="dialog-actions"><button type="button" class="btn danger" id="recipe-delete" hidden>Delete</button><span class="spacer"></span><button type="button" class="btn" id="recipe-cancel">Cancel</button> <button type="submit" class="btn primary">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="ics-dialog" class="dialog">
+  <form class="dialog-body" method="dialog" id="ics-form">
+    <h2>Which meeting?</h2>
+    <p class="hint">This file has several events. Pick the one you're taking notes for. Only the title, time, names and agenda are used; nothing leaves your browser.</p>
+    <ul class="ics-list" id="ics-list"></ul>
+    <div class="dialog-actions"><button type="submit" class="btn" value="cancel">Cancel</button></div>
   </form>
 </dialog>
 
