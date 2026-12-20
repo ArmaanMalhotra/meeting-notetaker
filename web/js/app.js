@@ -44,7 +44,8 @@ const escapeXml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 
 function aiConfig() {
   const p = PROVIDERS[settings.provider] || PROVIDERS.anthropic;
-  return { provider: settings.provider, key: keys[settings.provider] || "", model: settings.model || p.defaultModel, base: p.custom ? settings.customBase || "" : undefined };
+  return { provider: settings.provider, key: keys[settings.provider] || "", model: settings.model || p.defaultModel, base: p.custom ? settings.customBase || "" : undefined,
+    onRetry: (n, why) => toast(`${p.label} ${why === "network" ? "connection dropped" : why === 429 ? "is rate-limiting" : "is busy"} — retrying (${n}/3)…`) };
 }
 
 function sttKey() {
@@ -1114,4 +1115,4 @@ if (params.get("demo")) {
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
 }
-window.__app = { get meeting() { return meeting; }, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests

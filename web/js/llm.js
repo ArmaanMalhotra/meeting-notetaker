@@ -143,10 +143,54 @@ function anthropicHeaders(key, model) {
 async function httpError(res, providerLabel) {
   let msg = "";
   try { const j = await res.json(); msg = j?.error?.message || j?.message || JSON.stringify(j).slice(0, 300); } catch { msg = res.statusText; }
+  if (TOO_LONG.test(msg) && (res.status === 400 || res.status === 413 || res.status === 422)) {
+    return new LLMError(`This meeting is too long for the chosen ${providerLabel} model. Pick a model with a bigger context window (Claude and Gemini read about 1M tokens, enough for a full day of meetings). ${msg}`, { status: res.status, kind: "too_long" });
+  }
+  if (res.status === 402 || (res.status === 429 && QUOTA.test(msg))) return new LLMError(`${providerLabel}: out of credit or over your plan's limit. Add credit or check billing, then try again. ${msg}`, { status: res.status, kind: "quota" });
   if (res.status === 401 || res.status === 403) return new LLMError(`${providerLabel} rejected the API key (${res.status}). Check it in Settings. ${msg}`, { status: res.status, kind: "auth" });
   if (res.status === 429) return new LLMError(`${providerLabel} rate limit or credit limit reached. ${msg}`, { status: 429, kind: "rate" });
   if (res.status === 404) return new LLMError(`${providerLabel}: model not found. Pick another model in Settings. ${msg}`, { status: 404, kind: "model" });
   return new LLMError(`${providerLabel} error ${res.status}: ${msg}`, { status: res.status });
+}
+
+const TOO_LONG = /context.?(length|window)|too many tokens|maximum.{0,40}tokens|prompt is too long|too large|exceeds? the (maximum|limit)|reduce the length/i;
+const QUOTA = /quota|credit|billing|insufficient|payment/i;
+const RETRYABLE = new Set([408, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529]);
+
+/** Wait ms, but give up straight away if the user presses Stop. */
+function sleep(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(new DOMException("Aborted", "AbortError"));
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => { clearTimeout(t); reject(new DOMException("Aborted", "AbortError")); }, { once: true });
+  });
+}
+
+/**
+ * fetch() that retries brief outages: rate limits, overloads (Anthropic 529), 5xx and dropped
+ * connections. Only the request is retried, never a half-read stream, so text is never duplicated.
+ * Out-of-credit 429s aren't retried (waiting won't help). Honours Retry-After up to 20 s.
+ * `retryPolicy.delays` can be shortened by tests.
+ */
+export const retryPolicy = { delays: [1000, 3000, 8000] };
+export async function fetchWithRetry(url, init, onRetry) {
+  for (let attempt = 0; ; attempt++) {
+    let res;
+    try { res = await fetch(url, init); } catch (e) {
+      if (e?.name === "AbortError" || attempt >= retryPolicy.delays.length) throw e;
+      onRetry?.(attempt + 1, "network");
+      await sleep(retryPolicy.delays[attempt], init.signal); continue;
+    }
+    if (res.ok || !RETRYABLE.has(res.status) || attempt >= retryPolicy.delays.length) return res;
+    if (res.status === 429) {
+      const body = await res.clone().text().catch(() => "");
+      if (QUOTA.test(body)) return res;
+    }
+    const after = Number(res.headers.get("retry-after"));
+    const wait = Number.isFinite(after) && after > 0 ? Math.min(after * 1000, 20000) : retryPolicy.delays[attempt];
+    onRetry?.(attempt + 1, res.status);
+    await sleep(wait, init.signal);
+  }
 }
 
 /** Parse a Server-Sent Events stream, calling onEvent(eventName, dataString) for each event. */
@@ -195,7 +239,9 @@ export function anthropicAccumulator() {
         break;
       }
       case "message_delta": state.stopReason = ev.delta?.stop_reason ?? state.stopReason; break;
-      case "error": throw new LLMError(`Anthropic stream error: ${ev.error?.message || data}`);
+      case "error": throw ev.error?.type === "overloaded_error"
+        ? new LLMError("Claude is overloaded right now. Wait a minute and try again (your notes are safe).", { kind: "overloaded", status: 529 })
+        : new LLMError(`Anthropic stream error: ${ev.error?.message || data}`);
       default: break;
     }
   };
@@ -208,9 +254,10 @@ export function anthropicAccumulator() {
  * @returns {Promise<{lines:{text:string,citations:Set<number>}[], text:string, model:string}>}
  * lines carry transcript-segment citations (indices into `segments`).
  */
-export async function generate(cfg, { system, segments, userText, maxTokens = 16000, effort = "medium", onText, signal }) {
+export async function generate(cfg, { system, segments, userText, maxTokens = 16000, effort = "medium", onText, onRetry, signal }) {
   const p = PROVIDERS[cfg.provider];
   if (!p) throw new LLMError("Choose an AI provider in Settings.");
+  onRetry = onRetry || cfg.onRetry;
   if (p.kind === "mock") return mockGenerate({ system, segments, userText, onText, signal });
   const key = (cfg.key || "").trim();
   if (!key && !p.keyOptional) throw new LLMError(`Add your ${p.label} API key in Settings first.`, { kind: "auth" });
@@ -219,10 +266,10 @@ export async function generate(cfg, { system, segments, userText, maxTokens = 16
   if (!model) throw new LLMError(`Choose a ${p.label} model in Settings (press "Check key" to load the list).`, { kind: "model" });
 
   if (p.kind === "anthropic") {
-    const res = await fetch(`${p.base}/messages`, {
+    const res = await fetchWithRetry(`${p.base}/messages`, {
       method: "POST", signal, headers: anthropicHeaders(key, model),
       body: JSON.stringify(anthropicBody({ model, system, segments, userText, maxTokens, effort })),
-    });
+    }, onRetry);
     if (!res.ok) throw await httpError(res, p.label);
     const acc = anthropicAccumulator();
     await readSSE(res.body, (event, data) => { acc.handle(event, data); if (onText) onText(acc.text()); });
@@ -235,11 +282,11 @@ export async function generate(cfg, { system, segments, userText, maxTokens = 16
     { role: "system", content: system + (segments.length ? CITE_INSTRUCTION : "") },
     { role: "user", content: (segments.length ? transcriptText(segments) + "\n\n" : "") + userText },
   ];
-  const post = (stream) => fetch(`${base}/chat/completions`, {
+  const post = (stream) => fetchWithRetry(`${base}/chat/completions`, {
     method: "POST", signal,
     headers: { "content-type": "application/json", ...bearer(key) },
     body: JSON.stringify({ model, messages, stream }),
-  });
+  }, onRetry);
   const done = (text, usedModel, finish) => {
     const lines = extractRefMarkers(text).map((l) => ({ text: l.text, citations: new Set([...l.citations].filter((i) => i >= 0 && i < segments.length)) }));
     return { lines, text: lines.map((l) => l.text).join("\n"), model: usedModel, truncated: finish === "length" };

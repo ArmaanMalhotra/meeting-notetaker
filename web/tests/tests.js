@@ -1,7 +1,7 @@
 // Browser tests for the web demo. Run: python3 web/tools/run_tests.py  (headless Chrome), or open
 // http://localhost:8123/web/tests/ while serving the repo root.
 import { citationSegments, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, userNoteLines } from "../js/postprocess.js";
-import { anthropicAccumulator, anthropicBody, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, sortChatModels } from "../js/llm.js";
+import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, retryPolicy, sortChatModels } from "../js/llm.js";
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
 import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
@@ -195,6 +195,87 @@ await test("many AI providers", async () => {
     window.fetch = async () => new Response(JSON.stringify({ data: [{ id: "mistral-embed" }, { id: "codestral-latest" }, { id: "mistral-large-latest" }] }), { status: 200 });
     eq((await listModels({ provider: "mistral", key: "m" }))[0], "mistral-large-latest", "Mistral: best chat model first");
   } finally { window.fetch = realFetch; }
+});
+
+await test("provider errors: retry with backoff, clear messages", async () => {
+  const realFetch = window.fetch, realDelays = retryPolicy.delays;
+  retryPolicy.delays = [5, 5, 5];
+  const okStream = () => new Response("data: " + JSON.stringify({ choices: [{ delta: { content: "- [ai] Hi" }, finish_reason: "stop" }] }) + "\n\ndata: [DONE]\n\n", { status: 200 });
+  try {
+    let calls = 0; const retries = [];
+    window.fetch = async () => (++calls < 3 ? new Response("{}", { status: calls === 1 ? 503 : 529 }) : okStream());
+    const res = await generate({ provider: "openai", key: "sk-o", model: "m", onRetry: (n, why) => retries.push([n, why]) }, { system: "S", segments: [], userText: "U" });
+    eq(calls, 3, "retried twice, then succeeded");
+    eq(retries, [[1, 503], [2, 529]], "user told about each retry");
+    eq(res.lines.map((l) => l.text), ["- [ai] Hi"], "answer after retry");
+
+    calls = 0;
+    window.fetch = async () => { calls++; if (calls === 1) throw new TypeError("Failed to fetch"); return okStream(); };
+    await generate({ provider: "openai", key: "sk-o", model: "m" }, { system: "S", segments: [], userText: "U" });
+    eq(calls, 2, "dropped connection retried");
+
+    calls = 0;
+    window.fetch = async () => { calls++; return new Response(JSON.stringify({ error: { message: "You exceeded your current quota, please check your plan and billing details." } }), { status: 429 }); };
+    let err = null; try { await generate({ provider: "openai", key: "sk-o", model: "m" }, { system: "S", segments: [], userText: "U" }); } catch (e) { err = e; }
+    eq(calls, 1, "out-of-credit 429 not retried");
+    ok(err?.kind === "quota" && /credit/.test(err.message), "out-of-credit message");
+
+    calls = 0;
+    window.fetch = async () => { calls++; return new Response("{}", { status: 500 }); };
+    err = null; try { await generate({ provider: "anthropic", key: "k", model: "claude-opus-5-5" }, { system: "S", segments: [], userText: "U" }); } catch (e) { err = e; }
+    eq(calls, 4, "gives up after 3 retries");
+    ok(err instanceof LLMError && err.status === 500, "then reports the error");
+
+    window.fetch = async () => new Response(JSON.stringify({ error: { message: "This model's maximum context length is 128000 tokens. However, your messages resulted in 190000 tokens." } }), { status: 400 });
+    err = null; try { await generate({ provider: "groq", key: "gsk_x", model: "m" }, { system: "S", segments: [], userText: "U" }); } catch (e) { err = e; }
+    ok(err?.kind === "too_long" && /bigger context/.test(err.message), "too-long meeting explained");
+
+    // Stop during a retry wait gives up at once.
+    retryPolicy.delays = [5000];
+    window.fetch = async () => new Response("{}", { status: 503 });
+    const ac = new AbortController(); setTimeout(() => ac.abort(), 30);
+    const t0 = Date.now(); err = null;
+    try { await fetchWithRetry("https://x/", { signal: ac.signal }); } catch (e) { err = e; }
+    ok(err?.name === "AbortError" && Date.now() - t0 < 2000, "Stop cancels the retry wait");
+
+    // Claude overloaded mid-stream.
+    window.fetch = async () => new Response(streamOf(sse([{ type: "error", error: { type: "overloaded_error", message: "Overloaded" } }])), { status: 200 });
+    err = null; try { await generate({ provider: "anthropic", key: "k", model: "claude-opus-5-5" }, { system: "S", segments: [], userText: "U" }); } catch (e) { err = e; }
+    ok(err?.kind === "overloaded" && /notes are safe/.test(err.message), "overloaded stream explained");
+  } finally { window.fetch = realFetch; retryPolicy.delays = realDelays; }
+});
+
+await test("long meetings (2.5 hours)", async () => {
+  const words = ["budget", "launch", "hiring", "vendor", "roadmap", "pricing", "design", "survey"];
+  const segs = Array.from({ length: 1800 }, (_, i) => ({ idx: i, start: i * 5, end: i * 5 + 5, speaker: `Speaker ${i % 4 + 1}`, text: `Point ${i} about the ${words[i % 8]} and what we should do next week for item ${i}.` }));
+  const realFetch = window.fetch;
+  try {
+    let body;
+    window.fetch = async (url, init) => { body = JSON.parse(init.body); return new Response(streamOf(sse([
+      { type: "message_start", message: { model: "claude-opus-5-5" } },
+      { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+      { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "- [ai] Last item agreed" } },
+      { type: "content_block_delta", index: 0, delta: { type: "citations_delta", citation: { type: "content_block_location", start_block_index: 1799, end_block_index: 1800 } } },
+      { type: "content_block_stop", index: 0 }, { type: "message_delta", delta: { stop_reason: "end_turn" } }, { type: "message_stop" }]), 4096), { status: 200 }); };
+    const res = await generate({ provider: "anthropic", key: "k", model: "claude-opus-5-5" }, { system: "S", segments: segs, userText: "U" });
+    const doc = body.messages[0].content.find((c) => c.type === "document");
+    eq(doc.source.content.length, 1800, "every segment sent as its own citable block");
+    eq([...res.lines[0].citations], [1799], "citation to the last minute maps back");
+    ok(JSON.stringify(body).length < 1_000_000 * 3, "request fits Claude's 1M-token window");
+    // OpenAI-compatible: the whole transcript is numbered; only real line numbers survive.
+    window.fetch = async (url, init) => { body = JSON.parse(init.body); return new Response("data: " + JSON.stringify({ choices: [{ delta: { content: "- [ai] End {#1799}\n- [ai] Bad {#1800}" }, finish_reason: "stop" }] }) + "\n\ndata: [DONE]\n\n", { status: 200 }); };
+    const r2 = await generate({ provider: "gemini", key: "AIza", model: "gemini-pro" }, { system: "S", segments: segs, userText: "U" });
+    ok(body.messages[1].content.includes("[#1799 02:29:55]"), "last line numbered with its timestamp");
+    eq(r2.lines.map((l) => [...l.citations]), [[1799], []], "invented line number dropped");
+  } finally { window.fetch = realFetch; }
+  // Post-processing stays fast on long notes.
+  const notes = segs.slice(0, 60).map((s) => `- ${s.text}`).join("\n");
+  const out = segs.slice(0, 400).map((s, i) => ({ text: `- [ai] ${s.text}`, citations: new Set([i]) }));
+  const t0 = performance.now();
+  const r = reconcile(out, notes, segs);
+  ok(performance.now() - t0 < 3000, `reconcile 400 lines × 60 notes in ${Math.round(performance.now() - t0)} ms`);
+  eq(r.stats.user_lines, 60, "all 60 user lines counted");
+  eq(r.stats.user_lines_preserved + r.stats.user_lines_restored, 60, "every user line kept");
 });
 
 await test("browser speech gives up after repeated errors", async () => {
@@ -451,6 +532,49 @@ await test("e2e upload a recording → transcript + playback", async () => {
     w.__app.setAskScope("meeting");
     ok(![...doc().querySelectorAll("#chat .msg")].some((m) => m.textContent.includes("What's going on?")), "meeting chat kept separate");
   } finally { sessionStorage.removeItem("mn.keys.v1"); }
+});
+
+await test("e2e untrusted text is never run as HTML", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser" }));
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
+  frame.src = "../index.html";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  await until(() => w.__app);
+  const bad = `<img src=x onerror="parent.__pwned=1"><script>parent.__pwned=1</script><a href="javascript:parent.__pwned=1">x</a>`;
+  // A restored backup, a transcript, AI output and chat answers are all untrusted.
+  w.__app.importMeetings({ meetings: [{ id: "xss-1", title: `Evil ${bad}`, updatedAt: 9, createdAt: 1, duration: 10,
+    notes: `## Plan ${bad}\n- budget ${bad}`, aiLines: [],
+    segments: [{ idx: 0, start: 0, end: 5, speaker: `Spk ${bad}`, text: `We discussed the budget ${bad}` }],
+    enhanced: { lines: [{ kind: "ai", body: `**Decision** ${bad}`, indent: "", bullet: true, citations: [0] }], stats: { user_lines: 0, user_lines_preserved: 0, user_lines_restored: 0, ai_lines: 1 }, model: bad, provider: "__proto__", templateId: bad },
+    chat: [{ role: "user", text: bad }, { role: "assistant", text: `Answer ${bad}`, lines: [{ text: `- *item* ${bad}`, citations: [0] }] }] }] });
+  w.__app.renderLibrary();
+  await w.__app.openMeeting("xss-1");
+  await w.__app.enhance();          // the offline AI echoes the notes and transcript into its output
+  await w.__app.ask(`Tell me ${bad}`);
+  const root = doc().body;
+  eq(root.querySelectorAll("img:not([src=\"icon.png\"]), script:not([src]), iframe, object, embed").length, 0, "no injected elements");
+  eq([...root.querySelectorAll("a[href]")].filter((a) => /^javascript:/i.test(a.getAttribute("href"))).length, 0, "no javascript: links");
+  eq(root.querySelectorAll("[onerror],[onload],[onclick]").length, 0, "no inline handlers");
+  ok(doc().getElementById("enhanced").textContent.includes("<img src=x"), "payload shown as plain text instead");
+  ok(doc().getElementById("transcript").textContent.includes("<script>"), "transcript shows it as text");
+  ok(!window.__pwned && !w.__pwned, "nothing ran");
+});
+
+await test("source code never uses HTML-string sinks", async () => {
+  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js"]) {
+    const src = await (await fetch(`../js/${f}`)).text();
+    const hits = src.split("\n").filter((l) => /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|new Function|\beval\(|srcdoc/.test(l) && !/^\s*(\/\/|\*|\/\*\*)/.test(l));
+    eq(hits, [], `${f} has no innerHTML/eval`);
+  }
+  const html = await (await fetch("../index.html")).text();
+  const csp = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1] || "";
+  ok(/script-src 'self'/.test(csp) && !/unsafe-inline|unsafe-eval/.test(csp), "CSP blocks inline and eval'd scripts");
+  ok(/object-src 'none'/.test(csp) && /base-uri 'none'/.test(csp) && /form-action 'none'/.test(csp), "CSP locks plugins, base and forms");
 });
 
 await test("recording session with a (fake) microphone", async () => {
