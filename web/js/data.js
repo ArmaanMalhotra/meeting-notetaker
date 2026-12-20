@@ -318,6 +318,51 @@ export const TEMPLATES = [
   ]
  },
  {
+  "id": "customer_checkin",
+  "name": "Customer check-in / QBR",
+  "purpose": "Account-management notes keep a customer healthy and renewing: the user needs how the account is really doing, what is blocking value, and exact renewal and expansion terms, so nothing slips before the next touchpoint.",
+  "sections": [
+   {
+    "title": "Account snapshot",
+    "guidance": "Who attended and their roles; plan, seats, usage or health numbers actually stated."
+   },
+   {
+    "title": "Wins & value delivered",
+    "guidance": "Results the customer credited, with their numbers and words."
+   },
+   {
+    "title": "Issues & open tickets",
+    "guidance": "Problems raised, how bad they are for the customer, and status."
+   },
+   {
+    "title": "Feature requests",
+    "guidance": "What they asked for and why it matters to them."
+   },
+   {
+    "title": "Renewal & expansion",
+    "guidance": "Dates, seats, pricing and decision makers exactly as said; mark unknowns."
+   },
+   {
+    "title": "Risks to the account",
+    "guidance": "Churn signals: unhappy users, a champion leaving, budget cuts, competitors mentioned."
+   },
+   {
+    "title": "Next steps",
+    "guidance": "Owner: task (by when)."
+   }
+  ],
+  "auto_select_hints": [
+   "qbr",
+   "quarterly business review",
+   "business review",
+   "account review",
+   "customer success",
+   "renewal",
+   "health check",
+   "churn"
+  ]
+ },
+ {
   "id": "investor_pitch",
   "name": "Investor / pitch meeting",
   "purpose": "Pitch meetings are judged later against other deals or followed up on: the user needs the facts behind the story (numbers, team, ask) and what each side promised to send.",
@@ -581,6 +626,57 @@ export const TEMPLATES = [
    "journalism",
    "press interview",
    "q&a with"
+  ]
+ },
+ {
+  "id": "appointment",
+  "name": "Appointment (doctor, advisor…)",
+  "purpose": "Notes from an appointment with a professional (a doctor, lawyer, advisor or accountant) are what the user relies on afterwards to follow instructions correctly. They need what the professional actually said, with every number and instruction copied exactly, and what to ask or do next. Never add advice, interpretation or facts that were not said.",
+  "sections": [
+   {
+    "title": "What was discussed",
+    "guidance": "The reasons for the visit and the main topics, briefly."
+   },
+   {
+    "title": "Findings & explanations",
+    "guidance": "Results, diagnosis or assessment exactly as the professional stated it, including any uncertainty they expressed."
+   },
+   {
+    "title": "Instructions & advice",
+    "guidance": "What the user was told to do or avoid, in the professional's terms."
+   },
+   {
+    "title": "Medications, doses & numbers",
+    "guidance": "Names, doses, frequencies, amounts and deadlines copied exactly as said. If something was unclear in the transcript, say so rather than guess."
+   },
+   {
+    "title": "Costs & paperwork",
+    "guidance": "Fees, forms, referrals and documents mentioned."
+   },
+   {
+    "title": "Questions to follow up",
+    "guidance": "Things the user asked that weren't fully answered, or that the professional said to check later."
+   },
+   {
+    "title": "Next appointment & to-dos",
+    "guidance": "Owner: task (by when), including the next visit if one was set."
+   }
+  ],
+  "auto_select_hints": [
+   "doctor",
+   "dr",
+   "appointment",
+   "clinic",
+   "physician",
+   "dentist",
+   "therapist",
+   "medical",
+   "prescription",
+   "diagnosis",
+   "advisor",
+   "lawyer",
+   "attorney",
+   "accountant"
   ]
  }
 ];

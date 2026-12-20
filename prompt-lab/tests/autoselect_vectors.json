@@ -22,6 +22,12 @@
     {"title": "Meeting Dec 20, 3:04 PM", "transcript": "Okay, yesterday I finished the API. No blockers for me.", "expected": "standup"},
     {"title": "Meeting Dec 20, 3:04 PM", "transcript": "Let's get started, the deal is on the table.", "expected": "general"},
     {"title": "Weekly sync", "transcript": "We need to brainstorm names for the launch.", "expected": "team_sync"},
-    {"title": "", "transcript": "", "expected": "general"}
+    {"title": "", "transcript": "", "expected": "general"},
+    {"title": "Acme QBR", "transcript": "", "expected": "customer_checkin"},
+    {"title": "Globex renewal call", "transcript": "", "expected": "customer_checkin"},
+    {"title": "Weekly check-in", "transcript": "", "expected": "team_sync"},
+    {"title": "Dr. Patel follow-up", "transcript": "", "expected": "appointment"},
+    {"title": "", "transcript": "[0:05] So the doctor wants you on a new prescription, 20 milligrams once a day.", "expected": "appointment"},
+    {"title": "Meeting with my academic advisor", "transcript": "", "expected": "appointment"}
   ]
 }

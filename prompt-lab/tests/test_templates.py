@@ -8,7 +8,7 @@ VECTORS = json.loads((Path(__file__).parent / "autoselect_vectors.json").read_te
 
 def test_all_templates_valid():
     all_t = t.load_all()
-    assert len(all_t) == 16
+    assert len(all_t) == 18
     for tid, tpl in all_t.items():
         assert tpl["id"] == tid and tpl["purpose"] and tpl["sections"]
         assert all(s["title"] and s["guidance"] for s in tpl["sections"])

@@ -87,7 +87,7 @@ test("tokens and coverage") {
 // MARK: - Templates & prompt
 
 test("templates load from bundle") {
-    equal(Templates.all.count, 16, "template count")
+    equal(Templates.all.count, 18, "template count")
     equal(Templates.autoSelect(title: "Daily standup"), "standup")
     equal(Templates.transcriptStart([Segment(idx: 0, start: 10, end: nil, speaker: nil, text: "a"),
                                      Segment(idx: 1, start: 200, end: nil, speaker: nil, text: "b")]), "a")

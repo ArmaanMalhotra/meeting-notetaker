@@ -35,8 +35,8 @@ public enum Resources {
 public enum Templates {
     /// Display order in the template picker.
     public static let order = ["general", "one_on_one", "standup", "team_sync", "project_kickoff", "brainstorm",
-                               "retrospective", "customer_discovery", "sales_call", "investor_pitch", "hiring_interview",
-                               "board_meeting", "coffee_chat", "lecture", "seminar", "interview_podcast"]
+                               "retrospective", "customer_discovery", "sales_call", "customer_checkin", "investor_pitch", "hiring_interview",
+                               "board_meeting", "coffee_chat", "lecture", "seminar", "interview_podcast", "appointment"]
 
     public static let all: [NoteTemplate] = {
         let decoder = JSONDecoder()

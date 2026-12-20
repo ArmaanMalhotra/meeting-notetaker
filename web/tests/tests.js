@@ -574,7 +574,7 @@ await test("helpers", () => {
   const ss = splitSentences("First one. Second one here! Third?", 0, 9);
   eq(ss.map((s) => s.text), ["First one.", "Second one here!", "Third?"], "sentence split");
   ok(Math.abs(ss.at(-1).end - 9) < 1e-9, "times span the range");
-  eq(TEMPLATES.length, 16, "16 templates bundled");
+  eq(TEMPLATES.length, 18, "18 templates bundled");
   ok(PROMPTS.enhance.includes("Headings the user wrote"), "enhance prompt has heading rule");
   ok(PROMPTS.fill && PROMPTS.catchUp && PROMPTS.ask, "all prompts bundled");
 });

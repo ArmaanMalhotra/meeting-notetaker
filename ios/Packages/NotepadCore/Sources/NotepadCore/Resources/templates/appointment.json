@@ -1,0 +1,51 @@
+{
+  "id": "appointment",
+  "name": "Appointment (doctor, advisor…)",
+  "purpose": "Notes from an appointment with a professional (a doctor, lawyer, advisor or accountant) are what the user relies on afterwards to follow instructions correctly. They need what the professional actually said, with every number and instruction copied exactly, and what to ask or do next. Never add advice, interpretation or facts that were not said.",
+  "sections": [
+    {
+      "title": "What was discussed",
+      "guidance": "The reasons for the visit and the main topics, briefly."
+    },
+    {
+      "title": "Findings & explanations",
+      "guidance": "Results, diagnosis or assessment exactly as the professional stated it, including any uncertainty they expressed."
+    },
+    {
+      "title": "Instructions & advice",
+      "guidance": "What the user was told to do or avoid, in the professional's terms."
+    },
+    {
+      "title": "Medications, doses & numbers",
+      "guidance": "Names, doses, frequencies, amounts and deadlines copied exactly as said. If something was unclear in the transcript, say so rather than guess."
+    },
+    {
+      "title": "Costs & paperwork",
+      "guidance": "Fees, forms, referrals and documents mentioned."
+    },
+    {
+      "title": "Questions to follow up",
+      "guidance": "Things the user asked that weren't fully answered, or that the professional said to check later."
+    },
+    {
+      "title": "Next appointment & to-dos",
+      "guidance": "Owner: task (by when), including the next visit if one was set."
+    }
+  ],
+  "auto_select_hints": [
+    "doctor",
+    "dr",
+    "appointment",
+    "clinic",
+    "physician",
+    "dentist",
+    "therapist",
+    "medical",
+    "prescription",
+    "diagnosis",
+    "advisor",
+    "lawyer",
+    "attorney",
+    "accountant"
+  ]
+}

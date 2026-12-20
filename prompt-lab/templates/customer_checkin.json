@@ -1,0 +1,45 @@
+{
+  "id": "customer_checkin",
+  "name": "Customer check-in / QBR",
+  "purpose": "Account-management notes keep a customer healthy and renewing: the user needs how the account is really doing, what is blocking value, and exact renewal and expansion terms, so nothing slips before the next touchpoint.",
+  "sections": [
+    {
+      "title": "Account snapshot",
+      "guidance": "Who attended and their roles; plan, seats, usage or health numbers actually stated."
+    },
+    {
+      "title": "Wins & value delivered",
+      "guidance": "Results the customer credited, with their numbers and words."
+    },
+    {
+      "title": "Issues & open tickets",
+      "guidance": "Problems raised, how bad they are for the customer, and status."
+    },
+    {
+      "title": "Feature requests",
+      "guidance": "What they asked for and why it matters to them."
+    },
+    {
+      "title": "Renewal & expansion",
+      "guidance": "Dates, seats, pricing and decision makers exactly as said; mark unknowns."
+    },
+    {
+      "title": "Risks to the account",
+      "guidance": "Churn signals: unhappy users, a champion leaving, budget cuts, competitors mentioned."
+    },
+    {
+      "title": "Next steps",
+      "guidance": "Owner: task (by when)."
+    }
+  ],
+  "auto_select_hints": [
+    "qbr",
+    "quarterly business review",
+    "business review",
+    "account review",
+    "customer success",
+    "renewal",
+    "health check",
+    "churn"
+  ]
+}
