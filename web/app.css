@@ -256,3 +256,13 @@ body.dropping::after { content: "Drop the recording to transcribe it"; position:
   .editor { border: 0 !important; height: auto !important; min-height: 0 !important; color: #000 !important; }
 }
 .print-title, .print-meta { display: none; }
+
+/* custom recipes */
+.recipe-custom { display: inline-flex; align-items: stretch; }
+.recipe-custom .chip-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.recipe-custom .chip-btn.edit { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 0; padding-left: 6px; padding-right: 6px; opacity: 0.7; }
+.chip-btn.add { border-style: dashed; }
+#recipe-form textarea { width: 100%; font: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--panel); color: var(--ink); resize: vertical; }
+#recipe-form .dialog-actions { gap: 8px; align-items: center; }
+.msg.user .save-recipe { margin-left: 8px; background: none; border: 0; cursor: pointer; opacity: 0.6; font: inherit; color: inherit; }
+.msg.user .save-recipe:hover { opacity: 1; }

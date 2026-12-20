@@ -840,13 +840,48 @@ function setAskScope(scope) {
   renderRecipes(); renderChat();
 }
 
+let customRecipes = store.loadRecipes();
+
 function renderRecipes() {
-  $("recipes").replaceChildren(...(askScope === "all" ? RECIPES_ALL : RECIPES).map(([label, q]) => h("button", { class: "chip-btn", onclick: () => ask(q, label) }, label)));
+  const mine = customRecipes.filter((r) => r.scope === "both" || r.scope === askScope);
+  $("recipes").replaceChildren(...(askScope === "all" ? RECIPES_ALL : RECIPES).map(([label, q]) => h("button", { class: "chip-btn", onclick: () => ask(q, label) }, label)),
+    ...mine.map((r) => h("span", { class: "recipe-custom" },
+      h("button", { class: "chip-btn", title: r.prompt, onclick: () => ask(r.prompt, r.label) }, r.label),
+      h("button", { class: "chip-btn edit", title: `Edit “${r.label}”`, "aria-label": `Edit recipe ${r.label}`, onclick: () => editRecipe(r) }, "✎"))),
+    h("button", { class: "chip-btn add", title: "Save a question you ask often as a button", onclick: () => editRecipe(null) }, "＋ Recipe"));
+}
+
+/** Create (r = null, optionally prefilled) or edit a custom recipe. */
+function editRecipe(r, prefill = "") {
+  const d = $("recipe-dialog");
+  $("recipe-heading").textContent = r ? "Edit recipe" : "New recipe";
+  $("recipe-label").value = r?.label || "";
+  $("recipe-prompt").value = r?.prompt || prefill;
+  $("recipe-scope").value = r?.scope || askScope;
+  $("recipe-delete").hidden = !r;
+  $("recipe-form").onsubmit = (e) => {
+    e.preventDefault();
+    const label = $("recipe-label").value.trim(), prompt = $("recipe-prompt").value.trim();
+    if (!label || !prompt) { toast("Give the recipe a label and a prompt.", true); return; }
+    const next = { id: r?.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), label, prompt, scope: $("recipe-scope").value, createdAt: r?.createdAt || Date.now(), updatedAt: Date.now() };
+    customRecipes = r ? customRecipes.map((x) => (x.id === r.id ? next : x)) : [...customRecipes, next];
+    if (!store.saveRecipes(customRecipes)) toast("Browser storage is full — couldn't save the recipe.", true);
+    d.close(); renderRecipes(); toast(r ? "Recipe updated." : `Saved “${label}”.`);
+  };
+  $("recipe-delete").onclick = () => {
+    if (!r || !confirm(`Delete the recipe “${r.label}”?`)) return;
+    customRecipes = customRecipes.filter((x) => x.id !== r.id); store.saveRecipes(customRecipes);
+    d.close(); renderRecipes(); toast("Recipe deleted.");
+  };
+  $("recipe-cancel").onclick = () => d.close();
+  d.showModal();
+  $("recipe-label").focus();
 }
 
 function renderChat() {
   $("chat").replaceChildren(...chatList().map((m) => m.role === "user"
-    ? h("div", { class: "msg user" }, m.label || m.text)
+    ? h("div", { class: "msg user" }, m.label || m.text,
+      m.label ? null : h("button", { class: "save-recipe", title: "Save this question as a recipe button", "aria-label": "Save as recipe", onclick: () => editRecipe(null, m.text) }, "☆"))
     : h("div", { class: "msg assistant" },
       h("button", { class: "chip-btn copy", onclick: () => navigator.clipboard.writeText(m.text).then(() => toast("Copied.")) }, "Copy"),
       markdownBlock((m.lines || [{ text: m.text }]).map((l) => ({ text: l.text, citations: new Set(l.citations || []) }))))));
@@ -986,8 +1021,8 @@ $("library-search").addEventListener("input", renderLibrary);
 /** Download every meeting (notes, transcript, enhanced notes, chat — not audio) as one JSON file. */
 $("btn-export").onclick = () => {
   flushSave();
-  const data = { app: "meeting-notetaker", version: 1, exportedAt: new Date().toISOString(), meetings: store.loadMeetings() };
-  if (!data.meetings.length) { toast("No meetings to back up yet."); return; }
+  const data = { app: "meeting-notetaker", version: 1, exportedAt: new Date().toISOString(), meetings: store.loadMeetings(), recipes: customRecipes };
+  if (!data.meetings.length && !data.recipes.length) { toast("No meetings to back up yet."); return; }
   const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" })), download: `meeting-notes-backup-${new Date().toISOString().slice(0, 10)}.json` });
   document.body.append(a); a.click(); a.remove();
   toast(`Downloaded ${data.meetings.length} meeting(s). Audio isn't included.`);
@@ -1006,6 +1041,7 @@ $("import-input").addEventListener("change", async (e) => {
 function importMeetings(data) {
   const incoming = Array.isArray(data) ? data : data?.meetings;
   if (!Array.isArray(incoming)) throw new Error("no meetings list");
+  if (Array.isArray(data?.recipes)) importRecipes(data.recipes);
   const have = new Map(store.loadMeetings().map((m) => [m.id, m]));
   let n = 0;
   for (const m of incoming) {
@@ -1084,6 +1120,18 @@ $("btn-actions-download").onclick = () => {
   const a = h("a", { href: URL.createObjectURL(new Blob([actionsMarkdown(shownActions())], { type: "text/markdown" })), download: `action-items-${new Date().toISOString().slice(0, 10)}.md` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+
+/** Recipes from a backup: new ones are added, a newer copy of one we have replaces it. */
+function importRecipes(list) {
+  const have = new Map(customRecipes.map((r) => [r.id, r]));
+  for (const r of list) {
+    if (!r || typeof r.id !== "string" || typeof r.label !== "string" || typeof r.prompt !== "string") continue;
+    const cur = have.get(r.id);
+    if (cur && (cur.updatedAt || 0) >= (r.updatedAt || 0)) continue;
+    have.set(r.id, { id: r.id, label: r.label.slice(0, 40), prompt: r.prompt.slice(0, 4000), scope: ["meeting", "all", "both"].includes(r.scope) ? r.scope : "both", createdAt: r.createdAt || Date.now(), updatedAt: r.updatedAt || Date.now() });
+  }
+  customRecipes = [...have.values()]; store.saveRecipes(customRecipes); renderRecipes();
+}
 
 // ---------------- settings ----------------
 
@@ -1224,7 +1272,7 @@ window.addEventListener("beforeunload", (e) => { flushSave(); if (session) { e.p
 document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.isComposing) return;
-  if (dlg.open || $("consent").open) return;             // Esc closes the dialog — nothing else
+  if (dlg.open || $("consent").open || $("recipe-dialog").open) return;             // Esc closes the dialog — nothing else
   const closing = !$("popover").hidden || !$("library").hidden || !$("actions").hidden;
   hidePopover(); $("library").hidden = true; $("actions").hidden = true;
   if (!closing && !e.defaultPrevented) stopAI();          // Esc on its own stops the running AI job
@@ -1251,4 +1299,4 @@ if (params.get("demo")) {
   else document.body.dataset.ready = "1";
   if (params.get("demo") === "consent") $("consent").showModal();
 }
-window.__app = { get meeting() { return meeting; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests

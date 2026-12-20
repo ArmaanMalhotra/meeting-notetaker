@@ -34,6 +34,13 @@ export function deleteMeeting(id) {
   deleteAudio(id).catch(() => {});
 }
 
+// The user's own saved prompts ("recipes"), shown next to the built-in ones in Ask.
+const RECIPES = "mn.recipes.v1";
+export function loadRecipes() {
+  try { const r = JSON.parse(localStorage.getItem(RECIPES) || "[]"); return Array.isArray(r) ? r.filter((x) => x && x.id && x.label && x.prompt) : []; } catch { return []; }
+}
+export function saveRecipes(list) { try { localStorage.setItem(RECIPES, JSON.stringify(list)); return true; } catch { return false; } }
+
 // Chat for "Ask → All meetings" (not tied to one meeting).
 const GLOBAL_CHAT = "mn.allchat.v1";
 export function loadGlobalChat() { try { return JSON.parse(localStorage.getItem(GLOBAL_CHAT) || "[]"); } catch { return []; } }

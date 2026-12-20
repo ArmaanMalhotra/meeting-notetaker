@@ -726,6 +726,62 @@ await test("e2e share menu", async () => {
   ok(/@media print[\s\S]*\.topbar[\s\S]*display: none/.test(css), "print stylesheet hides the app chrome");
 });
 
+await test("e2e custom recipes", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.recipes.v1");
+  frame.src = "../index.html?demo=transcript";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  ok(await until(() => doc().body.dataset.ready === "1"), "sample loaded");
+  const chips = () => [...doc().querySelectorAll("#recipes .chip-btn")].map((b) => b.textContent);
+  const add = [...doc().querySelectorAll("#recipes .chip-btn.add")][0];
+  ok(add, "＋ Recipe button");
+  add.click();
+  const d = doc().getElementById("recipe-dialog");
+  ok(d.open, "editor opens");
+  doc().getElementById("recipe-label").value = "📣 Investor update";
+  doc().getElementById("recipe-prompt").value = "Write a 5-bullet investor update.";
+  doc().getElementById("recipe-scope").value = "meeting";
+  doc().getElementById("recipe-form").requestSubmit();
+  ok(!d.open && chips().includes("📣 Investor update"), "saved recipe shows as a button");
+  eq(JSON.parse(localStorage.getItem("mn.recipes.v1")).map((r) => r.label), ["📣 Investor update"], "saved in this browser");
+  // Running it asks the AI with the saved prompt.
+  [...doc().querySelectorAll("#recipes .chip-btn")].find((b) => b.textContent === "📣 Investor update").click();
+  ok(await until(() => w.__app.meeting.chat.length >= 2), "recipe ran");
+  eq(w.__app.meeting.chat[0].text, "Write a 5-bullet investor update.", "with its prompt");
+  // Scope: a "this meeting" recipe doesn't show under All meetings.
+  w.__app.setAskScope("all");
+  ok(!chips().includes("📣 Investor update"), "hidden under All meetings");
+  w.__app.setAskScope("meeting");
+  // Edit, then delete.
+  doc().querySelector("#recipes .recipe-custom .edit").click();
+  doc().getElementById("recipe-label").value = "📣 Update";
+  doc().getElementById("recipe-scope").value = "both";
+  doc().getElementById("recipe-form").requestSubmit();
+  ok(chips().includes("📣 Update") && !chips().includes("📣 Investor update"), "edited");
+  w.__app.setAskScope("all");
+  ok(chips().includes("📣 Update"), "'Both' shows under All meetings too");
+  w.__app.setAskScope("meeting");
+  // ☆ on a typed question pre-fills a new recipe.
+  doc().getElementById("ask-input").value = "What did Priya promise?";
+  doc().getElementById("ask-form").requestSubmit();
+  ok(await until(() => doc().querySelector("#chat .save-recipe")), "☆ on typed questions");
+  doc().querySelector("#chat .save-recipe").click();
+  eq(doc().getElementById("recipe-prompt").value, "What did Priya promise?", "prefilled from the question");
+  doc().getElementById("recipe-cancel").click();
+  // Backups carry recipes.
+  w.__app.importMeetings({ meetings: [], recipes: [{ id: "r-x", label: "🧪 From backup", prompt: "Test", scope: "both", updatedAt: 1 }, { id: 5, label: "bad" }] });
+  ok(chips().includes("🧪 From backup") && w.__app.customRecipes.length === 2, "restored from a backup (bad entries skipped)");
+  w.confirm = () => true;
+  doc().querySelector("#recipes .recipe-custom .edit").click();
+  doc().getElementById("recipe-delete").click();
+  ok(!chips().includes("📣 Update") && w.__app.customRecipes.length === 1, "deleted");
+});
+
 await test("e2e untrusted text is never run as HTML", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";

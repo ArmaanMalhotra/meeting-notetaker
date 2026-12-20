@@ -230,6 +230,20 @@
   </form>
 </dialog>
 
+<!-- Custom recipe (saved prompt) editor -->
+<dialog id="recipe-dialog" class="dialog">
+  <form class="dialog-body" id="recipe-form">
+    <h2 id="recipe-heading">New recipe</h2>
+    <p class="hint">A recipe is a question or instruction you use often. It shows up as a button in Ask. Saved in this browser.</p>
+    <label>Button label <input id="recipe-label" maxlength="40" required placeholder="e.g. 📣 Investor update"></label>
+    <label>What to ask the AI <textarea id="recipe-prompt" rows="5" maxlength="4000" required placeholder="e.g. Write a 5-bullet investor update: wins, numbers, asks, risks, next steps."></textarea></label>
+    <label>Show it for <select id="recipe-scope" class="select">
+      <option value="meeting">This meeting</option><option value="all">All meetings</option><option value="both">Both</option>
+    </select></label>
+    <div class="dialog-actions"><button type="button" class="btn danger" id="recipe-delete" hidden>Delete</button><span class="spacer"></span><button type="button" class="btn" id="recipe-cancel">Cancel</button> <button type="submit" class="btn primary">Save</button></div>
+  </form>
+</dialog>
+
 <div id="toast" class="toast" hidden></div>
 <div id="popover" class="popover" hidden></div>
 
