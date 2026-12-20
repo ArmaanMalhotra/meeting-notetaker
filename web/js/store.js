@@ -60,7 +60,9 @@ const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(new E
 
 // Some browsers/modes never answer (or block storage); give up instead of hanging the app.
 function db() {
-  return Promise.race([openDb(), timeout(4000)]);
+  const p = openDb();
+  // If the open finishes after we gave up, close it so it can't block later opens.
+  return Promise.race([p, timeout(4000)]).catch((e) => { p.then((d) => d.close(), () => {}); throw e; });
 }
 
 function openDb() {
@@ -82,7 +84,8 @@ async function tx(mode, fn) {
     // An aborted transaction (e.g. storage full) fires onabort, not onerror; without this the promise never settles.
     t.onerror = t.onabort = () => { d.close(); reject(t.error || r?.error || new Error("Storage error")); };
   });
-  return Promise.race([op, timeout(mode === "readwrite" ? 60000 : 10000)]);   // writes of long recordings can be slow on phones
+  // Writes of long recordings can be slow on phones. On timeout, close (it closes once pending work ends).
+  return Promise.race([op, timeout(mode === "readwrite" ? 60000 : 10000)]).catch((e) => { try { d.close(); } catch { /* already closed */ } throw e; });
 }
 
 export const saveAudio = (id, blob) => tx("readwrite", (s) => s.put(blob, id));

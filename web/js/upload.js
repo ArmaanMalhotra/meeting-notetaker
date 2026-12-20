@@ -6,6 +6,8 @@
 
 const OPENAI_LIMIT = 24 * 1024 * 1024;     // OpenAI accepts up to 25 MB per request
 const CHUNK_SECONDS = 600;                 // 10 min of 16 kHz 16-bit mono WAV ≈ 19 MB
+const DECODE_LIMIT = 200 * 1024 * 1024;    // decoding bigger files in the browser can run a phone out of memory
+const OPENAI_TYPES = /\.(flac|mp3|mp4|mpeg|mpga|m4a|ogg|oga|wav|webm)$/i;   // what OpenAI accepts as-is
 
 /** Turn Deepgram prerecorded results into segments (exported for tests). */
 export function deepgramFileSegments(json) {
@@ -44,15 +46,24 @@ export function encodeWav(samples, rate) {
   return new Blob([buf], { type: "audio/wav" });
 }
 
-/** Decode any audio the browser can play, downmixed to 16 kHz mono. */
+/** Decode any audio the browser can play, as 16 kHz mono. */
 async function decodeTo16k(file) {
+  const rate = 16000;
   const Ctx = window.AudioContext || window.webkitAudioContext;
-  const ctx = new Ctx();
+  // A 16 kHz context resamples while decoding, which uses ~3× less memory than decoding at 48 kHz first.
+  let ctx;
+  try { ctx = new Ctx({ sampleRate: rate }); } catch { ctx = new Ctx(); }
   let decoded;
   try { decoded = await ctx.decodeAudioData(await file.arrayBuffer()); }
   catch { throw new Error("This browser couldn't read that file. Try an .m4a, .mp3, .wav or .webm file."); }
   finally { ctx.close?.(); }
-  const rate = 16000;
+  if (decoded.sampleRate === rate) {
+    const n = decoded.numberOfChannels, out = decoded.getChannelData(0);
+    if (n === 1) return { samples: out, rate, duration: decoded.duration };
+    const mono = new Float32Array(decoded.length);
+    for (let c = 0; c < n; c++) { const ch = decoded.getChannelData(c); for (let i = 0; i < ch.length; i++) mono[i] += ch[i] / n; }
+    return { samples: mono, rate, duration: decoded.duration };
+  }
   const off = new OfflineAudioContext(1, Math.ceil(decoded.duration * rate), rate);
   const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start();
   const out = await off.startRendering();
@@ -68,8 +79,9 @@ async function apiError(res, label) {
 }
 
 async function deepgramFile(file, { key, language, signal }) {
-  const lang = (language || "en").toLowerCase().startsWith("en") ? "en" : (language || "").split("-")[0];
-  const url = `https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true&punctuate=true&diarize=true&utterances=true&language=${encodeURIComponent(lang)}`;
+  // No language set: let Deepgram detect it rather than assuming English.
+  const lang = !language ? "" : language.toLowerCase().startsWith("en") ? "en" : language.split("-")[0];
+  const url = `https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true&punctuate=true&diarize=true&utterances=true&${lang ? `language=${encodeURIComponent(lang)}` : "detect_language=true"}`;
   let res;
   try {
     res = await fetch(url, { method: "POST", signal, headers: { authorization: `Token ${key}`, "content-type": file.type || "application/octet-stream" }, body: file });
@@ -94,12 +106,13 @@ async function whisperRequest(blob, name, { key, language, signal }) {
 }
 
 async function openaiFile(file, { key, language, signal, onProgress }) {
-  if (file.size <= OPENAI_LIMIT) {
+  if (file.size <= OPENAI_LIMIT && OPENAI_TYPES.test(file.name || "")) {
     onProgress?.(0, 1);
     const j = await whisperRequest(file, file.name || "audio", { key, language, signal });
     onProgress?.(1, 1);
     return whisperSegments(j);
   }
+  if (file.size > DECODE_LIMIT) throw new Error("That file is too big to prepare in the browser for OpenAI. Use a Deepgram key for long recordings (it takes the whole file), or upload just the audio (e.g. .m4a).");
   onProgress?.(0, 1, "Preparing the audio…");
   const { samples, rate } = await decodeTo16k(file);
   const per = CHUNK_SECONDS * rate;

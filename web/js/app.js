@@ -294,7 +294,8 @@ function renameSpeaker(from) {
   if (!to || to === from) return;
   if (meeting.segments.some((x) => x.speaker === to) && !confirm(`“${to}” is already a speaker. Merge “${from}” into them?`)) return;
   for (const x of meeting.segments) if (x.speaker === from) x.speaker = to;
-  const re = new RegExp(`\\b${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g");
+  // Whole-name matches, also for names with accents or non-Latin letters (\b only knows ASCII).
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "gu");
   if (meeting.enhanced) for (const l of meeting.enhanced.lines) if (l.body) l.body = l.body.replace(re, to);
   for (const m of meeting.chat) { m.text = m.text.replace(re, to); for (const l of m.lines || []) l.text = l.text.replace(re, to); }
   renderTranscript(); renderEnhanced(); renderChat(); save();
@@ -394,7 +395,7 @@ function tickTimer() {
 }
 
 async function startRecording(engine = settings.engine) {
-  if (session) return;
+  if (session || !notBusy()) return;   // e.g. an upload is still transcribing into this meeting
   if (engine === "browser" && !browserSpeechSupported()) { setupBanner(); openSettings("engine"); return; }
   const key = engine === "sample" ? "" : sttKey();
   if (ENGINES[engine].needsKey && !key) { toast(`Add your ${engine === "deepgram" ? "Deepgram" : "OpenAI"} key in Settings first.`, true); openSettings("engine"); return; }
@@ -478,7 +479,7 @@ async function uploadAudio(file) {
   $("interim").textContent = `Sending “${file.name}” to ${label}… (long recordings take a minute)`;
   setBusy("⬆ Transcribing…");
   try {
-    const segs = await transcribeFile(file, { ...choice, language: settings.language || "", signal: currentAbort.signal,
+    const segs = await transcribeFile(file, { ...choice, language: settings.language || navigator.language || "", signal: currentAbort.signal,
       onProgress: (i, n, msg) => { $("interim").textContent = msg || (n > 1 ? `Transcribing part ${Math.min(i + 1, n)} of ${n} with ${label}…` : `Transcribing with ${label}…`); } });
     if (!segs.length) throw new Error("No speech was found in that file.");
     for (const sg of segs) addSegment(sg);
@@ -941,11 +942,12 @@ function importMeetings(data) {
   const have = new Map(store.loadMeetings().map((m) => [m.id, m]));
   let n = 0;
   for (const m of incoming) {
-    if (!m || typeof m.id !== "string" || !Array.isArray(m.segments ?? [])) continue;
+    if (!m || typeof m.id !== "string" || !Array.isArray(m.segments) || typeof (m.notes ?? "") !== "string") continue;
     const cur = have.get(m.id);
     if (cur && (cur.updatedAt || 0) >= (m.updatedAt || 0)) continue;
     if (m.id === meeting.id) continue;   // never overwrite the open meeting underneath the user
-    have.set(m.id, { ...newMeeting(), ...m }); n++;
+    const base = newMeeting();
+    have.set(m.id, { ...base, ...m, notes: m.notes ?? "", aiLines: Array.isArray(m.aiLines) ? m.aiLines : [], chat: Array.isArray(m.chat) ? m.chat : [] }); n++;
   }
   if (n && !store.saveMeetings([...have.values()].sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)))) throw new Error("browser storage is full");
   return n;
@@ -1065,6 +1067,7 @@ dlg.addEventListener("close", () => {
 
 $("btn-record").onclick = () => startRecording();
 $("btn-sample").onclick = () => {
+  if (session || !notBusy()) return;
   if (!meeting.notes.trim() && !meeting.segments.length) {
     editor.value = meeting.notes = SAMPLE_MEETING.notes; renderBackdrop();
     toast("Playing a sample team meeting at 5× speed. We added some rough notes — type your own too, or try ⌘J on a line.", false, 6500);

@@ -1,7 +1,7 @@
 // Offline support. Network first (so updates show up immediately), cached copy when offline.
 // Only this site's own files are cached. Requests to AI/transcription providers are never touched.
 const CACHE = "notetaker-v1";
-const SHELL = ["./", "index.html", "app.css", "icon.png", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png",
+const SHELL = ["./", "index.html", "app.css", "icon.png", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png",
   "js/app.js", "js/data.js", "js/llm.js", "js/postprocess.js", "js/store.js", "js/transcribe.js", "js/upload.js"];
 
 self.addEventListener("install", (e) => {
@@ -16,5 +16,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(fetch(e.request).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
     return res;
-  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match("index.html"))));
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })
+    // Only page loads fall back to the app page; a missing script/image must fail, not get HTML.
+    .then((r) => r || (e.request.mode === "navigate" ? caches.match("index.html") : Response.error()))));
 });

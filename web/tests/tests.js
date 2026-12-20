@@ -213,6 +213,14 @@ await test("upload: transcribeFile (mock fetch)", async () => {
     const form = seen[1].init.body;
     eq([form.get("model"), form.get("response_format"), form.get("language")], ["whisper-1", "verbose_json", "en"], "whisper form");
     let err = null; try { await transcribeFile(f, { engine: "openai", key: "" }); } catch (e) { err = e; } ok(err, "no key → clear error");
+    await transcribeFile(f, { engine: "deepgram", key: "dg", language: "" });
+    ok(seen.at(-1).url.includes("detect_language=true") && !seen.at(-1).url.includes("language=en"), "no language set → Deepgram detects it");
+    // Formats OpenAI won't take (e.g. iPhone .mov) go through in-browser conversion, never straight to the API.
+    // (Headless Chrome may never finish decoding the dummy file, so just wait briefly.)
+    const before = seen.length;
+    const mov = transcribeFile(new File([new Uint8Array(100)], "clip.mov", { type: "video/quicktime" }), { engine: "openai", key: "sk" }).catch(() => {});
+    await Promise.race([mov, new Promise((r) => setTimeout(r, 1500))]);
+    ok(seen.length === before, ".mov isn't sent as-is");
   } finally { window.fetch = realFetch; }
 });
 
@@ -281,6 +289,10 @@ await test("e2e sample → enhance → fill → detail → ask", async () => {
   app.renameSpeaker("Speaker 2");
   ok(app.meeting.segments.some((x) => x.speaker === "Priya") && !app.meeting.segments.some((x) => x.speaker === "Speaker 2"), "speaker renamed in transcript");
   ok([...doc().querySelectorAll(".seg .spk")].some((b) => b.textContent === "Priya:"), "renamed speaker shown");
+  app.meeting.enhanced = { lines: [{ kind: "ai", body: "Zoë owns the survey", indent: "", bullet: true, citations: [] }], stats: { user_lines: 0, user_lines_preserved: 0, user_lines_restored: 0, ai_lines: 1 }, model: "m", provider: "mock", templateId: "general" };
+  w0.prompt = () => "Zoë"; app.renameSpeaker("Priya");
+  w0.prompt = () => "Zoey"; app.renameSpeaker("Zoë");
+  ok(app.meeting.enhanced.lines.some((l) => l.body === "Zoey owns the survey"), "accented names rename in the notes too");
   // Esc that closes Settings must not cancel a running Enhance.
   const w = frame.contentWindow;
   // The new meeting is empty; give it the sample transcript so Enhance has something to do.
@@ -374,6 +386,7 @@ await test("e2e upload a recording → transcript + playback", async () => {
     eq(w.__app.importMeetings({ meetings: [{ id: "imp-1", title: "Imported budget review", notes: "", segments: [{ idx: 0, start: 0, end: 1, speaker: null, text: "The vendor contract renews in March." }], updatedAt: 5 }] }), 1, "backup restored");
     eq(w.__app.importMeetings({ meetings: [{ id: "imp-1", title: "older copy", segments: [], updatedAt: 1 }] }), 0, "older copy doesn't overwrite");
     let threw = false; try { w.__app.importMeetings({ nope: 1 }); } catch { threw = true; } ok(threw, "bad backup rejected");
+    eq(w.__app.importMeetings({ meetings: [{ id: "bad-1", title: "broken", segments: null, updatedAt: 9 }] }), 0, "meeting with broken transcript skipped");
     const search = doc().getElementById("library-search");
     search.value = "vendor contract"; search.dispatchEvent(new w.Event("input"));
     eq([...doc().querySelectorAll("#library-list li .t")].map((x) => x.textContent), ["Imported budget review"], "search finds words in transcripts");
