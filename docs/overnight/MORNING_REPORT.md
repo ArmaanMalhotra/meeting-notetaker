@@ -24,8 +24,9 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 19. **Fixed**: an empty "Action items" section ("Nothing noted.") used to show up as an action item. The iPhone app's core now has the same action-item logic as the web (logic only, untested on a device).
 20. **Backup reminder**: since notes live only in your browser, the app now reminds you to back up once a few meetings have piled up.
 21. **📅 Action items → your calendar**: one tap turns open action items with a due date ("Friday", "Dec 21") into calendar events.
-22. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-23. _(more below as the night goes on)_
+22. **Re-enhancing no longer loses notes**: pressing ✨ Enhance again used to throw away the previous notes (including extra detail you added). Now the last 3 versions are kept: "↶ Earlier version".
+23. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+24. _(more below as the night goes on)_
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
@@ -55,6 +56,7 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | "Nothing noted." fix + iPhone action items | Automated: web tests ("action items: shared vectors") and `ios/scripts/check-core.sh` | 56d3fd3 |
 | Backup reminder | Import or create 3+ meetings, open ☰: a yellow "💾 … never backed up" box with ⬇ Back up now | c9eec3d |
 | 📅 Add to calendar | Sample meeting → ✨ Enhance → ✅ Actions → **📅 Add to calendar**, open the downloaded file. "Fix Android login crash" lands on the coming Friday | 606bd6d |
+| Earlier versions | Sample meeting → ✨ Enhance → switch the template → ✨ Enhance again → **↶ Earlier version** (next to Copy) | 018022d |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |
 
 ## 3. Decisions you might want to reverse

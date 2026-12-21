@@ -55,6 +55,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | D1. Fix "Nothing noted." becoming an action item; Swift port of action items + shared vectors (untested on device) | 56d3fd3 |
 | W12. Backup reminder (library notice + one toast per session) | c9eec3d |
 | W13. Action items → calendar file with resolved due dates | 606bd6d |
+| W14. Re-enhance keeps the last 3 versions ("↶ Earlier version"); mock hint no longer a task | 018022d |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked
@@ -77,6 +78,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 - **Transcript lines can be corrected but not deleted**: AI-note citations point at lines by position, so deleting one would make later timestamps point at the wrong line.
 - **Due-date rules for the calendar export:** "Friday" = the next Friday after the meeting; "next Friday" = the one in the following week; "Dec 21" uses the meeting's year (rolls to next year if it's long past). "12/21" is skipped (US vs. European order is ambiguous), as are vague phrases. Events are all-day and marked "free", so they don't block your calendar.
 - **Backup reminder:** after 3+ changed meetings and a week since the last backup (or never). One toast per session at most.
+- **Keep 3 earlier versions** of enhanced notes per meeting (found while looking at samples: re-enhancing silently threw away notes). Cost: more browser storage; the storage meter covers it.
 - Created a local Python virtualenv in `prompt-lab/.venv` (git-ignored) from the existing `requirements.txt` to run the tests. No new dependencies.
 
 ## Needs the owner
