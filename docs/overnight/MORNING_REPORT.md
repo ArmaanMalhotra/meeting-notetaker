@@ -88,5 +88,5 @@ Nothing. Every planned slice worked within two tries.
 - **Keep it:** `cd ~/Developer/meeting-notetaker && git checkout main && git merge overnight-2026-12-21`, then `git push` when you're happy (that updates the live site).
 - **Files you might delete yourself** (I never delete files):
   - The old iCloud copy, `Documents/DoDStartup/Claude_Projects/Granola`: its `.git` was offloaded by iCloud and is broken. Everything is in `~/Developer/meeting-notetaker`. Check you don't need anything in it first.
-  - `docs/overnight/screenshots/` once you've looked: about 4 MB of PNGs that don't need to live in the repo.
+  - `docs/overnight/screenshots/` once you've looked: about 2.6 MB of PNGs that don't need to live in the repo.
 - **Throw it away:** `git checkout main && git branch -D overnight-2026-12-21`. Nothing outside this folder changed.
