@@ -1212,6 +1212,33 @@ await test("e2e backup reminder", async () => {
   ok(JSON.parse(localStorage.getItem("mn.settings.v1")).lastBackupAt > 0, "backup time remembered");
 });
 
+await test("e2e re-enhancing keeps earlier versions", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
+  frame.src = "../index.html?demo=enhanced";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  ok(await until(() => doc().body.dataset.ready === "1"), "sample enhanced");
+  ok(doc().getElementById("btn-versions").hidden, "no version button with only one version");
+  const app = w.__app;
+  app.meeting.enhanced.lines.push({ kind: "ai", body: "MY EXTRA DETAIL", indent: "", bullet: true, citations: [], flags: [] });
+  await app.enhance();
+  ok(!app.meeting.enhanced.lines.some((l) => l.body === "MY EXTRA DETAIL"), "new notes replace the view");
+  const btn = doc().getElementById("btn-versions");
+  ok(!btn.hidden && btn.textContent.includes("Earlier version"), "Earlier version button appears");
+  btn.click();
+  ok(app.meeting.enhanced.lines.some((l) => l.body === "MY EXTRA DETAIL"), "earlier notes (with the added detail) are back");
+  btn.click();
+  ok(!app.meeting.enhanced.lines.some((l) => l.body === "MY EXTRA DETAIL"), "tap again → the newer version");
+  for (let i = 0; i < 4; i++) await app.enhance();
+  eq(app.meeting.enhancedPrev.length, 3, "only the last 3 earlier versions are kept");
+  ok(doc().getElementById("btn-versions").textContent.includes("(3)"), "button counts them");
+});
+
 await test("e2e untrusted text is never run as HTML", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";

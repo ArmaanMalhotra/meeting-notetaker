@@ -389,7 +389,7 @@ async function mockGenerate({ system, segments, userText, onText, signal }) {
     return streamMock(blocks, onText, signal, "offline-demo");
   }
   if (system.startsWith("Write a short title")) {
-    const head = (userText.match(/^#{2,3}\s+(?!Topics|Decisions|Action items|Open questions|Also discussed|From your notes)(.+)$/m) || [])[1];
+    const head = (userText.match(/^#{2,3}\s+(?!Topics|Decisions|Action items|Open questions|Also discussed|From your notes|About these notes)(.+)$/m) || [])[1];
     add(head ? head.replace(/\?$/, "").trim() : "Offline demo meeting");
     return streamMock(blocks, onText, signal, "offline-demo");
   }
@@ -409,7 +409,7 @@ async function mockGenerate({ system, segments, userText, onText, signal }) {
     const extra = segments.map((_, i) => i).filter((i) => !used.has(i)).slice(0, 3);
     if (!userLines.length || extra.length) add("### Also discussed\n");
     for (const i of extra) { add(`- [ai] ${segments[i].text.slice(0, 110)}`, i); add("\n"); }
-    add("## Action items\n- [ai] (Offline demo: connect a real AI provider in Settings for real notes.)\n");
+    add("## About these notes\n- [ai] Offline demo: connect a real AI provider in Settings for real notes.\n");   // not under "Action items", or it would show up as a task
   } else if (isFill) {
     const target = (userText.match(/<target>\n?([\s\S]*?)\n?<\/target>/) || [])[1] || "";
     const i = bestSegment(target, segments, used);

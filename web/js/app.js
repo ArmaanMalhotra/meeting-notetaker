@@ -773,6 +773,9 @@ async function enhance() {
       onText: (t) => { if (!t) return; live.classList.remove("thinking"); live.textContent = t; box.scrollTop = box.scrollHeight; },
     });
     const r = reconcile(res.lines, notes, { haveCitations: meeting.segments.length > 0, transcript: meeting.segments.length ? transcriptText(meeting.segments) : null, meetingDate: meetingYmd() });
+    // Keep the last 3 versions: re-enhancing (e.g. with another template) shouldn't lose notes you had,
+    // including lines added with "More detail" / "Fill more".
+    if (meeting.enhanced) meeting.enhancedPrev = [meeting.enhanced, ...(meeting.enhancedPrev || [])].slice(0, MAX_VERSIONS);
     meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: settings.provider, templateId: tpl.id, createdAt: Date.now() };
     save(); renderEnhanced();
     if (meeting.autoTitle && !res.truncated) await suggestTitle();
@@ -834,9 +837,26 @@ function unsupportedTitle(body) {
   return `${d.length ? `Mentions ${d.join(", ")}` : "Mentions a detail"} that isn't in the transcript or your notes. The AI may have made it up. Double-check it.`;
 }
 
+const MAX_VERSIONS = 3;
+const versionLabel = (v) => `${new Date(v.createdAt || 0).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}, ${TEMPLATES.find((t) => t.id === v.templateId)?.name || "notes"}`;
+
+/** Cycle through kept versions: the oldest kept one comes up next, and the current one joins the end of the list. */
+function switchVersion() {
+  if (busy || !meeting.enhancedPrev?.length) return;
+  const [next, ...rest] = meeting.enhancedPrev;
+  meeting.enhancedPrev = [...rest, meeting.enhanced];
+  meeting.enhanced = next;
+  save(); renderEnhanced(); scheduleActionsCount();
+  toast(`Showing the notes from ${versionLabel(next)}. Tap again for the next version.`);
+}
+$("btn-versions").onclick = switchVersion;
+
 function renderEnhanced(newIds = new Set()) {
   const box = $("enhanced");
   const e = meeting.enhanced;
+  const kept = meeting.enhancedPrev?.length || 0;
+  $("btn-versions").hidden = !e || !kept;
+  $("btn-versions").textContent = kept === 1 ? "↶ Earlier version" : `↶ Other versions (${kept})`;
   $("enhanced-empty").hidden = !!e;
   if (!e) { box.replaceChildren(); return; }
   const els = e.lines.map((l, i) => {
@@ -1604,4 +1624,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { get meeting() { return meeting; }, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
