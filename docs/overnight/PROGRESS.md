@@ -24,7 +24,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 15. ~~E: README, web/README, CHANGELOG, USER_GUIDE~~ (done; morning report kept current)
 16. ~~W: backup reminder~~ (done)
 17. ~~W: action items → calendar (.ics)~~ (done)
-19. W: command palette (⌘K) (low value)
+19. ~~W: command palette (⌘K)~~ (dropped: every action already has a visible button or shortcut; a palette adds UI to maintain for little gain)
 20. ~~W: "short version" share (competitor want #8, TL;DR)~~ (done)
 21. ~~E: refresh the competitor feature matrix's web column~~ (done)
 
@@ -92,6 +92,8 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 
 - **A note the AI tagged [noted] is reserved for that line.** Without this, an earlier AI line repeating the words (the sample's risk line "…Marcus fixing it by Friday") took the user's "marcus android fix" and showed dark. The launch sample now shows exactly the 4 lines the user typed as theirs (a test expected 5; it was counting the bug).
 - **Short version has no AI step**: it's built from the notes' Decisions / Action items / Open questions sections, so it's instant and free, and only as good as those sections.
+
+- **Stopped here.** All 15 competitor wants plus the follow-ups are done; the only item left (command palette) isn't worth the added surface. The remaining ideas (lecture homework as tasks, IndexedDB storage, tags) change AI output or risk data, so they're listed for the owner instead.
 
 ## Needs the owner
 See MORNING_REPORT.md §4 (real-key tests for vocabulary and prompts, real-mic test, consent wording, iPhone on-device check).

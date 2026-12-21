@@ -28,7 +28,7 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 23. **5 sample meetings** to try without a key (team sync, econ lecture, customer check-in, 1:1, doctor visit), each with prepared example notes. Building them uncovered 2 real bugs, now fixed in the web demo and iPhone code: (a) one short note like "Opportunity cost" made every AI line using those words look like *you* wrote it; (b) action items under headings like "Next appointment & to-dos" or "Recommendation & next steps" were missed.
 24. **⚡ Copy short version** (Share menu): just the decisions, to-dos and open questions, for people who won't read full notes. Also fixed one more case of an AI line showing as yours.
 25. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-26. _(more below as the night goes on)_
+26. **Run finished.** Everything on the list is done and all checks pass. What's left needs your call (section 4).
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
