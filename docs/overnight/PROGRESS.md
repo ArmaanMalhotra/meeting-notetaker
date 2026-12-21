@@ -63,6 +63,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked
+- (none)
 
 ## Decisions I made
 - **XSS audit result:** the web app already builds every element with `createElement`/text nodes (never innerHTML), and the CSP blocks inline scripts, so I found no hole. I added tests that lock this in rather than changing the renderer.
@@ -93,3 +94,4 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 - **Short version has no AI step**: it's built from the notes' Decisions / Action items / Open questions sections, so it's instant and free, and only as good as those sections.
 
 ## Needs the owner
+See MORNING_REPORT.md §4 (real-key tests for vocabulary and prompts, real-mic test, consent wording, iPhone on-device check).

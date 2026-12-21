@@ -70,17 +70,23 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 - **New working folder** `~/Developer/meeting-notetaker` instead of the iCloud folder, because iCloud had offloaded `.git`. If you'd rather keep everything in Documents, free up disk space first.
 - **Consent reminder shows every time** until you tick "Don't show this again" (it can be turned back on in Settings → Privacy). It never shows for the sample meeting.
 - **Lecture template no longer auto-picks for "seminar"**, which now has its own template.
+- **"Yours vs AI" display rule tightened**: each line you typed now makes at most one line of the notes dark, and a line the AI itself marked as yours keeps priority. Before, a short note like "Opportunity cost" could make a whole section look like you wrote it. Same in the iPhone code.
+- **Lecture homework isn't listed under ✅ Actions**: the lecture template's sections are "Announcements" and "To review", not tasks. Changing the template would change real AI output, so I left it for you to decide.
 - **Not moving web storage to IndexedDB** (browsers limit localStorage to about 5 MB). I couldn't test it safely here and didn't want to risk losing notes.
 
 ## 4. Needs you
 - Try **Words to get right** with your Deepgram key on a recording with unusual names. I couldn't test against the real service tonight (no keys, by design).
 - **Decide on the proposed prompts**: run the eval with your key (commands in `prompt-lab/prompts/proposed/README.md`, about a few cents per run) and adopt the winners. I didn't change the live prompt.
 - Try a real recording with the consent reminder and the mic warning in Chrome and Safari (headless tests can't use a real microphone).
+- **iPhone code changed but never ran on a phone**: tonight's iPhone changes (action items, the "check" flag, the "yours vs AI" rule) are typechecked and pass 191 Mac-side checks, but nobody has tapped through them on a device.
 - Decide whether the consent wording is right for your audience (`web/index.html`, "Before you record").
 
 ## 5. Blocked
-_(nothing yet)_
+Nothing. Every planned slice worked within two tries.
 
 ## 6. How to merge (or throw it away)
 - **Keep it:** `cd ~/Developer/meeting-notetaker && git checkout main && git merge overnight-2026-12-21`, then `git push` when you're happy (that updates the live site).
+- **Files you might delete yourself** (I never delete files):
+  - The old iCloud copy, `Documents/DoDStartup/Claude_Projects/Granola`: its `.git` was offloaded by iCloud and is broken. Everything is in `~/Developer/meeting-notetaker`. Check you don't need anything in it first.
+  - `docs/overnight/screenshots/` once you've looked: about 4 MB of PNGs that don't need to live in the repo.
 - **Throw it away:** `git checkout main && git branch -D overnight-2026-12-21`. Nothing outside this folder changed.
