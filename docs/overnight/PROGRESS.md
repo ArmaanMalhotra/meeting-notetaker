@@ -57,7 +57,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | W12. Backup reminder (library notice + one toast per session) | c9eec3d |
 | W13. Action items → calendar file with resolved due dates | 606bd6d |
 | W16. ⚡ Copy short version (decided / to do / still open); fix: an earlier [ai] line stole a [noted] line's note (all 3 ports) | 340e721 |
-| E2. Competitor matrix web column refreshed | (this commit) |
+| E2. Competitor matrix web column refreshed | 61290dd |
 | W15. 5 sample meetings with example notes; fix: one note claimed many AI lines ("dark" wrongly); fix: tasks under "X & next steps" headings missed (all 3 ports) | 9239871 |
 | W14. Re-enhance keeps the last 3 versions ("↶ Earlier version"); mock hint no longer a task | 018022d |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
