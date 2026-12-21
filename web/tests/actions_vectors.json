@@ -297,6 +297,107 @@
      "id": "m1:1qblnpj"
     }
    ]
+  },
+  {
+   "name": "combined_section_headings",
+   "segment_count": 5,
+   "notes": "",
+   "lines": [
+    {
+     "kind": "heading",
+     "body": "## Recommendation & next steps",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Sam: send two references (by Friday)",
+     "indent": false,
+     "citations": [
+      1
+     ]
+    },
+    {
+     "kind": "heading",
+     "body": "## Questions to follow up",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Ask whether the role is remote",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "heading",
+     "body": "## Next appointment & to-dos",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Book a follow-up visit in two weeks",
+     "indent": false,
+     "citations": [
+      2
+     ]
+    },
+    {
+     "kind": "heading",
+     "body": "## Scope and tasks",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Lee: draft the plan",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "heading",
+     "body": "## Notes on next steps taken last year",
+     "indent": false,
+     "citations": []
+    },
+    {
+     "kind": "ai",
+     "body": "Kim: this is not a task",
+     "indent": false,
+     "citations": []
+    }
+   ],
+   "expected": [
+    {
+     "text": "send two references",
+     "owner": "Sam",
+     "due": "Friday",
+     "source": "ai",
+     "citations": [
+      1
+     ],
+     "id": "m1:147dz75"
+    },
+    {
+     "text": "Book a follow-up visit in two weeks",
+     "owner": null,
+     "due": null,
+     "source": "ai",
+     "citations": [
+      2
+     ],
+     "id": "m1:h3ihe"
+    },
+    {
+     "text": "draft the plan",
+     "owner": "Lee",
+     "due": null,
+     "source": "ai",
+     "citations": [],
+     "id": "m1:cbj9gi"
+    }
+   ]
   }
  ]
 }

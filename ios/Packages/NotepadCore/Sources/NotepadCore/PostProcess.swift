@@ -190,7 +190,7 @@ public enum PostProcess {
     static let numberRE = try! NSRegularExpression(pattern: "\\d+(?:[.,]\\d+)*")
     static let wordRE = try! NSRegularExpression(pattern: "[\\p{L}\\p{N}]+")
     static let ownerRE = try! NSRegularExpression(pattern: "^\\**([A-Z]\\p{L}*(?: [A-Z]\\p{L}*){0,2})\\**\\s*:\\s+\\S")
-    static let actionHeadingRE = try! NSRegularExpression(pattern: "^(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?)\\b", options: .caseInsensitive)
+    static let actionHeadingRE = try! NSRegularExpression(pattern: "^(?:.*?(?:&|\\band)\\s+)?(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?)\\b", options: .caseInsensitive)
 
     static func matches(_ re: NSRegularExpression, _ s: String) -> [String] {
         let ns = s as NSString
@@ -313,7 +313,8 @@ public enum PostProcess {
                 var flags: [String] = []
                 var bestI = -1
                 var best = 0.0
-                for (i, u) in users.enumerated() {
+                // Each user line makes at most one AI line "theirs" (see postprocess.py).
+                for (i, u) in users.enumerated() where !(covered[i] && p.kind != "noted") {
                     let c = coverage(userLine: u, outLine: p.body)
                     if c > best { best = c; bestI = i }
                 }

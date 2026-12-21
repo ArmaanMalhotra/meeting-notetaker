@@ -37,7 +37,7 @@ public enum ActionItems {
     static func re(_ p: String, caseInsensitive: Bool = true) -> NSRegularExpression {
         try! NSRegularExpression(pattern: p, options: caseInsensitive ? [.caseInsensitive] : [])
     }
-    static let section = re("^(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?|changes we'?ll make)\\b")
+    static let section = re("^(?:.*?(?:&|\\band)\\s+)?(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?|changes we'?ll make)\\b")
     static let noOwner = re("^(owner unclear|unclear|unassigned|tbd|tbc|\\?+|someone|nobody|n/a|none)$")
     static let nothing = re("^(none|nothing(?: noted)?|no action items?(?: noted)?|n/a|—|-)\\.?$")
     static let days = "(?:mon|tues|wednes|thurs|fri|satur|sun)day"

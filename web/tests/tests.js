@@ -3,7 +3,8 @@
 import { citationSegments, resolvedDates, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, transcriptText, unsupportedDetails, userNoteLines } from "../js/postprocess.js";
 import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, retryPolicy, sortChatModels } from "../js/llm.js";
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
-import { PROMPTS, TEMPLATES, SAMPLE_MEETING } from "../js/data.js";
+import { PROMPTS, TEMPLATES, SAMPLE_MEETING, SAMPLES } from "../js/data.js";
+import { exampleFor } from "../js/examples.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
 import { RecordingWatch } from "../js/watch.js";
 import { agendaFrom, agendaNotes, parseIcs, parseIcsDate, personName, rankEvents } from "../js/ics.js";
@@ -769,6 +770,9 @@ await test("e2e live sample playback → stop → enhance", async () => {
   const until = async (fn, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
   await until(() => doc().getElementById("btn-sample"));
   doc().getElementById("btn-sample").click();
+  ok(!doc().getElementById("sample-menu").hidden, "sample menu opens");
+  doc().querySelector('#sample-menu [data-sample="launch"]').click();
+  ok(doc().getElementById("sample-menu").hidden, "menu closes once a sample is picked");
   ok(await until(() => doc().querySelectorAll(".seg").length >= 3), "live segments appear");
   ok(!doc().getElementById("btn-stop").hidden, "stop button shown while playing");
   ok(doc().getElementById("editor").value.includes("budget 10K"), "sample rough notes added");
@@ -780,6 +784,64 @@ await test("e2e live sample playback → stop → enhance", async () => {
   ok(await until(() => doc().querySelectorAll(".nl.noted").length >= 4 && !frame.contentWindow.__app.meeting.enhanced === false), "enhanced after live playback");
   ok(doc().querySelector("#enhanced").textContent.includes("Transcript suggests finance approved"), "example notes flag the $15K vs $10K conflict");
   ok(await until(() => JSON.parse(localStorage.getItem("mn.meetings.v1") || "[]").length === 1), "meeting saved locally");
+});
+
+test("samples: each one is made up, picks its own template, and has example notes", () => {
+  eq(SAMPLES.length, 5, "five samples");
+  eq(SAMPLE_MEETING, SAMPLES[0], "the launch sync is still the default");
+  eq(new Set(SAMPLES.map((x) => x.id)).size, SAMPLES.length, "unique ids");
+  for (const smp of SAMPLES) {
+    ok(smp.title && smp.blurb && smp.notes.trim() && smp.segments.length >= 10, `${smp.id}: complete`);
+    eq(autoSelectTemplate(smp.title, transcriptStart(smp.segments)), smp.template, `${smp.id}: Auto picks the ${smp.template} template`);
+    if (smp.id === "launch") continue;
+    const ex = exampleFor(smp.segments);
+    ok(ex, `${smp.id}: has example notes`);
+    const n = smp.segments.length;
+    ok(ex.every(([, cites]) => cites.every((i) => Number.isInteger(i) && i >= 0 && i < n)), `${smp.id}: citations point at real lines`);
+    const tmpl = TEMPLATES.find((t) => t.id === smp.template);
+    const heads = ex.filter(([t]) => t.startsWith("## ")).map(([t]) => t.slice(3));
+    ok(heads.every((x) => tmpl.sections.some((sec) => sec.title === x)), `${smp.id}: example uses the template's sections`);
+    // Every rough note the sample starts with shows up as a [noted] line or a heading in the example.
+    for (const u of userNoteLines(smp.notes)) ok(ex.some(([t]) => t.replace(/^\s*(- \[noted\] |#+ )/, "") === u.replace(/^#+\s*/, "")), `${smp.id}: keeps the rough note "${u}"`);
+  }
+});
+
+await test("e2e every sample's example notes: no false 'check' flags, notes kept, tasks found", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser" }));
+  localStorage.removeItem("mn.meetings.v1");
+  frame.src = "../index.html";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const doc = () => frame.contentDocument;
+  const until = async (fn, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
+  await until(() => frame.contentWindow.__app);
+  const app = frame.contentWindow.__app;
+  // Picking a sample from the menu plays that one.
+  doc().getElementById("btn-sample").click();
+  eq([...doc().querySelectorAll("#sample-menu button")].length, 5, "menu lists every sample");
+  doc().querySelector('#sample-menu [data-sample="doctor"]').click();
+  ok(await until(() => doc().querySelectorAll(".seg").length >= 1), "doctor sample plays");
+  eq(doc().getElementById("title").value, "Dr. Okafor visit", "title from the chosen sample");
+  ok(doc().getElementById("editor").value.includes("strep?"), "its rough notes are added");
+  await app.stopRecording();
+  for (const smp of SAMPLES.slice(1)) {
+    doc().getElementById("btn-new").click();
+    app.meeting.title = smp.title; app.meeting.notes = doc().getElementById("editor").value = smp.notes;
+    app.meeting.segments = smp.segments.map((x) => ({ ...x }));
+    await app.enhance();
+    const text = doc().getElementById("enhanced").textContent;
+    ok(app.meeting.enhanced?.model?.includes("example notes"), `${smp.id}: offline demo shows the example`);
+    eq(doc().querySelectorAll("#enhanced .flag.warn").length, 0, `${smp.id}: no 'check' flags on the example`);
+    ok(!text.includes("From your notes"), `${smp.id}: every rough note was kept in place`);
+    eq(app.meeting.enhanced.stats.user_lines_restored, 0, `${smp.id}: nothing restored`);
+    const ex = exampleFor(smp.segments);
+    eq(doc().querySelectorAll("#enhanced .nl.noted").length, ex.filter(([t]) => t.includes("[noted]")).length, `${smp.id}: only the user's own lines show as theirs`);
+    const n = extractActions(app.meeting).length;
+    if (smp.template === "lecture") eq(n, 0, "lecture: no to-do section, so no tasks");   // its template has "To review", not tasks
+    else ok(n >= 2, `${smp.id}: action items found (${n})`);
+  }
 });
 
 await test("e2e upload a recording → transcript + playback", async () => {

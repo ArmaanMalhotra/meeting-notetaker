@@ -59,6 +59,23 @@ CASES = [
         {"type": "text", "text": "\n- [ai] Retro on 3 Feb 2027"},
         {"type": "text", "text": "", "citations": [cite(24)]},
         {"type": "text", "text": "\n"}]},
+    # Owners are checked in combined headings like "Recommendation & next steps" too, not just "Action items".
+    {"name": "combined_action_heading", "notes": "", "blocks": [
+        {"type": "text", "text": "## Recommendation & next steps\n- [ai] Marcus: fix the Android login crash (by Friday)"},
+        {"type": "text", "text": "", "citations": [cite(10)]},
+        {"type": "text", "text": "\n- [ai] Sam: send the deck"},
+        {"type": "text", "text": "", "citations": [cite(10)]},
+        {"type": "text", "text": "\n## Questions to follow up\n- [ai] Sam: who owns pricing?\n"}]},
+    # A short note claims one line, not every AI line that repeats its words: "crash rate" is kept as the
+    # [noted] line; the AI lines below it mention "crash rate" but stay AI (grey).
+    {"name": "one_claim_per_note", "notes": "## Pricing\ncrash rate\n", "blocks": [
+        {"type": "text", "text": "## Pricing\n- [ai] Pricing options: "},
+        {"type": "text", "text": "$4.99 or $6.99", "citations": [cite(19, 21)]},
+        {"type": "text", "text": "\n## Beta\n- [noted] crash rate\n  - [ai] Crash rate is 1.8 percent"},
+        {"type": "text", "text": "", "citations": [cite(9)]},
+        {"type": "text", "text": "\n  - [ai] Launch target crash rate: under 1 percent"},
+        {"type": "text", "text": "", "citations": [cite(10)]},
+        {"type": "text", "text": "\n"}]},
     # The user's own headings become sections and count as preserved (Granola-style "fill my headings").
     {"name": "user_headings", "notes": "## Launch date\n## Budget\n- 10K?\n## Hiring plan\n", "blocks": [
         {"type": "text", "text": "## Launch date\n- [ai] Moved to Jan 20"},

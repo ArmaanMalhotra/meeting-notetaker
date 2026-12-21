@@ -2,7 +2,7 @@
 // Slack, plain-text email (mailto:), all from the enhanced lines. Pure functions, no DOM.
 import { formatTs } from "./postprocess.js";
 
-const ACTION_HEADING = /^(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?)\b/i;
+const ACTION_HEADING = /^(?:.*?(?:&|\band)\s+)?(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?)\b/i;
 const headingText = (body) => body.replace(/^#+\s*/, "").replace(/^\*+|\*+$/g, "").trim();
 const yaml = (s) => `"${String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ")}"`;
 const isoDate = (ms) => new Date(ms || Date.now()).toISOString();

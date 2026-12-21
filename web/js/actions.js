@@ -2,7 +2,7 @@
 // out of the user's own "- [ ] …" / "TODO: …" lines). Deterministic, no AI call.
 // Each item keeps its citations, so the UI can jump to the moment it was said.
 
-const SECTION = /^(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?|changes we'?ll make)\b/i;
+const SECTION = /^(?:.*?(?:&|\band)\s+)?(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?|changes we'?ll make)\b/i;
 const NO_OWNER = /^(owner unclear|unclear|unassigned|tbd|tbc|\?+|someone|nobody|n\/a|none)$/i;
 const NOTHING = /^(none|nothing(?: noted)?|no action items?(?: noted)?|n\/a|—|-)\.?$/i;   // the prompt writes "Nothing noted." in empty sections
 const DAYS = "(?:mon|tues|wednes|thurs|fri|satur|sun)day";

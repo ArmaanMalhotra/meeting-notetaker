@@ -566,6 +566,127 @@
       ]
     },
     {
+      "name": "combined_action_heading",
+      "notes": "",
+      "meeting_date": null,
+      "blocks": [
+        {
+          "text": "## Recommendation & next steps\n- [ai] Marcus: fix the Android login crash (by Friday)",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            10
+          ]
+        },
+        {
+          "text": "\n- [ai] Sam: send the deck",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            10
+          ]
+        },
+        {
+          "text": "\n## Questions to follow up\n- [ai] Sam: who owns pricing?\n",
+          "cited": []
+        }
+      ],
+      "expected_markdown": "## Recommendation & next steps\n- [ai] Marcus: fix the Android login crash (by Friday) [00:01:04]\n- [ai] Sam: send the deck [00:01:04]\n## Questions to follow up\n- [ai] Sam: who owns pricing?\n",
+      "expected_user_lines": [],
+      "expected_stats": {
+        "user_lines": 0,
+        "user_lines_preserved": 0,
+        "user_lines_restored": 0,
+        "noted_lines": 0,
+        "ai_lines": 3,
+        "ai_uncited": 1,
+        "ai_unsupported": 1,
+        "retagged_ai_to_noted": 0,
+        "retagged_noted_to_ai": 0
+      },
+      "expected_flags": [
+        [],
+        [],
+        [
+          "unsupported"
+        ],
+        [],
+        [
+          "uncited"
+        ]
+      ]
+    },
+    {
+      "name": "one_claim_per_note",
+      "notes": "## Pricing\ncrash rate\n",
+      "meeting_date": null,
+      "blocks": [
+        {
+          "text": "## Pricing\n- [ai] Pricing options: ",
+          "cited": []
+        },
+        {
+          "text": "$4.99 or $6.99",
+          "cited": [
+            19,
+            20
+          ]
+        },
+        {
+          "text": "\n## Beta\n- [noted] crash rate\n  - [ai] Crash rate is 1.8 percent",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            9
+          ]
+        },
+        {
+          "text": "\n  - [ai] Launch target crash rate: under 1 percent",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            10
+          ]
+        },
+        {
+          "text": "\n",
+          "cited": []
+        }
+      ],
+      "expected_markdown": "## Pricing\n- [ai] Pricing options: $4.99 or $6.99 [00:01:52] [00:01:56]\n## Beta\n- [noted] crash rate\n  - [ai] Crash rate is 1.8 percent [00:00:53]\n  - [ai] Launch target crash rate: under 1 percent [00:01:04]\n",
+      "expected_user_lines": [
+        "Pricing",
+        "crash rate"
+      ],
+      "expected_stats": {
+        "user_lines": 2,
+        "user_lines_preserved": 2,
+        "user_lines_restored": 0,
+        "noted_lines": 1,
+        "ai_lines": 3,
+        "ai_uncited": 0,
+        "ai_unsupported": 0,
+        "retagged_ai_to_noted": 0,
+        "retagged_noted_to_ai": 0
+      },
+      "expected_flags": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    {
       "name": "user_headings",
       "notes": "## Launch date\n## Budget\n- 10K?\n## Hiring plan\n",
       "meeting_date": null,

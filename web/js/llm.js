@@ -10,6 +10,7 @@
 // Raw fetch on purpose: the page is static and dependency-free, so no third-party code ever runs on a
 // page where people paste API keys.
 
+import { exampleFor } from "./examples.js";
 import { citationSegments, extractRefMarkers, formatTs, linesFromBlocks, tokens, userNoteLines } from "./postprocess.js";
 
 export const ANTHROPIC_VERSION = "2026-10-21";
@@ -396,6 +397,12 @@ async function mockGenerate({ system, segments, userText, onText, signal }) {
   if (isEnhance && segments[0]?.text?.startsWith("Morning everyone. Did anyone actually")) {
     // The built-in sample meeting: show a hand-written example of what real notes look like.
     for (const [text, cites] of sampleExample(/hiring plan/i.test(notes))) blocks.push({ text, cited: new Set(cites) }, { text: "\n", cited: new Set() });
+    return streamMock(blocks, onText, signal, "example notes (pre-written, offline)");
+  }
+  const example = isEnhance && exampleFor(segments);
+  if (example) {
+    // One of the other sample meetings: same idea, a hand-written example of real notes.
+    for (const [text, cites] of example) blocks.push({ text, cited: new Set(cites) }, { text: "\n", cited: new Set() });
     return streamMock(blocks, onText, signal, "example notes (pre-written, offline)");
   }
   if (isEnhance) {

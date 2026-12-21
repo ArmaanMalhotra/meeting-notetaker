@@ -4,11 +4,11 @@ Open **https://armaanmalhotra.github.io/meeting-notetaker/** in Chrome, Edge or 
 Everything you save stays in this browser on this device.
 
 ## 1. Try it in one minute (no key needed)
-1. Press **▶ Try sample meeting**. A 3-minute demo meeting plays at 5× speed.
+1. Press **▶ Try sample meeting ▾** and pick one: a team meeting, an econ lecture (where a student tries to trick the AI), a customer check-in, a 1:1 where your notes disagree with what was said, or a doctor visit. All are made up. It plays at 5× speed.
 2. Type a few rough notes on the left while it plays, e.g. `budget?` or `## Hiring plan`.
 3. Press **✨ Enhance**. Your lines stay dark; what the AI added is grey, and each grey line has a timestamp like `0:32`. Hover it to see the quote; click it to jump there.
 
-The sample uses the **Offline demo AI**, which shows prepared notes. For real notes, add an AI key (next section).
+The samples use the **Offline demo AI**, which shows prepared notes for each one. For real notes, add an AI key (next section).
 
 ## 2. Set up a real AI (once)
 **⚙︎ Settings → AI for notes.** Pick a provider and paste its key:

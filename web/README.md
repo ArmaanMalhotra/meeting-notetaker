@@ -17,7 +17,7 @@ Step-by-step instructions for non-developers: [docs/USER_GUIDE.md](../docs/USER_
    - your browser's built-in speech recognition (free)
    - Deepgram (your key; adds speaker labels)
    - OpenAI transcription (your key)
-   - or **▶ Try sample meeting** to play a demo meeting at 5× speed, with no microphone needed.
+   - or **▶ Try sample meeting ▾** to play one of 5 made-up meetings (team sync, lecture, customer check-in, 1:1, doctor visit) at 5× speed, with no microphone needed.
    - Already have a recording (Voice Memo, Zoom, phone call)? **⬆ Upload audio**, or drop the file on the page. This needs a Deepgram key (speaker labels) or an OpenAI key. Long files are split automatically.
    - Click a speaker label (e.g. "Speaker 2:") to rename that person everywhere.
    - ✎ on a line corrects it; **🔤 Fix a word** replaces a misheard word everywhere and can add it to **Words to get right** (Settings), which are sent as spelling hints to Deepgram (English) / OpenAI transcription and to the AI.
@@ -72,5 +72,6 @@ python3 web/tools/build_data.py      # after editing prompt-lab/prompts or templ
 - Screenshot modes (`python3 web/tools/screenshot.py OUT.png "?demo=…" [390x844]`; phone sizes render at the exact width):
   - `?demo=enhanced`: sample meeting plus example notes.
   - `?demo=transcript`: sample transcript loaded.
+  - `?demo=samples`: the sample menu open. `?demo=sample-doctor` (or `-lecture`, `-customer`, `-one_on_one`): that sample with its example notes.
   - `?demo=consent`, `?demo=actions`, `?demo=people`, `?demo=invite`, `?demo=search`, `?demo=edit`: the matching screen.
   - `tests/phone.html`: the app at iPhone width.

@@ -5,6 +5,9 @@ Plain-English list of what changed. Newest first.
 ## Unreleased (branch `overnight-2026-12-21`)
 
 ### Web demo
+- **5 sample meetings** to try without a key: team sync, econ lecture (a student tries to trick the AI), customer check-in, a 1:1 where your notes disagree with what was said, and a doctor visit. Each has prepared example notes.
+- Fixed: one short note (like `## Opportunity cost`) no longer makes every AI line that repeats its words show as yours. Each line you typed claims one line of the notes. Same fix in the iPhone app.
+- Fixed: action items under combined headings like "Recommendation & next steps" (hiring) or "Next appointment & to-dos" (doctor visit) were missed. Same fix in the iPhone app.
 - **Recording-consent reminder** before each real recording, with a line you can copy and say. Turn it off in Settings → Privacy.
 - **Silent-mic warning** if the microphone goes quiet for 15 seconds, or no words arrive for 90 seconds, while recording.
 - **✅ Action items across all meetings**: owners and due dates, tick off, filter by person, jump to the moment it was said, export as a checklist.

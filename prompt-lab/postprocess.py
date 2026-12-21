@@ -131,7 +131,7 @@ _NUMBER_WORDS.update({"thirty": "30", "forty": "40", "fifty": "50", "sixty": "60
 _NOT_OWNERS = {"me", "i", "we", "us", "you", "team", "everyone", "all", "owner unclear", "unclear", "unassigned", "tbd",
                "decision", "decided", "note", "update", "question", "risk", "context", "status", "next", "action", "todo"}
 _WORD = re.compile(r"[^\W_]+")
-_ACTION_HEADING = re.compile(r"^(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?)\b", re.I)
+_ACTION_HEADING = re.compile(r"^(?:.*?(?:&|\band)\s+)?(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?)\b", re.I)
 _OWNER = re.compile(r"^\**([A-Z][^\W\d_]*(?: [A-Z][^\W\d_]*){0,2})\**\s*:\s+\S")
 
 
@@ -262,8 +262,13 @@ def reconcile(lines: list[NoteLine], user_notes: str, *, have_citations: bool = 
                 if not covered[i] and coverage(u, ol.body) >= OVERLAP_NOTED:
                     covered[i] = True
         if ol.kind in ("noted", "ai", "text"):
+            # Each user line makes at most one AI line "theirs": once a note is matched (or kept as a
+            # heading), later AI lines that repeat its words stay AI. Lines the model tagged [noted] may
+            # still match a covered note.
             best_i, best = -1, 0.0
             for i, u in enumerate(users):
+                if covered[i] and ol.kind != "noted":
+                    continue
                 c = coverage(u, ol.body)
                 if c > best:
                     best_i, best = i, c

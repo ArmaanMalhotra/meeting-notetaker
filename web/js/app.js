@@ -1,5 +1,5 @@
 // Meeting Notetaker web demo: record → live transcript + your notes → ✨ Enhance → ask / add detail.
-import { PROMPTS, SAMPLE_MEETING, TEMPLATES } from "./data.js";
+import { PROMPTS, SAMPLE_MEETING, SAMPLES, TEMPLATES } from "./data.js";
 import { generate, guessProvider, listModels, LLMError, PROVIDERS } from "./llm.js";
 import { describeDetail, formatTs, reconcile, shortTs, toMarkdown, transcriptText, unsupportedDetails } from "./postprocess.js";
 import * as store from "./store.js";
@@ -478,7 +478,7 @@ async function startRecording(engine = settings.engine) {
   const last = meeting.segments.at(-1);
   const offset = engine === "sample" || !last ? 0 : Math.max(meeting.duration || 0, (last.end ?? last.start ?? 0) + 1);
   sessionOffset = offset;
-  session = new RecordingSession({ engine, key, language: settings.language || undefined, vocabulary: parseVocab(settings.vocabulary), sample: SAMPLE_MEETING, sampleSpeed: 5, openaiModel: settings.openaiSttModel });
+  session = new RecordingSession({ engine, key, language: settings.language || undefined, vocabulary: parseVocab(settings.vocabulary), sample: currentSample, sampleSpeed: 5, openaiModel: settings.openaiSttModel });
   const watch = new RecordingWatch();
   const now = () => performance.now() / 1000;
   session.onSegment = (s) => { watch.words(now()); addSegment({ ...s, start: (s.start ?? 0) + offset, end: s.end != null ? s.end + offset : null }); };
@@ -493,7 +493,7 @@ async function startRecording(engine = settings.engine) {
   };
   meeting.consent = engine === "sample" ? meeting.consent : { remindedAt: Date.now(), skipped: !!settings.consentSkip };
   meeting.engine = engine;
-  if (!meeting.title) { meeting.title = engine === "sample" ? SAMPLE_MEETING.title : `Meeting ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`; meeting.autoTitle = engine !== "sample"; $("title").value = meeting.title; autoTemplate(); }
+  if (!meeting.title) { meeting.title = engine === "sample" ? currentSample.title : `Meeting ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`; meeting.autoTitle = engine !== "sample"; $("title").value = meeting.title; autoTemplate(); }
   try {
     await session.start();
   } catch (e) {
@@ -1556,14 +1556,33 @@ function applySettings() {
 // ---------------- wiring ----------------
 
 $("btn-record").onclick = () => startRecording();
+let currentSample = SAMPLE_MEETING;
+function playSample(sample = SAMPLE_MEETING) {
+  closeSampleMenu();
+  if (session || !notBusy()) return;
+  currentSample = sample;
+  if (!meeting.notes.trim() && !meeting.segments.length) {
+    editor.value = meeting.notes = sample.notes; renderBackdrop();
+    toast(`Playing “${sample.title}” at 5× speed (made up, no real people). We added some rough notes — type your own too, or try ⌘J on a line.`, false, 6500);
+  } else if (meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); editor.value = meeting.notes = sample.notes; renderBackdrop(); }
+  startRecording("sample");
+}
+function closeSampleMenu() { $("sample-menu").hidden = true; $("btn-sample").setAttribute("aria-expanded", "false"); }
 $("btn-sample").onclick = () => {
   if (session || !notBusy()) return;
-  if (!meeting.notes.trim() && !meeting.segments.length) {
-    editor.value = meeting.notes = SAMPLE_MEETING.notes; renderBackdrop();
-    toast("Playing a sample team meeting at 5× speed. We added some rough notes — type your own too, or try ⌘J on a line.", false, 6500);
-  } else if (meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); editor.value = meeting.notes = SAMPLE_MEETING.notes; renderBackdrop(); }
-  startRecording("sample");
+  const menu = $("sample-menu");
+  if (!menu.hidden) { closeSampleMenu(); return; }
+  menu.replaceChildren(...SAMPLES.map((smp) => h("button", { role: "menuitem", "data-sample": smp.id, onclick: () => playSample(smp) },
+    h("b", {}, smp.title), h("span", {}, smp.blurb))));
+  menu.hidden = false; $("btn-sample").setAttribute("aria-expanded", "true");
+  menu.querySelector("button").focus();
 };
+$("sample-menu").addEventListener("keydown", (e) => {
+  const items = [...$("sample-menu").querySelectorAll("button")], i = items.indexOf(document.activeElement);
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus(); }
+  else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSampleMenu(); $("btn-sample").focus(); }
+});
+document.addEventListener("click", (e) => { if (!$("sample-menu").hidden && !e.target.closest(".sample-wrap")) closeSampleMenu(); });
 $("btn-pause").onclick = () => { if (!session) return; if (session.state === "paused") session.resume(); else session.pause(); renderStatus(); };
 $("btn-stop").onclick = stopRecording;
 $("btn-enhance").onclick = enhance;
@@ -1598,7 +1617,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:" && !params.has
 
 fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); setupBanner(); updateActionsCount();
 
-// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions · ?demo=people
+// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions · ?demo=people · ?demo=samples · ?demo=sample-doctor (or -lecture, -customer, -one_on_one)
 if (params.get("demo")) {
   settings.provider = "mock"; settings.model = "mock"; banner(null); renderEngineLine();
   meeting = newMeeting(); meeting.title = SAMPLE_MEETING.title; meeting.notes = SAMPLE_MEETING.notes + "\n## Hiring plan\n";
@@ -1615,6 +1634,13 @@ if (params.get("demo")) {
   else if (params.get("demo") === "actions") enhance().then(() => { flushSave(); $("btn-actions").click(); document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
   if (params.get("demo") === "consent") $("consent").showModal();
+  if (params.get("demo") === "samples") $("btn-sample").click();
+  const pick = SAMPLES.find((x) => params.get("demo") === `sample-${x.id}`);   // e.g. ?demo=sample-doctor
+  if (pick) {
+    meeting = newMeeting(); meeting.title = pick.title; meeting.notes = pick.notes; meeting.segments = pick.segments.map((x) => ({ ...x }));
+    meeting.duration = Math.ceil(pick.segments.at(-1).start + 5); loadIntoUI();
+    enhance().then(() => { document.body.dataset.ready = "1"; });
+  }
   if (params.get("demo") === "invite") {
     const day = (n, hr) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(hr, 0, 0, 0); return d.getTime(); };
     pickInvite([

@@ -103,7 +103,7 @@
       <div class="spacer"></div>
       <button class="chip-btn" id="btn-upload" title="Transcribe a recording you already have (Voice Memo, Zoom, phone call…). You can also drop a file on the page.">⬆ Upload audio</button>
       <input type="file" id="file-input" accept="audio/*,video/*,.m4a,.mp3,.wav,.webm,.mp4,.ogg,.flac" hidden>
-      <button class="chip-btn" id="btn-sample" title="Plays a 3-minute sample meeting at 5× speed — no microphone needed">▶ Try sample meeting</button>
+      <span class="sample-wrap"><button class="chip-btn" id="btn-sample" aria-haspopup="menu" aria-expanded="false" aria-controls="sample-menu" title="Plays a short made-up meeting at 5× speed — no microphone needed">▶ Try sample meeting ▾</button><div class="sample-menu" id="sample-menu" role="menu" hidden></div></span>
     </div>
     <div class="engine-line"><span id="engine-label"></span> · <button class="link" id="btn-engine">change</button></div>
 

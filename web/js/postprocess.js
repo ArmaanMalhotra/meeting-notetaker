@@ -95,7 +95,7 @@ const NUMBER_WORDS = Object.fromEntries([..."zero one two three four five six se
   ["thirty", "30"], ["forty", "40"], ["fifty", "50"], ["sixty", "60"], ["seventy", "70"], ["eighty", "80"], ["ninety", "90"]]);
 const NOT_OWNERS = new Set(["me", "i", "we", "us", "you", "team", "everyone", "all", "owner unclear", "unclear", "unassigned", "tbd",
   "decision", "decided", "note", "update", "question", "risk", "context", "status", "next", "action", "todo"]);
-const ACTION_HEADING = /^(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?)\b/i;
+const ACTION_HEADING = /^(?:.*?(?:&|\band)\s+)?(action items?|next steps?|commitments?|follow[- ]?ups?|to-?dos?|tasks?)\b/i;
 const OWNER = /^\**([A-Z]\p{L}*(?: [A-Z]\p{L}*){0,2})\**\s*:\s+\S/u;
 const words = (text) => (text || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
 const startsWithDigit = (w) => w != null && /^\p{Nd}/u.test(w);
@@ -206,7 +206,8 @@ export function reconcile(rawLines, userNotes, { haveCitations = true, transcrip
     }
     if (ol.kind === "noted" || ol.kind === "ai" || ol.kind === "text") {
       let bestI = -1, best = 0;
-      users.forEach((u, i) => { const c = coverage(u, ol.body); if (c > best) { best = c; bestI = i; } });
+      // Each user line makes at most one AI line "theirs" (see postprocess.py).
+      users.forEach((u, i) => { if (covered[i] && ol.kind !== "noted") return; const c = coverage(u, ol.body); if (c > best) { best = c; bestI = i; } });
       if (best >= OVERLAP_NOTED) {
         covered[bestI] = true;
         if (ol.kind !== "noted") retagToNoted++;
