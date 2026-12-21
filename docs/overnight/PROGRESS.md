@@ -22,10 +22,13 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 13. ~~W: 390 px layout + accessibility pass~~ (done). Command palette + more samples moved to the end of the backlog (lower value)
 14. ~~D: Port action items to NotepadCore with shared vectors~~ (done). Export formats / recipes skipped: no iPhone screen to use them yet, and screens can't be tested without a device
 15. ~~E: README, web/README, CHANGELOG, USER_GUIDE~~ (done; morning report kept current)
-16. W: more sample meetings (lecture, 1:1, appointment) in "Try sample"; command palette (⌘K)
+16. W: backup reminder: notes live only in this browser; nudge to back up after N new meetings / days (trust: data loss)
+17. W: action items → calendar file (.ics) with due dates resolved from "Friday"/"Dec 21" (follow-through, COMPETITOR_NOTES #2)
+18. W: more sample meetings (lecture, appointment) in "Try sample" so new users see templates work
+19. W: command palette (⌘K) (low value)
 
 ## In progress
-- Re-reading COMPETITOR_NOTES for the next items
+- Backlog #16: backup reminder
 
 ## Done
 | Item | Commit |
