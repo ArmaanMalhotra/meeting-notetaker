@@ -24,11 +24,10 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 15. ~~E: README, web/README, CHANGELOG, USER_GUIDE~~ (done; morning report kept current)
 16. ~~W: backup reminder~~ (done)
 17. ~~W: action items → calendar (.ics)~~ (done)
-18. W: more sample meetings (lecture, appointment) in "Try sample" so new users see templates work
 19. W: command palette (⌘K) (low value)
 
 ## In progress
-- Backlog #18: more sample meetings
+- (none)
 
 ## Done
 | Item | Commit |
@@ -55,6 +54,7 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | D1. Fix "Nothing noted." becoming an action item; Swift port of action items + shared vectors (untested on device) | 56d3fd3 |
 | W12. Backup reminder (library notice + one toast per session) | c9eec3d |
 | W13. Action items → calendar file with resolved due dates | 606bd6d |
+| W15. 5 sample meetings with example notes; fix: one note claimed many AI lines ("dark" wrongly); fix: tasks under "X & next steps" headings missed (all 3 ports) | 9239871 |
 | W14. Re-enhance keeps the last 3 versions ("↶ Earlier version"); mock hint no longer a task | 018022d |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
@@ -80,5 +80,9 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 - **Backup reminder:** after 3+ changed meetings and a week since the last backup (or never). One toast per session at most.
 - **Keep 3 earlier versions** of enhanced notes per meeting (found while looking at samples: re-enhancing silently threw away notes). Cost: more browser storage; the storage meter covers it.
 - Created a local Python virtualenv in `prompt-lab/.venv` (git-ignored) from the existing `requirements.txt` to run the tests. No new dependencies.
+
+- **One note claims one line.** Found via the lecture sample: a short note like "Opportunity cost" made every AI line repeating those words show as the user's (dark). Now each typed line claims at most one AI line; lines the AI itself tagged [noted] still match freely. Changed in Python, JS and Swift together; no existing parity vector changed.
+- **Combined headings count as action sections** ("Recommendation & next steps", "Next appointment & to-dos"). "Questions to follow up" still doesn't (questions, not tasks). The lecture template has no task section, so lecture homework isn't listed under ✅ Actions; left as is.
+- **Samples reuse the synthetic eval cases** (build_data.py refuses any case not marked `synthetic`, so real recordings can never ship as samples).
 
 ## Needs the owner
