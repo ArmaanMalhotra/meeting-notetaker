@@ -29,6 +29,16 @@ export function patchMeeting(id, fn) {
   return saveMeetings(list);
 }
 
+/**
+ * Notes live only in this browser, so nudge for a backup when at least 3 saved meetings changed since the last
+ * one and it's been a week (or there has never been one).
+ */
+export function backupStatus(meetings, lastBackupAt, now = Date.now()) {
+  const changed = meetings.filter((m) => (m.updatedAt || m.createdAt || 0) > (lastBackupAt || 0)).length;
+  const days = lastBackupAt ? Math.floor((now - lastBackupAt) / 864e5) : null;
+  return { changed, days, due: changed >= 3 && (days == null || days >= 7) };
+}
+
 export function deleteMeeting(id) {
   saveMeetings(loadMeetings().filter((x) => x.id !== id));
   deleteAudio(id).catch(() => {});

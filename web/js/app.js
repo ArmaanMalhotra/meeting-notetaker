@@ -778,6 +778,7 @@ async function enhance() {
     if (meeting.autoTitle && !res.truncated) await suggestTitle();
     if (res.truncated) toast("The notes were cut off (output limit). Try a shorter template or another model.", true);
     else if (r.stats.user_lines_restored) toast(`Kept all your notes — ${r.stats.user_lines_restored} line(s) the AI skipped are under “From your notes”.`);
+    else { flushSave(); backupNudge(); }
   } catch (e) {
     renderEnhanced();
     toast(errorText(e), true, 9000);
@@ -1194,7 +1195,7 @@ function renderLibrary() {
         h("span", { "aria-hidden": "true" }, `${FIELD_ICON[sn.field] || "•"} `), ...marked(sn.text, terms), sn.start != null ? h("span", { class: "ts" }, ` ${shortTs(sn.start)}`) : null))),
     h("button", { class: "icon-btn", title: "Delete", "aria-label": "Delete meeting", onclick: (e) => { e.stopPropagation(); deleteFromLibrary(m); } }, "🗑")))
     : [h("li", { class: "meta" }, q || libraryFolder != null ? "No meetings match." : "No saved meetings yet.")]));
-  renderStorage();
+  renderStorage(); renderBackupNudge(all);
 }
 
 /** How full this browser's notes storage is (localStorage; audio is stored separately and not counted). */
@@ -1234,8 +1235,27 @@ $("btn-export").onclick = () => {
   if (!data.meetings.length && !data.recipes.length) { toast("No meetings to back up yet."); return; }
   const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" })), download: `meeting-notes-backup-${new Date().toISOString().slice(0, 10)}.json` });
   document.body.append(a); a.click(); a.remove();
-  toast(`Downloaded ${data.meetings.length} meeting(s). Audio isn't included.`);
+  settings.lastBackupAt = Date.now(); store.saveSettings(settings);
+  renderBackupNudge();
+  toast(`Downloaded ${data.meetings.length} meeting(s). Audio isn't included. Keep the file somewhere safe (iCloud Drive, Google Drive…).`);
 };
+$("btn-backup-now").onclick = () => $("btn-export").click();
+
+/** "3 meetings changed since your last backup" notice at the top of the library. */
+function renderBackupNudge(all = store.loadMeetings()) {
+  const b = store.backupStatus(all, settings.lastBackupAt);
+  $("backup-nudge").hidden = !b.due;
+  if (b.due) $("backup-nudge-text").textContent = `💾 ${b.changed} meeting${b.changed === 1 ? "" : "s"} ${b.days == null ? "never backed up" : `changed since your last backup (${b.days} days ago)`}. Notes live only in this browser.`;
+  return b.due;
+}
+let nudgedThisSession = false;
+/** One gentle reminder per session, after a meeting is enhanced. */
+function backupNudge() {
+  if (nudgedThisSession || !store.backupStatus(store.loadMeetings(), settings.lastBackupAt).due) return false;
+  nudgedThisSession = true;
+  toast("💾 Notes live only in this browser. Back them up now and then: ☰ → ⬇ Back up all.", false, 8000);
+  return true;
+}
 $("btn-import").onclick = () => $("import-input").click();
 $("import-input").addEventListener("change", async (e) => {
   const f = e.target.files?.[0]; e.target.value = "";

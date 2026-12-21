@@ -9,6 +9,7 @@ import { RecordingWatch } from "../js/watch.js";
 import { agendaFrom, agendaNotes, parseIcs, parseIcsDate, personName, rankEvents } from "../js/ics.js";
 import { folders, highlight, parseQuery, searchMeetings, snippet, storageUse } from "../js/search.js";
 import { deepgramKeyterms, MAX_TERMS, parseVocab, transcriptionPrompt } from "../js/vocab.js";
+import { backupStatus } from "../js/store.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
 import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, slackText, speakers } from "../js/share.js";
 import { actionsMarkdown, allActions, extractActions, owners, parseItem } from "../js/actions.js";
@@ -531,6 +532,16 @@ await test("action items: shared vectors (web + iPhone)", async () => {
     const m = { id: "m1", title: "T", createdAt: 1, segments, notes: c.notes, enhanced: lines.length ? { lines } : null };
     eq(extractActions(m).map((a) => ({ text: a.text, owner: a.owner, due: a.due, source: a.source, citations: a.citations, id: a.id })), c.expected, `extract: ${c.name}`);
   }
+});
+
+await test("backup reminder rule", () => {
+  const day = 864e5, now = 100 * day;
+  const ms = (n, at) => Array.from({ length: n }, (_, i) => ({ id: String(i), updatedAt: at }));
+  eq(backupStatus(ms(2, now), null, now), { changed: 2, days: null, due: false }, "2 meetings, never backed up: not yet");
+  eq(backupStatus(ms(3, now), null, now).due, true, "3 meetings, never backed up: nudge");
+  eq(backupStatus(ms(3, now - day), now - 3 * day, now), { changed: 3, days: 3, due: false }, "backed up 3 days ago: wait");
+  eq(backupStatus(ms(3, now - day), now - 8 * day, now).due, true, "a week+ and 3 changed: nudge");
+  eq(backupStatus(ms(5, now - 9 * day), now - 8 * day, now).changed, 0, "nothing changed since the backup");
 });
 
 await test("browser speech gives up after repeated errors", async () => {
@@ -1131,6 +1142,24 @@ await test("e2e accessibility: every control has a name (phone width too)", asyn
     const chip = d.querySelector("#enhanced button.chip");
     ok(chip?.getAttribute("aria-label")?.startsWith("Play from "), `timestamp chips say what they do (${chip?.outerHTML.slice(0, 120)})`);
   } finally { frame.style.width = oldWidth; }
+});
+
+await test("e2e backup reminder", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
+  frame.src = "../index.html";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  w.__app.importMeetings({ meetings: [1, 2, 3].map((i) => ({ id: `b${i}`, title: `M${i}`, createdAt: i, updatedAt: Date.now(), notes: "x", segments: [] })) });
+  doc().getElementById("btn-library").click();
+  ok(!doc().getElementById("backup-nudge").hidden && doc().getElementById("backup-nudge-text").textContent.includes("3 meetings never backed up"), "library says 3 meetings aren't backed up");
+  w.URL.createObjectURL = () => "blob:x";             // don't actually download in the test
+  doc().getElementById("btn-backup-now").click();
+  ok(doc().getElementById("backup-nudge").hidden, "nudge gone after backing up");
+  ok(JSON.parse(localStorage.getItem("mn.settings.v1")).lastBackupAt > 0, "backup time remembered");
 });
 
 await test("e2e untrusted text is never run as HTML", async () => {

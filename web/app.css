@@ -317,3 +317,5 @@ body.dropping::after { content: "Drop the recording to transcribe it"; position:
   .topbar .icon-btn { padding: 6px; }
   .meeting-meta .folder-select { max-width: 100%; }
 }
+.backup-nudge { margin: 4px 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--warn-soft); font-size: 13px; line-height: 1.4; }
+.backup-nudge .chip-btn { margin-top: 4px; }
