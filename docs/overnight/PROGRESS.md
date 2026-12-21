@@ -22,13 +22,13 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 13. ~~W: 390 px layout + accessibility pass~~ (done). Command palette + more samples moved to the end of the backlog (lower value)
 14. ~~D: Port action items to NotepadCore with shared vectors~~ (done). Export formats / recipes skipped: no iPhone screen to use them yet, and screens can't be tested without a device
 15. ~~E: README, web/README, CHANGELOG, USER_GUIDE~~ (done; morning report kept current)
-16. W: backup reminder: notes live only in this browser; nudge to back up after N new meetings / days (trust: data loss)
-17. W: action items → calendar file (.ics) with due dates resolved from "Friday"/"Dec 21" (follow-through, COMPETITOR_NOTES #2)
+16. ~~W: backup reminder~~ (done)
+17. ~~W: action items → calendar (.ics)~~ (done)
 18. W: more sample meetings (lecture, appointment) in "Try sample" so new users see templates work
 19. W: command palette (⌘K) (low value)
 
 ## In progress
-- Backlog #16: backup reminder
+- Backlog #18: more sample meetings
 
 ## Done
 | Item | Commit |
@@ -53,6 +53,8 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | W11. Phone layout (true 390 px screenshots) + accessibility names + a11y test | 141bd77 |
 | E1. Docs: USER_GUIDE, CHANGELOG, READMEs | 56468bf |
 | D1. Fix "Nothing noted." becoming an action item; Swift port of action items + shared vectors (untested on device) | 56d3fd3 |
+| W12. Backup reminder (library notice + one toast per session) | c9eec3d |
+| W13. Action items → calendar file with resolved due dates | 606bd6d |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
 
 ## Blocked
@@ -73,6 +75,8 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 - **Appointment template never adds advice**: its purpose line tells the AI to copy doses and numbers exactly and add no interpretation.
 - **Deepgram keyterms only for English** (verified the `keyterm` parameter and 500-token limit in Deepgram's docs). Nova-3 supports keyterms in many languages but not all; sending them for an unsupported one could break transcription.
 - **Transcript lines can be corrected but not deleted**: AI-note citations point at lines by position, so deleting one would make later timestamps point at the wrong line.
+- **Due-date rules for the calendar export:** "Friday" = the next Friday after the meeting; "next Friday" = the one in the following week; "Dec 21" uses the meeting's year (rolls to next year if it's long past). "12/21" is skipped (US vs. European order is ambiguous), as are vague phrases. Events are all-day and marked "free", so they don't block your calendar.
+- **Backup reminder:** after 3+ changed meetings and a week since the last backup (or never). One toast per session at most.
 - Created a local Python virtualenv in `prompt-lab/.venv` (git-ignored) from the existing `requirements.txt` to run the tests. No new dependencies.
 
 ## Needs the owner
