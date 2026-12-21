@@ -26,8 +26,9 @@ Everything is on a local branch, **`overnight-2026-12-21`**, in a fresh copy of 
 21. **📅 Action items → your calendar**: one tap turns open action items with a due date ("Friday", "Dec 21") into calendar events.
 22. **Re-enhancing no longer loses notes**: pressing ✨ Enhance again used to throw away the previous notes (including extra detail you added). Now the last 3 versions are kept: "↶ Earlier version".
 23. **5 sample meetings** to try without a key (team sync, econ lecture, customer check-in, 1:1, doctor visit), each with prepared example notes. Building them uncovered 2 real bugs, now fixed in the web demo and iPhone code: (a) one short note like "Opportunity cost" made every AI line using those words look like *you* wrote it; (b) action items under headings like "Next appointment & to-dos" or "Recommendation & next steps" were missed.
-24. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
-25. _(more below as the night goes on)_
+24. **⚡ Copy short version** (Share menu): just the decisions, to-dos and open questions, for people who won't read full notes. Also fixed one more case of an AI line showing as yours.
+25. Competitor research: a feature-by-feature comparison and the top wants from real users drove tonight's order of work (`docs/overnight/COMPETITOR_NOTES.md`).
+26. _(more below as the night goes on)_
 
 ## 2. Each change, and how to check it
 To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notetaker && python3 -m http.server 8000`, then open http://localhost:8000/web/ in Chrome. (The live site still shows the old version until you merge and push.)
@@ -57,6 +58,7 @@ To try the web demo locally: open Terminal and run `cd ~/Developer/meeting-notet
 | "Nothing noted." fix + iPhone action items | Automated: web tests ("action items: shared vectors") and `ios/scripts/check-core.sh` | 56d3fd3 |
 | Backup reminder | Import or create 3+ meetings, open ☰: a yellow "💾 … never backed up" box with ⬇ Back up now | c9eec3d |
 | 📅 Add to calendar | Sample meeting → ✨ Enhance → ✅ Actions → **📅 Add to calendar**, open the downloaded file. "Fix Android login crash" lands on the coming Friday | 606bd6d |
+| Short version | Sample meeting → ✨ Enhance → **Share ▾ → ⚡ Copy short version** → paste anywhere: "Decided / To do" only. Screenshot: `docs/overnight/screenshots/share-short.png` | 340e721 |
 | Sample menu | **▶ Try sample meeting ▾** → pick **Dr. Okafor visit** → when it finishes, **✨ Enhance**. Only "strep?" and "meds" are dark; ✅ Actions shows 2 to-dos. Screenshot: `docs/overnight/screenshots/sample-doctor.png` | 9239871 |
 | Earlier versions | Sample meeting → ✨ Enhance → switch the template → ✨ Enhance again → **↶ Earlier version** (next to Copy) | 018022d |
 | Silent-mic warning | Press Record, then mute your mic (or pick a muted input) for 15 seconds: a yellow banner appears | 3adea5b |

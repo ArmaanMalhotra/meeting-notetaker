@@ -25,6 +25,8 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 16. ~~W: backup reminder~~ (done)
 17. ~~W: action items → calendar (.ics)~~ (done)
 19. W: command palette (⌘K) (low value)
+20. ~~W: "short version" share (competitor want #8, TL;DR)~~ (done)
+21. ~~E: refresh the competitor feature matrix's web column~~ (done)
 
 ## In progress
 - (none)
@@ -54,6 +56,8 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 | D1. Fix "Nothing noted." becoming an action item; Swift port of action items + shared vectors (untested on device) | 56d3fd3 |
 | W12. Backup reminder (library notice + one toast per session) | c9eec3d |
 | W13. Action items → calendar file with resolved due dates | 606bd6d |
+| W16. ⚡ Copy short version (decided / to do / still open); fix: an earlier [ai] line stole a [noted] line's note (all 3 ports) | 340e721 |
+| E2. Competitor matrix web column refreshed | (this commit) |
 | W15. 5 sample meetings with example notes; fix: one note claimed many AI lines ("dark" wrongly); fix: tasks under "X & next steps" headings missed (all 3 ports) | 9239871 |
 | W14. Re-enhance keeps the last 3 versions ("↶ Earlier version"); mock hint no longer a task | 018022d |
 | B3. "check" flag for invented numbers/dates/owners; Py/JS/Swift parity + vectors; iOS label (untested on device) | d87fdf3 |
@@ -84,5 +88,8 @@ Score = value to a notetaker × buildable + testable here tonight × low risk. (
 - **One note claims one line.** Found via the lecture sample: a short note like "Opportunity cost" made every AI line repeating those words show as the user's (dark). Now each typed line claims at most one AI line; lines the AI itself tagged [noted] still match freely. Changed in Python, JS and Swift together; no existing parity vector changed.
 - **Combined headings count as action sections** ("Recommendation & next steps", "Next appointment & to-dos"). "Questions to follow up" still doesn't (questions, not tasks). The lecture template has no task section, so lecture homework isn't listed under ✅ Actions; left as is.
 - **Samples reuse the synthetic eval cases** (build_data.py refuses any case not marked `synthetic`, so real recordings can never ship as samples).
+
+- **A note the AI tagged [noted] is reserved for that line.** Without this, an earlier AI line repeating the words (the sample's risk line "…Marcus fixing it by Friday") took the user's "marcus android fix" and showed dark. The launch sample now shows exactly the 4 lines the user typed as theirs (a test expected 5; it was counting the bug).
+- **Short version has no AI step**: it's built from the notes' Decisions / Action items / Open questions sections, so it's instant and free, and only as good as those sections.
 
 ## Needs the owner

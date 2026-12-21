@@ -4,7 +4,7 @@ Web research covered official product pages and changelogs, Hacker News threads,
 
 ## 1. Feature matrix: them vs us (built by reading our code, 2026-12-20)
 
-"Web" = the browser demo (`web/js/*`). "iOS" = `ios/` (typechecked, never run on a device).
+"Web" = the browser demo (`web/js/*`). **Web column updated at the end of the overnight run** to show what was built tonight. "iOS" = `ios/` (typechecked, never run on a device).
 ✅ = has it · ◐ = partial · ✗ = missing · 💰 = paid plan only.
 
 | Feature | Granola | Otter | Fireflies | Fathom | Jamie | Notion | Apple Notes | Plaud | **Us: web** | **Us: iOS** |
@@ -17,23 +17,23 @@ Web research covered official product pages and changelogs, Hacker News threads,
 | Citations from note → transcript moment | ✅ (chat) | ◐ | ◐ | ◐ | ✗ | ✗ | ✗ | ✗ | ✅ (every AI line) | ✅ |
 | Fill a heading / expand a line from transcript | ◐ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ (⌘J, ＋ More detail) | ✗ |
 | "Catch me up" mid-meeting | ✅ (live ask) | ✅ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ | ✗ |
-| Templates by meeting type | ✅ (not on mobile) | ✅ | ✅ | ✅ (5/mo free) | ◐ | ◐ | ✗ | ✅ | ✅ 16 + auto-pick (tonight) | ✅ 16 + auto-pick |
+| Templates by meeting type | ✅ (not on mobile) | ✅ | ✅ | ✅ (5/mo free) | ◐ | ◐ | ✗ | ✅ | ✅ 18 + auto-pick | ✅ 18 + auto-pick |
 | Speaker labels + rename everywhere | ◐ (A/B) | ◐ | ✅ | ✅ | ✅ | ◐ | ✗ | ✗ (removed Oct 2026) | ✅ (Deepgram; click to rename) | ◐ (store supports rename; Deepgram) |
 | Chat with one meeting | ✅ | ✅ | ✅ (credits) | ✅ | ✅ | ✅ | ✗ | ✅ | ✅ | ✅ |
 | Chat across all meetings | ✅ (30 days free) | ✅ | ✅ (20 credits) | ✅ | ✅ | ✅ | ✗ | ✅ | ✅ (stuffs ≤300k chars) | ✅ (keyword retrieval + citations) |
-| Saved prompts ("recipes") | ✅ (custom + shared) | ◐ | ✅ (AI apps) | ✗ | ✗ | ✗ | ✗ | ◐ | ◐ built-in only | ✗ |
-| Action items tracked across meetings | ◐ | ✅ dashboard | ✅ Tasks tab | ◐ | ◐ | ✅ (tasks) | ✗ | ◐ | ✗ (only an Ask recipe) | ✗ |
-| People / company pages | ✅ | ✗ | ◐ | ✗ | ✗ | ◐ | ✗ | ✗ | ✗ | ✗ |
-| Pre-meeting brief | 💰 (calendar, external only) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Calendar context (title, attendees) | ✅ (OAuth) | ✅ | ✅ | ✅ | ✅ | ✅ | ✗ | ✗ | ✗ | ✗ |
-| Folders / tags | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✗ | ✅ folders + trash |
-| Full-text search | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ◐ (substring, no ranking) | ✅ SQLite FTS5 |
-| Follow-up email / Slack copy | 💰 / ✅ | ✅ | ✅ | ✅ | ✅ | ◐ | ✗ | ◐ | ◐ (Ask recipe; plain Markdown copy) | ◐ share sheet |
-| Plain Markdown export | ◐ (24h link) | ◐ | ◐ | ◐ | ◐ | ✗ transcripts | ◐ | ◐ | ✅ (no front matter) | ✅ (YAML front matter) |
+| Saved prompts ("recipes") | ✅ (custom + shared) | ◐ | ✅ (AI apps) | ✗ | ✗ | ✗ | ✗ | ◐ | ✅ custom recipes (tonight) | ✗ |
+| Action items tracked across meetings | ◐ | ✅ dashboard | ✅ Tasks tab | ◐ | ◐ | ✅ (tasks) | ✗ | ◐ | ✅ drawer: owners, due dates, tick off, calendar file (tonight) | ✗ |
+| People / company pages | ✅ | ✗ | ◐ | ✗ | ✗ | ◐ | ✗ | ✗ | ✅ people pages (tonight) | ✗ |
+| Pre-meeting brief | 💰 (calendar, external only) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ free, from past notes (tonight) | ✗ |
+| Calendar context (title, attendees) | ✅ (OAuth) | ✅ | ✅ | ✅ | ✅ | ✅ | ✗ | ✗ | ◐ import an .ics invite, no OAuth (tonight) | ✗ |
+| Folders / tags | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ◐ folders (tonight), no tags | ✅ folders + trash |
+| Full-text search | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ranked + snippets + filters (tonight) | ✅ SQLite FTS5 |
+| Follow-up email / Slack copy | 💰 / ✅ | ✅ | ✅ | ✅ | ✅ | ◐ | ✗ | ◐ | ✅ Slack / email / short version / PDF (tonight) | ◐ share sheet |
+| Plain Markdown export | ◐ (24h link) | ◐ | ◐ | ◐ | ◐ | ✗ transcripts | ◐ | ◐ | ✅ front matter + tasks (tonight) | ✅ (YAML front matter) |
 | Full backup / restore | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ JSON | ✗ |
 | Upload an existing recording | ✅ | ✅ (3 free) | ✅ | ✗ | ✅ | ✗ | ✗ | ✅ | ✅ (Deepgram / OpenAI key) | ✗ |
-| Recording-consent reminder | ◐ | ✗ (sued) | ✗ (sued) | bot notice | ✗ | ✅ | ✅ (calls) | ✗ | ✗ | ✅ onboarding |
-| Silent-mic / lost-recording protection | ✗ (top complaint) | ◐ | ◐ | n/a | ? | ? | ✅ | ◐ | ◐ level meter only | ✅ crash journal (untested on device) |
+| Recording-consent reminder | ◐ | ✗ (sued) | ✗ (sued) | bot notice | ✗ | ✅ | ✅ (calls) | ✗ | ✅ before each recording (tonight) | ✅ onboarding |
+| Silent-mic / lost-recording protection | ✗ (top complaint) | ◐ | ◐ | n/a | ? | ? | ✅ | ◐ | ◐ silent-mic + no-words warning (tonight) | ✅ crash journal (untested on device) |
 | Choose your own AI model | 💰 | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ 11 providers + any OpenAI-compatible URL / Ollama | ◐ Claude or Apple |
 | Free with no caps | ✗ (30-day history) | ✗ (30 min) | ✗ (credits) | ◐ | ✗ | ✗ | ✅ | ✗ (minutes) | ✅ (you pay your AI provider) | ✅ |
 | Works fully offline / on-device | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ | ✗ | ◐ (Ollama + Safari speech) | ✅ (Apple speech + Apple Intelligence) |
