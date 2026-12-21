@@ -12,7 +12,7 @@ import { deepgramKeyterms, MAX_TERMS, parseVocab, transcriptionPrompt } from "..
 import { backupStatus } from "../js/store.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
 import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, slackText, speakers } from "../js/share.js";
-import { actionsMarkdown, allActions, extractActions, owners, parseItem } from "../js/actions.js";
+import { actionsIcs, actionsMarkdown, allActions, extractActions, owners, parseItem, resolveDue } from "../js/actions.js";
 import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
 
 const results = [];
@@ -544,6 +544,39 @@ await test("backup reminder rule", () => {
   eq(backupStatus(ms(5, now - 9 * day), now - 8 * day, now).changed, 0, "nothing changed since the backup");
 });
 
+await test("action items → calendar: due dates resolved from the meeting date", () => {
+  const tue = new Date(2026, 11, 15, 14, 30).getTime();        // Tuesday 15 Dec 2026
+  const d = (due) => { const r = resolveDue(due, tue); return r ? `${r.getFullYear()}-${r.getMonth() + 1}-${r.getDate()}` : null; };
+  eq(d("Friday"), "2026-12-18", "Friday → this coming Friday");
+  eq(d("this Friday"), "2026-12-18", "this Friday");
+  eq(d("next Friday"), "2026-12-25", "next Friday → the following week");
+  eq(d("next Tuesday"), "2026-12-22", "next Tuesday (said on a Tuesday) → a week later");
+  eq(d("Tuesday"), "2026-12-22", "plain weekday that is today → next week's");
+  eq(d("this Tuesday"), "2026-12-15", "this Tuesday → today");
+  eq(d("Monday, Dec 21"), "2026-12-21", "weekday + date");
+  eq(d("21 Dec"), "2026-12-21", "day month");
+  eq(d("December 18th, 2026"), "2026-12-18", "long form with year");
+  eq(d("Jan 5"), "2027-1-5", "past month → next year");
+  eq(d("2026-12-30"), "2026-12-30", "ISO");
+  eq(d("tomorrow"), "2026-12-16", "tomorrow");
+  eq(d("EOD"), "2026-12-15", "end of day");
+  eq(d("EOW"), "2026-12-18", "end of week → Friday");
+  eq(d("end of month"), "2026-12-31", "end of month");
+  eq([d("next week"), d("asap"), d("Q1"), d("Feb 30"), d("12/21"), d(null)], [null, null, null, null, null, null], "too vague (or ambiguous) → no date");
+  const items = [
+    { id: "m:1", meetingTitle: "Launch, sync", date: tue, owner: "Marcus", text: "fix crash; then ship", due: "Friday", done: false },
+    { id: "m:2", meetingTitle: "Launch, sync", date: tue, owner: null, text: "book venue", due: "next week", done: false },
+    { id: "m:3", meetingTitle: "Launch, sync", date: tue, owner: "Dana", text: "done already", due: "Friday", done: true },
+    { id: "m:4", meetingTitle: "Launch, sync", date: tue, owner: "Priya", text: "x".repeat(150), due: "Dec 21", done: false },
+  ];
+  const r = actionsIcs(items, { now: Date.UTC(2026, 11, 15, 20) });
+  eq([r.added, r.skipped], [2, 1], "2 dated open items; 1 vague left out; done ones ignored");
+  ok(r.text.includes("DTSTART;VALUE=DATE:20261218\r\n") && r.text.includes("DTEND;VALUE=DATE:20261219\r\n"), "all-day event on the due date");
+  ok(r.text.split("\r\n").every((l) => l.length <= 75), "long lines folded");
+  const back = parseIcs(r.text);
+  eq(back.map((e) => [e.title, e.start]), [["Marcus: fix crash; then ship", new Date(2026, 11, 18).getTime()], [`Priya: ${"x".repeat(150)}`.slice(0, 120), new Date(2026, 11, 21).getTime()]], "round-trips through our own .ics reader (escapes + folding)");
+});
+
 await test("browser speech gives up after repeated errors", async () => {
   const realSR = window.SpeechRecognition, realWSR = window.webkitSpeechRecognition;
   let starts = 0;
@@ -853,6 +886,23 @@ await test("e2e action items page", async () => {
   doc().getElementById("btn-actions").click();
   doc().dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   ok(drawer.hidden, "Esc closes it");
+});
+
+await test("e2e action items → calendar file", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
+  frame.src = "../index.html?demo=actions";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  ok(await until(() => doc().body.dataset.ready === "1"), "actions page open");
+  w.URL.createObjectURL = () => "blob:x";
+  doc().getElementById("btn-actions-ics").click();
+  ok(w.__app.lastIcs.includes("SUMMARY:Marcus: fix Android login crash") && w.__app.lastIcs.includes("BEGIN:VEVENT"), "calendar file has the dated items");
+  ok(/saved as a calendar file/.test(doc().getElementById("toast").textContent), "says what happened");
 });
 
 await test("e2e share menu", async () => {

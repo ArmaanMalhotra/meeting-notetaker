@@ -7,7 +7,7 @@ import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
 import { transcribeFile } from "./upload.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
-import { actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
+import { actionsIcs, actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, slackText } from "./share.js";
 import { briefMarkdown, peopleIndex, peopleInMeeting, personBrief } from "./people.js";
 import { agendaNotes, parseIcs, rankEvents } from "./ics.js";
@@ -1351,6 +1351,16 @@ $("btn-actions-download").onclick = () => {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
+$("btn-actions-ics").onclick = () => {
+  const r = actionsIcs(shownActions());
+  if (!r.added) { toast("None of the open items shown has a clear due date (like “Friday” or “Dec 21”).", true); return; }
+  const a = h("a", { href: URL.createObjectURL(new Blob([r.text], { type: "text/calendar" })), download: `action-items-${new Date().toISOString().slice(0, 10)}.ics` });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  lastIcs = r.text;
+  toast(`${r.added} item${r.added === 1 ? "" : "s"} with due dates saved as a calendar file. Open it to add them to your calendar.${r.skipped ? ` ${r.skipped} without a clear date ${r.skipped === 1 ? "was" : "were"} left out.` : ""}`, false, 8000);
+};
+let lastIcs = "";
+
 /** Recipes from a backup: new ones are added, a newer copy of one we have replaces it. */
 function importRecipes(list) {
   const have = new Map(customRecipes.map((r) => [r.id, r]));
@@ -1594,4 +1604,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { get meeting() { return meeting; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
