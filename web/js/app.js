@@ -8,7 +8,7 @@ import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.
 import { transcribeFile } from "./upload.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
-import { mailtoLink, markdownExport, slackText } from "./share.js";
+import { mailtoLink, markdownExport, shortText, slackText } from "./share.js";
 import { briefMarkdown, peopleIndex, peopleInMeeting, personBrief } from "./people.js";
 import { agendaNotes, parseIcs, rankEvents } from "./ics.js";
 import { folders, highlight, parseQuery, searchMeetings, storageUse } from "./search.js";
@@ -931,6 +931,13 @@ $("btn-download").onclick = () => {
   const a = h("a", { href: URL.createObjectURL(new Blob([enhancedMarkdown()], { type: "text/markdown" })), download: `${(meeting.title || "meeting").replace(/[^\w\- ]+/g, "").trim() || "meeting"}.md` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+$("btn-share-short").onclick = async () => {
+  $("share-menu").open = false;
+  const text = shortText(meeting);
+  if (!text) { toast("These notes have no decisions, to-dos or open questions to shorten to — use Copy for the full notes."); return; }
+  lastShort = text;
+  try { await navigator.clipboard.writeText(text); toast("Copied the short version: decisions, to-dos and open questions."); } catch { toast("Couldn't copy.", true); }
+};
 $("btn-share-slack").onclick = async () => {
   $("share-menu").open = false;
   try { await navigator.clipboard.writeText(slackText(meeting)); toast("Copied — paste it into Slack."); } catch { toast("Couldn't copy.", true); }
@@ -948,6 +955,7 @@ function setPrintHeader() {
 }
 window.addEventListener("beforeprint", setPrintHeader);   // ⌘P too, not just the menu
 $("btn-share-print").onclick = () => { $("share-menu").open = false; setPrintHeader(); window.print(); };
+let lastShort = "";
 let lastMailto = null;   // for tests (headless Chrome can't open a mail app)
 document.addEventListener("click", (e) => { if (!e.target.closest("#share-menu")) $("share-menu").open = false; });
 
@@ -1631,6 +1639,7 @@ if (params.get("demo")) {
     $("btn-library").click(); $("library-search").value = "pricing"; renderLibrary(); document.body.dataset.ready = "1";
   });
   else if (params.get("demo") === "edit") enhance().then(() => { meeting.segments[1].edited = true; renderTranscript(); editSegment(meeting.segments[2]); document.body.dataset.ready = "1"; });
+  else if (params.get("demo") === "share") enhance().then(() => { $("share-menu").open = true; document.body.dataset.ready = "1"; });
   else if (params.get("demo") === "actions") enhance().then(() => { flushSave(); $("btn-actions").click(); document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
   if (params.get("demo") === "consent") $("consent").showModal();
@@ -1650,4 +1659,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests

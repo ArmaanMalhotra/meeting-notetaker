@@ -195,6 +195,9 @@ function parseLine(nl) {
 export function reconcile(rawLines, userNotes, { haveCitations = true, transcript = null, meetingDate = null } = {}) {
   const users = userNoteLines(userNotes);
   const covered = users.map(() => false);
+  // A user line that a model-tagged [noted] line matches is reserved for it (see postprocess.py).
+  const parsed = rawLines.map(parseLine);
+  const reserved = users.map((u) => parsed.some((p) => p.kind === "noted" && coverage(u, p.body) >= OVERLAP_NOTED));
   const out = [];
   let retagToNoted = 0, retagToAi = 0, inActions = false;
   for (const nl of rawLines) {
@@ -207,7 +210,7 @@ export function reconcile(rawLines, userNotes, { haveCitations = true, transcrip
     if (ol.kind === "noted" || ol.kind === "ai" || ol.kind === "text") {
       let bestI = -1, best = 0;
       // Each user line makes at most one AI line "theirs" (see postprocess.py).
-      users.forEach((u, i) => { if (covered[i] && ol.kind !== "noted") return; const c = coverage(u, ol.body); if (c > best) { best = c; bestI = i; } });
+      users.forEach((u, i) => { if ((covered[i] || reserved[i]) && ol.kind !== "noted") return; const c = coverage(u, ol.body); if (c > best) { best = c; bestI = i; } });
       if (best >= OVERLAP_NOTED) {
         covered[bestI] = true;
         if (ol.kind !== "noted") retagToNoted++;

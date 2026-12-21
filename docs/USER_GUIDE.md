@@ -40,7 +40,7 @@ The free transcript uses your browser's speech recognition (Chrome sends audio t
 - An orange **check** label means the AI mentioned a number, date or name that isn't in the transcript or your notes. Double-check those lines.
 - **Fix mistakes**: tap ✎ on a transcript line to correct it, or **🔤 Fix a word** to replace a misheard name everywhere. Click a speaker label (e.g. "Speaker 2:") to rename that person everywhere.
 - **Ask** questions about this meeting, or switch to **All meetings**. Recipes are one-tap questions; **＋ Recipe** saves your own, and ☆ saves a question you just asked.
-- **Share ▾**: copy for Slack, start an email, print / save as PDF, or download Markdown (works with Obsidian).
+- **Share ▾**: copy a short version (decisions, to-dos, open questions), copy for Slack, start an email, print / save as PDF, or download Markdown (works with Obsidian).
 - Already have a recording? **⬆ Upload audio** (needs a Deepgram or OpenAI key).
 
 ## 6. Find things later

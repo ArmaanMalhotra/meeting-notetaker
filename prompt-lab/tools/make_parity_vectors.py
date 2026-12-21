@@ -68,14 +68,17 @@ CASES = [
         {"type": "text", "text": "\n## Questions to follow up\n- [ai] Sam: who owns pricing?\n"}]},
     # A short note claims one line, not every AI line that repeats its words: "crash rate" is kept as the
     # [noted] line; the AI lines below it mention "crash rate" but stay AI (grey).
-    {"name": "one_claim_per_note", "notes": "## Pricing\ncrash rate\n", "blocks": [
-        {"type": "text", "text": "## Pricing\n- [ai] Pricing options: "},
+    # And a note the model itself tagged [noted] later ("marcus android fix") is reserved for that line.
+    {"name": "one_claim_per_note", "notes": "## Pricing\ncrash rate\nmarcus android fix\n", "blocks": [
+        {"type": "text", "text": "## Risks\n- [ai] Marcus is fixing the Android crash by Friday"},
+        {"type": "text", "text": "", "citations": [cite(10)]},
+        {"type": "text", "text": "\n## Pricing\n- [ai] Pricing options: "},
         {"type": "text", "text": "$4.99 or $6.99", "citations": [cite(19, 21)]},
         {"type": "text", "text": "\n## Beta\n- [noted] crash rate\n  - [ai] Crash rate is 1.8 percent"},
         {"type": "text", "text": "", "citations": [cite(9)]},
         {"type": "text", "text": "\n  - [ai] Launch target crash rate: under 1 percent"},
         {"type": "text", "text": "", "citations": [cite(10)]},
-        {"type": "text", "text": "\n"}]},
+        {"type": "text", "text": "\n## Action items\n- [noted] Marcus: android fix (by Friday)\n"}]},
     # The user's own headings become sections and count as preserved (Granola-style "fill my headings").
     {"name": "user_headings", "notes": "## Launch date\n## Budget\n- 10K?\n## Hiring plan\n", "blocks": [
         {"type": "text", "text": "## Launch date\n- [ai] Moved to Jan 20"},

@@ -289,6 +289,9 @@ public enum PostProcess {
                                  transcript: String? = nil, meetingDate: String? = nil) -> (lines: [NoteLine], stats: Stats) {
         let users = userNoteLines(userNotes)
         var covered = Array(repeating: false, count: users.count)
+        // A user line that a model-tagged [noted] line matches is reserved for it (see postprocess.py).
+        let parsedAll = raw.map { parse($0.text) }
+        let reserved = users.map { u in parsedAll.contains { $0.kind == "noted" && coverage(userLine: u, outLine: $0.body) >= overlapNoted } }
         var out: [NoteLine] = []
         var stats = Stats()
         var inActions = false
@@ -314,7 +317,7 @@ public enum PostProcess {
                 var bestI = -1
                 var best = 0.0
                 // Each user line makes at most one AI line "theirs" (see postprocess.py).
-                for (i, u) in users.enumerated() where !(covered[i] && p.kind != "noted") {
+                for (i, u) in users.enumerated() where !((covered[i] || reserved[i]) && p.kind != "noted") {
                     let c = coverage(userLine: u, outLine: p.body)
                     if c > best { best = c; bestI = i }
                 }

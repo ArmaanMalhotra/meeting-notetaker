@@ -5,6 +5,8 @@ Plain-English list of what changed. Newest first.
 ## Unreleased (branch `overnight-2026-12-21`)
 
 ### Web demo
+- **⚡ Copy short version** (Share menu): just what was decided, the to-dos and what's still open, for people who won't read full notes. No AI needed.
+- Fixed: an AI line could take over one of your notes before the line that really was yours (e.g. a risk mentioning "Marcus" and "Android fix"), showing it dark. Same fix in the iPhone app.
 - **5 sample meetings** to try without a key: team sync, econ lecture (a student tries to trick the AI), customer check-in, a 1:1 where your notes disagree with what was said, and a doctor visit. Each has prepared example notes.
 - Fixed: one short note (like `## Opportunity cost`) no longer makes every AI line that repeats its words show as yours. Each line you typed claims one line of the notes. Same fix in the iPhone app.
 - Fixed: action items under combined headings like "Recommendation & next steps" (hiring) or "Next appointment & to-dos" (doctor visit) were missed. Same fix in the iPhone app.

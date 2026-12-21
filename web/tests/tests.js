@@ -12,7 +12,7 @@ import { folders, highlight, parseQuery, searchMeetings, snippet, storageUse } f
 import { deepgramKeyterms, MAX_TERMS, parseVocab, transcriptionPrompt } from "../js/vocab.js";
 import { backupStatus } from "../js/store.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
-import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, slackText, speakers } from "../js/share.js";
+import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, shortText, slackText, speakers } from "../js/share.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, owners, parseItem, resolveDue } from "../js/actions.js";
 import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
 
@@ -397,6 +397,10 @@ await test("share formats: Markdown file, Slack, email", () => {
   ok(mail.href.startsWith("mailto:team%40example.com?subject=Notes%3A%20Launch%20%22sync%22&body=DECISIONS") && !mail.truncated, "mailto link");
   const long = { ...m, enhanced: { lines: Array.from({ length: 400 }, (_, i) => L("ai", `Point number ${i} about something important`)) } };
   const lm = mailtoLink(long);
+  const short = shortText({ ...m, enhanced: { lines: [...m.enhanced.lines, L("heading", "## Open questions"), L("ai", "Price: $4.99 or $6.99?"),
+    L("heading", "## Topics"), L("ai", "Decided: keep the **beta** open"), L("ai", "Some detail"), L("heading", "## Hiring"), L("ai", "Nothing noted.")] } });
+  eq(short, 'Launch "sync" (short version)\n\nDecided\n• Launch on January 20\n   – Beta stays open\n• Keep the beta open\n\nTo do\n☐ Priya: send the email (by Friday)\n☐ Marcus: fix crash\n\nStill open\n• Price: $4.99 or $6.99?\n', "short version: decisions (incl. 'Decided:' lines elsewhere), to-dos, open questions; nothing else");
+  eq(shortText({ title: "x", enhanced: { lines: [L("heading", "## Topics"), L("ai", "chat")] } }), "", "short version is empty when there's nothing to shorten");
   ok(lm.truncated && lm.href.length < MAILTO_LIMIT + 200 && decodeURIComponent(lm.href).includes("full notes are on your clipboard") && lm.full.includes("Point number 399"), "long notes: cut at a line, full text kept for the clipboard");
 });
 
@@ -678,7 +682,7 @@ await test("e2e sample → enhance → fill → detail → ask", async () => {
   const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
   ok(await until(() => doc().body.dataset.ready === "1"), "enhanced");
   const noted = doc().querySelectorAll(".nl.noted").length, ai = doc().querySelectorAll(".nl.ai").length;
-  ok(noted >= 5, `noted lines shown (${noted})`);
+  eq(noted, 4, "exactly the 4 lines the user typed show as theirs");   // was 5: an AI risk line used to steal "marcus android fix"
   ok(ai >= 3, `ai lines shown (${ai})`);
   ok(doc().querySelectorAll(".nl.ai .chip").length >= 3, "citation chips");
   ok(!doc().getElementById("body-enhanced").hidden, "enhanced tab visible");
@@ -987,6 +991,10 @@ await test("e2e share menu", async () => {
   ok(await until(() => clip), "Slack text copied");
   ok(clip.startsWith("*Weekly launch sync*") && clip.includes("☐ Marcus: fix Android login crash"), "Slack format");
   ok(!doc().getElementById("share-menu").open, "menu closes after a choice");
+  doc().querySelector("#share-menu summary").click();
+  clip = null; doc().getElementById("btn-share-short").click();
+  ok(await until(() => clip), "short version copied");
+  ok(clip.startsWith("Weekly launch sync (short version)") && clip.includes("Decided\n• Public launch on January 20th") && clip.includes("☐ Priya: draft the press email") && !clip.includes("Crash rate"), "short version: decisions + to-dos only");
   doc().querySelector("#share-menu summary").click();
   doc().getElementById("btn-share-print").click();
   ok(printed && doc().getElementById("print-title").textContent === "Weekly launch sync", "print with a title");

@@ -81,6 +81,38 @@ export function plainText(meeting) {
   return collapse(body).join("\n").trim() + "\n";
 }
 
+const DECISION_HEADING = /\bdecisions?\b|\bdecided\b|\bagreed\b/i;
+const OPEN_HEADING = /\bopen questions?\b|\bunresolved\b|\bstill open\b/i;
+const NOTHING = /^nothing (noted|discussed|decided)\b/i;
+
+/**
+ * The short version people actually read: what was decided, who does what, what's still open.
+ * Built from the enhanced notes' sections (no AI call). Lines starting "Decided:" count from any section.
+ * Returns "" when the notes have none of these.
+ */
+export function shortText(meeting) {
+  const strip = (s) => s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1$2").trim();
+  const groups = { decided: [], todo: [], open: [] };
+  let section = null;
+  for (const l of meeting.enhanced?.lines || []) {
+    if (l.kind === "heading") {
+      const t = headingText(l.body);
+      section = ACTION_HEADING.test(t) ? "todo" : DECISION_HEADING.test(t) ? "decided" : OPEN_HEADING.test(t) ? "open" : null;
+      continue;
+    }
+    if (l.kind === "blank" || !l.body?.trim()) continue;
+    const body = strip(l.body);
+    if (NOTHING.test(body)) continue;
+    const sub = (l.indent || "").length > 0;
+    if (/^decided\b\s*:?\s*/i.test(body) && section !== "todo") { const d = body.replace(/^decided\b\s*:?\s*/i, ""); groups.decided.push(d.charAt(0).toUpperCase() + d.slice(1)); }
+    else if (section) groups[section].push((sub ? "   " : "") + body);
+  }
+  const block = (title, items, mark) => items.length ? [title, ...[...new Set(items)].map((x) => x.startsWith("   ") ? `   – ${x.trim()}` : `${mark} ${x}`), ""] : [];
+  const body = [...block("Decided", groups.decided, "•"), ...block("To do", groups.todo, "☐"), ...block("Still open", groups.open, "•")];
+  if (!body.length) return "";
+  return [`${meeting.title || "Meeting notes"} (short version)`, "", ...body].join("\n").trim() + "\n";
+}
+
 /** Collapse runs of blank lines. */
 function collapse(lines) {
   const out = [];

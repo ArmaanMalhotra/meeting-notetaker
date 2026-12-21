@@ -622,11 +622,21 @@
     },
     {
       "name": "one_claim_per_note",
-      "notes": "## Pricing\ncrash rate\n",
+      "notes": "## Pricing\ncrash rate\nmarcus android fix\n",
       "meeting_date": null,
       "blocks": [
         {
-          "text": "## Pricing\n- [ai] Pricing options: ",
+          "text": "## Risks\n- [ai] Marcus is fixing the Android crash by Friday",
+          "cited": []
+        },
+        {
+          "text": "",
+          "cited": [
+            10
+          ]
+        },
+        {
+          "text": "\n## Pricing\n- [ai] Pricing options: ",
           "cited": []
         },
         {
@@ -657,27 +667,32 @@
           ]
         },
         {
-          "text": "\n",
+          "text": "\n## Action items\n- [noted] Marcus: android fix (by Friday)\n",
           "cited": []
         }
       ],
-      "expected_markdown": "## Pricing\n- [ai] Pricing options: $4.99 or $6.99 [00:01:52] [00:01:56]\n## Beta\n- [noted] crash rate\n  - [ai] Crash rate is 1.8 percent [00:00:53]\n  - [ai] Launch target crash rate: under 1 percent [00:01:04]\n",
+      "expected_markdown": "## Risks\n- [ai] Marcus is fixing the Android crash by Friday [00:01:04]\n## Pricing\n- [ai] Pricing options: $4.99 or $6.99 [00:01:52] [00:01:56]\n## Beta\n- [noted] crash rate\n  - [ai] Crash rate is 1.8 percent [00:00:53]\n  - [ai] Launch target crash rate: under 1 percent [00:01:04]\n## Action items\n- [noted] Marcus: android fix (by Friday)\n",
       "expected_user_lines": [
         "Pricing",
-        "crash rate"
+        "crash rate",
+        "marcus android fix"
       ],
       "expected_stats": {
-        "user_lines": 2,
-        "user_lines_preserved": 2,
+        "user_lines": 3,
+        "user_lines_preserved": 3,
         "user_lines_restored": 0,
-        "noted_lines": 1,
-        "ai_lines": 3,
+        "noted_lines": 2,
+        "ai_lines": 4,
         "ai_uncited": 0,
         "ai_unsupported": 0,
         "retagged_ai_to_noted": 0,
         "retagged_noted_to_ai": 0
       },
       "expected_flags": [
+        [],
+        [],
+        [],
+        [],
         [],
         [],
         [],

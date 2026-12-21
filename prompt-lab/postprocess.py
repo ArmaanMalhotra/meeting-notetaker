@@ -249,6 +249,10 @@ def reconcile(lines: list[NoteLine], user_notes: str, *, have_citations: bool = 
     meeting_date ("YYYY-MM-DD") lets that check accept dates the AI resolved from "Friday" etc."""
     users = user_note_lines(user_notes)
     covered = [False] * len(users)
+    # A user line that a model-tagged [noted] line matches is reserved for that line, so an earlier
+    # [ai] line repeating its words can't claim it first.
+    parsed = [parse_line(nl) for nl in lines]
+    reserved = [any(p.kind == "noted" and coverage(u, p.body) >= OVERLAP_NOTED for p in parsed) for u in users]
     out: list[OutLine] = []
     retag_to_noted = retag_to_ai = 0
     in_actions = False
@@ -267,7 +271,7 @@ def reconcile(lines: list[NoteLine], user_notes: str, *, have_citations: bool = 
             # still match a covered note.
             best_i, best = -1, 0.0
             for i, u in enumerate(users):
-                if covered[i] and ol.kind != "noted":
+                if (covered[i] or reserved[i]) and ol.kind != "noted":
                     continue
                 c = coverage(u, ol.body)
                 if c > best:
