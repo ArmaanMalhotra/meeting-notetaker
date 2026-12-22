@@ -1,10 +1,10 @@
 # Competitor notes (researched 2026-12-20)
 
-Web research covered official product pages and changelogs, Hacker News threads, Granola's App Store reviews, and third-party reviews. **Reddit couldn't be fetched directly** (the search tool blocks it), so Reddit evidence is second-hand. Pricing mostly comes from third-party blogs and changes often. Sources are listed at the end.
+Web research covered official product pages and changelogs, Hacker News threads, Granola's App Store reviews, and third-party reviews. **Reddit couldn't be fetched directly** (direct access was unavailable), so Reddit evidence is second-hand. Pricing mostly comes from third-party blogs and changes often. Sources are listed at the end.
 
 ## 1. Feature matrix: them vs us (built by reading our code, 2026-12-20)
 
-"Web" = the browser demo (`web/js/*`). **Web column updated at the end of the overnight run** to show what was built tonight. "iOS" = `ios/` (typechecked, never run on a device).
+"Web" = the browser demo (`web/js/*`). "iOS" = `ios/` (typechecked, never run on a device).
 ✅ = has it · ◐ = partial · ✗ = missing · 💰 = paid plan only.
 
 | Feature | Granola | Otter | Fireflies | Fathom | Jamie | Notion | Apple Notes | Plaud | **Us: web** | **Us: iOS** |
@@ -21,19 +21,19 @@ Web research covered official product pages and changelogs, Hacker News threads,
 | Speaker labels + rename everywhere | ◐ (A/B) | ◐ | ✅ | ✅ | ✅ | ◐ | ✗ | ✗ (removed Oct 2026) | ✅ (Deepgram; click to rename) | ◐ (store supports rename; Deepgram) |
 | Chat with one meeting | ✅ | ✅ | ✅ (credits) | ✅ | ✅ | ✅ | ✗ | ✅ | ✅ | ✅ |
 | Chat across all meetings | ✅ (30 days free) | ✅ | ✅ (20 credits) | ✅ | ✅ | ✅ | ✗ | ✅ | ✅ (stuffs ≤300k chars) | ✅ (keyword retrieval + citations) |
-| Saved prompts ("recipes") | ✅ (custom + shared) | ◐ | ✅ (AI apps) | ✗ | ✗ | ✗ | ✗ | ◐ | ✅ custom recipes (tonight) | ✗ |
-| Action items tracked across meetings | ◐ | ✅ dashboard | ✅ Tasks tab | ◐ | ◐ | ✅ (tasks) | ✗ | ◐ | ✅ drawer: owners, due dates, tick off, calendar file (tonight) | ✗ |
-| People / company pages | ✅ | ✗ | ◐ | ✗ | ✗ | ◐ | ✗ | ✗ | ✅ people pages (tonight) | ✗ |
-| Pre-meeting brief | 💰 (calendar, external only) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ free, from past notes (tonight) | ✗ |
-| Calendar context (title, attendees) | ✅ (OAuth) | ✅ | ✅ | ✅ | ✅ | ✅ | ✗ | ✗ | ◐ import an .ics invite, no OAuth (tonight) | ✗ |
-| Folders / tags | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ◐ folders (tonight), no tags | ✅ folders + trash |
-| Full-text search | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ranked + snippets + filters (tonight) | ✅ SQLite FTS5 |
-| Follow-up email / Slack copy | 💰 / ✅ | ✅ | ✅ | ✅ | ✅ | ◐ | ✗ | ◐ | ✅ Slack / email / short version / PDF (tonight) | ◐ share sheet |
-| Plain Markdown export | ◐ (24h link) | ◐ | ◐ | ◐ | ◐ | ✗ transcripts | ◐ | ◐ | ✅ front matter + tasks (tonight) | ✅ (YAML front matter) |
+| Saved prompts ("recipes") | ✅ (custom + shared) | ◐ | ✅ (AI apps) | ✗ | ✗ | ✗ | ✗ | ◐ | ✅ custom recipes | ✗ |
+| Action items tracked across meetings | ◐ | ✅ dashboard | ✅ Tasks tab | ◐ | ◐ | ✅ (tasks) | ✗ | ◐ | ✅ drawer: owners, due dates, tick off, calendar file | ✗ |
+| People / company pages | ✅ | ✗ | ◐ | ✗ | ✗ | ◐ | ✗ | ✗ | ✅ people pages | ✗ |
+| Pre-meeting brief | 💰 (calendar, external only) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ free, from past notes | ✗ |
+| Calendar context (title, attendees) | ✅ (OAuth) | ✅ | ✅ | ✅ | ✅ | ✅ | ✗ | ✗ | ◐ import an .ics invite, no OAuth | ✗ |
+| Folders / tags | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ◐ folders, no tags | ✅ folders + trash |
+| Full-text search | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ranked + snippets + filters | ✅ SQLite FTS5 |
+| Follow-up email / Slack copy | 💰 / ✅ | ✅ | ✅ | ✅ | ✅ | ◐ | ✗ | ◐ | ✅ Slack / email / short version / PDF | ◐ share sheet |
+| Plain Markdown export | ◐ (24h link) | ◐ | ◐ | ◐ | ◐ | ✗ transcripts | ◐ | ◐ | ✅ front matter + tasks | ✅ (YAML front matter) |
 | Full backup / restore | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ JSON | ✗ |
 | Upload an existing recording | ✅ | ✅ (3 free) | ✅ | ✗ | ✅ | ✗ | ✗ | ✅ | ✅ (Deepgram / OpenAI key) | ✗ |
-| Recording-consent reminder | ◐ | ✗ (sued) | ✗ (sued) | bot notice | ✗ | ✅ | ✅ (calls) | ✗ | ✅ before each recording (tonight) | ✅ onboarding |
-| Silent-mic / lost-recording protection | ✗ (top complaint) | ◐ | ◐ | n/a | ? | ? | ✅ | ◐ | ◐ silent-mic + no-words warning (tonight) | ✅ crash journal (untested on device) |
+| Recording-consent reminder | ◐ | ✗ (sued) | ✗ (sued) | bot notice | ✗ | ✅ | ✅ (calls) | ✗ | ✅ before each recording | ✅ onboarding |
+| Silent-mic / lost-recording protection | ✗ (top complaint) | ◐ | ◐ | n/a | ? | ? | ✅ | ◐ | ◐ silent-mic + no-words warning | ✅ crash journal (untested on device) |
 | Choose your own AI model | 💰 | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ 11 providers + any OpenAI-compatible URL / Ollama | ◐ Claude or Apple |
 | Free with no caps | ✗ (30-day history) | ✗ (30 min) | ✗ (credits) | ◐ | ✗ | ✗ | ✅ | ✗ (minutes) | ✅ (you pay your AI provider) | ✅ |
 | Works fully offline / on-device | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✅ | ✗ | ◐ (Ollama + Safari speech) | ✅ (Apple speech + Apple Intelligence) |
@@ -56,7 +56,7 @@ Ranked by how often each comes up × how much it matters to a person taking note
 12. **Markdown for Obsidian** with front matter and `- [ ]` tasks. iOS has front matter; web doesn't. → *Web export parity with iOS: YAML front matter and checkbox tasks.*
 13. **Names and jargon transcribed wrong.** Granola's dictionary is Business-only. → *Personal vocabulary list: sent as Deepgram keyterms / OpenAI prompt, and given to the AI as spelling hints.*
 14. **Editing the transcript** to fix a misheard word, then re-enhancing. → *Inline transcript edit.*
-15. **Long meetings and lectures.** Rivals cap at 30–90 minutes. We have no caps, and tonight added a 2.5-hour test plus a clear "too long for this model" message. Storage is the next limit: localStorage is ~5 MB. → *Storage meter + warning.*
+15. **Long meetings and lectures.** Rivals cap at 30–90 minutes. We have no caps, and the test suite includes a 2.5-hour test plus a clear "too long for this model" message. Storage is the next limit: localStorage is ~5 MB. → *Storage meter + warning.*
 
 Sales framework templates (BANT/MEDDPICC/SPICED) are common in sales tools, as is a customer success template. These are cheap to add.
 

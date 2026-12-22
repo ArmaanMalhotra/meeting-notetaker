@@ -1,4 +1,4 @@
-# AGENTS.md: rules for AI agents working on this repo
+# Development guide
 
 ## What this is
 An open-source iPhone app that records conversations, transcribes them, and merges the user's rough notes with the transcript into AI-enhanced notes. Read `docs/SPEC.md` (what) and `docs/ARCHITECTURE.md` (how) before changing code.
@@ -10,7 +10,7 @@ An open-source iPhone app that records conversations, transcribes them, and merg
   - `ios/Packages/NotepadCore` holds all non-UI logic. It is Swift 5.8-compatible and checked on macOS.
   - `ios/App` holds the screens plus the iOS services (AudioRecorder, LiveTranscriber, AppleModel, Keychain).
   - The Xcode project is generated from `ios/project.yml` by XcodeGen. Never hand-edit `project.pbxproj`.
-- The owner's Mac has only the Command Line Tools (no Xcode yet). So the app has been typechecked against the macOS SDK but never built for iOS or run. Code inside `#if os(iOS)` and `#if canImport(FoundationModels)` is only compiled by Xcode/CI.
+- The simulator target is built in CI. Hardware checks are tracked in [the device plan](docs/DEVICE_TESTS.md).
 
 ## Hard rules
 1. **No API keys in code or git.** Keys come from environment variables (prompt-lab) or the iOS Keychain (app). `.env` files are git-ignored.

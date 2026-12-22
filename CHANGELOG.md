@@ -2,7 +2,12 @@
 
 Plain-English list of what changed. Newest first.
 
-## Unreleased (branch `overnight-2026-12-21`)
+## 2026-12-22
+
+- Added a three-question lecture exercise with timestamped evidence, a shareable prompt and a [workshop guide](docs/WORKSHOP.md).
+- Limited service worker cache cleanup to this app’s own caches.
+
+## 2026-12-21
 
 ### Web demo
 - **⚡ Copy short version** (Share menu): just what was decided, the to-dos and what's still open, for people who won't read full notes. No AI needed.

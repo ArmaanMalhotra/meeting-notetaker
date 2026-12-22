@@ -15,5 +15,3 @@ Aside · Margin / Marginalia · Lectern · Quorum · Tally · Inkwell · Hearsay
 3. **GitHub:** https://github.com/search?q=NAME&type=repositories. Avoid it if a popular project already uses it.
 4. **Domain:** check `NAME.app` or `getNAME.com` at any registrar (~$12/yr).
 5. Say it out loud. It should be easy to spell after hearing it once.
-
-When you've picked a name, tell Claude Code. It will rename things and prepare the GitHub repo (it won't publish without your OK).

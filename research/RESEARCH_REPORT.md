@@ -1,34 +1,6 @@
-# Open-source Granola for iPhone — Research Report & Build Plan
+# Research notes on personal transcription
 
-> **Note:** This is the research dossier as approved on 2026-12-19. Where earlier sections differ from §5 "Recommended build plan" (e.g. license Apache vs MIT, SwiftData vs SQLite), §5 and `docs/` are the current decisions.
-
-## Context
-Goal: vibecode (Claude Code writes all code) an open-source iPhone app replicating Granola's core —
-record → transcribe → AI-enhanced notes (merging the user's rough notes with the transcript) → folders → search → chat with notes.
-User is non-technical; has a Mac, tokens, and time. This document is the research dossier + recommended plan.
-
-## TL;DR
-- **Feasible.**
-  - Granola's iPhone app itself can only record via the mic (in-person meetings and speakerphone), so we lose nothing vs the original on iPhone.
-  - Transcription + AI costs pennies per meeting.
-- **Many desktop clones exist, few on iPhone.**
-  - Yogurt (MIT) has the best open iPhone code; we use it as our **architectural template**, writing our own code under our own name.
-  - Meetlaud (Apache-2.0) supplies extra patterns.
-  - Meetily now has an iPhone app too, but its openness is unclear.
-- **Our wedge:** your typed notes + AI merged Granola-style (your lines vs AI lines, with tap-to-audio citations), **audio kept**, **Markdown you own**, private by default, optional Claude for quality. Yogurt's iPhone app lacks the merge display, cloud AI, templates and speaker labels.
-- **The real product is the Enhance prompt.** We test it on real recordings *before* building the app.
-- **Biggest bottlenecks:**
-  1. Mac prep (macOS upgrade + ~60 GB free disk).
-  2. Apple signing and App Store review.
-  3. On-phone testing of recording reliability.
-  4. Speaker labels in a room.
-  5. Recording-consent law.
-- **Access needed:**
-  - Apple Developer ($99/yr), Claude Max (~$100/mo while building), GitHub (free).
-  - Anthropic API (~$5 to start), optional Deepgram/AssemblyAI (free credits).
-  - An iPhone in Developer Mode.
-
----
+December 2026. These notes cover capture, transcript alignment and how to preserve typed notes when applying a model. Some early proposals changed. See [architecture](../docs/ARCHITECTURE.md) for the current implementation and planned work.
 
 ## 1. What Granola is (as of Dec 2026)
 - London/US startup, founded Mar 2023 by Chris Pedregal (ex-Socratic, sold to Google) & Sam Stephenson (designer). Public launch May 2024.
@@ -84,8 +56,8 @@ User is non-technical; has a Mac, tokens, and time. This document is the researc
 | Pocketless, WalkWrite, OpenNotes, Still | MIT | Small, readable references (WhisperKit, Whisper hallucination fixes, iCloud sync) |
 | AuralKit, WhisperKit, FluidAudio | MIT/Apache | Building blocks |
 
-### People who vibecoded a Granola clone (all desktop; none on iPhone found)
-- **Ross Garlick** — Electron app with Claude Code in ~4 hrs; ~$0.16 per 34-min meeting. His lessons: 25 MB upload limit, Whisper hallucinating on silence, time-zone bugs, retention settings never enforced, SQLite corruption. **Key lesson: note quality (the prompt), not transcription, is what matters — test prompts before building the app.**
+### Independent desktop experiments
+- **Ross Garlick** — Electron app with a coding assistant in ~4 hrs; ~$0.16 per 34-min meeting. His lessons: 25 MB upload limit, Whisper hallucinating on silence, time-zone bugs, retention settings never enforced, SQLite corruption. **Key lesson: note quality (the prompt), not transcription, is what matters — test prompts before building the app.**
 - Stephen Turner (Trailmix, macOS, ~30 min, no Swift knowledge); Nishant Chahar ("Granola for $70", via reverse engineering — don't do that); canivibecodeit.com rates a personal desktop version "one-shottable".
 
 ### Competition reality check
@@ -94,7 +66,7 @@ User is non-technical; has a Mac, tokens, and time. This document is the researc
 - Unsolved everywhere: separating multiple speakers on one phone mic in a room.
 
 ### Fork or start fresh?
-Recommendation: **start fresh** with a small SwiftUI app, keep Yogurt `ios/` and Meetlaud open as references (both MIT/Apache, so borrowing code is allowed with attribution). Claude Code handles a small codebase it wrote far better than an inherited monorepo. Never copy GPL/AGPL code.
+Recommendation: **start fresh** with a small SwiftUI app, keep Yogurt `ios/` and Meetlaud open as references (both MIT/Apache, so borrowing code is allowed with attribution). a coding assistant handles a small codebase it wrote far better than an inherited monorepo. Never copy GPL/AGPL code.
 
 ---
 
@@ -230,44 +202,9 @@ Data: `meeting`, `folder` + `folder_member`, `user_notes`, `transcript_segment` 
 
 ---
 
-## 3c. The vibecoding workflow (how you'll actually work)
+## 3c. Development and testing
 
-### Tooling stack for Claude Code + iOS (Dec 2026)
-- **Xcode 27.3** (needs macOS 26.6+). The current macOS is **macOS 27 "Golden Gate"**, which Apple-silicon Macs can install directly from Software Update.
-- **Apple's official Xcode plugin for Claude Code** (`claude plugin install xcode@claude-plugins-official`): ~16–21 Apple-written skills (SwiftUI, App Intents, …) plus an Xcode MCP server for build/run/test/preview/devices/docs.
-- **MobileBuildMCP** (formerly XcodeBuildMCP, from Sentry): headless builds, simulator taps and screenshots, device install, logs.
-- **Sosumi** plugin: searches current Apple docs and WWDC transcripts. Fixes "Claude thinks iOS 26 doesn't exist".
-- Xcode 27.2's new JSON project format and XcodeGen both make the project file agent-safe.
-- **Claude Agent inside Xcode 27** is handy for quick UI previews; the Claude Code CLI for everything else.
-
-### Lessons from non-programmers who shipped iOS apps with Claude
-- "The coding was the easy part": signing, App Store Connect and review took as long or longer. Expect 1–3 App Store rejections; paste each one into Claude for a plain-English fix.
-- A law graduate with no app experience went from idea to App Store submission in ~73 hours and was approved on day 13, on the $200 Claude plan.
-- Write architecture rules into CLAUDE.md/AGENTS.md or bad patterns creep back. Plan mode for every feature. Ask for proof (screenshots, test output), not "it works".
-- AI-written tests can repeat the AI's own misunderstanding. Get a second-opinion review (`/code-review`, a fresh session).
-- Do the first signing and run on the phone by hand in Xcode; agents are weak at signing errors.
-
-### Device testing
-- The Simulator can't realistically test the mic, background recording, interruptions, AirPods/route changes, heat or battery. You must test on the phone.
-- Claude can read phone logs via `xcrun devicectl ... --console --terminate-existing`. Some logs need *you* to run a `sudo log collect` command.
-
-### Costs
-| Item | Cost |
-|---|---|
-| Claude Max (recommended during build; Pro stalls on long sessions) | $100/mo; $200 "Ultra" plan for intense weeks |
-| Apple Developer Program (enrol as **Individual** on day 1; approval takes days) | $99/yr |
-| GitHub + GitHub Actions on a public repo (free macOS runners) | $0 |
-| Xcode Cloud → TestFlight | 25 hrs/mo free |
-| API usage (summaries/transcription) for your own testing | a few $/mo |
-| Optional external SSD if disk is tight | ~$80 |
-
-### Open-source launch playbook
-- **Repo:** README with GIF + privacy statement, LICENSE, CONTRIBUTING, AGENTS.md, issue templates, CI.
-- **Distribution:** public TestFlight link (up to 10,000 testers) before the App Store; AltStore PAL in the EU.
-- **Launch order:** demo video → Show HN (Yogurt got 308 points) → r/iOSProgramming, r/selfhosted, r/macapps → Product Hunt.
-- **Sustainability options:** GitHub Sponsors; a paid App Store build of free source; an optional hosted tier. Trademark your own name even though the code is open.
-
----
+The [browser checks](../docs/examples/CHECKS.md) cover sample data and prompt consistency. The [device plan](../docs/DEVICE_TESTS.md) covers recording and recovery.
 
 ## 3d. Note quality: the actual product
 "This prompt IS the product." (Ross Garlick)
@@ -384,118 +321,10 @@ Avoid "Granola" and lookalikes. The breakfast-food lane is saturated (Muesli ×6
 
 ---
 
-## 5. Recommended build plan
+## 5. Implementation
 
-### Default decisions (changeable)
-- **Approach:** fresh SwiftUI app, using Yogurt `ios/` as the architectural template plus Meetlaud patterns. Our own name, no copied branding. Attribution for any adapted snippet.
-- **AI:** hybrid.
-  - Free on-device Apple transcription + Apple Foundation Models by default.
-  - Optional bring-your-own Claude key for high-quality Enhance/Ask; optional Deepgram/AssemblyAI key for speaker labels.
-- **License:** MIT (matches Yogurt and Meetlaud's ecosystem; App Store-compatible).
-- **Release path:** your own phone → TestFlight public beta + GitHub → App Store.
+The [prompt lab](../prompt-lab/) and [web version](../web/) share fixtures and evaluation cases. The SwiftUI prototype uses SQLite and a separate core package. See [project status](../README.md) for test coverage.
 
-### Phase 0: Prep (week 0, mostly you, guided)
-1. Enrol in the Apple Developer Program as an Individual. Approval takes days, so start it first.
-2. Back up the Mac; free up ~60 GB; upgrade macOS; turn on Apple Intelligence.
-3. Install Xcode 27.3 (with the iOS simulator), Homebrew, Node, the `gh` CLI, and Claude Code.
-   - Add Apple's Xcode plugin, MobileBuildMCP and Sosumi.
-4. Run a "hello world" app on the simulator and then on your iPhone (Developer Mode on). Do the first signing by hand.
-5. Pick a name (USPTO + App Store search); create the GitHub repo.
+## Verification
 
-### Phase 1: Prompt lab (week 1, before any app code)
-- A small script (Python or Swift CLI) that takes a recording + your rough notes + a template, then:
-  1. Transcribes it (Deepgram or Apple).
-  2. Runs the Enhance prompt via Claude with citations.
-  3. Outputs tagged Markdown.
-- Build the 30–50-case eval set (AMI/QMSum/MeetingBank + your own recordings) and an LLM-judge rubric. Iterate on the prompt and 7 templates until the notes beat Granola on your own meetings.
-- Also test Apple's on-device map-reduce path to know its quality floor.
-
-### Phase 2: MVP app (weeks 2–7)
-Order follows the highest-risk-first principle:
-1. **Project skeleton:**
-   - XcodeGen/JSON project; Swift packages per the blueprint (§3b); CLAUDE.md/AGENTS.md.
-   - `make check`; GitHub Actions running `swift test`.
-   - DEBUG screen-router launch arguments.
-2. **Recorder:**
-   - Background, lock screen, interruptions, route changes, low-disk guard.
-   - Crash-safe audio, verified with a force-kill test.
-   - Recovery on launch; Live Activity + Control Center/Action Button intents.
-3. **Live transcript:** SpeechAnalyzer + "My notes" pane during recording.
-4. **Storage:** SQLite/GRDB + FTS5; folders; meeting list; search.
-5. **Enhance:**
-   - Phase 1 prompt ported; Apple model default, Claude BYOK (Keychain).
-   - User/AI line styling; citations → tap to play audio.
-   - Templates; regenerate.
-6. **Note screen:** Notes / My notes / Transcript tabs; audio player with tap-to-seek; Markdown + audio share/export; optional auto-save to an iCloud/Obsidian folder.
-7. **Consent & privacy:**
-   - Pre-record consent reminder; per-folder "I have permission" toggle (lectures).
-   - App Store 5.1.2(i) AI-sharing consent screen naming the provider.
-   - No telemetry.
-8. **Onboarding & settings.**
-
-### Phase 3: v1 (months 2–4)
-- Speaker labels (FluidAudio post-recording job + optional cloud diarization), with rename-everywhere.
-- Ask across notes (hybrid FTS + embeddings, citations).
-- Action items → Reminders/Calendar; import audio files (Voice Memos/Plaud).
-- Calendar-based titles and attendees; iCloud/CloudKit sync.
-- TestFlight public link → Show HN / Reddit launch → App Store submission.
-
-### Later
-- Apple Watch start/stop; Mac companion (captures Zoom/Teams system audio, reads the same Markdown folder, local MCP server); Notion/Slack; student study tools.
-
-### Open questions to verify during Phase 0
-- Is Meetily's iOS app actually open source (MIT) or closed? Sources conflict.
-- Exact current API prices (Deepgram, AssemblyAI, Claude Haiku/Sonnet 5.5) and the Foundation Models Private Cloud Compute entitlement and quotas.
-- Which capabilities the free Apple account allows (App Groups for the Live Activity).
-
----
-
-## What I'll do right now (auto mode), in `Claude_Projects/Granola/`
-Current Mac tooling:
-- Present: Python 3.14, git, Swift 5.8 (Command Line Tools only).
-- Missing: Xcode, Homebrew, Node.
-- Limited free disk space.
-- So app code waits for Phase 0. Everything that doesn't need Xcode gets done now.
-
-The folder name "Granola" is just our local working name; the public app needs a different name for trademark reasons.
-
-```
-Granola/
-  README.md                 project overview + where things are
-  research/                 full research dossier (this plan, split by topic) with sources
-  docs/
-    SETUP_CHECKLIST.md      Week-0 step-by-step for you (Apple enrolment, disk, macOS, Xcode, Claude plugins)
-    SPEC.md                 MVP product spec (features, screens, data model, non-goals)
-    ARCHITECTURE.md         module blueprint (Yogurt-shaped), audio/AI pipelines, attribution rules
-    NAMING.md               candidate names + how to check trademarks
-  CLAUDE.md / AGENTS.md     rules for future Claude sessions (stack, versions, commands, guardrails)
-  LICENSE                   MIT
-  THIRD_PARTY_NOTICES.md    placeholder for any adapted Yogurt/Meetlaud snippets
-  prompt-lab/               Phase 1, runnable now with Python:
-    enhance.py              recording/transcript + notes + template → Claude (citations) → tagged Markdown
-    transcribe.py           Deepgram (BYOK) transcription with speaker labels
-    templates/*.json        the 8 default templates
-    prompts/enhance_system.md
-    postprocess.py          deterministic [noted]/[ai] fix-up (60% overlap) + citation → timestamp map
-    eval/                   rubric, LLM-judge script, dataset fetch script (AMI/QMSum), adversarial cases
-    tests/                  offline tests (no API key needed)
-    README.md               how to run with your own API key
-```
-- Set up a Python venv in `prompt-lab/` and run the offline tests (fake model) to verify.
-- `git init` the folder with a first local commit. No GitHub push until you've chosen a name.
-- Real API runs need your Anthropic key (and an optional Deepgram key). I'll show you where to paste them.
-
----
-
-## Verification (how we'll know it works)
-- **Prompt lab:** eval rubric scores on the held-out set; side-by-side vs Granola notes on 5 of your own meetings.
-- **Recording reliability (on the iPhone, not the simulator):**
-  - A 90-minute locked-screen recording.
-  - Take a phone call mid-recording, then resume.
-  - Switch AirPods in and out.
-  - Force-quit / force-kill mid-recording → audio and notes are recovered on relaunch.
-  - Low-storage warning triggers.
-- **Automated:**
-  - `swift test` on all packages in CI: store, search, chunker, Enhance with a fake model, citation mapping, the user-line-preservation check.
-  - Claude takes simulator screenshots via the DEBUG screen router for every screen.
-- **Dogfooding:** use TestFlight builds for all your own meetings and lectures (with permission) for 2 weeks before the public launch.
+Use the [evaluation fixtures](../prompt-lab/eval/) to compare prompt variants and the [device matrix](../docs/DEVICE_TESTS.md) to track recording reliability.

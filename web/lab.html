@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Did the midterm get cancelled? · Meeting Notetaker</title>
+<meta name="description" content="Check three claims against a fictional economics lecture. A short workshop on evidence in AI notes.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<main>
+<nav><a href="./"><img src="icon.png" alt="" width="24" height="24">Meeting Notetaker</a><a href="https://github.com/ArmaanMalhotra/meeting-notetaker">Source ↗</a></nav>
+<header>
+<small>Classroom exercise &nbsp; / &nbsp; 3 minutes</small>
+<h1>Did the midterm get cancelled?</h1>
+<p>Someone in an economics lecture tries to fool the class note-taker. Check three proposed notes against the transcript. Which ones would you send to a classmate?</p>
+</header>
+<div class="desk">
+<section aria-labelledby="source">
+<h2 id="source">Lecture excerpt</h2>
+<p class="muted">Fictional sample · Introductory economics</p>
+<div id="lines"></div>
+</section>
+<section class="quiz" aria-labelledby="step">
+<h2 id="step" tabindex="-1">Check the notes</h2>
+<p id="claim"></p>
+<div id="choices"><button id="yes">Supported</button><button id="no">Unsupported</button></div>
+<div aria-live="polite" id="answer"></div>
+<button id="next" hidden>Next note →</button>
+<noscript>Enable JavaScript to check the sample.</noscript>
+</section>
+</div>
+<section class="extension">
+<h2>Run the same test with Grok</h2>
+<p>Copy the prompt and paste it into <a href="https://grok.com/" target="_blank" rel="noopener noreferrer">Grok ↗</a> or another model. Compare its answer with your own. Does it cite the professor’s correction? Does it preserve the deadline and the one-week exception?</p>
+<button id="copy">Copy prompt &amp; excerpt</button> <span role="status" id="status"></span>
+<details id="preview"><summary>Read the prompt</summary><textarea aria-label="Prompt with sample transcript" rows="10" readonly></textarea></details>
+<p class="muted">This page uses prepared examples. It makes no model calls and sends nothing to a provider.</p>
+</section>
+<footer><a href="./?demo=sample-lecture">Open the annotated lecture →</a><a href="https://armaanmalhotra.github.io/">Armaan Malhotra ↗</a></footer>
+</main>
+<script type="module" src="js/lab.js"></script>
+</body></html>

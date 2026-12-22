@@ -17,14 +17,12 @@ cd meeting-notetaker/prompt-lab
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest -q          # should say "15 passed" (no API key needed)
+python -m pytest -q          # offline checks, no API key needed
 ```
 
 **Connect Claude.** Pick one:
-- **Browser sign-in (easiest):** install the Anthropic CLI (`brew install anthropic/tap/ant`, or ask Claude Code for the current install command), then run `ant auth login`. No key to copy.
+- **Browser sign-in (easiest):** install the Anthropic CLI (`brew install anthropic/tap/ant`), then run `ant auth login`. No key to copy.
 - **API key:** create one at https://platform.claude.com (add ~$5 credit), then run `export ANTHROPIC_API_KEY=...` in the Terminal window you're using.
-
-> ⚠️ If Claude Code ever warns that its own `/login` is expiring, run `/login` before continuing. Otherwise it may switch to this Console sign-in, and the conversation gets billed there.
 
 Optional, for transcripts that label who said what: create a Deepgram account at https://deepgram.com ($200 free credit), then run `export DEEPGRAM_API_KEY=...`.
 

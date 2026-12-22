@@ -6,7 +6,7 @@ change, so an eval can tell whether that change helps.
 
 | File | What changes | Why | Risk |
 |---|---|---|---|
-| `enhance_tldr_first.md` | Adds a `## TL;DR` section first (≤3 cited lines: decisions, commitments, the key number) | "Summaries too long or generic; people want the TL;DR first" (`docs/overnight/COMPETITOR_NOTES.md`, item 8); it's also what gets pasted into Slack | One more section to get right; TL;DR lines repeat details that also appear below |
+| `enhance_tldr_first.md` | Adds a `## TL;DR` section first (≤3 cited lines: decisions, commitments, the key number) | "Summaries too long or generic; people want the TL;DR first" (`docs/examples/COMPETITOR_NOTES.md`, item 8); it's also what gets pasted into Slack | One more section to get right; TL;DR lines repeat details that also appear below |
 | `enhance_strict_owners_dates.md` | Action items need a clear "I'll…" or an accepted request; no guessed deadlines; vague times never become dates; generic speaker labels → "Owner unclear"; decisions that get reopened are recorded where they ended | Wrong owners and invented dates go straight into to-do lists; one published test found 3 of 11 action items with the wrong owner and 2 with invented dates (COMPETITOR_NOTES, item 3). The "check" flag catches some; this tries to stop them at the source | May drop real but implicit commitments ("sure, on it") |
 | `enhance_shorter.md` | Length budget: ~1 AI line per 3 minutes, ≤5 per section, ≤15 words per line, priority order | "Too long or generic" is a recurring complaint about AI notes (COMPETITOR_NOTES, item 8); long notes bury decisions | May drop useful detail in dense meetings |
 

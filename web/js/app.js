@@ -167,9 +167,10 @@ function setupBanner() {
   const cfg = aiConfig();
   const p = PROVIDERS[settings.provider] || {};
   if (settings.provider !== "mock" && !cfg.key && !(p.keyOptional && cfg.base)) {
-    banner([h("span", {}, "👋 To write AI notes, add a key for any AI — Claude, ChatGPT, Gemini (free tier), Grok, Mistral, DeepSeek and more. It stays in your browser. No key? Use the offline demo AI to see how it works."),
+    banner([h("span", {}, "Try a sample with prepared notes, or add your own key for live summaries with Grok, Claude, Gemini and other providers."),
+      h("a", { class: "btn", href: "lab.html" }, "Check a lecture summary →"),
       h("button", { class: "btn primary", onclick: () => openSettings() }, "Add a key"),
-      h("button", { class: "btn", onclick: () => { settings.provider = "mock"; settings.model = "mock"; store.saveSettings(settings); renderEngineLine(); banner(null); toast("Using the offline demo AI. Notes are canned, not real — add a key for real ones."); } }, "Use offline demo")]);
+      h("button", { class: "btn", onclick: () => { settings.provider = "mock"; settings.model = "mock"; store.saveSettings(settings); renderEngineLine(); banner(null); toast("Offline mode uses prepared notes for each sample meeting."); } }, "Use offline demo")]);
   } else if (settings.engine === "browser" && !browserSpeechSupported()) {
     banner([h("span", {}, "This browser has no built-in speech recognition (Firefox doesn't). Use Chrome, Edge or Safari — or pick Deepgram/OpenAI transcription in Settings. The sample meeting works everywhere."),
       h("button", { class: "btn", onclick: () => openSettings() }, "Settings")], "warn");
