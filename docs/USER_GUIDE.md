@@ -1,59 +1,56 @@
-# User guide (web demo)
+# User guide
 
-Open **https://armaanmalhotra.github.io/meeting-notetaker/** in Chrome, Edge or Safari. Nothing to install, no account.
+Open **https://armaanmalhotra.github.io/meeting-notetaker/** in Chrome, Edge or Safari. Nothing to install, no account, no key.
 Everything you save stays in this browser on this device.
 
-## 1. Try it in one minute (no key needed)
-1. Press **▶ Try sample meeting ▾** and pick one: a team meeting, an econ lecture (where a student tries to trick the AI), a customer check-in, a 1:1 where your notes disagree with what was said, or a doctor visit. All are made up. It plays at 5× speed.
-2. Type a few rough notes on the left while it plays, e.g. `budget?` or `## Hiring plan`.
-3. Press **✨ Enhance**. Your lines stay dark; what the AI added is grey, and each grey line has a timestamp like `0:32`. Hover it to see the quote; click it to jump there.
+## 1. Try it in one minute
+Press **Watch an example** and pick a made-up meeting. It plays at 5× speed with a few rough notes already typed. When it ends (or you press Stop), the full notes appear.
 
-Notes for the samples are made on your own device, the same way your own meetings are. No key needed.
-
-## 2. Set up a real AI (once)
-**⚙︎ Settings → AI for notes.** Pick a provider and paste its key:
-- **Claude** (Anthropic) gives the best notes and exact citations.
-- **Gemini** has a free tier.
-- **ChatGPT**, Grok, Mistral, DeepSeek, OpenRouter and others work too, or **Other** for Ollama on your own computer.
-
-The key goes only to that company, straight from your browser. It's forgotten when you close the tab unless you tick *Remember keys on this device*.
-
-**About you** (optional): your role and company help the AI decide what matters. **Words to get right**: names and jargon it should spell correctly, e.g. `Priya Shah, Kubernetes, OKRs`.
-
-## 3. Before a meeting
-- **📅 From invite**: pick the `.ics` file attached to the meeting-invite email. The title, who's coming, and the agenda fill in. The AI later tells you which agenda items were covered and which weren't.
-- Or type a title and fill in the **With** row (who's in the meeting).
-- **👥 People → a name** shows a brief: last time you met, what they owe you, open items, recent decisions. **Prep me with AI** writes a short prep from those meetings only.
-- Pick a **📁 folder** in the With row if you like (e.g. *Lectures*, *Clients*).
-
-## 4. During the meeting
-1. Press **● Record**. A reminder asks you to tell people you're taking AI notes (you can switch it off in Settings → Privacy). Recording laws differ by place: in some, everyone must agree.
-2. Take rough notes. Tips:
+## 2. Take notes in a meeting
+1. **New note**, then type whatever you'd normally jot down.
+2. **Record**. The first time, a reminder asks you to tell people. In some places everyone must agree before you record.
+3. While it records, the last words heard show above the bar. Tap them to open the whole transcript.
    - Write a heading like `## Budget` and press **⌘J** (Ctrl+J on Windows) to fill it from what's been said.
-   - Zoned out? **⏪ Catch me up** summarises the last few minutes.
-3. A yellow banner appears if your microphone seems silent. Check the mic and your browser's permissions.
+   - Open the transcript and press **Catch me up** for the last few minutes.
+   - Going back to the home page doesn't stop the recording. The timer in the bar takes you back.
+4. **Stop**. The full notes write themselves.
 
-The free transcript uses your browser's speech recognition (Chrome sends audio to Google, Safari to Apple). For speaker labels, add a **Deepgram** key in Settings.
+If your microphone seems silent, a yellow banner says so.
 
-## 5. After the meeting
-- **✨ Enhance** writes the notes. The template menu next to it picks a style automatically (stand-up, 1:1, lecture, sales call, appointment…); change it if it guessed wrong.
-- An orange **check** label means the AI mentioned a number, date or name that isn't in the transcript or your notes. Double-check those lines.
-- **Fix mistakes**: tap ✎ on a transcript line to correct it, or **🔤 Fix a word** to replace a misheard name everywhere. Click a speaker label (e.g. "Speaker 2:") to rename that person everywhere.
-- **Ask** questions about this meeting, or switch to **All meetings**. Recipes are one-tap questions; **＋ Recipe** saves your own, and ☆ saves a question you just asked.
-- **Share ▾**: copy a short version (decisions, to-dos, open questions), copy for Slack, start an email, print / save as PDF, or download Markdown (works with Obsidian).
-- Already have a recording? **⬆ Upload audio**. It is turned into text on your own device, no key needed. The first time, you pick a speech model to download (52 to 385 MB, kept for next time). Add a Deepgram key if you want speaker names.
+**Already have a recording?** Choose **Upload a recording** on the home page, or drop the file on the page. It is turned into text on your own device. The first time, you pick a speech model to download (52 to 385 MB, kept for next time).
 
-## 6. Find things later
-- **☰** opens your meetings. Search any word. Results show the matching lines; tap one to jump to that moment.
-- Search filters: `with:priya`, `in:lectures`, `after:2026-12-01`, `before:2027-01-01`, `"exact words"`.
-- Folder chips at the top filter the list. Click the selected folder again to rename or remove it.
-- **✅ Actions** lists action items from every meeting. Tick them off, filter by person, or export a checklist.
+**Have a calendar invite?** Choose **From an invite** and pick the `.ics` file from the email. The title, people and agenda fill in.
+
+## 3. Read and fix the full notes
+- Your own lines stand out. Grey lines come from the conversation, and each has a time like `0:32`: hover to see the quote, tap to jump there and hear it.
+- **My notes / Full notes** at the top switches between what you typed and the full page. If you add to your notes later, press **Update full notes**.
+- The layout (stand-up, 1:1, lecture, appointment…) is picked for you. Change it in the row under the title.
+- Hover a line (or tap it on a phone) for **More detail**.
+- An orange **check** label marks a line with a number, date or name that isn't in the transcript or your notes.
+- To correct the transcript, press ✎ on a line. **••• → Fix a misheard word** replaces a name everywhere. Click a speaker label to rename that person.
+- **Share** copies a short version, copies for Slack, starts an email, makes a PDF or downloads Markdown.
+
+## 4. Ask
+The bar at the bottom answers from the note you're in. On the home page it answers from all your notes. The buttons above it are common questions, and **New shortcut** saves your own.
+
+## 5. Find things later
+- **Search** on the home page finds any word and shows the matching lines. You can also use `with:priya`, `in:lectures`, `after:2026-12-01`, `before:2027-01-01` or `"exact words"`. ⌘K jumps to it.
+- Put notes in folders from the row under the title. Click a selected folder on the home page to rename or remove it.
+- **Action items** gathers the jobs from every meeting. Tick them off, filter by person, or add them to your calendar.
+- **People** shows, for each person, when you last met, what they owe and what's still open.
+
+## 6. Smoother notes with an AI model (optional)
+Without a key, notes are put together on your device by picking out what people said. A large AI model rewords and condenses better. In **Settings → AI for notes**, pick a provider and paste its key:
+- **Claude** (Anthropic) links its lines to exact quotes.
+- **Gemini** has a free tier.
+- ChatGPT, Grok, Mistral, DeepSeek, OpenRouter and others work too, or **Other** for a model on your own computer.
+
+Your notes and transcript then go to that company, straight from your browser, each time you press **Write full notes** or ask something. The key is forgotten when you close the tab unless you tick *Remember keys on this device*.
+
+The free live transcript uses your browser's speech recognition (Chrome sends audio to Google, Safari may send it to Apple). For speaker names, add a **Deepgram** key.
 
 ## 7. Keep your notes safe
-- Notes live in this browser only. Clearing site data deletes them.
-- **☰ → ⬇ Back up all** downloads everything (not audio) as one file. **⬆ Restore** loads it on another device.
-- The storage bar at the bottom of ☰ shows how full the browser's space is. It warns you before it fills up.
+Notes live in this browser only, so clearing its data deletes them. **Settings → Back up all notes** saves everything except audio as one file. **Restore a backup** loads it here or on another device.
 
 ## 8. Use it like an app
-On iPhone: open the site in Safari → Share → *Add to Home Screen*. On Android or desktop Chrome: menu → *Install app*.
-It opens full-screen and loads without internet (AI and transcription still need it).
+On iPhone: open the site in Safari, tap Share, then *Add to Home Screen*. In Chrome: menu, then *Install app*. It opens without internet; the live transcript still needs a connection.

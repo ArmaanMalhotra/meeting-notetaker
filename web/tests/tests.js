@@ -855,7 +855,7 @@ await test("no key needed: a first-time visitor's notes are made on the device",
     const w = await load(settings), app = w.__app;
     let calls = 0; w.fetch = () => { calls++; return Promise.reject(new Error("network used")); };
     app.meeting.segments = SAMPLE_MEETING.segments.map((x) => ({ ...x })); app.meeting.notes = w.document.getElementById("editor").value = "budget 10K";
-    await app.enhance(); await app.ask("When is the launch?");
+    app.showNote(); await app.enhance(); await app.ask("When is the launch?");
     eq([app.meeting.enhanced?.provider, app.meeting.chat.at(-1).text.includes("January 20th"), calls], ["device", true, 0], name);
     ok(/without an AI model/.test(w.document.querySelector(".written-by").textContent), `${name}: says who wrote it`);
     if (settings?.provider === "gemini") eq(JSON.parse(w.localStorage.getItem("mn.settings.v1")).provider, "gemini", "the chosen provider is remembered");
@@ -976,10 +976,9 @@ await test("e2e live sample playback → stop → enhance", async () => {
   ok(!doc().getElementById("btn-stop").hidden, "stop button shown while playing");
   ok(doc().getElementById("editor").value.includes("budget 10K"), "sample rough notes added");
   ok(await until(() => doc().querySelectorAll(".seg").length === 29), "whole sample plays");
-  // Enhance while still recording: it first finishes the transcript, and can't be started twice meanwhile.
+  ok(await until(() => !doc().getElementById("btn-record").hidden), "stops by itself at the end");
+  ok(!doc().getElementById("btn-enhance").hidden && !frame.contentWindow.__app.meeting.enhanced, "with an AI provider, nothing is sent until you ask for it");
   doc().getElementById("btn-enhance").click();
-  ok(doc().getElementById("btn-enhance").disabled, "Enhance can't be clicked twice while the transcript finishes");
-  ok(await until(() => !doc().getElementById("btn-record").hidden), "stopped");
   ok(await until(() => doc().querySelectorAll(".nl.noted").length >= 4 && !frame.contentWindow.__app.meeting.enhanced === false), "enhanced after live playback");
   ok(doc().querySelector("#enhanced").textContent.includes("Transcript suggests finance approved"), "example notes flag the $15K vs $10K conflict");
   ok(await until(() => JSON.parse(localStorage.getItem("mn.meetings.v1") || "[]").length === 1), "meeting saved locally");
@@ -1086,6 +1085,54 @@ await test("e2e every sample's example notes: no false 'check' flags, notes kept
   }
 });
 
+await test("e2e home → note → notes write themselves → home", async () => {
+  const frame = document.getElementById("app");
+  const load = async (src) => { frame.src = src; await new Promise((r) => frame.addEventListener("load", r, { once: true })); };
+  await load("about:blank");
+  for (const k of Object.keys(localStorage)) if (k.startsWith("mn.")) localStorage.removeItem(k);
+  await load("../index.html");
+  const w = frame.contentWindow, d = frame.contentDocument, $ = (id) => d.getElementById(id);
+  const until = async (fn, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  const view = () => d.body.dataset.view;
+  eq([view(), $("library").hidden, $("home-lead").hidden, $("home-find").hidden], ["home", false, false, true], "a first visit lands on a welcome, with no empty list");
+  $("btn-new").click();
+  eq([view(), d.activeElement.id, $("panel").hidden], ["note", "editor", true], "one click to a blank page, ready to type");
+  eq([$("btn-enhance").hidden, $("note-tabs").hidden, $("share-menu").hidden], [true, true, true], "nothing offered before it can do anything");
+  $("btn-back").click();
+  eq([view(), d.querySelectorAll("#library-list button.t").length], ["home", 0], "an empty note isn't kept");
+
+  $("btn-sample").click(); d.querySelector('[data-sample="doctor"]').click();
+  ok(await until(() => d.querySelectorAll(".seg").length > 3), "example playing");
+  eq([$("live").hidden, $("btn-record").hidden, $("consent-strip").hidden], [false, true, true], "recording controls, and no consent line for a made-up meeting");
+  $("panel").hidden || $("btn-panel-close").click();
+  ok(!$("ticker").hidden && $("ticker").textContent.length > 3, "the last words show above the bar");
+  $("btn-back").click();
+  eq([view(), $("live").hidden], ["home", false], "going home doesn't stop the recording");
+  $("btn-live").click();
+  eq(view(), "note", "and one tap goes back to it");
+  $("btn-stop").click();
+  ok(await until(() => w.__app.meeting.enhanced), "after Stop the notes write themselves");
+  eq([$("note-tabs").hidden, $("body-enhanced").hidden, $("btn-enhance").hidden], [false, false, true], "full notes shown, nothing left to press");
+  $("tab-mine").click(); $("editor").value += "\nask about cost"; $("editor").dispatchEvent(new w.Event("input"));
+  ok(!$("btn-enhance").hidden && /Update/.test($("enhance-label").textContent), "a new line of yours offers an update");
+  $("btn-enhance").click();
+  ok(await until(() => $("enhanced").textContent.includes("ask about cost")), "and it's added");
+
+  eq(w.getComputedStyle($("dock")).position, "fixed", "typing in the Ask bar can't scroll the page (it does if the bar is sticky)");
+  const id = w.__app.meeting.id;
+  eq(w.location.hash, `#note=${id}`, "the note has its own address");
+  $("btn-back").click();
+  eq([view(), w.location.hash, d.querySelector("#library-list .day")?.textContent, d.querySelectorAll("#library-list button.t").length], ["home", "", "Today", 1], "listed under Today");
+  ok($("home-lead").hidden && !$("home-find").hidden, "welcome gone, search there");
+  $("ask-input").value = "Which medicine?"; $("ask-form").requestSubmit();
+  ok(await until(() => w.__app.globalChat.length === 2 && !$("panel").hidden), "asking at home asks every note");
+  await load("about:blank"); await load(`../index.html#note=${id}`);
+  eq([frame.contentDocument.body.dataset.view, frame.contentWindow.__app.meeting.id], ["note", id], "reloading a note's address opens it");
+  frame.contentWindow.confirm = () => true;
+  frame.contentDocument.getElementById("btn-delete").click();
+  eq([frame.contentDocument.body.dataset.view, JSON.parse(localStorage.getItem("mn.meetings.v1")).length], ["home", 0], "deleting goes home");
+});
+
 await test("e2e upload a recording → transcript + playback", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
@@ -1135,7 +1182,7 @@ await test("e2e upload a recording → transcript + playback", async () => {
     eq(doc().querySelectorAll("#library-list li .t").length, 2, "clearing search shows all");
     // Ask across all meetings.
     w.__app.setAskScope("all");
-    eq(doc().getElementById("ask-input").placeholder, "Ask across all your meetings…", "scope switched");
+    eq(doc().getElementById("ask-input").placeholder, "Ask all your notes", "scope switched");
     await w.__app.ask("What's going on?");
     const ans = w.__app.globalChat.at(-1)?.text || "";
     ok(ans.includes("Imported budget review") && ans.includes("My own title"), "all-meetings answer sees every meeting");
@@ -1239,7 +1286,7 @@ await test("e2e share menu", async () => {
   const md = w.__app.enhancedMarkdown();
   ok(md.startsWith("---\ntitle: \"Weekly launch sync\"") && md.includes("- [ ] Marcus: fix Android login crash (by Friday)"), "download: front matter + tasks");
   const css = await (await fetch("../app.css")).text();
-  ok(/@media print[\s\S]*\.topbar[\s\S]*display: none/.test(css), "print stylesheet hides the app chrome");
+  ok(/@media print[\s\S]*\.sidebar[\s\S]*\.dock[\s\S]*display: none/.test(css), "print stylesheet hides the app chrome");
 });
 
 await test("e2e custom recipes", async () => {
@@ -1345,7 +1392,7 @@ await test("e2e calendar invite → title, attendees, agenda, AI context", async
   eq(doc().getElementById("title").value, "Seed pitch: Acme", "title shown");
   ok(doc().getElementById("attendees").value.startsWith("Sam Rivera, "), "attendees shown");
   eq(doc().getElementById("editor").value, "## Agenda\n- Traction\n- The ask\n", "agenda becomes your notes");
-  ok(doc().getElementById("cal-when").textContent.startsWith("📅"), "meeting time shown");
+  ok(/\d/.test(doc().getElementById("cal-when").textContent), "meeting time shown");
   ok(doc().getElementById("template").options[0].textContent.includes("Investor"), `auto template follows the invite title (${doc().getElementById("template").options[0].textContent})`);
   ok(!doc().querySelector('img[src="x"]'), "hostile attendee name shown as text");
   const ctx = w.__app.contextBlock();
@@ -1398,8 +1445,8 @@ await test("e2e folders + ranked search + storage meter", async () => {
   doc().getElementById("btn-library").click();
   ok(!doc().getElementById("library-folders").hidden, "folder chips shown");
   const chips = () => [...doc().querySelectorAll("#library-folders button")].map((b) => b.textContent);
-  ok(chips().includes("📁 Launch (1)") && chips()[0].startsWith("All (2"), `chips: ${chips().join(" | ")}`);
-  [...doc().querySelectorAll("#library-folders button")].find((b) => b.textContent.startsWith("📁 Launch")).click();
+  ok(chips().includes("Launch (1)") && chips()[0].startsWith("All (2"), `chips: ${chips().join(" | ")}`);
+  [...doc().querySelectorAll("#library-folders button")].find((b) => b.textContent.startsWith("Launch")).click();
   eq([...doc().querySelectorAll("#library-list .t")].map((x) => x.textContent), ["Weekly launch sync"], "folder view lists only its meetings");
   [...doc().querySelectorAll("#library-folders button")][0].click();
   const search = doc().getElementById("library-search");
@@ -1408,7 +1455,7 @@ await test("e2e folders + ranked search + storage meter", async () => {
   eq(titles[0], "Lecture on pricing", "title match ranked first");
   ok(titles.includes("Weekly launch sync"), "sample meeting also matches (pricing discussed)");
   ok(doc().querySelector("#library-list mark")?.textContent.toLowerCase() === "pricing", "match highlighted");
-  const snip = [...doc().querySelectorAll("#library-list .snip")].find((b) => b.textContent.includes("💬") && b.closest("li").querySelector(".t").textContent === "Lecture on pricing");
+  const snip = [...doc().querySelectorAll("#library-list .snip")].find((b) => b.textContent.startsWith("Transcript") && b.closest("li").querySelector(".t").textContent === "Lecture on pricing");
   ok(snip && snip.textContent.includes("0:12"), "transcript snippet with its time");
   snip.click();
   ok(await until(() => w.__app.meeting.id === "s-2" && doc().getElementById("library").hidden), "snippet opens that meeting");
@@ -1417,11 +1464,11 @@ await test("e2e folders + ranked search + storage meter", async () => {
   eq(doc().getElementById("library-count").textContent, "1 of 2", "in: filter count");
   // Rename the folder from its chip (click the active chip again).
   search.value = ""; search.dispatchEvent(new w.Event("input"));
-  [...doc().querySelectorAll("#library-folders button")].find((b) => b.textContent.startsWith("📁 Launch")).click();
+  [...doc().querySelectorAll("#library-folders button")].find((b) => b.textContent.startsWith("Launch")).click();
   w.prompt = () => "Launch 2027";
-  [...doc().querySelectorAll("#library-folders button")].find((b) => b.textContent.startsWith("📁 Launch")).click();
+  [...doc().querySelectorAll("#library-folders button")].find((b) => b.textContent.startsWith("Launch")).click();
   ok(JSON.parse(localStorage.getItem("mn.meetings.v1")).find((m) => m.id === sampleId).folder === "Launch 2027", "folder renamed on saved meetings");
-  ok(chips().some((c) => c.startsWith("📁 Launch 2027")), "chip renamed");
+  ok(chips().some((c) => c.startsWith("Launch 2027")), "chip renamed");
   ok(/Notes storage: (under 1|\d+)% used/.test(doc().getElementById("storage-text").textContent), `storage meter (${doc().getElementById("storage-text").textContent})`);
   ok(doc().getElementById("storage-bar").value > 0, "storage bar filled");
 });
@@ -1437,7 +1484,7 @@ await test("e2e correct the transcript (edit a line, fix a word everywhere)", as
   const w = frame.contentWindow, doc = () => frame.contentDocument;
   const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
   ok(await until(() => doc().body.dataset.ready === "1"), "sample enhanced");
-  ok(!doc().getElementById("transcript-tools").hidden, "correction tools shown once there's a transcript");
+  ok(!doc().getElementById("btn-fixword").hidden, "correction tools shown once there's a transcript");
   const seg = w.__app.meeting.segments[2];
   const before = seg.text;
   // Edit one line: Enter saves.
@@ -1618,6 +1665,8 @@ await test("e2e consent reminder before real recordings", async () => {
     await until(() => done, 15000);
     ok(!d.open, "not shown again after opting out");
     if (w.__app.session) await w.__app.stopRecording();
+    // The dialog is for the first time only; after that it's a line above the bar.
+    ok(JSON.parse(localStorage.getItem("mn.settings.v1")).consentSeen === true, "the dialog counts as seen");
     // Settings can turn it back on.
     doc().getElementById("btn-settings").click();
     ok(!doc().getElementById("s-consent").checked, "settings shows it off");

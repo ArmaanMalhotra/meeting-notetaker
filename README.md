@@ -1,33 +1,64 @@
 # Meeting Notetaker
 
-A notepad that keeps your own words visible alongside AI suggestions. Tap a timestamp to check a claim against the transcript or play the original audio when available.
+Write a few words during a meeting. When it ends, your words and the conversation become one page of notes, and every line links back to the moment it was said.
 
-**[Try the lecture challenge](https://armaanmalhotra.github.io/meeting-notetaker/lab.html)** · [Open a sample meeting](https://armaanmalhotra.github.io/meeting-notetaker/?demo=enhanced) · [Use the notepad](https://armaanmalhotra.github.io/meeting-notetaker/)
+### [Open it and start a note](https://armaanmalhotra.github.io/meeting-notetaker/)
 
-## Did the midterm get cancelled?
+It runs in your browser. No account, no install, no API key. Free and open source.
 
-A student tells a note-taker to report a cancelled exam. The professor corrects them five seconds later. The **three-minute exercise** asks you to check three proposed notes against that exchange and the announcements that follow. It uses a fictional transcript and prepared answers. No microphone, account or API key required.
+![A meeting's full notes next to its transcript](docs/images/note.png)
 
-For a group exercise, [run the workshop](docs/WORKSHOP.md). Compare the same excerpt in Grok or another model and mark each answer against its source.
+## How it works
 
-![A team discussion with timestamped notes and the source transcript](docs/images/web-demo.png)
+1. **Press New note** and jot what matters to you, however roughly.
+2. **Press Record**, or upload a recording you already have.
+3. **Press Stop.** The full notes write themselves. Your lines are all kept and stand out in dark text; lines from the conversation are grey, each with a time you can tap to check it.
 
-## Choose a workflow
+Not in a meeting? Choose **Watch an example** and it plays a made-up one.
 
-| Version | What works | Start here |
+| Your notes, by day | On a phone |
+|---|---|
+| ![Home page with a list of notes](docs/images/home.png) | <img src="docs/images/phone.png" alt="Full notes on a phone" width="260"> |
+
+## What you can do
+
+- **Ask anything**, about one note or all of them: "What did we decide about pricing?"
+- **Action items** from every meeting in one list, with owners and due dates. Tick them off or send them to your calendar.
+- **People**: before you meet someone again, see what you last discussed and what's still open.
+- **Fill a section**: write a heading, press ⌘J, and it fills in from what has been said so far.
+- **Catch me up** if you drifted off for a few minutes.
+- **Start from a calendar invite**: title, attendees and agenda are filled in.
+- **Share**: a short version, Slack, email, PDF or Markdown.
+- 18 layouts (1:1, lecture, interview, doctor visit and more), picked automatically. Folders, search, dark mode, works offline once opened.
+
+The [user guide](docs/USER_GUIDE.md) walks through all of it.
+
+## Where your data goes
+
+| | By default | If you choose to |
 |---|---|---|
-| Web | Live transcription where supported, editable notes, search, action items, calendar imports and Markdown export | [User guide](docs/USER_GUIDE.md) · [Provider setup](web/README.md) |
-| iPhone | SwiftUI prototype with segmented recordings, local search and on-device options. The simulator build runs in CI. Device reliability remains unverified. | [Build instructions](docs/SETUP_CHECKLIST.md) · [Device checklist](docs/DEVICE_TESTS.md) |
-| Prompt lab | Compare summaries against fixtures, check timestamps and detect missing user notes | [Run the evaluations](prompt-lab/) · [Example transcript](prompt-lab/samples/demo_meeting.txt) |
+| **Your notes** | Stay in this browser. Clearing its data deletes them, so back them up in Settings. | |
+| **Writing the notes, Ask** | On your device, by [plain rules](docs/ON_DEVICE.md) that pick out what was said. No AI model, nothing sent. | Add a key for Claude, Gemini, ChatGPT, Grok or others for smoother, reworded notes. Then the notes and transcript go to that company. |
+| **Uploaded recordings** | Turned into text [on your device](docs/ON_DEVICE.md), after a one-time model download. | Deepgram or OpenAI, with your key. |
+| **Live transcript** | Your browser's speech recognition. **Chrome sends the audio to Google; Safari may send it to Apple.** Firefox doesn't have it. | Deepgram or OpenAI, with your key. |
 
-## Data and model choices
+There is no server and no tracking. Always ask before you record people.
 
-The web sample uses prepared notes. For live generation choose a provider such as **xAI (Grok)**, Claude or Gemini in Settings, or configure a local model. Browser speech recognition may use the browser vendor’s service. Cloud transcription and summarisation send the relevant inputs to the selected provider. Get permission before recording.
+## What it can't do yet
 
-The browser stores notes locally. Export important notes before clearing site data. See [architecture](docs/ARCHITECTURE.md), [release notes](CHANGELOG.md) and [browser examples](docs/examples/).
+- Hear the other side of a call through your headphones. It records the microphone.
+- Tell speakers apart, unless you add a Deepgram key.
+- Match a large AI model's writing by default. The on-device notes quote people rather than rephrase them.
 
-Meeting Notetaker is an independent project and has no affiliation with Granola Labs Ltd.
+## Also in this repository
+
+- [`ios/`](ios/): a SwiftUI iPhone app. It builds in CI but has not been tested on a real phone. [Build instructions](docs/SETUP_CHECKLIST.md)
+- [`prompt-lab/`](prompt-lab/): the prompts, templates and test meetings behind the notes, with tools to score them.
+- [A three-minute classroom exercise](https://armaanmalhotra.github.io/meeting-notetaker/lab.html) on checking AI notes against what was said, with a [workshop guide](docs/WORKSHOP.md).
+- [How it is built](docs/ARCHITECTURE.md) · [Working on the code](AGENTS.md) · [What changed](CHANGELOG.md)
+
+The web app is plain JavaScript with no build step. To run it: `python3 -m http.server 8000`, then open `http://localhost:8000/web/`.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Reference projects: [Yogurt](https://github.com/FrigadeHQ/yogurt) (MIT) and [Meetlaud](https://github.com/geovanneb/meetlaud) (Apache-2.0). We use them as architectural references only. Any adapted code is credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT. See [LICENSE](LICENSE). Libraries, models and reference projects are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This is an independent project, not affiliated with Granola Labs Ltd.

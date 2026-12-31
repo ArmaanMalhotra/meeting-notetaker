@@ -359,7 +359,7 @@ export class RecordingSession {
     const step = () => {
       if (this.state !== "recording" || gen !== this._sampleGen) return;
       const s = segs[this._samplePos];
-      if (!s) { this.onInterim(""); this.onStatus("Sample meeting finished. Press Stop, then Enhance.", "info"); return; }
+      if (!s) { this.onInterim(""); this.onEnded?.(); return; }
       const now = this.elapsed() * this.sampleSpeed;
       if (now >= (s.end ?? s.start + 4)) {
         this._emit({ start: s.start, end: s.end, speaker: s.speaker, text: s.text });

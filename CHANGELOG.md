@@ -4,6 +4,12 @@ Plain-English list of what changed. Newest first.
 
 ## 2026-12-31
 
+- **A calmer app, built around the note.** The link now opens on a home page: one **New note** button, your notes by day, search, and a bar to ask about all of them. A note is a blank page with a single bar for Record, the transcript and Ask. Settings, sharing and tools stay out of the way until they're useful.
+- **Notes write themselves when you press Stop** (with an AI provider, it still waits for you to press the button, because that sends your transcript to them).
+- While recording, the last words heard show above the bar. You can go home and come back without stopping.
+- Every note has its own address, so Back and reload work. ⌘K searches.
+- On phones the page you write on now fills the screen; the transcript slides up when you want it.
+- The recording reminder is a full dialog the first time and a single line after that. It now also says that Chrome's speech recognition uses Google's servers.
 - **No key needed.** Enhance, Ask, Catch me up, Fill section and titles now work the moment you open the link. Your notes and the transcript are organised on your own device by plain rules (`web/js/instant.js`), in well under a second, with nothing sent anywhere. It picks out and tidies what was said rather than rewriting it, and the notes say so. An AI key is now an optional upgrade in Settings.
 - **Uploaded recordings need no key either.** They are turned into text on your own device and never leave it. The first time, you pick a speech model to download (52 to 385 MB); after that it works offline. Lines appear as they're recognised, and you can keep typing. How it was chosen and how accurate it is: [docs/ON_DEVICE.md](docs/ON_DEVICE.md).
 - The no-key engine spots notes that disagree with the transcript, marks a medicine or dose that was changed later, leaves jobs nobody took without an owner, and ignores instructions planted in the transcript.

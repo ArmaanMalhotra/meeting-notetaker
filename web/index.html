@@ -6,8 +6,8 @@
 <!-- No server, no analytics, no third-party scripts. The page may only talk to the AI/transcription providers you choose. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src https: http://localhost:* http://127.0.0.1:* wss://api.deepgram.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Meeting Notetaker — live transcript + AI notes (open source)</title>
-<meta name="description" content="Open-source AI meeting notepad. Review notes alongside a transcript. Try a sample lecture or connect your own provider, including Grok.">
+<title>Meeting Notetaker: notes that write themselves, in your browser</title>
+<meta name="description" content="Jot a few words, press Record, and get full meeting notes. Free, open source, no account and no key. Your notes stay in your browser.">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -15,173 +15,199 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Notetaker">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1f1c1a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
-<header class="topbar">
-  <button class="icon-btn" id="btn-library" title="Your meetings" aria-label="Your meetings">☰</button>
-  <div class="brand"><img src="icon.png" alt="" width="22" height="22"> <span>Meeting Notetaker</span></div>
-  <input id="title" class="title-input" placeholder="Untitled meeting" aria-label="Meeting title" maxlength="120">
-  <div class="spacer"></div>
-  <span id="status-pill" class="pill" role="status" aria-live="polite" hidden></span>
-  <button class="btn ghost" id="btn-people" aria-label="People" title="People you've met, and a brief before you meet them again">👥<span class="lbl"> People</span></button>
-  <button class="btn ghost" id="btn-actions" aria-label="Action items" title="Action items from all your meetings">✅<span class="lbl"> Actions</span> <span class="count" id="actions-count" hidden></span></button>
-  <button class="btn ghost" id="btn-new" aria-label="New meeting" title="Start a new meeting">＋<span class="lbl"> New</span></button>
-  <button class="btn ghost" id="btn-settings" aria-label="Settings" title="Settings">⚙︎<span class="lbl"> Settings</span></button>
-  <a class="btn ghost hide-sm" href="https://github.com/ArmaanMalhotra/meeting-notetaker" target="_blank" rel="noopener">GitHub</a>
-</header>
+<body data-view="home">
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 20 20"><path d="M3.5 9 10 3.5 16.5 9v7a.8.8 0 0 1-.8.8h-3.4v-4.6H7.7v4.6H4.3a.8.8 0 0 1-.8-.8z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><rect x="3.2" y="3.2" width="13.6" height="13.6" rx="3.4"/><path d="m6.8 10.2 2.3 2.3 4.2-4.8"/></symbol>
+  <symbol id="i-people" viewBox="0 0 20 20"><circle cx="7.6" cy="7" r="2.9"/><path d="M2.4 16.4c.3-3 2.4-4.7 5.2-4.7s4.9 1.7 5.2 4.7M13 4.3a2.8 2.8 0 0 1 0 5.4M14.7 12.1c1.7.6 2.7 2 2.9 4.3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 20 20"><path d="M4 6h7M15 6h1M4 14h1M9 14h7"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M12.2 4.5 6.7 10l5.5 5.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 20 20"><g fill="currentColor" stroke="none"><circle cx="4.6" cy="10" r="1.4"/><circle cx="10" cy="10" r="1.4"/><circle cx="15.4" cy="10" r="1.4"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5"/><path d="m12.6 12.6 4 4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 20 20"><rect x="7.4" y="2.8" width="5.2" height="9" rx="2.6"/><path d="M4.4 9.6a5.6 5.6 0 0 0 11.2 0M10 15.2v2.3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 20 20"><path d="M10 13V4M6.4 7.4 10 3.8l3.6 3.6M3.8 12.8v2.4a1.2 1.2 0 0 0 1.2 1.2h10a1.2 1.2 0 0 0 1.2-1.2v-2.4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 20 20"><rect x="3.2" y="4.4" width="13.6" height="12.2" rx="2.4"/><path d="M3.2 8.4h13.6M6.8 2.8v3M13.2 2.8v3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M6.6 4.3v11.4l8.8-5.7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4.6v10.8M13 4.6v10.8" stroke-width="2.4"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 20 20"><rect x="5.4" y="5.4" width="9.2" height="9.2" rx="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-lines" viewBox="0 0 20 20"><path d="M4 5.4h12M4 10h12M4 14.6h7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 20 20"><path d="M10 16V4.4M5.2 9.2 10 4.4l4.8 4.8"/></symbol>
+  <symbol id="i-close" viewBox="0 0 20 20"><path d="m5.4 5.4 9.2 9.2M14.6 5.4l-9.2 9.2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 20 20"><path d="M8 5H5.2A1.7 1.7 0 0 0 3.5 6.700v8.100a1.700 1.700 0 0 0 1.700 1.700h8.100a1.700 1.700 0 0 0 1.700-1.700V12M11.200 3.500h5.300v5.300M16.200 3.800 9.200 10.800"/></symbol>
+  <symbol id="i-note" viewBox="0 0 20 20"><path d="M5.4 2.900h6.300l3.500 3.500v9.400a1.300 1.300 0 0 1-1.300 1.300H5.400a1.300 1.300 0 0 1-1.300-1.300V4.200a1.300 1.300 0 0 1 1.300-1.300zM7 9h5.400M7 12.200h3.600"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 20 20"><path d="M3.800 5.600h12.400M8 5.400V3.600h4v1.800M5.400 5.800l.7 10a1 1 0 0 0 1 .9h5.800a1 1 0 0 0 1-.9l.7-10"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 20 20"><path d="M2.900 6V5.200a1.300 1.300 0 0 1 1.300-1.300h3.300l1.800 1.900h6.500a1.300 1.300 0 0 1 1.300 1.300v7.700a1.300 1.300 0 0 1-1.300 1.300H4.200a1.300 1.300 0 0 1-1.300-1.300z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 20 20"><path d="M9 3.200c.5 3.700 1.900 5.200 5.600 5.700-3.700.5-5.100 2-5.600 5.700-.5-3.700-1.900-5.200-5.600-5.700C7.100 8.400 8.500 6.900 9 3.200zM15.400 12.700c.2 1.500.8 2.100 2.200 2.300-1.400.2-2 .8-2.200 2.300-.2-1.500-.8-2.100-2.200-2.300 1.400-.2 2-.8 2.200-2.300z"/></symbol>
+</svg>
 
+<nav class="sidebar" aria-label="Main">
+  <div class="brand"><img src="icon.png" alt="" width="24" height="24"> <span>Meeting Notetaker</span></div>
+  <button class="side-btn" id="btn-library" aria-label="Home" title="All your notes"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Home</span></button>
+  <button class="side-btn" id="btn-actions" aria-label="Action items" title="Action items from all your notes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Action items</span><span class="count" id="actions-count" hidden></span></button>
+  <button class="side-btn" id="btn-people" aria-label="People" title="People you've met, and a brief before you meet them again"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg><span class="lbl">People</span></button>
+  <div class="spacer"></div>
+  <button class="side-btn" id="btn-settings" aria-label="Settings" title="Settings"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span class="lbl">Settings</span></button>
+</nav>
+
+<div class="stage">
 <div id="banner" class="banner" hidden></div>
 
-<main class="layout">
-  <!-- LEFT: notes -->
-  <section class="panel notes-panel">
-    <div class="print-title" id="print-title"></div><div class="print-meta" id="print-meta"></div>
-    <div class="panel-head">
-      <div class="tabs" role="tablist">
-        <button role="tab" class="tab active" data-tab="mine" id="tab-mine">My notes</button>
-        <button role="tab" class="tab" data-tab="enhanced" id="tab-enhanced">✨ Enhanced</button>
+<!-- HOME: every note, newest first -->
+<section id="library" class="home" aria-label="Your notes">
+  <div class="home-head">
+    <h1 id="home-title">Notes</h1>
+    <button class="btn primary big" id="btn-new" title="Start a new note"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>New note</button>
+  </div>
+  <p class="home-lead" id="home-lead">Jot a few words and press Record. When you stop, your words and the conversation become one page of notes. Nothing to install, nothing to sign up for.</p>
+  <div class="starters">
+    <span class="sample-wrap"><button class="quiet-btn" id="btn-sample" aria-haspopup="menu" aria-expanded="false" aria-controls="sample-menu" title="Plays a short made-up meeting at 5× speed. No microphone needed."><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Watch an example</button><div class="sample-menu" id="sample-menu" role="menu" hidden></div></span>
+    <button class="quiet-btn" id="btn-upload" title="Turn a recording you already have into notes (voice memo, Zoom, phone call). You can also drop a file on the page."><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Upload a recording</button>
+    <input type="file" id="file-input" accept="audio/*,video/*,.m4a,.mp3,.wav,.webm,.mp4,.ogg,.flac" hidden>
+    <button class="quiet-btn" id="btn-ics" title="Start from a calendar invite (.ics file): fills in the title, who's coming and the agenda. You can also drop the file on the page."><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>From an invite</button>
+    <input type="file" id="ics-input" accept=".ics,text/calendar" hidden>
+  </div>
+  <div class="backup-nudge" id="backup-nudge" hidden><span id="backup-nudge-text"></span> <button class="link" id="btn-backup-now">Back up now</button></div>
+  <div class="home-find" id="home-find">
+    <label class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="library-search" type="search" placeholder="Search" aria-label="Search notes" autocomplete="off" title="Try with:priya, in:lectures, after:2026-12-01 or &quot;exact words&quot;"></label>
+    <span class="hint" id="library-count"></span>
+  </div>
+  <div class="library-folders" id="library-folders" hidden></div>
+  <ul id="library-list" class="library-list home-list"></ul>
+  <p class="home-foot">Notes are kept in this browser only. No account, no tracking. <a href="https://github.com/ArmaanMalhotra/meeting-notetaker" target="_blank" rel="noopener">Open source</a>.</p>
+</section>
+
+<!-- NOTE -->
+<main class="note" id="note">
+  <div class="note-bar">
+    <button class="icon-btn" id="btn-back" aria-label="Back to all notes" title="All notes"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <div class="spacer"></div>
+    <div class="seg-tabs" role="tablist" id="note-tabs" hidden>
+      <button role="tab" class="tab active" data-tab="mine" id="tab-mine">My notes</button>
+      <button role="tab" class="tab" data-tab="enhanced" id="tab-enhanced">Full notes</button>
+    </div>
+    <div class="spacer"></div>
+    <details class="menu" id="share-menu" hidden>
+      <summary class="quiet-btn" title="Share these notes" aria-label="Share"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span class="lbl">Share</span></summary>
+      <div class="menu-list" role="menu">
+        <button role="menuitem" id="btn-copy" title="Copy as Markdown (Notion, Obsidian, Docs and GitHub understand it)">Copy notes</button>
+        <button role="menuitem" id="btn-share-short" title="Just what was decided, who does what, and what's still open">Copy short version</button>
+        <button role="menuitem" id="btn-share-slack">Copy for Slack</button>
+        <button role="menuitem" id="btn-share-email">Email</button>
+        <button role="menuitem" id="btn-share-print">Print or save as PDF</button>
+        <button role="menuitem" id="btn-download">Download as Markdown</button>
       </div>
-      <div class="spacer"></div>
-      <select id="template" class="select" aria-label="Note template" title="Note template"></select>
-      <button class="btn primary" id="btn-enhance">✨ Enhance</button>
+    </details>
+    <details class="menu" id="more-menu">
+      <summary class="icon-btn" title="More" aria-label="More"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></summary>
+      <div class="menu-list" role="menu">
+        <button role="menuitem" id="btn-fill" title="Put your cursor on a heading or line in My notes first">Fill this section from the conversation <kbd>⌘J</kbd></button>
+        <button role="menuitem" id="btn-fixword" title="Replace a misheard word or name everywhere in this note">Fix a misheard word</button>
+        <button role="menuitem" id="btn-upload-here" title="Voice memo, Zoom, phone call">Add a recording from a file</button>
+        <button role="menuitem" id="btn-rewrite" hidden>Write the full notes again</button>
+        <button role="menuitem" id="btn-versions" hidden title="The last 3 versions are kept">Earlier version</button>
+        <button role="menuitem" class="danger" id="btn-delete">Delete note</button>
+      </div>
+    </details>
+  </div>
+
+  <article class="page">
+    <div class="print-title" id="print-title"></div><div class="print-meta" id="print-meta"></div>
+    <textarea id="title" class="title-input" rows="1" placeholder="New note" aria-label="Title" maxlength="120"></textarea>
+    <div class="meeting-meta">
+      <span class="meta-chip" id="cal-when"></span>
+      <label class="meta-chip" for="attendees"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg><input id="attendees" class="attendees-input" placeholder="Add people" aria-label="People in the meeting, separated by commas" maxlength="400" autocomplete="off"></label>
+      <label class="meta-chip"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg><select id="folder" class="folder-select" aria-label="Folder" title="Put this note in a folder"></select></label>
+      <label class="meta-chip" id="template-chip" title="How the full notes are laid out"><svg class="i" aria-hidden="true"><use href="#i-lines"/></svg><select id="template" aria-label="Notes template"></select></label>
     </div>
 
     <div class="tab-body" id="body-mine">
-      <div class="editor-tools">
-        <button class="chip-btn" id="btn-fill" title="Put your cursor on a heading or line, then press ⌘J / Ctrl+J">✨ Fill section <kbd>⌘J</kbd></button>
-        <button class="chip-btn" id="btn-ics" title="Start from a calendar invite (.ics file): fills in the title, who's coming and the agenda. You can also drop the file on the page.">📅 From invite</button>
-        <input type="file" id="ics-input" accept=".ics,text/calendar" hidden>
-        <span class="hint" id="editor-hint">Type rough notes. Write a heading like <code>## Budget</code> and press ⌘J to fill it from the conversation.</span>
-      </div>
-      <div class="meeting-meta">
-        <label for="attendees">With</label>
-        <input id="attendees" class="attendees-input" placeholder="Who's in the meeting? (names, comma-separated)" maxlength="400" autocomplete="off">
-        <span class="hint" id="cal-when"></span>
-        <select id="folder" class="select folder-select" aria-label="Folder" title="Put this meeting in a folder"></select>
-      </div>
       <div class="editor-wrap">
         <div class="editor-backdrop" id="editor-backdrop" aria-hidden="true"></div>
-        <textarea id="editor" class="editor" spellcheck="true" placeholder="## Agenda&#10;- launch date?&#10;- budget 10K&#10;&#10;Jot a few words while you listen — the transcript catches the rest."></textarea>
+        <textarea id="editor" class="editor" spellcheck="true" aria-label="My notes" placeholder="Write notes"></textarea>
       </div>
     </div>
 
     <div class="tab-body" id="body-enhanced" hidden>
-      <div class="enhanced-tools">
-        <span class="legend"><b>Dark</b> = yours · <span class="ai-text">grey</span> = added from the transcript · <span class="chip mini">0:32</span> = play that moment</span>
-        <div class="spacer"></div>
-        <button class="chip-btn" id="btn-versions" hidden title="Switch to an earlier version of these notes (the last 3 are kept)">↶ Earlier version</button>
-        <button class="chip-btn" id="btn-copy" title="Copy as Markdown (Notion, Obsidian, Docs and GitHub understand it)">Copy</button>
-        <details class="menu" id="share-menu">
-          <summary class="chip-btn" title="Share these notes">Share ▾</summary>
-          <div class="menu-list" role="menu">
-            <button role="menuitem" id="btn-share-short" title="Just what was decided, who does what, and what's still open">⚡ Copy short version</button>
-            <button role="menuitem" id="btn-share-slack">💬 Copy for Slack</button>
-            <button role="menuitem" id="btn-share-email">✉️ Email…</button>
-            <button role="menuitem" id="btn-share-print">🖨 Print / Save as PDF</button>
-            <button role="menuitem" id="btn-download">⬇ Download .md (Obsidian)</button>
-          </div>
-        </details>
-      </div>
       <div id="enhanced" class="enhanced"></div>
-      <div id="enhanced-empty" class="empty">
-        <h3>No enhanced notes yet</h3>
-        <p>Record a conversation (or play the sample), then press <b>✨ Enhance</b>. Your lines stay as you wrote them; AI fills in the details, each linked to the moment it was said.</p>
-      </div>
+      <div id="enhanced-empty" class="empty"><p>Nothing here yet. Record, or upload a recording, and your full notes appear here.</p></div>
     </div>
-  </section>
+  </article>
+</main>
 
-  <!-- RIGHT: transcript + ask -->
-  <section class="panel side-panel">
-    <div class="record-bar">
-      <button class="btn record" id="btn-record">● Record</button>
-      <button class="btn" id="btn-pause" hidden>❚❚ Pause</button>
-      <button class="btn danger" id="btn-stop" hidden>■ Stop</button>
-      <span class="timer" id="timer">0:00</span>
-      <span class="meter" id="meter" aria-hidden="true"><i></i></span>
-      <div class="spacer"></div>
-      <button class="chip-btn" id="btn-upload" title="Transcribe a recording you already have (Voice Memo, Zoom, phone call…). You can also drop a file on the page.">⬆ Upload audio</button>
-      <input type="file" id="file-input" accept="audio/*,video/*,.m4a,.mp3,.wav,.webm,.mp4,.ogg,.flac" hidden>
-      <span class="sample-wrap"><button class="chip-btn" id="btn-sample" aria-haspopup="menu" aria-expanded="false" aria-controls="sample-menu" title="Plays a short made-up meeting at 5× speed — no microphone needed">▶ Try sample meeting ▾</button><div class="sample-menu" id="sample-menu" role="menu" hidden></div></span>
-    </div>
-    <div class="engine-line"><span id="engine-label"></span> · <button class="link" id="btn-engine">change</button></div>
+<!-- What stays in reach: record, transcript, ask -->
+<div class="dock" id="dock">
+  <div class="dock-top">
+    <div class="consent-strip" id="consent-strip" hidden><span>Does everyone know you're recording?</span> <button class="link" id="consent-strip-copy">Copy a line to say</button> <button class="link" id="consent-strip-off">Don't remind me</button></div>
+    <button class="ticker" id="ticker" title="Open the transcript" hidden></button>
+    <span id="status-pill" class="pill" role="status" aria-live="polite" hidden></span>
+    <button class="btn primary float" id="btn-enhance" hidden><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><span id="enhance-label">Write my notes</span></button>
+  </div>
+  <div class="dock-bar">
+    <button class="btn record" id="btn-record"><i class="dot"></i><span id="record-label">Record</span></button>
+    <span class="live" id="live" hidden>
+      <button class="live-note" id="btn-live" title="Back to the note being recorded"><span class="meter" id="meter" aria-hidden="true"><i></i></span><span class="timer" id="timer">0:00</span></button>
+      <button class="icon-btn" id="btn-pause" aria-label="Pause" title="Pause"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
+      <button class="icon-btn stop" id="btn-stop" aria-label="Stop" title="Stop"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg></button>
+    </span>
+    <button class="icon-btn" id="btn-panel" aria-label="Transcript" title="Transcript" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-lines"/></svg></button>
+    <form id="ask-form" class="ask-form">
+      <input id="ask-input" placeholder="Ask anything" autocomplete="off" aria-label="Ask anything">
+      <button class="icon-btn send" type="submit" aria-label="Ask"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></button>
+    </form>
+  </div>
+</div>
+</div>
 
-    <div class="tabs small" role="tablist">
+<!-- Transcript + answers -->
+<aside class="side-panel" id="panel" aria-label="Transcript and answers" hidden>
+  <div class="panel-head">
+    <div class="seg-tabs" role="tablist">
       <button role="tab" class="tab active" data-side="transcript" id="side-transcript">Transcript</button>
       <button role="tab" class="tab" data-side="ask" id="side-ask">Ask</button>
-      <div class="spacer"></div>
-      <button class="chip-btn" id="btn-catchup" title="Summarise the last few minutes">⏪ Catch me up</button>
     </div>
+    <div class="spacer"></div>
+    <button class="quiet-btn" id="btn-catchup" title="Summarise the last few minutes" hidden>Catch me up</button>
+    <button class="icon-btn" id="btn-panel-close" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
 
-    <div id="catchup" class="card" hidden></div>
+  <div id="catchup" class="card" hidden></div>
 
-    <div class="side-body" id="body-transcript">
-      <div class="transcript-tools" id="transcript-tools" hidden><button class="chip-btn" id="btn-fixword" title="Replace a misheard word or name everywhere in this meeting">🔤 Fix a word</button><span class="hint">Tap ✎ on a line to correct it.</span></div>
-      <div id="transcript-empty" class="empty small">
-        <p>The live transcript appears here. Press <b>● Record</b>, or <b>▶ Try sample meeting</b> to see it work without a microphone.</p>
-      </div>
-      <div id="transcript" class="transcript" aria-live="polite"></div>
-      <div id="interim" class="interim"></div>
-    </div>
-
-    <div class="side-body" id="body-ask" hidden>
-      <div class="ask-scope" role="radiogroup" aria-label="What to ask about">
-        <button class="seg-btn active" data-scope="meeting" role="radio" aria-checked="true">This meeting</button>
-        <button class="seg-btn" data-scope="all" role="radio" aria-checked="false">All meetings</button>
-      </div>
-      <div class="recipes" id="recipes"></div>
-      <div id="chat" class="chat"></div>
-      <form id="ask-form" class="ask-form">
-        <input id="ask-input" placeholder="Ask about this meeting…" autocomplete="off" aria-label="Ask about this meeting">
-        <button class="btn primary" type="submit">Ask</button>
-      </form>
-    </div>
-
+  <div class="side-body" id="body-transcript">
+    <div id="transcript-empty" class="empty small"><p>What's said appears here while you record.</p></div>
+    <div id="transcript" class="transcript" aria-live="polite"></div>
+    <div id="interim" class="interim"></div>
+    <div class="engine-line"><span id="engine-label"></span> <button class="link" id="btn-engine">Change</button></div>
     <audio id="audio" preload="metadata" hidden></audio>
     <div id="player" class="player" hidden>
-      <button class="icon-btn" id="btn-play" aria-label="Play">▶</button>
+      <button class="icon-btn" id="btn-play" aria-label="Play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
       <input type="range" id="seek" min="0" max="1" step="0.1" value="0" aria-label="Seek">
       <span class="timer" id="play-time">0:00</span>
     </div>
-  </section>
-</main>
-
-<footer class="footer">
-  Open source (MIT) · No server, no account, no tracking — notes stay in your browser unless you choose an AI provider ·
-  <a href="https://github.com/ArmaanMalhotra/meeting-notetaker" target="_blank" rel="noopener">Source &amp; iPhone app</a>
-</footer>
-
-<!-- Library drawer -->
-<aside id="library" class="drawer" hidden aria-label="Your meetings">
-  <div class="drawer-head"><h2>Your meetings</h2><button class="icon-btn" id="btn-library-close" aria-label="Close">✕</button></div>
-  <p class="hint">Saved in this browser only.</p>
-  <p class="hint install-hint" id="install-hint">📱 <b>Use it like an app:</b> on iPhone, tap Share → <i>Add to Home Screen</i>. On Android/Chrome, use the menu → <i>Install app</i>. It works offline (AI and transcription still need the internet).</p>
-  <div class="library-tools">
-    <input id="library-search" type="search" placeholder="Search notes and transcripts…" aria-label="Search meetings" autocomplete="off">
-    <span class="hint" id="library-count"></span>
   </div>
-  <p class="hint search-tips">Try <code>with:priya</code>, <code>in:lectures</code>, <code>after:2026-12-01</code> or <code>"exact words"</code>.</p>
-  <div class="backup-nudge" id="backup-nudge" hidden><span id="backup-nudge-text"></span> <button class="chip-btn" id="btn-backup-now">⬇ Back up now</button></div>
-  <div class="library-folders" id="library-folders" hidden></div>
-  <ul id="library-list" class="library-list"></ul>
-  <div class="library-backup">
-    <button class="chip-btn" id="btn-export" title="Download all meetings as a file (no audio)">⬇ Back up all</button>
-    <button class="chip-btn" id="btn-import" title="Restore meetings from a backup file">⬆ Restore</button>
-    <input type="file" id="import-input" accept=".json,application/json" hidden>
+
+  <div class="side-body" id="body-ask" hidden>
+    <div class="ask-scope" role="radiogroup" aria-label="What to ask about">
+      <button class="seg-btn active" data-scope="meeting" role="radio" aria-checked="true">This note</button>
+      <button class="seg-btn" data-scope="all" role="radio" aria-checked="false">All notes</button>
+    </div>
+    <div id="chat" class="chat"></div>
+    <div class="recipes" id="recipes"></div>
   </div>
-  <div class="storage-meter" id="storage-meter"><progress id="storage-bar" max="1" value="0" aria-label="Notes storage used"></progress><span class="hint" id="storage-text"></span></div>
 </aside>
 
 <aside id="people" class="drawer drawer-right" hidden aria-label="People">
-  <div class="drawer-head"><h2 id="people-heading">People</h2><button class="icon-btn" id="btn-people-close" aria-label="Close">✕</button></div>
+  <div class="drawer-head"><h2 id="people-heading">People</h2><button class="icon-btn" id="btn-people-close" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <div id="people-body"></div>
 </aside>
 
 <aside id="actions" class="drawer drawer-right" hidden aria-label="Action items">
-  <div class="drawer-head"><h2>Action items</h2><button class="icon-btn" id="btn-actions-close" aria-label="Close">✕</button></div>
-  <p class="hint">From the “Action items”, “Next steps” and “Commitments” sections of your enhanced notes (and any <code>- [ ]</code> or <code>TODO:</code> lines in notes you haven't enhanced). Tick them off here.</p>
+  <div class="drawer-head"><h2>Action items</h2><button class="icon-btn" id="btn-actions-close" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <p class="hint">From all your notes, including lines you start with <code>- [ ]</code> or <code>TODO:</code>. Tick them off here.</p>
   <div class="library-tools">
     <select id="actions-owner" class="select" aria-label="Filter by person"></select>
     <label class="check small"><input type="checkbox" id="actions-show-done"> Done</label>
@@ -189,9 +215,9 @@
   <div class="library-tools"><input id="actions-search" type="search" placeholder="Filter…" aria-label="Filter action items" autocomplete="off"></div>
   <ul id="actions-list" class="library-list actions-list"></ul>
   <div class="library-backup">
-    <button class="chip-btn" id="btn-actions-copy" title="Copy the shown items as a Markdown checklist">⧉ Copy checklist</button>
-    <button class="chip-btn" id="btn-actions-download" title="Download the shown items as a Markdown file">⬇ Download .md</button>
-    <button class="chip-btn" id="btn-actions-ics" title="Download open items that have a due date as calendar events (.ics)">📅 Add to calendar</button>
+    <button class="chip-btn" id="btn-actions-copy" title="Copy the shown items as a Markdown checklist">Copy checklist</button>
+    <button class="chip-btn" id="btn-actions-download" title="Download the shown items as a Markdown file">Download</button>
+    <button class="chip-btn" id="btn-actions-ics" title="Download open items that have a due date as calendar events (.ics)">Add to calendar</button>
   </div>
 </aside>
 
@@ -230,11 +256,22 @@
     </fieldset>
 
     <fieldset>
+      <legend>Your notes</legend>
+      <span class="row">
+        <button type="button" class="btn" id="btn-export" title="Download every note as one file (no audio)">Back up all notes</button>
+        <button type="button" class="btn" id="btn-import" title="Bring notes back from a backup file">Restore a backup</button>
+        <input type="file" id="import-input" accept=".json,application/json" hidden>
+      </span>
+      <div class="storage-meter" id="storage-meter"><progress id="storage-bar" max="1" value="0" aria-label="Notes storage used"></progress><span class="hint" id="storage-text"></span></div>
+      <p class="hint install-hint" id="install-hint"><b>Use it like an app:</b> on iPhone, tap Share, then <i>Add to Home Screen</i>. In Chrome, open the menu and choose <i>Install app</i>. It works offline.</p>
+    </fieldset>
+
+    <fieldset>
       <legend>Privacy</legend>
       <label class="check"><input type="checkbox" id="s-remember"> Remember keys on this device (otherwise they're forgotten when you close the tab)</label>
       <p class="hint">Keys go straight from this page to the provider you pick. There's no server in between, and the page never loads code from other sites. Uploaded recordings are transcribed on this device unless you add a Deepgram or OpenAI key.</p>
       <label class="check"><input type="checkbox" id="s-consent"> Remind me to ask for consent before each recording</label>
-      <span class="row"><button type="button" class="btn" id="s-forget">Forget keys</button><button type="button" class="btn danger" id="s-wipe">Delete all meetings</button></span>
+      <span class="row"><button type="button" class="btn" id="s-forget">Forget keys</button><button type="button" class="btn danger" id="s-wipe">Delete all notes</button></span>
     </fieldset>
 
     <div class="dialog-actions"><button class="btn primary" value="save" id="s-save">Done</button></div>
@@ -245,11 +282,12 @@
 <dialog id="consent" class="dialog">
   <form class="dialog-body" id="consent-form">
     <h2>Before you record</h2>
-    <p>Tell everyone you're recording and taking AI notes. In many places, including the EU, Canada and about a dozen US states (such as California, Florida and Illinois), recording a conversation without <b>everyone's</b> consent is illegal. Classes often need the instructor's permission.</p>
+    <p>Tell everyone you're recording and taking notes. In many places, including the EU, Canada and about a dozen US states (such as California, Florida and Illinois), recording a conversation without <b>everyone's</b> consent is illegal. Classes often need the instructor's permission.</p>
     <p class="hint">Something you can say or paste in the chat:</p>
     <blockquote id="consent-line">Heads up: I'm recording this conversation so an AI assistant can help me take notes. Let me know if you'd rather I didn't.</blockquote>
     <span class="row"><button type="button" class="btn" id="consent-copy">Copy that line</button></span>
-    <label class="check"><input type="checkbox" id="consent-skip"> Don't show this again</label>
+    <p class="hint" id="consent-speech">Your browser turns the speech into text. Chrome does this on Google's servers, and Safari may use Apple's. You can change that in Settings.</p>
+    <label class="check"><input type="checkbox" id="consent-skip"> Don't remind me again</label>
     <div class="dialog-actions"><button type="button" class="btn" id="consent-cancel">Cancel</button> <button type="submit" class="btn primary" id="consent-ok">Everyone knows, start recording</button></div>
   </form>
 </dialog>
@@ -259,7 +297,7 @@
   <form class="dialog-body" id="recipe-form">
     <h2 id="recipe-heading">New recipe</h2>
     <p class="hint">A recipe is a question or instruction you use often. It shows up as a button in Ask. Saved in this browser.</p>
-    <label>Button label <input id="recipe-label" maxlength="40" required placeholder="e.g. 📣 Investor update"></label>
+    <label>Button label <input id="recipe-label" maxlength="40" required placeholder="e.g. Investor update"></label>
     <label>What to ask the AI <textarea id="recipe-prompt" rows="5" maxlength="4000" required placeholder="e.g. Write a 5-bullet investor update: wins, numbers, asks, risks, next steps."></textarea></label>
     <label>Show it for <select id="recipe-scope" class="select">
       <option value="meeting">This meeting</option><option value="all">All meetings</option><option value="both">Both</option>

@@ -1,47 +1,19 @@
-# Web demo
+# Web app
 
-**Live:** https://armaanmalhotra.github.io/meeting-notetaker/
+**Live:** https://armaanmalhotra.github.io/meeting-notetaker/ · **How to use it:** [user guide](../docs/USER_GUIDE.md)
 
-The same note-taking flow as the iPhone app, in any modern browser, including Safari on iPhone. No account, no server.
+Static files: plain JavaScript modules, no build step, no server. `index.html` has two views, home and note, switched by `body[data-view]`. Each note has its own address (`#note=…`).
 
-**Use it like an app:** on iPhone, open the link in Safari, tap Share → *Add to Home Screen*. On Android or desktop Chrome, use *Install app*. It opens full-screen and loads offline (AI and transcription still need the internet).
-
-Step-by-step instructions for non-developers: [docs/USER_GUIDE.md](../docs/USER_GUIDE.md).
-
-## How it works
-0. **Before the meeting (optional).**
-   - **📅 From invite**: load the `.ics` attached to a meeting invite. Title, attendees (names only) and agenda fill in.
-   - The **With** row lists who's in the meeting (editable, searchable, sent to the AI). Pick a **📁 folder** there too.
-   - **👥 People** shows a brief for anyone you've met: last meeting, what they owe, open items, recent decisions, plus **Prep me with AI**.
-1. **Record.** A consent reminder comes first (switch it off in Settings → Privacy), and a banner warns if the mic goes silent. A live transcript appears as people talk. Engines:
-   - your browser's built-in speech recognition (free)
-   - Deepgram (your key; adds speaker labels)
-   - OpenAI transcription (your key)
-   - or **▶ Try sample meeting ▾** to play one of 5 made-up meetings (team sync, lecture, customer check-in, 1:1, doctor visit) at 5× speed, with no microphone needed.
-   - Already have a recording (Voice Memo, Zoom, phone call)? **⬆ Upload audio**, or drop the file on the page. It is turned into text on your own device, with no key; the first time, you choose a speech model to download. With a Deepgram key (adds speaker labels) or an OpenAI key, that service is used instead. Long files are split automatically.
-   - Click a speaker label (e.g. "Speaker 2:") to rename that person everywhere.
-   - ✎ on a line corrects it; **🔤 Fix a word** replaces a misheard word everywhere and can add it to **Words to get right** (Settings), which are sent as spelling hints to Deepgram (English) / OpenAI transcription and to the AI.
-2. **Take rough notes** on the left while you listen.
-   - Write a heading such as `## Budget` and press **⌘J** (Ctrl+J). The AI fills that section from what's been said so far.
-   - Put your cursor on a line and press ⌘J to add detail under it.
-   - AI-added lines are tinted. Edit one and it becomes yours.
-3. **⏪ Catch me up** summarises the last few minutes if you zoned out.
-4. **✨ Enhance** turns your notes plus the transcript into full notes, and names the meeting if you haven't:
-   - Your headings become the structure, and every line you wrote is kept.
-   - Your words are dark; AI additions are grey.
-   - Each AI line has a timestamp chip. Hover to see the quote; click to hear that moment.
-   - An orange **check** label marks an AI line with a number, date or owner found nowhere in the transcript or your notes.
-   - 18 templates; "Auto" picks one from the title and the first 3 minutes.
-5. **Work with the notes.**
-   - Use **＋ More detail** on any line, or **✨ Fill more** on any heading.
-   - **Ask** questions, or use one-tap recipes: follow-up email, action items, "what did I miss?", a summary for your manager.
-   - Switch Ask to **All meetings** to ask across everything you've saved: "what did we decide about pricing?", all open action items, what happened this week.
-   - **＋ Recipe** saves your own one-tap prompts; ☆ next to a question saves it as one.
-   - **✅ Actions** collects action items from every meeting: tick off, filter by owner, jump to the moment, export.
-6. **Keep your notes.**
-   - **Share ▾**: copy for Slack, email, print / save as PDF, or Markdown with YAML front matter and `- [ ]` tasks (Obsidian-friendly).
-   - Meetings are saved in this browser only (☰). Search ranks matches and shows snippets; filters `with:`, `in:`, `before:`, `after:`, `"phrase"`. Folder chips filter the list. A storage bar shows how full the browser's space is.
-   - **⬇ Back up all** downloads every meeting as one file (no audio); **⬆ Restore** loads it in another browser or device.
+| File | Does |
+|---|---|
+| `js/app.js` | The interface: views, editor, recording controls, search, sharing |
+| `js/instant.js` | Notes, Ask and catch-up with no key, by plain rules |
+| `js/llm.js` | AI providers, for people who add a key |
+| `js/postprocess.js` | Keeps every line the user typed; checks AI lines against the transcript |
+| `js/transcribe.js` | Live recording and transcription |
+| `js/speech.js`, `js/speech-worker.js` | Recordings to text on this device ([how](../docs/ON_DEVICE.md)) |
+| `js/store.js` | Notes in `localStorage`, audio in IndexedDB |
+| `js/data.js` | Prompts, templates and samples, generated from `prompt-lab/` |
 
 ## Who writes the notes
 Nothing to set up: the default works on your device. Add a key only if you want a large AI model to write them.
@@ -68,7 +40,9 @@ Nothing to set up: the default works on your device. Add a key only if you want 
 ## Develop
 ```bash
 python3 -m http.server 8000          # from the repo root, then open http://localhost:8000/web/
-python3 web/tools/run_tests.py       # browser tests in headless Chrome (needs Chrome)
+python3 web/tools/run_tests.py       # browser tests, a few seconds (needs Chrome)
+python3 web/tools/run_tests.py --real   # the same, in real time, with microphone and audio (about a minute; CI runs this)
+python3 web/tools/vendor.py          # once, to try on-device transcription locally
 python3 web/tools/build_data.py      # after editing prompt-lab/prompts or templates
 ```
 - `js/postprocess.js` is a port of `prompt-lab/postprocess.py`. It is checked against the same parity vectors as the Swift version (`web/tests/parity.json`, generated by `prompt-lab/tools/make_parity_vectors.py`).

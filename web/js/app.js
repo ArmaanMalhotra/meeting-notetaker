@@ -1,4 +1,4 @@
-// Meeting Notetaker web demo: record → live transcript + your notes → ✨ Enhance → ask / add detail.
+// Meeting Notetaker web demo: a home page of notes; each note records, transcribes and writes itself up; ask anything.
 import { PROMPTS, SAMPLE_MEETING, SAMPLES, TEMPLATES } from "./data.js";
 import { generate, guessProvider, listModels, LLMError, PROVIDERS } from "./llm.js";
 import { describeDetail, formatTs, reconcile, shortTs, toMarkdown, transcriptText, unsupportedDetails } from "./postprocess.js";
@@ -31,6 +31,15 @@ function h(tag, attrs = {}, ...kids) {
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
   return el;
 }
+
+/** One of the line icons in index.html's sprite. */
+function icon(name) {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), use = document.createElementNS(NS, "use");
+  svg.setAttribute("class", "i"); svg.setAttribute("aria-hidden", "true"); use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+const setIcon = (id, name, label) => { $(id).replaceChildren(icon(name)); $(id).setAttribute("aria-label", label); $(id).title = label; };
 
 // ---------------- state ----------------
 
@@ -87,19 +96,58 @@ function flushSave() {
   clearTimeout(saveTimer);
   const m = savePending; savePending = null;
   if (!m || (!m.notes.trim() && !m.segments.length && !m.enhanced && !m.calendar)) return; // don't save empty meetings (an imported invite counts)
-  if (!store.upsertMeeting(m)) toast("Browser storage is full — download your notes and delete old meetings.", true);
-  else if (!warnedFull && storageUse().fraction >= 0.85) { warnedFull = true; toast("Browser storage is almost full. Open ☰ → ⬇ Back up all, then delete old meetings.", true); }
+  if (!store.upsertMeeting(m)) toast("Browser storage is full. Back up your notes in Settings, then delete old ones.", true);
+  else if (!warnedFull && storageUse().fraction >= 0.85) { warnedFull = true; toast("Browser storage is almost full. Settings has a backup button; then delete old notes.", true); }
   renderLibrary(); scheduleActionsCount();
 }
 
 /** Switching meetings is only safe when nothing is recording or streaming into the current one. */
 function canSwitch() {
   if (session) { toast("Stop the recording first."); return false; }
-  if (busy) { toast("Wait for the AI to finish (or tap the blue label to stop it)."); return false; }
+  if (busy) { toast("One moment, still working (tap the label above the bar to stop it)."); return false; }
   flushSave();
   return true;
 }
 function switchTo(m) { meeting = m; loadIntoUI(); }
+
+// ---------------- home and note views ----------------
+
+const atHome = () => document.body.dataset.view === "home";
+const isWide = () => matchMedia("(min-width: 1100px)").matches;
+
+/** Show the open note. Each note has its own address (#note=…), so Back and reload do what you'd expect. */
+function showNote({ push = true } = {}) {
+  const changed = atHome();
+  document.body.dataset.view = "note"; $("library").hidden = true;
+  const hash = `#note=${meeting.id}`;
+  if (location.hash !== hash) history[push ? "pushState" : "replaceState"](null, "", hash);
+  if (changed) { closePanel(); if (askScope !== "meeting") setAskScope("meeting"); scrollTo(0, 0); }
+  sizeTitle(); renderStatus();
+}
+
+function showHome({ push = true } = {}) {
+  flushSave();
+  document.body.dataset.view = "home"; $("library").hidden = false;
+  if (push && location.hash) history.pushState(null, "", location.pathname + location.search);
+  closePanel(); $("people").hidden = true; $("actions").hidden = true;
+  if (askScope !== "all") setAskScope("all");
+  renderLibrary(); renderStatus(); scrollTo(0, 0);
+}
+
+/** Follow the address: a note we have, or home. */
+function route() {
+  const id = location.hash.match(/^#note=(.+)$/)?.[1];
+  if (id && id !== meeting.id && !session && !busy) { const m = store.loadMeetings().find((x) => x.id === id); if (m) { flushSave(); switchTo({ ...newMeeting(), ...m }); } }
+  if (id && id === meeting.id) showNote({ push: false }); else showHome({ push: false });
+}
+window.addEventListener("popstate", route);
+
+function openPanel() { $("panel").hidden = false; document.body.classList.add("panel-open"); $("btn-panel").setAttribute("aria-expanded", "true"); }
+function closePanel() { $("panel").hidden = true; document.body.classList.remove("panel-open"); $("btn-panel").setAttribute("aria-expanded", "false"); }
+
+/** Grow the title box to fit, so long titles wrap instead of being cut off. */
+function sizeTitle() { const el = $("title"); el.style.height = "auto"; if (el.scrollHeight) el.style.height = `${el.scrollHeight}px`; }
+function setTitle(v) { $("title").value = v; sizeTitle(); }
 
 // ---------------- UI helpers ----------------
 
@@ -126,7 +174,7 @@ function setBusy(label) {
 /** False (with a hint) if an AI job is already running — so clicks never silently do nothing. */
 function notBusy() {
   if (!busy) return true;
-  toast(`${busy.replace(/…$/, "")} — wait for it to finish, or tap the blue label to stop it.`);
+  toast(`${busy.replace(/…$/, "")}: wait for it to finish, or tap the label to stop it.`);
   return false;
 }
 
@@ -146,32 +194,52 @@ function showTab(name) {
   $("body-enhanced").hidden = name !== "enhanced";
 }
 
+/** Open the side panel on the transcript or on Ask. */
 function showSide(name) {
   for (const t of document.querySelectorAll("[data-side]")) t.classList.toggle("active", t.dataset.side === name);
   $("body-transcript").hidden = name !== "transcript";
   $("body-ask").hidden = name !== "ask";
+  openPanel();
 }
 
+/** What the full notes were made from, to tell whether they're out of date. */
+const madeFrom = () => `${meeting.segments.length}|${userNotes().trim()}`;
+
 function renderStatus() {
+  const note = !atHome(), live = !!session && (session.state === "recording" || session.state === "paused"), paused = session?.state === "paused";
+  const talk = meeting.segments.length > 0, written = !!meeting.enhanced;
   const pill = $("status-pill");
-  if (session && session.state === "recording") { pill.textContent = "● Recording"; pill.className = "pill"; pill.hidden = false; }
-  else if (session && session.state === "paused") { pill.textContent = "❚❚ Paused"; pill.className = "pill paused"; pill.hidden = false; }
-  else if (busy) { pill.textContent = busy + " ✕"; pill.title = "Stop"; pill.className = "pill busy"; pill.hidden = false; }
-  else pill.hidden = true;
-  const live = session && (session.state === "recording" || session.state === "paused");
-  $("btn-record").hidden = live;
-  $("btn-pause").hidden = !live;
-  $("btn-stop").hidden = !live;
-  $("btn-sample").hidden = live;
-  $("btn-upload").hidden = live;
-  $("btn-pause").textContent = session?.state === "paused" ? "▶ Resume" : "❚❚ Pause";
-  $("btn-record").textContent = meeting.segments.length ? "● Continue recording" : "● Record";
+  pill.hidden = !busy; pill.className = "pill busy"; pill.title = "Stop";
+  if (busy) pill.replaceChildren(busy, h("b", {}, "Stop"));
+  document.body.classList.toggle("recording", live && !paused);
+  $("btn-record").hidden = live || !note;
+  $("record-label").textContent = talk ? "Continue" : "Record";
+  for (const id of ["live", "btn-pause", "btn-stop"]) $(id).hidden = !live;
+  setIcon("btn-pause", paused ? "mic" : "pause", paused ? "Resume" : "Pause");
+  $("btn-panel").hidden = !note;
+  // The button to write (or refresh) the full notes only shows when there's something new to write from.
+  const stale = written && meeting.enhanced.from != null && meeting.enhanced.from !== madeFrom();
+  $("btn-enhance").hidden = !note || live || !!busy || !(talk || (!onDevice() && userNotes().trim())) || (written && !stale);
+  $("enhance-label").textContent = written ? "Update full notes" : "Write full notes";
+  $("note-tabs").hidden = !written; $("share-menu").hidden = !written; $("btn-rewrite").hidden = !written;
+  $("template-chip").hidden = !talk && !written;
+  $("btn-catchup").hidden = !talk;
+  for (const id of ["btn-fill", "btn-fixword"]) $(id).hidden = !talk;
+  renderTicker();
+}
+
+/** While recording, the last words heard, so you can see it's working without opening the transcript. */
+function renderTicker() {
+  const live = session && !atHome();
+  const words = live ? $("interim").textContent || meeting.segments.at(-1)?.text || (session.state === "recording" ? "Listening…" : "") : "";
+  $("ticker").textContent = words; $("ticker").hidden = !words;
+  $("consent-strip").hidden = !live || session.engine === "sample" || !!settings.consentSkip || !session.remind;
 }
 
 function renderEngineLine() {
   const e = ENGINES[settings.engine] || ENGINES.browser;
   const id = activeProvider();
-  $("engine-label").textContent = `Transcript: ${e.label} · Notes: ${PROVIDERS[id].label}${id === "mock" || id === "device" ? "" : ", " + (aiConfig().model || "no model")}`;
+  $("engine-label").textContent = `Transcript: ${e.label}. Notes: ${PROVIDERS[id].label}${id === "mock" || id === "device" ? "" : ", " + (aiConfig().model || "no model")}.`;
 }
 
 function setupBanner() {
@@ -207,7 +275,7 @@ editor.addEventListener("input", () => {
   // An AI line the user edits becomes theirs (it no longer matches, so it's treated as their note).
   const present = new Set(editor.value.split("\n").map((l) => l.trim()));
   meeting.aiLines = meeting.aiLines.filter((l) => present.has(l.trim()));
-  renderBackdrop(); save();
+  renderBackdrop(); save(); renderStatus();
 });
 editor.addEventListener("scroll", () => { backdrop.scrollTop = editor.scrollTop; });
 editor.addEventListener("keydown", (e) => {
@@ -236,7 +304,8 @@ function userNotes() {
 /** ⌘J: fill the heading (or expand the line) at the cursor from the transcript. */
 async function fillAtCursor() {
   if (!notBusy()) return;
-  if (!meeting.segments.length) { toast("Nothing in the transcript yet — record (or play the sample) first."); return; }
+  if (!meeting.segments.length) { toast("Nothing to fill from yet. Record first."); return; }
+  showTab("mine");
   const text = editor.value;
   const pos = editor.selectionStart;
   const lineStart = text.lastIndexOf("\n", pos - 1) + 1;
@@ -254,10 +323,10 @@ async function fillAtCursor() {
   }
   const indent = isHeading ? "" : line.match(/^\s*/)[0] + (/^\s*[-*•]/.test(line) ? "  " : "");
   const target = line.trim();
-  const placeholder = `${indent}- ✨ filling “${target.replace(/^#+\s*/, "").slice(0, 40)}”…`;
+  const placeholder = `${indent}- filling in “${target.replace(/^#+\s*/, "").slice(0, 40)}”…`;
   editor.setRangeText("\n" + placeholder, insertAt, insertAt, "preserve");
   pendingAiLines.add(placeholder.trim()); renderBackdrop();
-  setBusy("✨ Filling…");
+  setBusy("Filling in…");
   try {
     const res = await generate(aiConfig(), {
       system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 8000, signal: currentAbort.signal, task: deviceTask("fill", { target, exclude: meeting.notes.split("\n").filter((l) => l.trim() !== target) }),
@@ -295,7 +364,7 @@ function addSegment(seg) {
   appendSegmentEl(s);
   if (s.start == null || s.start < 180) autoTemplate();   // the first minutes help pick a template
   $("transcript-empty").hidden = true;
-  save();
+  save(); renderTicker();
 }
 
 function segmentEl(s) {
@@ -389,7 +458,6 @@ function appendSegmentEl(s) {
 function renderTranscript() {
   $("transcript").replaceChildren(...meeting.segments.map(segmentEl));
   $("transcript-empty").hidden = meeting.segments.length > 0;
-  $("transcript-tools").hidden = !meeting.segments.length;
   $("interim").textContent = "";
 }
 
@@ -456,8 +524,8 @@ function playAt(seconds, idx) {
 }
 
 $("btn-play").onclick = () => (audio.paused ? audio.play() : audio.pause());
-audio.addEventListener("play", () => { $("btn-play").textContent = "❚❚"; });
-audio.addEventListener("pause", () => { $("btn-play").textContent = "▶"; });
+audio.addEventListener("play", () => setIcon("btn-play", "pause", "Pause"));
+audio.addEventListener("pause", () => setIcon("btn-play", "play", "Play"));
 audio.addEventListener("loadedmetadata", updateSeekMax);
 audio.addEventListener("durationchange", updateSeekMax);
 audio.addEventListener("timeupdate", () => { $("seek").value = audio.currentTime; $("play-time").textContent = shortTs((audioParts[partIndex]?.offset || 0) + audio.currentTime); });
@@ -478,16 +546,21 @@ async function startRecording(engine = settings.engine) {
   const key = engine === "sample" ? "" : sttKey();
   if (ENGINES[engine].needsKey && !key) { toast(`Add your ${engine === "deepgram" ? "Deepgram" : "OpenAI"} key in Settings first.`, true); openSettings("engine"); return; }
   if (meeting.segments.length && engine === "sample") { if (!canSwitch()) return; switchTo(newMeeting()); }
-  if (engine !== "sample" && !settings.consentSkip && !(await askConsent())) return;
+  // The reminder is a dialog the first time, and a line above the bar after that.
+  const ask = engine !== "sample" && !settings.consentSkip && !settings.consentSeen;
+  if (ask && !(await askConsent())) return;
   if (session || !notBusy()) return;   // something else started while the reminder was open
   const last = meeting.segments.at(-1);
   const offset = engine === "sample" || !last ? 0 : Math.max(meeting.duration || 0, (last.end ?? last.start ?? 0) + 1);
   sessionOffset = offset;
+  showNote();
   session = new RecordingSession({ engine, key, language: settings.language || undefined, vocabulary: parseVocab(settings.vocabulary), sample: currentSample, sampleSpeed: 5, openaiModel: settings.openaiSttModel });
+  session.remind = engine !== "sample" && !ask;
+  session.onEnded = () => stopAndWrite();                   // a sample meeting has an end; real ones are stopped by hand
   const watch = new RecordingWatch();
   const now = () => performance.now() / 1000;
   session.onSegment = (s) => { watch.words(now()); addSegment({ ...s, start: (s.start ?? 0) + offset, end: s.end != null ? s.end + offset : null }); };
-  session.onInterim = (t) => { if (t) watch.words(now()); $("interim").textContent = t; if (t) $("transcript-empty").hidden = true; };
+  session.onInterim = (t) => { if (t) watch.words(now()); $("interim").textContent = t; renderTicker(); if (t) $("transcript-empty").hidden = true; };
   session.onStatus = (msg, level) => { if (level === "error") toast(msg, true, 7000); else if (level === "warn") toast(msg); else $("interim").textContent = msg; };
   session.onLevel = (v) => {
     $("meter").firstElementChild.style.width = `${Math.round(v * 100)}%`;
@@ -498,14 +571,14 @@ async function startRecording(engine = settings.engine) {
   };
   meeting.consent = engine === "sample" ? meeting.consent : { remindedAt: Date.now(), skipped: !!settings.consentSkip };
   meeting.engine = engine;
-  if (!meeting.title) { meeting.title = engine === "sample" ? currentSample.title : `Meeting ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`; meeting.autoTitle = engine !== "sample"; $("title").value = meeting.title; autoTemplate(); }
+  if (!meeting.title) { meeting.title = engine === "sample" ? currentSample.title : `Note ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`; meeting.autoTitle = engine !== "sample"; setTitle(meeting.title); autoTemplate(); }
   try {
     await session.start();
   } catch (e) {
     session = null; renderStatus(); toast(errorText(e), true, 8000); return;
   }
-  renderStatus(); tickTimer(); showSide("transcript");
-  if (engine !== "sample") editor.focus();
+  renderStatus(); tickTimer();
+  if (engine === "sample") { if (isWide()) showSide("transcript"); } else editor.focus();
 }
 
 /** A warning banner while recording (mic silent / no words); null clears it. */
@@ -518,12 +591,13 @@ function micWarning(msg) {
 function askConsent() {
   const d = $("consent");
   $("consent-skip").checked = false;
+  $("consent-speech").hidden = settings.engine !== "browser";
   return new Promise((resolve) => {
     let settled = false;
     const done = (go) => {
       if (settled) return; settled = true;
       d.removeEventListener("close", onClose); d.removeEventListener("cancel", onClose);
-      if (go && $("consent-skip").checked) { settings.consentSkip = true; store.saveSettings(settings); }
+      if (go) { settings.consentSeen = true; if ($("consent-skip").checked) settings.consentSkip = true; store.saveSettings(settings); }
       if (d.open) d.close();
       resolve(go);
     };
@@ -531,9 +605,24 @@ function askConsent() {
     d.addEventListener("cancel", onClose); d.addEventListener("close", onClose);
     $("consent-form").onsubmit = (e) => { e.preventDefault(); done(true); };
     $("consent-cancel").onclick = () => done(false);
-    $("consent-copy").onclick = () => navigator.clipboard.writeText($("consent-line").textContent).then(() => toast("Copied — paste it in the meeting chat."), () => toast("Couldn't copy — select the text instead.", true));
+    $("consent-copy").onclick = copyConsentLine;
     d.showModal();
   });
+}
+
+const copyConsentLine = () => navigator.clipboard.writeText($("consent-line").textContent).then(() => toast("Copied. Say it, or paste it in the meeting chat."), () => toast("Couldn't copy. Select the text instead.", true));
+$("consent-strip-copy").onclick = () => { copyConsentLine(); if (session) session.remind = false; renderTicker(); };
+$("consent-strip-off").onclick = () => { settings.consentSkip = true; store.saveSettings(settings); renderTicker(); };
+
+/** Stop, then let the notes write themselves. With an AI provider that costs money and sends the transcript, so there it waits for a click. */
+async function stopAndWrite() {
+  const m = meeting;
+  await stopRecording();
+  if (m === meeting) await autoWrite();
+}
+async function autoWrite() {
+  if (!meeting.segments.length || busy) return;
+  if (onDevice()) await enhance(); else $("btn-enhance").classList.add("pulse");
 }
 
 let stopping = null;   // the in-flight stop, so a second Stop/Enhance click waits for the same one
@@ -562,10 +651,7 @@ async function doStopRecording() {
   }
   session = null;
   renderStatus(); save(); await loadMeetingAudio();
-  if (meeting.segments.length) {
-    toast("Stopped. Press ✨ Enhance to turn your notes + transcript into full notes.");
-    $("btn-enhance").classList.add("pulse");
-  }
+  if (!meeting.segments.length) toast("Stopped. No words were heard, so there's only your own notes.");
 }
 
 // ---------------- upload a recording ----------------
@@ -633,13 +719,15 @@ async function uploadAudio(file) {
   const choice = uploadEngine();
   const model = choice.engine === "device" ? await pickSpeechModel(`“${file.name}” is turned into text here on your device, so the recording is never uploaded. That needs a speech model, which is downloaded once and then works offline.`) : null;
   if (choice.engine === "device" && !model) return;
-  if (meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); }  // keep notes typed for this meeting
-  if (!meeting.title) { meeting.title = file.name.replace(/\.[^.]+$/, "").slice(0, 120); meeting.autoTitle = true; $("title").value = meeting.title; autoTemplate(); }
+  if (atHome() || meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); }  // inside a note, keep what was typed for it
+  showNote();
+  if (!meeting.title) { meeting.title = file.name.replace(/\.[^.]+$/, "").replace(/_+/g, " ").trim().slice(0, 120); meeting.autoTitle = true; setTitle(meeting.title); autoTemplate(); }
   meeting.engine = `upload:${choice.engine}`;
   showSide("transcript"); $("transcript-empty").hidden = true;
   const label = choice.engine === "deepgram" ? "Deepgram" : "OpenAI";
   if (!model) $("interim").textContent = `Sending “${file.name}” to ${label}… (long recordings take a minute)`;
-  setBusy("⬆ Transcribing…");
+  setBusy("Transcribing…");
+  let done = false;
   try {
     let segs, total = 0;
     if (model) ({ segs, total } = await transcribeOnDevice(file, model, currentAbort.signal));
@@ -653,11 +741,11 @@ async function uploadAudio(file) {
     try { await store.saveAudio(meeting.id, [{ offset: 0, blob: file }]); }
     catch { toast("Couldn't keep the audio in this browser (storage full?). The transcript is saved.", true); }
     save(); await loadMeetingAudio();
-    toast("Transcribed. Add notes if you like, then press ✨ Enhance.", false, 6000);
-    $("btn-enhance").classList.add("pulse");
+    done = true;
   } catch (e) {
     toast(errorText(e), true, 9000);
   } finally { $("interim").textContent = ""; setBusy(null); $("transcript-empty").hidden = meeting.segments.length > 0; }
+  if (done) { if (!isWide()) closePanel(); await autoWrite(); }
 }
 
 $("btn-upload").onclick = () => { if (!session && notBusy()) $("file-input").click(); };
@@ -687,14 +775,22 @@ function eventWhen(ev) {
     : d.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 }
 
+/** "Today", "Yesterday", or the date. */
+function dayName(ms) {
+  const d = new Date(ms), days = Math.round((new Date().setHours(12, 0, 0, 0) - new Date(ms).setHours(12, 0, 0, 0)) / 864e5);
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+}
+
 function renderMeta() {
   if (document.activeElement !== $("attendees")) $("attendees").value = (meeting.attendees || []).join(", ");
   const c = meeting.calendar;
   const place = c?.location && !/https?:\/\/|www\./i.test(c.location) ? ` · ${c.location}` : "";
-  $("cal-when").textContent = c?.start != null ? `📅 ${eventWhen(c)}${place}` : "";
+  $("cal-when").replaceChildren(icon("calendar"), c?.start != null ? `${eventWhen(c)}${place}` : dayName(meeting.createdAt));
   const names = new Set(folders(store.loadMeetings()).map((f) => f.name));
   if (meeting.folder) names.add(meeting.folder);
-  $("folder").replaceChildren(h("option", { value: "" }, "📁 No folder"), ...[...names].sort((a, b) => a.localeCompare(b)).map((n) => h("option", { value: n }, `📁 ${n}`)), h("option", { value: "__new" }, "＋ New folder…"));
+  $("folder").replaceChildren(h("option", { value: "" }, "Add to folder"), ...[...names].sort((a, b) => a.localeCompare(b)).map((n) => h("option", { value: n }, n)), h("option", { value: "__new" }, "New folder…"));
   $("folder").value = meeting.folder || "";
 }
 
@@ -707,7 +803,7 @@ $("folder").addEventListener("change", (e) => {
   }
   if (v) meeting.folder = v; else delete meeting.folder;
   save(); renderMeta();
-  if (v) toast(`Moved to 📁 ${v}.`);
+  if (v) toast(`Moved to ${v}.`);
 });
 
 $("attendees").addEventListener("input", (e) => { meeting.attendees = parseAttendees(e.target.value); save(); });
@@ -721,10 +817,10 @@ function applyInvite(ev) {
   meeting.attendees = [...ev.attendees];
   meeting.calendar = { uid: ev.uid, start: ev.start, end: ev.end, allDay: ev.allDay, location: ev.location };
   if (!meeting.notes.trim()) meeting.notes = agendaNotes(ev);
-  loadIntoUI(); save(); flushSave();
+  loadIntoUI(); save(); flushSave(); showNote();
   showTab("mine");
   const bits = [ev.attendees.length && `${ev.attendees.length} ${ev.attendees.length === 1 ? "person" : "people"}`, ev.agenda.length && "the agenda"].filter(Boolean);
-  toast(`Ready: “${ev.title}”${bits.length ? ` with ${bits.join(" and ")}` : ""}. Press ● Record when it starts.`);
+  toast(`Ready: “${ev.title}”${bits.length ? ` with ${bits.join(" and ")}` : ""}. Press Record when it starts.`);
 }
 
 function pickInvite(events) {
@@ -759,7 +855,7 @@ document.addEventListener("drop", (e) => {
 
 function fillTemplates() {
   const sel = $("template");
-  sel.replaceChildren(h("option", { value: "auto" }, "Auto template"), ...TEMPLATES.map((t) => h("option", { value: t.id }, t.name)));
+  sel.replaceChildren(h("option", { value: "auto" }, "Auto layout"), ...TEMPLATES.map((t) => h("option", { value: t.id }, t.name)));
   sel.value = settings.template || "auto";
 }
 
@@ -803,7 +899,7 @@ function contextBlock() {
   return `<meeting_context>\n${escapeXml(rows.join("\n"))}\n</meeting_context>`;
 }
 
-// ---------------- ✨ Enhance ----------------
+// ---------------- full notes ----------------
 
 async function enhance() {
   if (!notBusy()) return;
@@ -813,7 +909,7 @@ async function enhance() {
     try { await stopRecording(); } finally { setBusy(null); }
   }
   const notes = userNotes();
-  if (!meeting.segments.length && !notes.trim()) { toast("Record something (or play the sample) first."); return; }
+  if (!meeting.segments.length && !notes.trim()) { toast("Record something first."); return; }
   const tpl = chosenTemplate();
   showTab("enhanced");
   $("btn-enhance").classList.remove("pulse");
@@ -821,7 +917,7 @@ async function enhance() {
   $("enhanced-empty").hidden = true;
   const live = h("div", { class: "streaming thinking" }, "Reading the transcript and your notes…");
   box.replaceChildren(live);
-  setBusy("✨ Enhancing…");
+  setBusy("Writing your notes…");
   try {
     const res = await generate(aiConfig(), {
       system: PROMPTS.enhance, segments: meeting.segments, effort: "medium", maxTokens: 16000, signal: currentAbort.signal, task: deviceTask("enhance", { notes, template: tpl }),
@@ -833,7 +929,7 @@ async function enhance() {
     // Keep the last 3 versions: re-enhancing (e.g. with another template) shouldn't lose notes you had,
     // including lines added with "More detail" / "Fill more".
     if (meeting.enhanced) meeting.enhancedPrev = [meeting.enhanced, ...(meeting.enhancedPrev || [])].slice(0, MAX_VERSIONS);
-    meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: activeProvider(), templateId: tpl.id, createdAt: Date.now() };
+    meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: activeProvider(), templateId: tpl.id, createdAt: Date.now(), from: madeFrom() };
     save(); renderEnhanced();
     if (meeting.autoTitle && !res.truncated) await suggestTitle();
     if (res.truncated) toast("The notes were cut off (output limit). Try a shorter template or another model.", true);
@@ -856,7 +952,7 @@ async function suggestTitle() {
     const t = (res.text.split("\n").find((l) => l.trim()) || "").replace(/^[#*\s"“'`]+|["”'`.*\s]+$/g, "").slice(0, 80);
     if (t && m.autoTitle) {   // the user may have typed a title meanwhile
       m.title = t; m.autoTitle = false;
-      if (m === meeting) { $("title").value = t; autoTemplate(); }
+      if (m === meeting) { setTitle(t); autoTemplate(); }
       save();
     }
   } catch { /* keep the placeholder title */ }
@@ -913,15 +1009,15 @@ function renderEnhanced(newIds = new Set()) {
   const e = meeting.enhanced;
   const versions = meeting.enhancedPrev?.length || 0;
   $("btn-versions").hidden = !e || !versions;
-  $("btn-versions").textContent = versions === 1 ? "↶ Earlier version" : `↶ Other versions (${versions})`;
-  $("enhanced-empty").hidden = !!e;
+  $("btn-versions").textContent = versions === 1 ? "Earlier version" : `Other versions (${versions})`;
+  $("enhanced-empty").hidden = !!e; renderStatus();
   if (!e) { box.replaceChildren(); return; }
   const els = e.lines.map((l, i) => {
     if (l.kind === "blank") return h("div", { style: { height: "6px" } });
     if (l.kind === "heading") {
       const level = Math.min(3, (l.body.match(/^#+/) || ["##"])[0].length);
       return h("div", { class: `nl h${level}${newIds.has(i) ? " new" : ""}` }, ...renderInline(l.body.replace(/^#+\s*/, "")),
-        h("span", { class: "actions" }, h("button", { title: "Add more from the transcript to this section", onclick: () => addDetail(i) }, "✨ Fill more")));
+        h("span", { class: "actions" }, h("button", { title: "Add more from the transcript to this section", onclick: () => addDetail(i) }, "More")));
     }
     const indent = (l.indent || "").replace(/\t/g, "  ").length;
     return h("div", { class: `nl ${l.kind}${l.bullet ? " bullet" : ""}${newIds.has(i) ? " new" : ""}`, style: { marginLeft: `${(l.bullet ? 16 : 0) + indent * 9}px` } },
@@ -929,14 +1025,14 @@ function renderEnhanced(newIds = new Set()) {
       (l.flags || []).includes("restored") ? h("span", { class: "flag", title: "The AI left this out, so it was put back. Your notes are never dropped." }, "from your notes") : null,
       (l.flags || []).includes("uncited") ? h("span", { class: "flag", title: "No supporting transcript segment — double-check it" }, "no source") : null,
       (l.flags || []).includes("unsupported") ? h("span", { class: "flag warn", title: unsupportedTitle(l.body) }, "check") : null,
-      h("span", { class: "actions" }, h("button", { title: "Add detail under this line from the transcript", onclick: () => addDetail(i) }, "＋ More detail")));
+      h("span", { class: "actions" }, h("button", { title: "Add detail under this line from the transcript", onclick: () => addDetail(i) }, "More detail")));
   });
   const p = PROVIDERS[e.provider];
   const kept = `${e.stats.user_lines_preserved + e.stats.user_lines_restored}/${e.stats.user_lines} of your lines kept`;
   const tplName = TEMPLATES.find((t) => t.id === e.templateId)?.name || e.templateId;
   els.push(e.provider === "device"
-    ? h("p", { class: "hint written-by", style: { marginTop: "18px" } }, `Put together on this device by picking out what was said, without an AI model. ${tplName} template${e.stats.user_lines ? ` · ${kept}` : ""}. `, h("button", { class: "link", onclick: () => openSettings() }, "Use an AI model instead"))
-    : h("p", { class: "hint written-by", style: { marginTop: "18px" } }, `Written by ${p ? p.label : e.provider} (${e.model}) with the “${tplName}” template · ${kept} · ${e.stats.ai_lines} AI lines`));
+    ? h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones come from the conversation; tap a time to check one. Put together on this device by picking out what was said, without an AI model. ${tplName} template${e.stats.user_lines ? ` · ${kept}` : ""}. `, h("button", { class: "link", onclick: () => openSettings() }, "Use an AI model instead"))
+    : h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones are the AI's; tap a time to check one. Written by ${p ? p.label : e.provider} (${e.model}) with the “${tplName}” template · ${kept} · ${e.stats.ai_lines} AI lines`));
   box.replaceChildren(...els);
 }
 
@@ -948,7 +1044,7 @@ $("enhanced").addEventListener("click", (e) => {
   line.classList.toggle("sel");
 });
 
-/** "＋ More detail" / "✨ Fill more" on a line of the enhanced notes. */
+/** "More detail" / "More" on a line of the enhanced notes. */
 async function addDetail(lineIndex) {
   if (!meeting.enhanced || !notBusy()) return;
   if (!meeting.segments.length) { toast("There's no transcript to pull detail from."); return; }
@@ -960,7 +1056,7 @@ async function addDetail(lineIndex) {
   else { const ind = (target.indent || "").length; while (insertAt < lines.length && lines[insertAt].kind !== "heading" && (lines[insertAt].indent || "").length > ind) insertAt++; }
   const baseIndent = isHeading ? "" : (target.indent || "") + "  ";
   const plain = toMarkdown(lines, meeting.segments, { tagged: false, chips: false });
-  setBusy("✨ Adding detail…");
+  setBusy("Adding detail…");
   try {
     const res = await generate(aiConfig(), {
       system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 8000, signal: currentAbort.signal, task: deviceTask("fill", { target: target.body, near: [target, ...lines.slice(lineIndex + 1, insertAt)].flatMap((l) => l.citations || []), exclude: lines.filter((l) => l.kind === "ai" || l === target).map((l) => l.body) }),
@@ -1030,9 +1126,9 @@ async function catchUp() {
   if (!segs.length) { toast("Nothing to catch up on yet."); return; }
   const card = $("catchup");
   const body = h("div", { class: "streaming" });
-  card.replaceChildren(h("h4", {}, "⏪ The last few minutes"), h("button", { class: "icon-btn close", onclick: () => { card.hidden = true; }, "aria-label": "Close" }, "✕"), body);
+  card.replaceChildren(h("h4", {}, "The last few minutes"), h("button", { class: "icon-btn close", onclick: () => { card.hidden = true; }, "aria-label": "Close" }, "✕"), body);
   card.hidden = false;
-  setBusy("⏪ Catching up…");
+  setBusy("Catching up…");
   try {
     const res = await generate(aiConfig(), { system: PROMPTS.catchUp, segments: segs, effort: "low", maxTokens: 6000, signal: currentAbort.signal, task: deviceTask("catchUp", { segments: segs }),
       userText: `<user_notes>\n${escapeXml(userNotes().trim() || "(none)")}\n</user_notes>\n\nCatch me up on the transcript above.`, onText: (t) => { body.textContent = t; } });
@@ -1063,18 +1159,18 @@ function markdownBlock(lines) {
 // ---------------- ask ----------------
 
 const RECIPES = [
-  ["✉️ Follow-up email", "Write a short follow-up email to the attendees: thanks, decisions, action items with owners and dates."],
-  ["✅ My action items", "List the action items, grouped by owner. Mark anything with an unclear owner."],
-  ["🧭 What did I miss?", "What were the most important moments I might have missed? Lead with anything that needs my reply."],
-  ["📋 Summary for my manager", "Write a 5-line summary for my manager: outcome, decisions, risks, next steps."],
-  ["❓ Open questions", "What questions were raised but not answered?"],
+  ["Follow-up email", "Write a short follow-up email to the attendees: thanks, decisions, action items with owners and dates."],
+  ["Action items", "List the action items, grouped by owner. Mark anything with an unclear owner."],
+  ["What did I miss?", "What were the most important moments I might have missed? Lead with anything that needs my reply."],
+  ["Summary for my manager", "Write a 5-line summary for my manager: outcome, decisions, risks, next steps."],
+  ["Open questions", "What questions were raised but not answered?"],
 ];
 
 const RECIPES_ALL = [
-  ["🗓 This week", "What happened in my meetings over the last 7 days? Group by meeting, newest first: decisions, commitments, open issues."],
-  ["✅ All open action items", "List every action item across my meetings that isn't clearly done yet, grouped by owner, with the meeting it came from."],
-  ["🔁 Recurring topics", "Which topics keep coming up across meetings? For each: how it has changed over time, and where it stands now."],
-  ["❓ Unresolved questions", "Which questions were raised in my meetings and never answered?"],
+  ["This week", "What happened in my meetings over the last 7 days? Group by meeting, newest first: decisions, commitments, open issues."],
+  ["All open action items", "List every action item across my meetings that isn't clearly done yet, grouped by owner, with the meeting it came from."],
+  ["Recurring topics", "Which topics keep coming up across meetings? For each: how it has changed over time, and where it stands now."],
+  ["Unresolved questions", "Which questions were raised in my meetings and never answered?"],
 ];
 
 let askScope = "meeting";          // "meeting" | "all"
@@ -1084,7 +1180,7 @@ const chatList = () => (askScope === "all" ? globalChat : meeting.chat);
 function setAskScope(scope) {
   askScope = scope;
   for (const b of document.querySelectorAll("[data-scope]")) { const on = b.dataset.scope === scope; b.classList.toggle("active", on); b.setAttribute("aria-checked", String(on)); }
-  $("ask-input").placeholder = scope === "all" ? "Ask across all your meetings…" : "Ask about this meeting…";
+  $("ask-input").placeholder = scope === "all" ? "Ask all your notes" : "Ask anything";
   renderRecipes(); renderChat();
 }
 
@@ -1096,7 +1192,7 @@ function renderRecipes() {
     ...mine.map((r) => h("span", { class: "recipe-custom" },
       h("button", { class: "chip-btn", title: r.prompt, onclick: () => ask(r.prompt, r.label) }, r.label),
       h("button", { class: "chip-btn edit", title: `Edit “${r.label}”`, "aria-label": `Edit recipe ${r.label}`, onclick: () => editRecipe(r) }, "✎"))),
-    h("button", { class: "chip-btn add", title: "Save a question you ask often as a button", onclick: () => editRecipe(null) }, "＋ Recipe"));
+    h("button", { class: "chip-btn add", title: "Save a question you ask often as a button", onclick: () => editRecipe(null) }, "New shortcut"));
 }
 
 /** Create (r = null, optionally prefilled) or edit a custom recipe. */
@@ -1139,12 +1235,12 @@ function renderChat() {
 async function ask(question, label) {
   if (askScope === "all") return askAll(question, label);
   if (!notBusy()) return false;
-  if (!meeting.segments.length && !meeting.notes.trim()) { toast("Record something first — Ask answers from this meeting."); return; }
+  if (!meeting.segments.length && !meeting.notes.trim()) { toast("Record or write something first. Ask answers from this note."); return; }
   showSide("ask");
   meeting.chat.push({ role: "user", text: question, label });
   const live = h("div", { class: "msg assistant streaming" });
   renderChat(); $("chat").append(live);
-  setBusy("💬 Answering…");
+  setBusy("Answering…");
   const history = meeting.chat.slice(-7, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${m.text}`).join("\n\n");
   const enhancedMd = meeting.enhanced ? toMarkdown(meeting.enhanced.lines, meeting.segments, { tagged: false, chips: false }) : "";
   try {
@@ -1158,7 +1254,7 @@ async function ask(question, label) {
     if (res.truncated) lines.push({ text: "_(Cut off — the AI hit its output limit.)_", citations: [] });
     meeting.chat.push({ role: "assistant", text: lines.map((l) => l.text).join("\n"), lines });
   } catch (e) {
-    meeting.chat.push({ role: "assistant", text: "⚠️ " + errorText(e) });
+    meeting.chat.push({ role: "assistant", text: errorText(e) });
   } finally { setBusy(null); if (askScope === "meeting") renderChat(); save(); }
 }
 
@@ -1194,12 +1290,12 @@ function allMeetingsContext(budget = 300000, only = null) {
 async function askAll(question, label, { only = null } = {}) {
   if (!notBusy()) return false;
   const ctx = allMeetingsContext(300000, only);
-  if (!ctx.count) { toast("No saved meetings yet — record or upload one first."); return; }
+  if (!ctx.count) { toast("No notes yet. Make one first, then ask about it."); return; }
   showSide("ask");
   globalChat.push({ role: "user", text: question, label });
   const live = h("div", { class: "msg assistant streaming" });
   renderChat(); $("chat").append(live);
-  setBusy("💬 Reading all meetings…");
+  setBusy("Reading all your notes…");
   const history = globalChat.slice(-7, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${m.text}`).join("\n\n");
   const today = new Date();
   try {
@@ -1213,7 +1309,7 @@ async function askAll(question, label, { only = null } = {}) {
     if (res.truncated) lines.push({ text: "_(Cut off — the AI hit its output limit.)_", citations: [] });
     globalChat.push({ role: "assistant", text: lines.map((l) => l.text).join("\n"), lines });
   } catch (e) {
-    globalChat.push({ role: "assistant", text: "⚠️ " + errorText(e) });
+    globalChat.push({ role: "assistant", text: errorText(e) });
   } finally { setBusy(null); store.saveGlobalChat(globalChat); if (askScope === "all") renderChat(); }
 }
 
@@ -1229,21 +1325,22 @@ $("ask-form").addEventListener("submit", (e) => {
 
 let libraryFolder = null;   // folder shown in the library (null = all meetings)
 
-const FIELD_ICON = { notes: "✏️", enhanced: "✨", transcript: "💬", attendees: "👥" };
+const FIELD_NAME = { notes: "My notes", enhanced: "Full notes", transcript: "Transcript", attendees: "People" };
 const marked = (text, terms) => highlight(text, terms).map((r) => (r.hit ? h("mark", {}, r.text) : r.text));
 
 function deleteFromLibrary(m) {
-  if (m.id === meeting.id && (session || busy)) { toast("Stop the recording / AI first."); return; }
-  if (!confirm(`Delete “${m.title || "Untitled"}”?`)) return;
+  if (m.id === meeting.id && (session || busy)) { toast("Stop the recording first."); return false; }
+  if (!confirm(`Delete “${m.title || "New note"}”?`)) return false;
   store.deleteMeeting(m.id);
   if (m.id === meeting.id) { if (savePending === meeting) savePending = null; switchTo(newMeeting()); }
   renderLibrary(); scheduleActionsCount();
+  return true;
 }
 
 /** Open a search hit; transcript/AI-note hits also jump to that moment. */
 async function openHit(m, sn) {
   if (m.id !== meeting.id) { await openMeeting(m.id); if (meeting.id !== m.id) return; }
-  $("library").hidden = true;
+  showNote();
   if (sn?.field === "enhanced") showTab("enhanced");
   if (sn?.start != null || sn?.idx != null) { showSide("transcript"); playAt(sn.start, sn.idx); }
 }
@@ -1255,11 +1352,13 @@ function renameFolder(name) {
   flushSave();
   const list = store.loadMeetings();
   for (const m of list) if (m.folder === name) { if (next) m.folder = next; else delete m.folder; }
-  if (!store.saveMeetings(list)) { toast("Browser storage is full — download your notes and delete old meetings.", true); return; }
+  if (!store.saveMeetings(list)) { toast("Browser storage is full. Back up your notes in Settings, then delete old ones.", true); return; }
   if (meeting.folder === name) { if (next) meeting.folder = next; else delete meeting.folder; }
   libraryFolder = next || null;
   renderLibrary(); renderMeta();
 }
+
+const when = (m) => m.calendar?.start ?? m.createdAt ?? 0;
 
 function renderLibrary() {
   const q = $("library-search").value.trim();
@@ -1271,19 +1370,33 @@ function renderLibrary() {
     h("button", { class: `chip-btn${libraryFolder == null ? " on" : ""}`, "aria-pressed": String(libraryFolder == null), onclick: () => { libraryFolder = null; renderLibrary(); } }, `All (${all.length})`),
     ...fl.map((f) => h("button", { class: `chip-btn${libraryFolder === f.name ? " on" : ""}`, "aria-pressed": String(libraryFolder === f.name),
       title: libraryFolder === f.name ? "Click again to rename or remove this folder" : `Show only “${f.name}”`,
-      onclick: () => { if (libraryFolder === f.name) renameFolder(f.name); else { libraryFolder = f.name; renderLibrary(); } } }, `📁 ${f.name} (${f.count})`)));
+      onclick: () => { if (libraryFolder === f.name) renameFolder(f.name); else { libraryFolder = f.name; renderLibrary(); } } }, `${f.name} (${f.count})`)));
   const results = searchMeetings(all, q, { folder: libraryFolder });
   const terms = parseQuery(q).terms;
   $("library-count").textContent = q || libraryFolder != null ? `${results.length} of ${all.length}` : "";
-  $("library-list").replaceChildren(...(results.length ? results.map(({ meeting: m, snippets }) => h("li", { class: m.id === meeting.id ? "current" : "", onclick: () => openHit(m, null) },
-    h("div", { class: "grow" },
-      h("div", { class: "t" }, marked(m.title || "Untitled meeting", terms)),
-      h("div", { class: "meta" }, `${new Date(m.calendar?.start ?? m.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · ${shortTs(m.duration)}${m.enhanced ? " · ✨" : ""}${m.folder && libraryFolder == null ? ` · 📁 ${m.folder}` : ""}`),
-      ...snippets.map((sn) => h("button", { type: "button", class: "snip", title: sn.start != null ? `Open at ${shortTs(sn.start)}` : "Open",
-        onclick: (e) => { e.stopPropagation(); openHit(m, sn); } },
-        h("span", { "aria-hidden": "true" }, `${FIELD_ICON[sn.field] || "•"} `), ...marked(sn.text, terms), sn.start != null ? h("span", { class: "ts" }, ` ${shortTs(sn.start)}`) : null))),
-    h("button", { class: "icon-btn", title: "Delete", "aria-label": "Delete meeting", onclick: (e) => { e.stopPropagation(); deleteFromLibrary(m); } }, "🗑")))
-    : [h("li", { class: "meta" }, q || libraryFolder != null ? "No meetings match." : "No saved meetings yet.")]));
+  const first = !all.length;
+  $("home-title").textContent = first ? "Write a little. Get the whole meeting." : "Notes";
+  $("home-lead").hidden = !first; $("home-find").hidden = first; $("library").classList.toggle("first-run", first);
+  const byDay = !q;                                          // search results are ranked, so they aren't grouped by day
+  let day = "";
+  const rows = [];
+  for (const { meeting: m, snippets } of byDay ? [...results].sort((a, b) => when(b.meeting) - when(a.meeting)) : results) {
+    const at = new Date(when(m)), label = dayName(at.getTime());
+    if (byDay && label !== day) { day = label; rows.push(h("li", { class: "day" }, label)); }
+    const mins = Math.round((m.duration || 0) / 60);
+    const time = at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    rows.push(h("li", { class: m.id === meeting.id ? "current" : "", onclick: () => openHit(m, null) },
+      h("span", { class: "doc" }, icon("note")),
+      h("div", { class: "grow" },
+        h("button", { class: "t", type: "button", onclick: (e) => { e.stopPropagation(); openHit(m, null); } }, marked(m.title || "New note", terms)),
+        h("div", { class: "meta" }, [byDay ? time : `${label}, ${time}`, mins && `${mins} min`, m.attendees?.length && m.attendees.slice(0, 3).join(", "), m.folder && libraryFolder == null && m.folder].filter(Boolean).join(" · ")),
+        ...snippets.map((sn) => h("button", { type: "button", class: "snip", title: sn.start != null ? `Open at ${shortTs(sn.start)}` : "Open",
+          onclick: (e) => { e.stopPropagation(); openHit(m, sn); } },
+          h("span", { class: "from" }, `${FIELD_NAME[sn.field] || "Note"} `), ...marked(sn.text, terms), sn.start != null ? h("span", { class: "ts" }, ` ${shortTs(sn.start)}`) : null))),
+      h("button", { class: "icon-btn del", title: "Delete", "aria-label": `Delete ${m.title || "note"}`, onclick: (e) => { e.stopPropagation(); deleteFromLibrary(m); } }, icon("trash"))));
+  }
+  if (!rows.length && !first) rows.push(h("li", { class: "meta" }, "No notes match."));
+  $("library-list").replaceChildren(...rows);
   renderStorage(); renderBackupNudge(all);
 }
 
@@ -1297,15 +1410,16 @@ function renderStorage() {
 }
 
 async function openMeeting(id) {
+  if (id === meeting.id) { showNote(); return; }
   if (!canSwitch()) return;
   const m = store.loadMeetings().find((x) => x.id === id);
   if (!m) return;
   switchTo({ ...newMeeting(), ...m });
-  $("library").hidden = true;
+  showNote();
 }
 
 function loadIntoUI() {
-  $("title").value = meeting.title;
+  setTitle(meeting.title);
   renderMeta();
   editor.value = meeting.notes; renderBackdrop();
   renderTranscript(); renderEnhanced(); renderChat(); autoTemplate();
@@ -1334,7 +1448,7 @@ $("btn-backup-now").onclick = () => $("btn-export").click();
 function renderBackupNudge(all = store.loadMeetings()) {
   const b = store.backupStatus(all, settings.lastBackupAt);
   $("backup-nudge").hidden = !b.due;
-  if (b.due) $("backup-nudge-text").textContent = `💾 ${b.changed} meeting${b.changed === 1 ? "" : "s"} ${b.days == null ? "never backed up" : `changed since your last backup (${b.days} days ago)`}. Notes live only in this browser.`;
+  if (b.due) $("backup-nudge-text").textContent = `${b.changed} meeting${b.changed === 1 ? "" : "s"} ${b.days == null ? "never backed up" : `changed since your last backup (${b.days} days ago)`}. Notes live only in this browser.`;
   return b.due;
 }
 let nudgedThisSession = false;
@@ -1342,7 +1456,7 @@ let nudgedThisSession = false;
 function backupNudge() {
   if (nudgedThisSession || !store.backupStatus(store.loadMeetings(), settings.lastBackupAt).due) return false;
   nudgedThisSession = true;
-  toast("💾 Notes live only in this browser. Back them up now and then: ☰ → ⬇ Back up all.", false, 8000);
+  toast("Notes live only in this browser. Back them up now and then in Settings.", false, 8000);
   return true;
 }
 $("btn-import").onclick = () => $("import-input").click();
@@ -1405,12 +1519,12 @@ function renderActions() {
   $("actions-list").replaceChildren(...(items.length ? items.map((it) => h("li", { class: it.done ? "done" : "" },
     h("input", { type: "checkbox", checked: it.done, "aria-label": `Done: ${it.text}`, onchange: (e) => setActionDone(it, e.target.checked) }),
     h("div", { class: "grow" },
-      h("div", { class: "t" }, it.owner ? h("span", { class: "who" }, `${it.owner}: `) : null, it.text, it.due ? h("span", { class: "due" }, `⏰ ${it.due}`) : null),
+      h("div", { class: "t" }, it.owner ? h("span", { class: "who" }, `${it.owner}: `) : null, it.text, it.due ? h("span", { class: "due" }, it.due) : null),
       h("div", { class: "meta" },
         h("button", { title: "Open this meeting", onclick: () => openAction(it) }, it.meetingTitle),
         ` · ${new Date(it.date).toLocaleDateString([], { dateStyle: "medium" })}`,
-        it.at != null ? [" · ", h("button", { title: "Open the meeting at the moment this was said", onclick: () => openAction(it, true) }, `▶ ${shortTs(it.at)}`)] : null))))
-    : [h("li", { class: "meta" }, all.length ? "Nothing matches — try “Everyone” or tick “Done”." : "No action items yet. Enhance a meeting and its “Action items” section shows up here.")]));
+        it.at != null ? [" · ", h("button", { title: "Open the meeting at the moment this was said", onclick: () => openAction(it, true) }, shortTs(it.at))] : null))))
+    : [h("li", { class: "meta" }, all.length ? "Nothing matches — try “Everyone” or tick “Done”." : "No action items yet. Jobs people take on in your meetings show up here.")]));
   updateActionsCount();
 }
 
@@ -1424,12 +1538,12 @@ function setActionDone(it, done) {
 
 async function openAction(it, play = false) {
   if (it.meetingId !== meeting.id) { await openMeeting(it.meetingId); if (meeting.id !== it.meetingId) return; }
-  $("actions").hidden = true;
+  $("actions").hidden = true; showNote();
   showTab("enhanced");
   if (play && it.at != null) { showSide("transcript"); playAt(it.at, it.citations[0]); }
 }
 
-$("btn-actions").onclick = () => { $("library").hidden = true; $("people").hidden = true; renderActions(); $("actions").hidden = false; };
+$("btn-actions").onclick = () => { $("people").hidden = true; renderActions(); $("actions").hidden = false; };
 $("btn-actions-close").onclick = () => { $("actions").hidden = true; };
 $("actions-owner").onchange = renderActions;
 $("actions-show-done").onchange = renderActions;
@@ -1474,13 +1588,13 @@ function renderPeople() {
     h("ul", { class: "library-list people-list" }, ...(all.length ? all.map((p) => h("li", { onclick: () => renderPerson(p.key) },
       h("div", { class: "grow" }, h("div", { class: "t" }, p.name),
         h("div", { class: "meta" }, `${p.meetings.length} meeting${p.meetings.length === 1 ? "" : "s"} · last ${fmtDate(p.lastSeen)}`))))
-      : [h("li", { class: "meta" }, "No names yet. Click a speaker label in a transcript (e.g. “Speaker 2:”) to name them, or Enhance a meeting with action items.")])));
+      : [h("li", { class: "meta" }, "No names yet. Click a speaker label in a transcript (e.g. “Speaker 2:”) to name them, or record a meeting with action items.")])));
 }
 
 function renderPerson(key) {
   const b = personBrief(everyMeeting(), key);
   $("people-heading").textContent = b.name;
-  const actionLi = (a, withOwner) => h("li", {}, withOwner && a.owner ? h("b", {}, `${a.owner}: `) : null, a.text, a.due ? h("span", { class: "due" }, ` ⏰ ${a.due}`) : null, " ",
+  const actionLi = (a, withOwner) => h("li", {}, withOwner && a.owner ? h("b", {}, `${a.owner}: `) : null, a.text, a.due ? h("span", { class: "due" }, ` ${a.due}`) : null, " ",
     h("button", { class: "back-btn src", title: "Open that meeting", onclick: () => { $("people").hidden = true; openMeeting(a.meetingId); } }, `— ${a.meetingTitle}`));
   const textLi = (x) => h("li", {}, x.text, " ", h("span", { class: "src" }, `— ${x.meetingTitle}`));
   $("people-body").replaceChildren(
@@ -1488,26 +1602,27 @@ function renderPerson(key) {
     h("div", { class: "brief" },
       b.last ? h("p", { class: "hint" }, `Last met ${fmtDate(b.last.date)} in “${b.last.title}” · ${b.meetings.length} meeting${b.meetings.length === 1 ? "" : "s"} together`) : null,
       h("div", { class: "brief-tools" },
-        h("button", { class: "chip-btn", title: "Ask the AI for a short brief from every meeting with this person", onclick: () => prepWithAI(b) }, "✨ Prep me with AI"),
-        h("button", { class: "chip-btn", onclick: () => navigator.clipboard.writeText(briefMarkdown(b)).then(() => toast("Brief copied."), () => toast("Couldn't copy.", true)) }, "⧉ Copy brief")),
+        h("button", { class: "chip-btn", title: "Ask the AI for a short brief from every meeting with this person", onclick: () => prepWithAI(b) }, "Prep me"),
+        h("button", { class: "chip-btn", onclick: () => navigator.clipboard.writeText(briefMarkdown(b)).then(() => toast("Brief copied."), () => toast("Couldn't copy.", true)) }, "Copy brief")),
       b.theirActions.length ? [h("h3", {}, `${b.name} owes`), h("ul", {}, ...b.theirActions.map((a) => actionLi(a, false)))] : null,
       b.otherActions.length ? [h("h3", {}, "Other open items from your meetings together"), h("ul", {}, ...b.otherActions.map((a) => actionLi(a, true)))] : null,
       b.decisions.length ? [h("h3", {}, "Recent decisions"), h("ul", {}, ...b.decisions.map(textLi))] : null,
       b.questions.length ? [h("h3", {}, "Still open"), h("ul", {}, ...b.questions.map(textLi))] : null,
       h("h3", {}, "Meetings"),
       h("ul", { class: "library-list" }, ...b.meetings.map((m) => h("li", { onclick: () => { $("people").hidden = true; openMeeting(m.id); } },
-        h("div", { class: "grow" }, h("div", { class: "t" }, m.title), h("div", { class: "meta" }, `${fmtDate(m.date)}${m.enhanced ? " · ✨" : ""}`)))))));
+        h("div", { class: "grow" }, h("div", { class: "t" }, m.title), h("div", { class: "meta" }, `${fmtDate(m.date)}`)))))));
 }
 
 /** "Prep me": Ask across only the meetings with this person, in the All-meetings chat. */
 function prepWithAI(b) {
   $("people").hidden = true;
+  if (!atHome()) showHome();
   setAskScope("all"); showSide("ask");
   askAll(`Prepare me for my next conversation with ${b.name}. In under 200 words: what we last discussed and when, what they're waiting on from me, what they owe me, open questions, and one or two smart things to raise. Cite the meeting for each point.`,
-    `🧭 Prep me: ${b.name}`, { only: (m) => peopleInMeeting(m).some((p) => p.key === b.key) });
+    `Prep me: ${b.name}`, { only: (m) => peopleInMeeting(m).some((p) => p.key === b.key) });
 }
 
-$("btn-people").onclick = () => { $("library").hidden = true; $("actions").hidden = true; renderPeople(); $("people").hidden = false; };
+$("btn-people").onclick = () => { $("actions").hidden = true; renderPeople(); $("people").hidden = false; };
 $("btn-people-close").onclick = () => { $("people").hidden = true; };
 
 // ---------------- settings ----------------
@@ -1567,8 +1682,8 @@ function syncEngineFields() {
   $("s-oai-row").hidden = e !== "openai";
   $("s-engine-help").textContent = {
     browser: browserSpeechSupported() ? "Free, built into Chrome, Edge and Safari (including iPhone). Chrome sends audio to Google to transcribe; Safari uses Apple. No speaker labels." : "Not available in this browser (Firefox has no speech recognition). Pick Deepgram or OpenAI, or use Chrome/Edge/Safari.",
-    deepgram: "Streams audio to Deepgram with your key. Accurate, fast, labels speakers (Speaker 1, 2…). Also used for ⬆ Upload audio.",
-    openai: "Sends ~12-second audio chunks to OpenAI with your key. Accurate; text appears a few seconds behind. Also used for ⬆ Upload audio.",
+    deepgram: "Streams audio to Deepgram with your key. Accurate, fast, labels speakers (Speaker 1, 2…). Also used for recordings you upload.",
+    openai: "Sends ~12-second audio chunks to OpenAI with your key. Accurate; text appears a few seconds behind. Also used for recordings you upload.",
   }[e] || "";
 }
 
@@ -1613,6 +1728,7 @@ function applySettings() {
   settings.language = $("s-language").value.trim();
   settings.role = $("s-role").value.trim(); settings.company = $("s-company").value.trim();
   settings.rememberKeys = $("s-remember").checked;
+  if (settings.consentSkip && $("s-consent").checked) settings.consentSeen = false;
   settings.consentSkip = !$("s-consent").checked;
   settings.vocabulary = $("s-vocab").value.trim();
   settings.customBase = $("s-base").value.trim();
@@ -1632,10 +1748,9 @@ function playSample(sample = SAMPLE_MEETING) {
   closeSampleMenu();
   if (session || !notBusy()) return;
   currentSample = sample;
-  if (!meeting.notes.trim() && !meeting.segments.length) {
-    editor.value = meeting.notes = sample.notes; renderBackdrop();
-    toast(`Playing “${sample.title}” at 5× speed (made up, no real people). We added some rough notes — type your own too, or try ⌘J on a line.`, false, 6500);
-  } else if (meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); editor.value = meeting.notes = sample.notes; renderBackdrop(); }
+  if (atHome() || meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); }
+  if (!meeting.notes.trim()) { editor.value = meeting.notes = sample.notes; renderBackdrop(); }
+  toast("A made-up meeting at 5× speed, with a few rough notes already typed. Add your own if you like.", false, 6500);
   startRecording("sample");
 }
 function closeSampleMenu() { $("sample-menu").hidden = true; $("btn-sample").setAttribute("aria-expanded", "false"); }
@@ -1655,17 +1770,31 @@ $("sample-menu").addEventListener("keydown", (e) => {
 });
 document.addEventListener("click", (e) => { if (!$("sample-menu").hidden && !e.target.closest(".sample-wrap")) closeSampleMenu(); });
 $("btn-pause").onclick = () => { if (!session) return; if (session.state === "paused") session.resume(); else session.pause(); renderStatus(); };
-$("btn-stop").onclick = stopRecording;
+$("btn-stop").onclick = stopAndWrite;
+$("btn-live").onclick = () => showNote();
+$("btn-panel").onclick = $("ticker").onclick = () => { if ($("panel").hidden) showSide("transcript"); else closePanel(); };
+$("btn-panel-close").onclick = closePanel;
+$("btn-back").onclick = () => showHome();
+$("btn-rewrite").onclick = enhance;
+$("btn-upload-here").onclick = () => $("btn-upload").click();
+$("btn-delete").onclick = () => { const m = meeting; if (deleteFromLibrary(m)) showHome(); };
 $("btn-enhance").onclick = enhance;
 $("btn-fill").onclick = fillAtCursor;
 $("btn-catchup").onclick = catchUp;
 $("btn-settings").onclick = () => openSettings();
 $("btn-engine").onclick = () => openSettings("engine");
-$("btn-library").onclick = () => { flushSave(); $("actions").hidden = true; $("people").hidden = true; renderLibrary(); $("library").hidden = false; };
-$("btn-library-close").onclick = () => { $("library").hidden = true; };
-$("btn-new").onclick = () => { if (!canSwitch()) return; switchTo(newMeeting()); editor.focus(); };
-$("title").addEventListener("input", (e) => { meeting.title = e.target.value; meeting.autoTitle = false; autoTemplate(); save(); });
-$("template").addEventListener("change", (e) => { settings.template = e.target.value; store.saveSettings(settings); });
+$("btn-library").onclick = () => showHome();
+$("btn-new").onclick = () => { if (!canSwitch()) return; switchTo(newMeeting()); showNote(); editor.focus(); };
+$("title").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); editor.focus(); } });
+$("title").addEventListener("input", (e) => { if (/\n/.test(e.target.value)) e.target.value = e.target.value.replace(/\s*\n\s*/g, " "); sizeTitle(); meeting.title = e.target.value; meeting.autoTitle = false; autoTemplate(); save(); });
+$("template").addEventListener("change", (e) => {
+  settings.template = e.target.value; store.saveSettings(settings);
+  if (meeting.enhanced && onDevice() && !session && !busy) enhance();      // instant and free here, so just show it
+});
+// Menus close once something is picked, or on a click elsewhere.
+document.addEventListener("click", (e) => { const m = $("more-menu"); if (m.open && (!m.contains(e.target) || e.target.closest(".menu-list button"))) m.open = false; });
+document.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); showHome(); $("library-search").focus(); } });
+window.addEventListener("resize", sizeTitle);
 for (const t of document.querySelectorAll("[data-tab]")) t.onclick = () => showTab(t.dataset.tab);
 for (const t of document.querySelectorAll("[data-side]")) t.onclick = () => showSide(t.dataset.side);
 window.addEventListener("beforeunload", (e) => { flushSave(); if (session) { e.preventDefault(); e.returnValue = ""; } });
@@ -1673,8 +1802,9 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) flush
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.isComposing) return;
   if (dlg.open || $("consent").open || $("recipe-dialog").open || $("ics-dialog").open || $("model-dialog").open) return;             // Esc closes the dialog — nothing else
-  const closing = !$("popover").hidden || !$("library").hidden || !$("actions").hidden || !$("people").hidden;
-  hidePopover(); $("library").hidden = true; $("actions").hidden = true; $("people").hidden = true;
+  const drawers = !$("popover").hidden || !$("actions").hidden || !$("people").hidden, closing = drawers || (!busy && !$("panel").hidden);
+  hidePopover(); $("actions").hidden = true; $("people").hidden = true;
+  if (!drawers && !busy) closePanel();
   if (!closing && !e.defaultPrevented) stopAI();          // Esc on its own stops the running AI job
 });
 $("status-pill").addEventListener("click", () => { if (busy) stopAI(); });
@@ -1686,14 +1816,14 @@ if ("serviceWorker" in navigator && location.protocol !== "file:" && !params.has
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); setupBanner(); updateActionsCount();
+fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); route(); setupBanner(); updateActionsCount();
 
 // Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions · ?demo=people · ?demo=samples · ?demo=sample-doctor (or -lecture, -customer, -one_on_one)
 if (params.get("demo")) {
   banner(null); renderEngineLine();
   meeting = newMeeting(); meeting.engine = "sample"; meeting.title = SAMPLE_MEETING.title; meeting.notes = SAMPLE_MEETING.notes;
   meeting.segments = SAMPLE_MEETING.segments.map((s) => ({ ...s })); meeting.duration = 160;
-  loadIntoUI();
+  loadIntoUI(); if (params.get("demo") !== "samples") showNote({ push: false });
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
   else if (params.get("demo") === "people") enhance().then(() => { flushSave(); $("btn-people").click(); renderPerson("priya"); document.body.dataset.ready = "1"; });
   else if (params.get("demo") === "search") enhance().then(() => {
@@ -1710,7 +1840,7 @@ if (params.get("demo")) {
   const pick = SAMPLES.find((x) => params.get("demo") === `sample-${x.id}`);   // e.g. ?demo=sample-doctor
   if (pick) {
     meeting = newMeeting(); meeting.engine = "sample"; meeting.title = pick.title; meeting.notes = pick.notes; meeting.segments = pick.segments.map((x) => ({ ...x }));
-    meeting.duration = Math.ceil(pick.segments.at(-1).start + 5); loadIntoUI();
+    meeting.duration = Math.ceil(pick.segments.at(-1).start + 5); loadIntoUI(); showNote({ push: false });
     enhance().then(() => { document.body.dataset.ready = "1"; });
   }
   if (params.get("demo") === "invite") {
@@ -1722,4 +1852,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, renameSpeaker, importMeetings, renderLibrary }; // for tests
