@@ -43,7 +43,9 @@ Step-by-step instructions for non-developers: [docs/USER_GUIDE.md](../docs/USER_
    - Meetings are saved in this browser only (☰). Search ranks matches and shows snippets; filters `with:`, `in:`, `before:`, `after:`, `"phrase"`. Folder chips filter the list. A storage bar shows how full the browser's space is.
    - **⬇ Back up all** downloads every meeting as one file (no audio); **⬆ Restore** loads it in another browser or device.
 
-## AI providers (bring your own key)
+## Who writes the notes
+Nothing to set up: the default works on your device. Add a key only if you want a large AI model to write them.
+
 | Provider | Notes |
 |---|---|
 | Anthropic (Claude) | Best results. Uses native citations: the transcript is sent as a citations-enabled document, so every AI line links to the exact moment. Default model: `claude-opus-5-5` |
@@ -53,7 +55,7 @@ Step-by-step instructions for non-developers: [docs/USER_GUIDE.md](../docs/USER_
 | OpenRouter | Hundreds of models (Claude, GPT, Gemini, Llama…) with one key |
 | Groq, Together AI, Cerebras | Fast open models (Llama, Qwen, …) |
 | Other | Any OpenAI-compatible address: Ollama or LM Studio on your own computer (fully local, no key), Azure, Fireworks, Perplexity… For Ollama, start it with `OLLAMA_ORIGINS=*` so the browser may connect |
-| Offline demo AI | No key. Shows hand-written example notes for the sample meeting, and canned output otherwise |
+| **On this device** (default) | No key, no download, works offline. Rules pick out and tidy what was said (`js/instant.js`). Quotes rather than rewrites, so it is less polished than an AI model |
 
 ## Privacy and security
 - The page is static files. Keys and notes stay in your browser and go **only** to the provider you pick. Nothing else on the page sends data anywhere, and the Content-Security-Policy blocks scripts from any other site. (Network requests are allowed to any `https://` address, or this computer, so that "Other" can reach any service you choose.)

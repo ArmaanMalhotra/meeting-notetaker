@@ -2,6 +2,12 @@
 
 Plain-English list of what changed. Newest first.
 
+## 2026-12-31
+
+- **No key needed.** Enhance, Ask, Catch me up, Fill section and titles now work the moment you open the link. Your notes and the transcript are organised on your own device by plain rules (`web/js/instant.js`), in well under a second, with nothing sent anywhere. It picks out and tidies what was said rather than rewriting it, and the notes say so. An AI key is now an optional upgrade in Settings.
+- The no-key engine spots notes that disagree with the transcript, marks a medicine or dose that was changed later, leaves jobs nobody took without an owner, and ignores instructions planted in the transcript.
+- Sample meetings now show what the app really produces, not prepared notes.
+
 ## 2026-12-22
 
 - Added a three-question lecture exercise with timestamped evidence, a shareable prompt and a [workshop guide](docs/WORKSHOP.md).

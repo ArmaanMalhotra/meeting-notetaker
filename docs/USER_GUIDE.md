@@ -8,7 +8,7 @@ Everything you save stays in this browser on this device.
 2. Type a few rough notes on the left while it plays, e.g. `budget?` or `## Hiring plan`.
 3. Press **✨ Enhance**. Your lines stay dark; what the AI added is grey, and each grey line has a timestamp like `0:32`. Hover it to see the quote; click it to jump there.
 
-The samples use the **Offline demo AI**, which shows prepared notes for each one. For real notes, add an AI key (next section).
+Notes for the samples are made on your own device, the same way your own meetings are. No key needed.
 
 ## 2. Set up a real AI (once)
 **⚙︎ Settings → AI for notes.** Pick a provider and paste its key:

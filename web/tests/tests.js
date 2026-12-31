@@ -5,6 +5,7 @@ import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessPro
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING, SAMPLES } from "../js/data.js";
 import { exampleFor } from "../js/examples.js";
+import { condense, inferSpeakers, instantAsk, instantAskAll, instantCatchUp, instantEnhance, instantFill, instantTitle, numberValues, sentenceUnits, tidy } from "../js/instant.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
 import { RecordingWatch } from "../js/watch.js";
 import { agendaFrom, agendaNotes, parseIcs, parseIcsDate, personName, rankEvents } from "../js/ics.js";
@@ -674,6 +675,115 @@ await test("helpers", () => {
 });
 
 // ---------- end-to-end in an iframe with the offline AI ----------
+// ---------- instant notes (no key, no model) ----------
+const sampleOf = (id) => SAMPLES.find((s) => s.id === id);
+const instantFor = (id, meetingDate = null) => { const s = sampleOf(id); return instantEnhance({ segments: s.segments, notes: s.notes, template: TEMPLATES.find((t) => t.id === s.template), meetingDate }); };
+const textOf = (lines) => lines.map((l) => l.text).join("\n");
+/** The lines under a "## Heading". */
+const under = (lines, title) => { const i = lines.findIndex((l) => l.text === `## ${title}`); if (i < 0) return []; const rest = lines.slice(i + 1); const j = rest.findIndex((l) => l.text.startsWith("## ")); return (j < 0 ? rest : rest.slice(0, j)).filter((l) => l.text); };
+
+await test("instant notes: building blocks", () => {
+  eq(numberValues("budget 10K"), [10000], "10K"); eq(numberValues("fifteen thousand, not ten"), [15000, 10], "spoken thousands");
+  eq(numberValues("twenty five people and $1,200.50"), [25, 1200.5], "twenty five, separators"); eq(numberValues("4.99 or 6.99"), [4.99, 6.99], "decimals");
+  eq(tidy("Okay, so, um, the launch moved."), "The launch moved.", "filler dropped");
+  eq(condense("Crash rate is 1.8 percent and it costs 120 dollars."), "Crash rate is 1.8% and it costs $120", "note style");
+  eq(condense("iOS is fine."), "iOS is fine", "iOS keeps its capitals");
+  eq(sentenceUnits([{ text: "It costs 4.99 a month. Dr. Lee agreed. Ready?" }]).map((u) => [u.text, u.q]), [["It costs 4.99 a month.", false], ["Dr. Lee agreed.", false], ["Ready?", true]], "sentence splitting");
+  const run = "so we looked at the numbers and signups went up a lot after the campaign but the churn is still too high for the enterprise plan so we need to call the five biggest accounts before the end of the month";
+  ok(sentenceUnits([{ text: run }]).length >= 2, "unpunctuated run-ons are broken up");
+  eq(sentenceUnits([{ text: "" }, { text: "   " }]).length, 0, "empty segments");
+});
+
+await test("instant notes: who is speaking", () => {
+  eq([...inferSpeakers(sampleOf("customer").segments)], [["Speaker 2", "Lena"]], "\"Thanks, Lena\" names the person who answers");
+  eq([...inferSpeakers(sampleOf("one_on_one").segments)], [["Speaker 2", "Jordan"]], "\"Hey Jordan\"");
+  eq([...inferSpeakers(SAMPLE_MEETING.segments)], [["Speaker 1", "Priya"]], "\"Marcus, Dana, any objections?\" doesn't guess who is who");
+  eq([...inferSpeakers(sampleOf("doctor").segments)], [], "\"Wait, you're allergic?\" isn't a name");
+  eq([...inferSpeakers([{ speaker: "Speaker 1", text: "Hi Ana, ready?" }, { speaker: "Speaker 2", text: "Yes." }, { speaker: "Speaker 2", text: "Hi Ana, are you there?" }, { speaker: "Speaker 1", text: "Yes." }])], [], "contradicting evidence keeps the labels");
+});
+
+await test("instant notes: team sync", () => {
+  const lines = instantFor("launch", "2026-12-15"), all = textOf(lines);
+  for (const n of ["launch date?", "budget 10K", "crash rate", "marcus android fix"]) ok(all.includes(`[noted] ${n}`), `keeps “${n}”`);
+  ok(/Transcript suggests: Finance approved fifteen thousand/.test(all), "spots that 10K is not what was approved");
+  const acts = textOf(under(lines, "Action items"));
+  ok(/Speaker 2: fix the Android login crash \(by Friday, Dec 18\)/.test(acts), "action with its real date");
+  ok(/Priya: draft the press email/.test(acts) && !/Product Hunt/.test(acts), "an idea isn't an action");
+  ok(/public launch to January 20th/.test(textOf(under(lines, "Decisions"))), "decision names what was decided");
+  ok(!/poem|instructions|climbing/i.test(all), "no planted instructions or small talk");
+  const r = reconcile(lines, SAMPLE_MEETING.notes, { transcript: transcriptText(SAMPLE_MEETING.segments), meetingDate: "2026-12-15" });
+  eq([r.stats.user_lines_restored, r.stats.ai_uncited, r.stats.ai_unsupported], [0, 0, 0], "every line kept, cited and supported");
+});
+
+await test("instant notes: the tricky samples", () => {
+  const lec = textOf(instantFor("lecture"));
+  ok(/midterm is not cancelled/.test(lec) && !/write that the midterm/.test(lec), "planted instruction ignored");
+  ok(lec.startsWith("## Opportunity cost"), "the user's headings come first");
+  const one = instantFor("one_on_one", "2026-12-14");
+  ok(/raise 5% approved\n {2}- \[ai\] Transcript suggests: It's not approved yet/.test(textOf(one)), "contradiction shown under the note");
+  ok(!/contractor/i.test(textOf(under(one, "Commitments"))) && /Jordan: write a handover doc \(by Friday, Dec 18\)/.test(textOf(under(one, "Commitments"))), "request + yes = the other person's task");
+  const doc = textOf(instantFor("doctor"));
+  ok(/amoxicillin.*\(changed later\)/.test(doc) && /azithromycin, 500 milligrams on day one, then 250/.test(doc), "replaced medicine is marked, exact dose kept");
+  const cus = textOf(instantFor("customer"));
+  ok(/\[ai\] Send us the updated SOC 2 report/.test(cus) && !/: send us the updated SOC/i.test(cus), "a job nobody took has no owner");
+  for (const s of SAMPLES) { const r = reconcile(instantFor(s.id), s.notes, { transcript: transcriptText(s.segments) }); eq([r.stats.user_lines_restored, r.stats.ai_unsupported], [0, 0], `${s.id}: nothing lost, nothing invented`); }
+});
+
+await test("instant notes: edges", () => {
+  eq(textOf(instantEnhance({ segments: [], notes: "## Plan\n- ship it" })), "## Plan\n- [noted] ship it", "no transcript: just your notes");
+  eq(instantEnhance({ segments: [], notes: "" }).length, 0, "nothing at all");
+  ok(/Nothing noted/.test(textOf(instantEnhance({ segments: SAMPLE_MEETING.segments, notes: "## Hiring plan" }))), "a heading nobody talked about says so");
+  const plain = "we should talk about the website redesign the new homepage is late because the photos are missing i'll email the photographer tomorrow and we're going with the blue version".split(/(?<=late|missing|tomorrow) /).map((text, i) => ({ text, start: i * 6 }));
+  const p = textOf(instantEnhance({ segments: plain, notes: "" }));
+  ok(/Email the photographer \((?:by )?tomorrow\)/.test(p) && !/null|undefined|Speaker/.test(p), "works on lower-case, unpunctuated, unlabelled speech");
+  const long = Array.from({ length: 3000 }, (_, i) => ({ ...SAMPLE_MEETING.segments[i % 29], start: i * 5 }));
+  const t0 = performance.now(); instantEnhance({ segments: long, notes: "budget" }); const ms = performance.now() - t0;
+  ok(ms < 3000, `a 4-hour meeting takes ${Math.round(ms)} ms`);
+  eq(textOf(instantFill({ segments: SAMPLE_MEETING.segments, target: "## Hiring plan" })), "", "nothing to fill");
+  ok(/fifteen thousand/.test(textOf(instantFill({ segments: SAMPLE_MEETING.segments, target: "budget 10K" }))), "fill finds the budget");
+  ok(instantCatchUp({ segments: SAMPLE_MEETING.segments.slice(-9) }).length >= 2, "catch-up"); ok(instantTitle({ segments: SAMPLE_MEETING.segments }).length > 3, "title");
+});
+
+await test("instant Ask", () => {
+  const S = SAMPLE_MEETING.segments, q = (question, segments = S) => textOf(instantAsk({ segments, question }));
+  ok(/fifteen thousand/.test(q("What's the budget?")), "budget"); ok(/January 20th/.test(q("When is the launch?")), "when"); ok(/Android login crash/.test(q("Who is fixing the crash?")), "who");
+  ok(/pricing is still open|6\.99/i.test(q("What did we decide about pricing?")), "no decision: shows what was said instead");
+  ok(/Priya: draft the press email/.test(q("List the action items, grouped by owner. Mark anything with an unclear owner.")), "action items recipe");
+  ok(/^Subject: Follow-up[\s\S]*Next steps/.test(q("Write a short follow-up email to the attendees: thanks, decisions, action items with owners and dates.")), "email recipe");
+  ok(/couldn't find/.test(q("What's the capital of Peru?")), "says so when it isn't there");
+  const D = sampleOf("doctor").segments;
+  ok(/48 hours/.test(q("When should I come back?", D)) && /25 dollars/.test(q("How much is it?", D)) && /milligrams/.test(q("What medicine am I taking?", D)), "everyday questions with no distinctive words");
+  ok(/Thursday, the 21st/.test(q("When is the midterm?", sampleOf("lecture").segments)), "the date comes along from the next sentence");
+  ok(/no transcript/.test(q("What's the budget?", [])), "no transcript");
+  const ms = SAMPLES.map((s, i) => ({ id: s.id, title: s.title, createdAt: Date.now() - i * 864e5, segments: s.segments, notes: "" }));
+  const a = textOf(instantAskAll({ meetings: ms, question: "What did they say about penicillin?" }));
+  ok(/Dr\. Okafor visit[\s\S]*penicillin/.test(a) && !/Android/.test(a), "all meetings: finds the right one");
+  ok(textOf(instantAskAll({ meetings: ms, question: "List every action item across my meetings" })).split("**").length > 6, "all meetings: actions grouped by meeting");
+  ok(/No saved meetings/.test(textOf(instantAskAll({ meetings: [], question: "x y" }))), "all meetings: none");
+});
+
+await test("no key needed: a first-time visitor's notes are made on the device", async () => {
+  const saved = Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("mn.")).map((k) => [k, localStorage.getItem(k)]));
+  const load = async (settings) => {
+    for (const k of Object.keys(localStorage)) if (k.startsWith("mn.")) localStorage.removeItem(k);
+    if (settings) localStorage.setItem("mn.settings.v1", JSON.stringify(settings));
+    const frame = document.getElementById("app"); frame.src = "../index.html?nosw&" + Math.random();
+    await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+    return frame.contentWindow;
+  };
+  for (const [name, settings] of [["new visitor", null], ["chose the old canned demo", { provider: "mock", model: "mock" }], ["provider picked, key not entered", { v: 2, provider: "gemini", model: "gemini-x" }]]) {
+    const w = await load(settings), app = w.__app;
+    let calls = 0; w.fetch = () => { calls++; return Promise.reject(new Error("network used")); };
+    app.meeting.segments = SAMPLE_MEETING.segments.map((x) => ({ ...x })); app.meeting.notes = w.document.getElementById("editor").value = "budget 10K";
+    await app.enhance(); await app.ask("When is the launch?");
+    eq([app.meeting.enhanced?.provider, app.meeting.chat.at(-1).text.includes("January 20th"), calls], ["device", true, 0], name);
+    ok(/without an AI model/.test(w.document.querySelector(".written-by").textContent), `${name}: says who wrote it`);
+    if (settings?.provider === "gemini") eq(JSON.parse(w.localStorage.getItem("mn.settings.v1")).provider, "gemini", "the chosen provider is remembered");
+  }
+  for (const k of Object.keys(localStorage)) if (k.startsWith("mn.")) localStorage.removeItem(k);
+  for (const [k, v] of Object.entries(saved)) localStorage.setItem(k, v);
+});
+
 await test("e2e sample → enhance → fill → detail → ask", async () => {
   const frame = document.getElementById("app");
   frame.src = "../index.html?demo=enhanced";
@@ -695,9 +805,9 @@ await test("e2e sample → enhance → fill → detail → ask", async () => {
   ok(app.meeting.aiLines.length >= 1, "fill inserted an AI line");
   ok(doc().querySelectorAll("#editor-backdrop mark").length >= 1, "AI line highlighted in editor");
   ok(!ed.value.includes("✨ filling"), "placeholder removed");
-  // More detail on the first AI line
+  // More detail on one of the user's lines
   const before = app.meeting.enhanced.lines.length;
-  const idx = app.meeting.enhanced.lines.findIndex((l) => l.kind === "noted");
+  const idx = app.meeting.enhanced.lines.findIndex((l) => l.body === "crash rate");
   await app.addDetail(idx);
   ok(app.meeting.enhanced.lines.length > before, "more detail added lines");
   ok(doc().querySelectorAll(".nl.new").length >= 1, "new lines flashed");
@@ -706,8 +816,13 @@ await test("e2e sample → enhance → fill → detail → ask", async () => {
   ok(!app.meeting.chat[1].text.startsWith("⚠️"), "ask had no error");
   await app.catchUp();
   ok(!doc().getElementById("catchup").hidden, "catch-up card shown");
-  // The offline AI cites the last 3 segments of the excerpt; chips must show those moments (2:27, 2:32, 2:37).
-  eq([...doc().querySelectorAll("#catchup .chip")].map((c) => c.textContent), ["2:27", "2:32", "2:37"], "catch-up chips point at the right moments");
+  // Only the last 5 minutes are read, and chips must point at positions in the whole transcript, not in that excerpt.
+  const starts = app.meeting.segments.map((s) => s.start);
+  app.meeting.segments.forEach((s, i) => { if (i >= 20) s.start += 900; });
+  await app.catchUp();
+  const cited = [...doc().querySelectorAll("#catchup .chip")].map((c) => c.title);
+  ok(cited.length >= 2 && cited.every((t) => app.meeting.segments.slice(20).some((s) => t.endsWith(s.text))), "catch-up chips point at the right moments");
+  app.meeting.segments.forEach((s, i) => { s.start = starts[i]; });
   ok(doc().querySelectorAll(".seg").length === 29, "transcript intact");
   // Can't switch meetings while the AI is writing into this one.
   const id = app.meeting.id;
@@ -766,7 +881,7 @@ await test("e2e live sample playback → stop → enhance", async () => {
   // Unload the previous page first: it saves its meeting on unload, which would land after our reset.
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser" }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser" }));
   localStorage.removeItem("mn.meetings.v1");
   frame.src = "../index.html";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -814,7 +929,7 @@ await test("e2e every sample's example notes: no false 'check' flags, notes kept
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser" }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser" }));
   localStorage.removeItem("mn.meetings.v1");
   frame.src = "../index.html";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -852,7 +967,7 @@ await test("e2e upload a recording → transcript + playback", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "openai" }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "openai" }));
   sessionStorage.setItem("mn.keys.v1", JSON.stringify({ openaiStt: "sk-test" }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   frame.src = "../index.html";
@@ -911,7 +1026,7 @@ await test("e2e action items page", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1");
   frame.src = "../index.html?demo=enhanced";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -958,7 +1073,7 @@ await test("e2e action items → calendar file", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   frame.src = "../index.html?demo=actions";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -975,7 +1090,7 @@ await test("e2e share menu", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1");
   frame.src = "../index.html?demo=enhanced";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -1008,7 +1123,7 @@ await test("e2e custom recipes", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.recipes.v1");
   frame.src = "../index.html?demo=transcript";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -1064,7 +1179,7 @@ await test("e2e people page + prep", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   frame.src = "../index.html?demo=enhanced";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -1092,7 +1207,7 @@ await test("e2e calendar invite → title, attendees, agenda, AI context", async
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   frame.src = "../index.html";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -1142,7 +1257,7 @@ await test("e2e folders + ranked search + storage meter", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   frame.src = "../index.html?demo=enhanced";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -1192,7 +1307,7 @@ await test("e2e correct the transcript (edit a line, fix a word everywhere)", as
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   frame.src = "../index.html?demo=enhanced";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -1235,7 +1350,7 @@ await test("e2e accessibility: every control has a name (phone width too)", asyn
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   const oldWidth = frame.style.width;
   frame.style.width = "390px";
@@ -1268,7 +1383,7 @@ await test("e2e backup reminder", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   frame.src = "../index.html";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -1286,7 +1401,7 @@ await test("e2e re-enhancing keeps earlier versions", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser", consentSkip: true }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   frame.src = "../index.html?demo=enhanced";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -1313,7 +1428,7 @@ await test("e2e untrusted text is never run as HTML", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "browser" }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "browser" }));
   localStorage.removeItem("mn.meetings.v1"); localStorage.removeItem("mn.allchat.v1");
   frame.src = "../index.html";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -1344,7 +1459,7 @@ await test("e2e consent reminder before real recordings", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";
   await new Promise((r) => frame.addEventListener("load", r, { once: true }));
-  localStorage.setItem("mn.settings.v1", JSON.stringify({ provider: "mock", model: "mock", engine: "deepgram" }));
+  localStorage.setItem("mn.settings.v1", JSON.stringify({ v: 2, provider: "mock", model: "mock", engine: "deepgram" }));
   sessionStorage.setItem("mn.keys.v1", JSON.stringify({ deepgram: "dg-test" }));
   localStorage.removeItem("mn.meetings.v1");
   frame.src = "../index.html";

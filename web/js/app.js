@@ -50,8 +50,18 @@ function newMeeting() {
 
 const escapeXml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/** The chosen provider, or this device while that provider has no key yet (so nothing ever dead-ends on a key). */
+function activeProvider() {
+  const p = PROVIDERS[settings.provider];
+  if (!p) return "device";
+  if (p.kind === "device" || p.kind === "mock" || keys[settings.provider] || (p.keyOptional && settings.customBase)) return settings.provider;
+  return "device";
+}
+const onDevice = () => activeProvider() === "device";
+
 function aiConfig() {
-  const p = PROVIDERS[settings.provider] || PROVIDERS.anthropic;
+  const id = activeProvider(), p = PROVIDERS[id];
+  if (id === "device") return { provider: "device", key: "", model: p.defaultModel };
   return { provider: settings.provider, key: keys[settings.provider] || "", model: settings.model || p.defaultModel, base: p.custom ? settings.customBase || "" : undefined,
     onRetry: (n, why) => toast(`${p.label} ${why === "network" ? "connection dropped" : why === 429 ? "is rate-limiting" : "is busy"} — retrying (${n}/3)…`) };
 }
@@ -159,20 +169,13 @@ function renderStatus() {
 
 function renderEngineLine() {
   const e = ENGINES[settings.engine] || ENGINES.browser;
-  const p = PROVIDERS[settings.provider];
-  $("engine-label").textContent = `Transcript: ${e.label} · Notes AI: ${p.label}${settings.provider === "mock" ? "" : " — " + (aiConfig().model || "no model")}`;
+  const id = activeProvider();
+  $("engine-label").textContent = `Transcript: ${e.label} · Notes: ${PROVIDERS[id].label}${id === "mock" || id === "device" ? "" : ", " + (aiConfig().model || "no model")}`;
 }
 
 function setupBanner() {
-  const cfg = aiConfig();
-  const p = PROVIDERS[settings.provider] || {};
-  if (settings.provider !== "mock" && !cfg.key && !(p.keyOptional && cfg.base)) {
-    banner([h("span", {}, "Try a sample with prepared notes, or add your own key for live summaries with Grok, Claude, Gemini and other providers."),
-      h("a", { class: "btn", href: "lab.html" }, "Check a lecture summary →"),
-      h("button", { class: "btn primary", onclick: () => openSettings() }, "Add a key"),
-      h("button", { class: "btn", onclick: () => { settings.provider = "mock"; settings.model = "mock"; store.saveSettings(settings); renderEngineLine(); banner(null); toast("Offline mode uses prepared notes for each sample meeting."); } }, "Use offline demo")]);
-  } else if (settings.engine === "browser" && !browserSpeechSupported()) {
-    banner([h("span", {}, "This browser has no built-in speech recognition (Firefox doesn't). Use Chrome, Edge or Safari — or pick Deepgram/OpenAI transcription in Settings. The sample meeting works everywhere."),
+  if (settings.engine === "browser" && !browserSpeechSupported()) {
+    banner([h("span", {}, "This browser can't transcribe live speech (Firefox doesn't have it). Use Chrome, Edge or Safari, or pick Deepgram/OpenAI transcription in Settings. The sample meetings work everywhere."),
       h("button", { class: "btn", onclick: () => openSettings() }, "Settings")], "warn");
   } else banner(null);
 }
@@ -256,7 +259,7 @@ async function fillAtCursor() {
   setBusy("✨ Filling…");
   try {
     const res = await generate(aiConfig(), {
-      system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 8000, signal: currentAbort.signal,
+      system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 8000, signal: currentAbort.signal, task: deviceTask("fill", { target, exclude: meeting.notes.split("\n").filter((l) => l.trim() !== target) }),
       userText: `<user_notes>\n${escapeXml(userNotes().trim() || "(empty)")}\n</user_notes>\n\n<target>\n${escapeXml(target)}\n</target>\n\nWrite the bullets for <target> now.`,
     });
     const bullets = res.lines.map((l) => l.text.trim()).filter(Boolean)
@@ -727,6 +730,12 @@ function renderTemplate(t) {
     ...t.sections.map((s) => `<section title="${escapeXml(s.title)}">${escapeXml(s.guidance)}</section>`), "</template>"].join("\n");
 }
 
+/** What the on-device engine works from. Dates are only worked out ("Friday" → "Friday, Dec 18") when we know the real day of the meeting. */
+function deviceTask(kind, extra = {}) {
+  const real = meeting.calendar?.start != null || !(meeting.engine === "sample" || /^upload/.test(meeting.engine || ""));
+  return { kind, segments: meeting.segments, title: meeting.title, attendees: meeting.attendees || [], meetingDate: real ? meetingYmd() : null, ...extra };
+}
+
 /** The meeting's date as "YYYY-MM-DD" in local time (an imported invite knows the real date). */
 function meetingYmd(m = meeting) {
   const d = new Date(m.calendar?.start ?? m.createdAt);
@@ -768,7 +777,7 @@ async function enhance() {
   setBusy("✨ Enhancing…");
   try {
     const res = await generate(aiConfig(), {
-      system: PROMPTS.enhance, segments: meeting.segments, effort: "medium", maxTokens: 16000, signal: currentAbort.signal,
+      system: PROMPTS.enhance, segments: meeting.segments, effort: "medium", maxTokens: 16000, signal: currentAbort.signal, task: deviceTask("enhance", { notes, template: tpl }),
       userText: [contextBlock(), `<user_notes>\n${notes.trim() ? escapeXml(notes.trim()) : "(The user wrote no notes.)"}\n</user_notes>`, renderTemplate(tpl),
         "Write the notes now, using the template above. Before you write each [ai] line, find the transcript segment that supports it."].join("\n\n"),
       onText: (t) => { if (!t) return; live.classList.remove("thinking"); live.textContent = t; box.scrollTop = box.scrollHeight; },
@@ -777,7 +786,7 @@ async function enhance() {
     // Keep the last 3 versions: re-enhancing (e.g. with another template) shouldn't lose notes you had,
     // including lines added with "More detail" / "Fill more".
     if (meeting.enhanced) meeting.enhancedPrev = [meeting.enhanced, ...(meeting.enhancedPrev || [])].slice(0, MAX_VERSIONS);
-    meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: settings.provider, templateId: tpl.id, createdAt: Date.now() };
+    meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: activeProvider(), templateId: tpl.id, createdAt: Date.now() };
     save(); renderEnhanced();
     if (meeting.autoTitle && !res.truncated) await suggestTitle();
     if (res.truncated) toast("The notes were cut off (output limit). Try a shorter template or another model.", true);
@@ -795,7 +804,7 @@ async function suggestTitle() {
   const m = meeting;
   try {
     const md = toMarkdown(m.enhanced.lines, m.segments, { tagged: false, chips: false });
-    const res = await generate(aiConfig(), { system: PROMPTS.title, segments: [], effort: "low", maxTokens: 2000, signal: currentAbort?.signal,
+    const res = await generate(aiConfig(), { system: PROMPTS.title, segments: [], effort: "low", maxTokens: 2000, signal: currentAbort?.signal, task: deviceTask("title", { notes: userNotes() }),
       userText: `<notes>\n${escapeXml(md.slice(0, 12000))}\n</notes>\n\nWrite the title now.` });
     const t = (res.text.split("\n").find((l) => l.trim()) || "").replace(/^[#*\s"“'`]+|["”'`.*\s]+$/g, "").slice(0, 80);
     if (t && m.autoTitle) {   // the user may have typed a title meanwhile
@@ -855,9 +864,9 @@ $("btn-versions").onclick = switchVersion;
 function renderEnhanced(newIds = new Set()) {
   const box = $("enhanced");
   const e = meeting.enhanced;
-  const kept = meeting.enhancedPrev?.length || 0;
-  $("btn-versions").hidden = !e || !kept;
-  $("btn-versions").textContent = kept === 1 ? "↶ Earlier version" : `↶ Other versions (${kept})`;
+  const versions = meeting.enhancedPrev?.length || 0;
+  $("btn-versions").hidden = !e || !versions;
+  $("btn-versions").textContent = versions === 1 ? "↶ Earlier version" : `↶ Other versions (${versions})`;
   $("enhanced-empty").hidden = !!e;
   if (!e) { box.replaceChildren(); return; }
   const els = e.lines.map((l, i) => {
@@ -876,7 +885,11 @@ function renderEnhanced(newIds = new Set()) {
       h("span", { class: "actions" }, h("button", { title: "Add detail under this line from the transcript", onclick: () => addDetail(i) }, "＋ More detail")));
   });
   const p = PROVIDERS[e.provider];
-  els.push(h("p", { class: "hint", style: { marginTop: "18px" } }, `Written by ${p ? p.label : e.provider} (${e.model}) with the “${TEMPLATES.find((t) => t.id === e.templateId)?.name || e.templateId}” template · ${e.stats.user_lines_preserved + e.stats.user_lines_restored}/${e.stats.user_lines} of your lines kept · ${e.stats.ai_lines} AI lines`));
+  const kept = `${e.stats.user_lines_preserved + e.stats.user_lines_restored}/${e.stats.user_lines} of your lines kept`;
+  const tplName = TEMPLATES.find((t) => t.id === e.templateId)?.name || e.templateId;
+  els.push(e.provider === "device"
+    ? h("p", { class: "hint written-by", style: { marginTop: "18px" } }, `Put together on this device by picking out what was said, without an AI model. ${tplName} template${e.stats.user_lines ? ` · ${kept}` : ""}. `, h("button", { class: "link", onclick: () => openSettings() }, "Use an AI model instead"))
+    : h("p", { class: "hint written-by", style: { marginTop: "18px" } }, `Written by ${p ? p.label : e.provider} (${e.model}) with the “${tplName}” template · ${kept} · ${e.stats.ai_lines} AI lines`));
   box.replaceChildren(...els);
 }
 
@@ -903,7 +916,7 @@ async function addDetail(lineIndex) {
   setBusy("✨ Adding detail…");
   try {
     const res = await generate(aiConfig(), {
-      system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 8000, signal: currentAbort.signal,
+      system: PROMPTS.fill, segments: meeting.segments, effort: "low", maxTokens: 8000, signal: currentAbort.signal, task: deviceTask("fill", { target: target.body, near: [target, ...lines.slice(lineIndex + 1, insertAt)].flatMap((l) => l.citations || []), exclude: lines.filter((l) => l.kind === "ai" || l === target).map((l) => l.body) }),
       userText: `<user_notes>\n${escapeXml(plain)}\n</user_notes>\n\n<target>\n${escapeXml(target.body)}\n</target>\n\nWrite the bullets for <target> now.`,
     });
     const add = res.lines.filter((l) => l.text.trim()).map((l) => {
@@ -974,7 +987,7 @@ async function catchUp() {
   card.hidden = false;
   setBusy("⏪ Catching up…");
   try {
-    const res = await generate(aiConfig(), { system: PROMPTS.catchUp, segments: segs, effort: "low", maxTokens: 6000, signal: currentAbort.signal,
+    const res = await generate(aiConfig(), { system: PROMPTS.catchUp, segments: segs, effort: "low", maxTokens: 6000, signal: currentAbort.signal, task: deviceTask("catchUp", { segments: segs }),
       userText: `<user_notes>\n${escapeXml(userNotes().trim() || "(none)")}\n</user_notes>\n\nCatch me up on the transcript above.`, onText: (t) => { body.textContent = t; } });
     // Citations index into the excerpt we sent; map them back to positions in the full transcript.
     const lines = res.lines.map((l) => ({ text: l.text, citations: new Set([...l.citations].map((i) => segs[i]?.idx).filter((i) => i != null)) }));
@@ -1088,7 +1101,7 @@ async function ask(question, label) {
   const history = meeting.chat.slice(-7, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${m.text}`).join("\n\n");
   const enhancedMd = meeting.enhanced ? toMarkdown(meeting.enhanced.lines, meeting.segments, { tagged: false, chips: false }) : "";
   try {
-    const res = await generate(aiConfig(), { system: PROMPTS.ask, segments: meeting.segments, effort: "medium", maxTokens: 12000, signal: currentAbort.signal,
+    const res = await generate(aiConfig(), { system: PROMPTS.ask, segments: meeting.segments, effort: "medium", maxTokens: 12000, signal: currentAbort.signal, task: deviceTask("ask", { question, notes: userNotes() }),
       userText: [contextBlock(), `<user_notes>\n${escapeXml(userNotes().trim() || "(none)")}\n</user_notes>`,
         enhancedMd ? `<enhanced_notes>\n${escapeXml(enhancedMd)}\n</enhanced_notes>` : "",
         history ? `<conversation_so_far>\n${escapeXml(history)}\n</conversation_so_far>` : "",
@@ -1143,7 +1156,7 @@ async function askAll(question, label, { only = null } = {}) {
   const history = globalChat.slice(-7, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${m.text}`).join("\n\n");
   const today = new Date();
   try {
-    const res = await generate(aiConfig(), { system: PROMPTS.askAll, segments: [], effort: "medium", maxTokens: 12000, signal: currentAbort.signal,
+    const res = await generate(aiConfig(), { system: PROMPTS.askAll, segments: [], effort: "medium", maxTokens: 12000, signal: currentAbort.signal, task: { kind: "askAll", question, meetings: everyMeeting().filter((m) => !only || only(m)) },
       userText: [`<meetings count="${ctx.count}">\n${ctx.text}\n</meetings>`,
         `Today is ${today.toLocaleDateString("en-CA")} (${today.toLocaleDateString("en-US", { weekday: "long" })}).${ctx.skipped ? ` ${ctx.skipped} older meeting(s) didn't fit and were left out.` : ""}`,
         history ? `<conversation_so_far>\n${escapeXml(history)}\n</conversation_so_far>` : "",
@@ -1455,10 +1468,11 @@ $("btn-people-close").onclick = () => { $("people").hidden = true; };
 const dlg = $("settings");
 let draftKeys = {};          // keys typed in the dialog but not saved yet, per provider
 let shownProvider = null;
+const needsKey = (p) => p.kind !== "mock" && p.kind !== "device";
 function openSettings(focus) {
   draftKeys = { ...keys }; shownProvider = null;
   const sp = $("s-provider");
-  sp.replaceChildren(...Object.entries(PROVIDERS).map(([id, p]) => h("option", { value: id }, p.label)));
+  sp.replaceChildren(...Object.entries(PROVIDERS).filter(([id]) => id !== "mock" || settings.provider === "mock").map(([id, p]) => h("option", { value: id }, p.label)));
   sp.value = settings.provider;
   $("s-engine").replaceChildren(...Object.entries(ENGINES).filter(([id]) => id !== "sample").map(([id, e]) => h("option", { value: id }, e.label + (id === "browser" && !browserSpeechSupported() ? " — not in this browser" : ""))));
   $("s-engine").value = settings.engine === "sample" ? "browser" : settings.engine;
@@ -1470,11 +1484,11 @@ function openSettings(focus) {
   syncProviderFields(true); syncEngineFields();
   $("s-check-result").textContent = "";
   dlg.showModal();
-  if (focus === "engine") $("s-engine").focus(); else if (!aiConfig().key && settings.provider !== "mock") $("s-key").focus();
+  if (focus === "engine") $("s-engine").focus(); else if (!$("s-key-row").hidden && !keys[settings.provider]) $("s-key").focus();
 }
 
 function syncProviderFields(initial = false) {
-  if (shownProvider && PROVIDERS[shownProvider].kind !== "mock") {
+  if (shownProvider && needsKey(PROVIDERS[shownProvider])) {
     const typed = $("s-key").value.trim();
     const g = guessProvider(typed, shownProvider);
     if (typed && g && g !== shownProvider && typed !== (keys[shownProvider] || "")) {
@@ -1484,10 +1498,11 @@ function syncProviderFields(initial = false) {
   }
   const id = $("s-provider").value; const p = PROVIDERS[id];
   shownProvider = id;
-  $("s-key-row").hidden = p.kind === "mock";
+  $("s-key-row").hidden = !needsKey(p); $("s-model-row").hidden = !needsKey(p);
   $("s-base-row").hidden = !p.custom;
   $("s-key").value = draftKeys[id] || ""; $("s-key").placeholder = p.keyHint;
-  $("s-key-help").replaceChildren(...(p.kind === "mock" ? ["Shows the full flow with canned output — no key, no real AI. Pick a real provider for real notes."]
+  $("s-key-help").replaceChildren(...(p.kind === "device" ? ["Works straight away: your notes and the transcript are organised right here, and nothing is sent anywhere. For notes that are reworded and summarised, pick an AI provider and add your key."]
+    : p.kind === "mock" ? ["Canned output for testing."]
     : p.custom ? ["For any service that speaks the OpenAI API. Examples: Ollama on this computer → http://localhost:11434 (start it with OLLAMA_ORIGINS=* so browsers may connect); LM Studio → http://localhost:1234; Azure, Fireworks, Perplexity… → the https:// address in their docs. Then press Check key."]
     : ["Get a key: ", h("a", { href: p.keyUrl, target: "_blank", rel: "noopener" }, p.keyUrl.replace(/^https:\/\//, "")),
       id === "anthropic" ? " → API keys. Add a few dollars of credit; a 1-hour meeting costs roughly 5–30¢."
@@ -1554,8 +1569,8 @@ function applySettings() {
   settings.consentSkip = !$("s-consent").checked;
   settings.vocabulary = $("s-vocab").value.trim();
   settings.customBase = $("s-base").value.trim();
-  if (PROVIDERS[id].kind !== "mock") draftKeys[id] = $("s-key").value.trim();
-  for (const pid of Object.keys(PROVIDERS)) { if (PROVIDERS[pid].kind === "mock") continue; if (draftKeys[pid]) keys[pid] = draftKeys[pid]; else delete keys[pid]; }
+  if (needsKey(PROVIDERS[id])) draftKeys[id] = $("s-key").value.trim();
+  for (const pid of Object.keys(PROVIDERS)) { if (!needsKey(PROVIDERS[pid])) continue; if (draftKeys[pid]) keys[pid] = draftKeys[pid]; else delete keys[pid]; }
   const dg = $("s-deepgram").value.trim(); if (dg) keys.deepgram = dg; else delete keys.deepgram;
   const oa = $("s-openai").value.trim(); if (oa) keys.openaiStt = oa; else delete keys.openaiStt;
   store.saveSettings(settings); store.saveKeys(keys, settings.rememberKeys);
@@ -1628,8 +1643,8 @@ fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); setupBanner(
 
 // Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions · ?demo=people · ?demo=samples · ?demo=sample-doctor (or -lecture, -customer, -one_on_one)
 if (params.get("demo")) {
-  settings.provider = "mock"; settings.model = "mock"; banner(null); renderEngineLine();
-  meeting = newMeeting(); meeting.title = SAMPLE_MEETING.title; meeting.notes = SAMPLE_MEETING.notes + "\n## Hiring plan\n";
+  banner(null); renderEngineLine();
+  meeting = newMeeting(); meeting.engine = "sample"; meeting.title = SAMPLE_MEETING.title; meeting.notes = SAMPLE_MEETING.notes;
   meeting.segments = SAMPLE_MEETING.segments.map((s) => ({ ...s })); meeting.duration = 160;
   loadIntoUI();
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
@@ -1647,7 +1662,7 @@ if (params.get("demo")) {
   if (params.get("demo") === "samples") $("btn-sample").click();
   const pick = SAMPLES.find((x) => params.get("demo") === `sample-${x.id}`);   // e.g. ?demo=sample-doctor
   if (pick) {
-    meeting = newMeeting(); meeting.title = pick.title; meeting.notes = pick.notes; meeting.segments = pick.segments.map((x) => ({ ...x }));
+    meeting = newMeeting(); meeting.engine = "sample"; meeting.title = pick.title; meeting.notes = pick.notes; meeting.segments = pick.segments.map((x) => ({ ...x }));
     meeting.duration = Math.ceil(pick.segments.at(-1).start + 5); loadIntoUI();
     enhance().then(() => { document.body.dataset.ready = "1"; });
   }

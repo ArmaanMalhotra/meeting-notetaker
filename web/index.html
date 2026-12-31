@@ -70,7 +70,7 @@
 
     <div class="tab-body" id="body-enhanced" hidden>
       <div class="enhanced-tools">
-        <span class="legend"><b>Dark</b> = yours · <span class="ai-text">grey</span> = added by AI · <span class="chip mini">0:32</span> = play that moment</span>
+        <span class="legend"><b>Dark</b> = yours · <span class="ai-text">grey</span> = added from the transcript · <span class="chip mini">0:32</span> = play that moment</span>
         <div class="spacer"></div>
         <button class="chip-btn" id="btn-versions" hidden title="Switch to an earlier version of these notes (the last 3 are kept)">↶ Earlier version</button>
         <button class="chip-btn" id="btn-copy" title="Copy as Markdown (Notion, Obsidian, Docs and GitHub understand it)">Copy</button>
@@ -208,7 +208,7 @@
         <span class="row"><input id="s-key" type="password" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="s-check">Check key</button></span>
       </label>
       <p class="hint" id="s-key-help"></p>
-      <label>Model <input id="s-model" list="s-models" autocomplete="off" spellcheck="false"><datalist id="s-models"></datalist></label>
+      <label id="s-model-row">Model <input id="s-model" list="s-models" autocomplete="off" spellcheck="false"><datalist id="s-models"></datalist></label>
       <p class="hint" id="s-check-result"></p>
     </fieldset>
 

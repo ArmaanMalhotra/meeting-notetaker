@@ -5,12 +5,14 @@
 // - OpenAI and OpenAI-compatible services (Gemini, Grok, Mistral, DeepSeek, OpenRouter, Groq, Together,
 //   Cerebras, or any custom URL): Chat Completions, streaming. These
 //   have no native citations, so transcript lines are numbered and the model cites them as {#12}.
+// - This device (default): no key, no network. See instant.js. Gets the task as data rather than a prompt.
 // - Mock: deterministic and offline, for tests and screenshots (?mock in the URL).
 //
 // Raw fetch on purpose: the page is static and dependency-free, so no third-party code ever runs on a
 // page where people paste API keys.
 
 import { exampleFor } from "./examples.js";
+import { INSTANT_MODEL, instantAsk, instantAskAll, instantCatchUp, instantEnhance, instantFill, instantTitle } from "./instant.js";
 import { citationSegments, extractRefMarkers, formatTs, linesFromBlocks, tokens, userNoteLines } from "./postprocess.js";
 
 export const ANTHROPIC_VERSION = "2026-10-21";
@@ -21,6 +23,9 @@ const usesFallback = (model) => FALLBACK_MODELS.has(model);
 
 // keyPattern: what this provider's keys look like (used to spot a key pasted under the wrong provider).
 export const PROVIDERS = {
+  device: {
+    label: "On this device (free, no key)", kind: "device", base: "", models: [INSTANT_MODEL], defaultModel: INSTANT_MODEL, keyHint: "", keyUrl: "",
+  },
   anthropic: {
     label: "Anthropic (Claude)", kind: "anthropic", base: "https://api.anthropic.com/v1", keyPattern: /^sk-ant-/,
     models: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"], defaultModel: "claude-opus-5-5",
@@ -67,7 +72,7 @@ export const PROVIDERS = {
     models: [], defaultModel: "", keyHint: "key (leave empty if the service needs none)", keyUrl: "",
   },
   mock: {
-    label: "Offline demo AI (no key, canned output)", kind: "mock", base: "", models: ["mock"], defaultModel: "mock",
+    label: "Test engine (canned output)", kind: "mock", base: "", models: ["mock"], defaultModel: "mock",
     keyHint: "", keyUrl: "",
   },
 };
@@ -255,8 +260,9 @@ export function anthropicAccumulator() {
  * @returns {Promise<{lines:{text:string,citations:Set<number>}[], text:string, model:string}>}
  * lines carry transcript-segment citations (indices into `segments`).
  */
-export async function generate(cfg, { system, segments, userText, maxTokens = 16000, effort = "medium", onText, onRetry, signal }) {
+export async function generate(cfg, { system, segments, userText, maxTokens = 16000, effort = "medium", onText, onRetry, signal, task }) {
   const p = PROVIDERS[cfg.provider];
+  if (p?.kind === "device") return deviceGenerate(task);
   if (!p) throw new LLMError("Choose an AI provider in Settings.");
   onRetry = onRetry || cfg.onRetry;
   if (p.kind === "mock") return mockGenerate({ system, segments, userText, onText, signal });
@@ -318,6 +324,15 @@ export async function generate(cfg, { system, segments, userText, maxTokens = 16
   return done(text, usedModel, finish);
 }
 
+/** The no-key engine: works from the task's data (notes, transcript, question), not from a prompt. */
+const DEVICE_TASKS = { enhance: instantEnhance, fill: instantFill, catchUp: instantCatchUp, ask: instantAsk, askAll: instantAskAll, title: (t) => [{ text: instantTitle(t), citations: new Set() }] };
+async function deviceGenerate(task) {
+  const run = DEVICE_TASKS[task?.kind];
+  if (!run) throw new LLMError("This needs an AI provider. Add one in Settings.", { kind: "auth" });
+  const lines = run(task);
+  return { lines, text: lines.map((l) => l.text).join("\n"), model: INSTANT_MODEL, truncated: false };
+}
+
 const bearer = (key) => (key ? { authorization: `Bearer ${key}` } : {});
 
 function baseFor(cfg, p) {
@@ -330,7 +345,7 @@ function baseFor(cfg, p) {
 /** Check a key and list available models. */
 export async function listModels(cfg) {
   const p = PROVIDERS[cfg.provider];
-  if (p.kind === "mock") return ["mock"];
+  if (p.kind === "mock" || p.kind === "device") return p.models;
   const key = (cfg.key || "").trim();
   if (!key && !p.keyOptional) throw new LLMError("Paste a key first.", { kind: "auth" });
   if (p.kind === "anthropic") {

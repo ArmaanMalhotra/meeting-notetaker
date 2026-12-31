@@ -57,12 +57,17 @@ export function loadGlobalChat() { try { return JSON.parse(localStorage.getItem(
 export function saveGlobalChat(chat) { try { localStorage.setItem(GLOBAL_CHAT, JSON.stringify(chat.slice(-40))); } catch { /* quota: chat is optional */ } }
 
 export const DEFAULT_SETTINGS = {
-  provider: "anthropic", model: "claude-opus-5-5", engine: "browser", language: "",
+  v: 2, provider: "device", model: "instant", engine: "browser", language: "",
   template: "auto", rememberKeys: false, role: "", company: "", openaiSttModel: "gpt-4o-transcribe",
 };
 
 export function loadSettings() {
-  try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS) || "{}") }; } catch { return { ...DEFAULT_SETTINGS }; }
+  try {
+    const s = JSON.parse(localStorage.getItem(SETTINGS) || "{}");
+    // Before v2 the no-key choice was canned demo output. Notes are now really made on the device.
+    if (!(s.v >= 2)) { if (s.provider === "mock") { delete s.provider; delete s.model; } s.v = 2; }
+    return { ...DEFAULT_SETTINGS, ...s };
+  } catch { return { ...DEFAULT_SETTINGS }; }
 }
 
 export function saveSettings(s) { localStorage.setItem(SETTINGS, JSON.stringify(s)); }
