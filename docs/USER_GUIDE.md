@@ -41,7 +41,7 @@ The free transcript uses your browser's speech recognition (Chrome sends audio t
 - **Fix mistakes**: tap ✎ on a transcript line to correct it, or **🔤 Fix a word** to replace a misheard name everywhere. Click a speaker label (e.g. "Speaker 2:") to rename that person everywhere.
 - **Ask** questions about this meeting, or switch to **All meetings**. Recipes are one-tap questions; **＋ Recipe** saves your own, and ☆ saves a question you just asked.
 - **Share ▾**: copy a short version (decisions, to-dos, open questions), copy for Slack, start an email, print / save as PDF, or download Markdown (works with Obsidian).
-- Already have a recording? **⬆ Upload audio** (needs a Deepgram or OpenAI key).
+- Already have a recording? **⬆ Upload audio**. It is turned into text on your own device, no key needed. The first time, you pick a speech model to download (52 to 385 MB, kept for next time). Add a Deepgram key if you want speaker names.
 
 ## 6. Find things later
 - **☰** opens your meetings. Search any word. Results show the matching lines; tap one to jump to that moment.

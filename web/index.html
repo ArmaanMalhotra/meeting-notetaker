@@ -149,7 +149,7 @@
 </main>
 
 <footer class="footer">
-  Open source (MIT) · No server, no account, no tracking — keys and notes stay in your browser and go only to the provider you pick ·
+  Open source (MIT) · No server, no account, no tracking — notes stay in your browser unless you choose an AI provider ·
   <a href="https://github.com/ArmaanMalhotra/meeting-notetaker" target="_blank" rel="noopener">Source &amp; iPhone app</a>
 </footer>
 
@@ -232,7 +232,7 @@
     <fieldset>
       <legend>Privacy</legend>
       <label class="check"><input type="checkbox" id="s-remember"> Remember keys on this device (otherwise they're forgotten when you close the tab)</label>
-      <p class="hint">Keys go straight from this page to the provider you pick. There's no server in between, and the page never loads code from other sites.</p>
+      <p class="hint">Keys go straight from this page to the provider you pick. There's no server in between, and the page never loads code from other sites. Uploaded recordings are transcribed on this device unless you add a Deepgram or OpenAI key.</p>
       <label class="check"><input type="checkbox" id="s-consent"> Remind me to ask for consent before each recording</label>
       <span class="row"><button type="button" class="btn" id="s-forget">Forget keys</button><button type="button" class="btn danger" id="s-wipe">Delete all meetings</button></span>
     </fieldset>
@@ -265,6 +265,16 @@
       <option value="meeting">This meeting</option><option value="all">All meetings</option><option value="both">Both</option>
     </select></label>
     <div class="dialog-actions"><button type="button" class="btn danger" id="recipe-delete" hidden>Delete</button><span class="spacer"></span><button type="button" class="btn" id="recipe-cancel">Cancel</button> <button type="submit" class="btn primary">Save</button></div>
+  </form>
+</dialog>
+
+<!-- First use of on-device speech-to-text: what gets downloaded -->
+<dialog id="model-dialog" class="dialog narrow">
+  <form class="dialog-body" id="model-form">
+    <h2>Transcribe on this device</h2>
+    <p id="model-why"></p>
+    <div id="model-choices"></div>
+    <div class="dialog-actions"><button type="button" class="btn" id="model-cancel">Cancel</button> <button type="submit" class="btn primary">Download and start</button></div>
   </form>
 </dialog>
 

@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test before publishing
         run: python3 web/tools/run_tests.py
+      - name: Add the speech library (pinned and checksum-checked)
+        run: python3 web/tools/vendor.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

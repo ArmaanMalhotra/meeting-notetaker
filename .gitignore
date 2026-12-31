@@ -24,5 +24,8 @@ prompt-lab/eval/cases_external/
 prompt-lab/profile.json
 ios/Packages/NotepadCore/.build/
 ios/.build/
-.chrome-test-profile/
+.chrome-test-profile*/
 .chrome-shot-profile/
+web/vendor/*.js
+web/vendor/*.mjs
+web/vendor/*.wasm

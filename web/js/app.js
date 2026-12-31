@@ -5,7 +5,8 @@ import { describeDetail, formatTs, reconcile, shortTs, toMarkdown, transcriptTex
 import * as store from "./store.js";
 import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
-import { transcribeFile } from "./upload.js";
+import { decodeTo16k, DECODE_LIMIT, transcribeFile } from "./upload.js";
+import { isDownloaded, speech, speechChoices, SPEECH_MODELS } from "./speech.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, shortText, slackText } from "./share.js";
@@ -569,14 +570,60 @@ async function doStopRecording() {
 
 // ---------------- upload a recording ----------------
 
-/** Which service transcribes uploaded files: the chosen live engine if it can, else whichever key we have. */
+/** Which service transcribes uploaded files: the chosen live engine if it can, else whichever key we have, else this device. */
 function uploadEngine() {
   const oa = keys.openaiStt || keys.openai || "";
   if (settings.engine === "deepgram" && keys.deepgram) return { engine: "deepgram", key: keys.deepgram };
   if (settings.engine === "openai" && oa) return { engine: "openai", key: oa };
   if (keys.deepgram) return { engine: "deepgram", key: keys.deepgram };
   if (oa) return { engine: "openai", key: oa };
-  return null;
+  return { engine: "device" };
+}
+
+const megabytes = (n) => `${Math.round(n / 1e6)} MB`;
+
+/**
+ * The speech model to use on this device. The first time, says what will be downloaded and lets the user
+ * choose; after that the same model is used without asking. Resolves null if they cancel.
+ */
+async function pickSpeechModel(why) {
+  const choices = await speechChoices(settings.language || navigator.language || "");
+  if (!choices.length) { toast("This browser can't run speech recognition on your device. Try a recent Chrome, Edge or Safari, or add a transcription key in Settings.", true, 9000); return null; }
+  const saved = choices.find((m) => m.id === settings.speechModel);
+  if (saved && (await isDownloaded(saved))) return saved;
+  const d = $("model-dialog");
+  $("model-why").textContent = why;
+  $("model-choices").replaceChildren(...choices.map((m, i) => h("label", { class: "choice" },
+    h("input", { type: "radio", name: "speech-model", value: m.id, checked: saved ? m === saved : i === 0 }),
+    h("span", {}, h("b", {}, m.label), h("span", { class: "hint" }, `${megabytes(m.size)}, one time · ${m.credit}`)))));
+  return new Promise((resolve) => {
+    const done = (m) => { d.removeEventListener("close", onClose); if (d.open) d.close(); resolve(m); };
+    const onClose = () => done(null);
+    d.addEventListener("close", onClose);
+    $("model-cancel").onclick = () => done(null);
+    $("model-form").onsubmit = (e) => { e.preventDefault(); const m = SPEECH_MODELS[$("model-choices").querySelector("input:checked")?.value]; settings.speechModel = m.id; store.saveSettings(settings); done(m); };
+    d.showModal();
+  });
+}
+
+/** Progress under the transcript: a line of text and a bar (0–1). */
+function showProgress(text, share) {
+  $("interim").replaceChildren(h("div", { class: "progress" }, h("span", {}, text), h("progress", { max: "1", value: String(share) })));
+}
+
+/** Transcribe a file on this device, adding lines as they're recognised. */
+async function transcribeOnDevice(file, model, signal) {
+  if (file.size > DECODE_LIMIT) throw new Error("That file is over 200 MB, which is too big to open in the browser. Export just the audio (for example as .m4a) and try again.");
+  navigator.storage?.persist?.().catch(() => {});             // ask the browser to keep the model
+  showProgress("Opening the recording…", 0);
+  const { samples } = await decodeTo16k(file);
+  const have = await isDownloaded(model);
+  await speech.load(model, { signal, onProgress: (p) => showProgress(have ? "Starting the speech model…" : `Downloading the speech model, one time only: ${megabytes(p * model.size)} of ${megabytes(model.size)}`, p) });
+  const total = samples.length / 16000;
+  const segs = await speech.transcribe(samples, { signal, language: settings.language || navigator.language || "",
+    onSegments: (list) => { for (const sg of list) addSegment(sg); },
+    onProgress: (p, at) => showProgress(`Transcribing on your device: ${shortTs(at)} of ${shortTs(total)}`, p) });
+  return { segs, total };
 }
 
 async function uploadAudio(file) {
@@ -584,29 +631,29 @@ async function uploadAudio(file) {
   if (session) { toast("Stop the recording first."); return; }
   if (!notBusy()) return;
   const choice = uploadEngine();
-  if (!choice) {
-    toast("To transcribe a file, add a Deepgram key (free credit, speaker labels) or an OpenAI key in Settings → Live transcript. The free browser option can only listen live.", true, 9000);
-    openSettings("engine"); return;
-  }
+  const model = choice.engine === "device" ? await pickSpeechModel(`“${file.name}” is turned into text here on your device, so the recording is never uploaded. That needs a speech model, which is downloaded once and then works offline.`) : null;
+  if (choice.engine === "device" && !model) return;
   if (meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); }  // keep notes typed for this meeting
   if (!meeting.title) { meeting.title = file.name.replace(/\.[^.]+$/, "").slice(0, 120); meeting.autoTitle = true; $("title").value = meeting.title; autoTemplate(); }
   meeting.engine = `upload:${choice.engine}`;
   showSide("transcript"); $("transcript-empty").hidden = true;
   const label = choice.engine === "deepgram" ? "Deepgram" : "OpenAI";
-  $("interim").textContent = `Sending “${file.name}” to ${label}… (long recordings take a minute)`;
+  if (!model) $("interim").textContent = `Sending “${file.name}” to ${label}… (long recordings take a minute)`;
   setBusy("⬆ Transcribing…");
   try {
-    const segs = await transcribeFile(file, { ...choice, language: settings.language || navigator.language || "", vocabulary: parseVocab(settings.vocabulary), signal: currentAbort.signal,
+    let segs, total = 0;
+    if (model) ({ segs, total } = await transcribeOnDevice(file, model, currentAbort.signal));
+    else segs = await transcribeFile(file, { ...choice, language: settings.language || navigator.language || "", vocabulary: parseVocab(settings.vocabulary), signal: currentAbort.signal,
       onProgress: (i, n, msg) => { $("interim").textContent = msg || (n > 1 ? `Transcribing part ${Math.min(i + 1, n)} of ${n} with ${label}…` : `Transcribing with ${label}…`); } });
     if (!segs.length) throw new Error("No speech was found in that file.");
-    for (const sg of segs) addSegment(sg);
+    if (!model) for (const sg of segs) addSegment(sg);
     const last = segs.at(-1);
-    meeting.duration = Math.max(meeting.duration || 0, last.end ?? last.start ?? 0);
+    meeting.duration = Math.max(meeting.duration || 0, total, last.end ?? last.start ?? 0);
     $("timer").textContent = shortTs(meeting.duration);
     try { await store.saveAudio(meeting.id, [{ offset: 0, blob: file }]); }
     catch { toast("Couldn't keep the audio in this browser (storage full?). The transcript is saved.", true); }
     save(); await loadMeetingAudio();
-    toast(`Transcribed ${segs.length} segments. Add notes if you like, then press ✨ Enhance.`, false, 6000);
+    toast("Transcribed. Add notes if you like, then press ✨ Enhance.", false, 6000);
     $("btn-enhance").classList.add("pulse");
   } catch (e) {
     toast(errorText(e), true, 9000);
@@ -1625,7 +1672,7 @@ window.addEventListener("beforeunload", (e) => { flushSave(); if (session) { e.p
 document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.isComposing) return;
-  if (dlg.open || $("consent").open || $("recipe-dialog").open || $("ics-dialog").open) return;             // Esc closes the dialog — nothing else
+  if (dlg.open || $("consent").open || $("recipe-dialog").open || $("ics-dialog").open || $("model-dialog").open) return;             // Esc closes the dialog — nothing else
   const closing = !$("popover").hidden || !$("library").hidden || !$("actions").hidden || !$("people").hidden;
   hidePopover(); $("library").hidden = true; $("actions").hidden = true; $("people").hidden = true;
   if (!closing && !e.defaultPrevented) stopAI();          // Esc on its own stops the running AI job
@@ -1675,4 +1722,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, renameSpeaker, importMeetings, renderLibrary }; // for tests

@@ -240,6 +240,7 @@ const overlap = (a, b) => { const A = new Set(a), B = new Set(b); let n = 0; for
 const NEXT_THOUGHT = /,?\s+(?:so (?:that )?(?:i|we|you|it)|but|or(?=,| maybe| i\b)|because|if that|okay|right|and (?:i|we|then|you))\b.*$/i;
 const REFERS_BACK = /^\S+\s+(?:it|that|this|them)\b/i;       // "have it done", "send that over"
 
+const PRONOUN = /^(?:I|It|He|She|We|You|They|This|That|These|Those|There|Here|What|Who|Which|Everything|Nothing|Something|Nobody|Anyone|One)$/;
 /** Things people said they'd do: {owner, task, due, cites, terms}. */
 function findActions(ctx) {
   const { units } = ctx;
@@ -283,7 +284,9 @@ function findActions(ctx) {
     const third = u.text.match(THIRD);
     if (third) {
       const nobody = /^(?:Someone|Somebody|Everyone|Everybody)$/.test(third[1]);
-      if (nobody || ctx.people.has(third[1])) { push(u, nobody ? null : third[1], third[2]); return; }
+      // A name not heard before counts too when there's a deadline ("Priya will send the budget by Friday").
+      const named = ctx.people.has(third[1]) || (dueIn(third[2]) && !NOT_NAMES.has(third[1].toLowerCase()) && !PRONOUN.test(third[1]));
+      if (nobody || named) { push(u, nobody ? null : third[1], third[2]); return; }
     }
     const m = u.raw.match(PROMISE);
     if (!m) return;

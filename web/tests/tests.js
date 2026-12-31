@@ -15,6 +15,7 @@ import { backupStatus } from "../js/store.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
 import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, shortText, slackText, speakers } from "../js/share.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, owners, parseItem, resolveDue } from "../js/actions.js";
+import { cutAtQuiet, phrasesToSegments, SPEECH_MODELS, SpeechEngine, speechChoices, wordsToSegments } from "../js/speech.js";
 import { deepgramFileSegments, encodeWav, transcribeFile, whisperSegments } from "../js/upload.js";
 
 const results = [];
@@ -660,6 +661,85 @@ await test("upload: transcribeFile (mock fetch)", async () => {
   } finally { window.fetch = realFetch; }
 });
 
+// ---------- speech-to-text on this device ----------
+
+/** Audio made of [seconds, loudness] stretches. */
+const tone = (...parts) => {
+  const out = new Float32Array(parts.reduce((n, [s]) => n + Math.round(s * 16000), 0));
+  let at = 0;
+  for (const [s, level] of parts) for (let i = 0, n = Math.round(s * 16000); i < n; i++) out[at++] = level * Math.sin(i * 0.17);
+  return out;
+};
+/** Stands in for speech-worker.js: answers with whatever `reply(message, number)` returns. */
+function fakeSpeechWorker(reply, log = []) {
+  return () => {
+    const w = { ended: false, terminate() { w.ended = true; }, postMessage(m) {
+      log.push(m);
+      setTimeout(() => { if (w.ended) return; for (const data of [].concat(reply(m, log.filter((x) => x.op === "run").length) || [])) w.onmessage({ data: { id: m.id, ...data } }); }, 0);
+    } };
+    return w;
+  };
+}
+
+await test("on-device speech: cutting audio at pauses", () => {
+  eq(cutAtQuiet(tone([10, 0.3])), [[0, 160000]], "short audio stays whole");
+  const cuts = cutAtQuiet(tone([20, 0.3], [1, 0], [20, 0.3]));
+  eq(cuts.length, 2, "long audio is cut once");
+  ok(cuts[0][1] >= 20 * 16000 && cuts[0][1] <= 21 * 16000, "in the pause, not mid-word");
+  eq(cuts[1][0], cuts[0][1], "nothing is skipped between pieces");
+  eq(cutAtQuiet(tone([60, 0])), [], "silence is never sent to the model");
+  const busy = cutAtQuiet(tone([70, 0.3]));
+  ok(busy.every(([a, b]) => b - a <= 28 * 16000), "no pause: still never longer than the model can take");
+  eq(busy.at(-1)[1], 70 * 16000, "and reaches the end");
+  eq(cutAtQuiet(new Float32Array(0)), [], "empty");
+});
+
+await test("on-device speech: words and phrases to lines", () => {
+  const w = (text, start, end) => ({ text, start, end });
+  const segs = wordsToSegments([w("We", 0, 0.2), w("ship", 0.2, 0.5), w("Friday.", 0.5, 1), w("Marcus", 1.6, 2), w("agrees.", 2, 2.4), w("so", 5, 5.1), w("yes", 5.1, 5.4)], 100);
+  eq(segs.map((x) => x.text), ["We ship Friday.", "Marcus agrees.", "so yes"], "split at full stops and pauses");
+  eq([segs[0].start, segs[2].start, segs[2].end], [100, 105, 105.4], "times count from the start of the recording");
+  eq(wordsToSegments([w("Dr.", 0, 0.2), w("Lee", 0.2, 0.5), w("called.", 0.5, 1)]).length, 1, "'Dr.' doesn't end a sentence");
+  eq(wordsToSegments([w("今日", 0, 1), w("は", 1, 2)])[0].text, "今日は", "no spaces added in Japanese");
+  eq(wordsToSegments(Array.from({ length: 90 }, (_, i) => w("word", i * 0.2, i * 0.2 + 0.2))).length, 3, "no punctuation: still split");
+  eq(phrasesToSegments([{ text: " Hello there.", start: 0, end: 2 }, { text: "[BLANK_AUDIO]", start: 2, end: 3 }, { text: "Thanks for watching!", start: 3, end: 5 }, { text: "Bye", start: 5, end: null }], 30, 8),
+    [{ start: 30, end: 32, speaker: null, text: "Hello there." }, { start: 35, end: 38, speaker: null, text: "Bye" }], "inventions for silence dropped, missing end filled in");
+  eq(phrasesToSegments([{ text: "Twice a day for 10", start: 0, end: 5 }, { text: "days.", start: 5, end: 6 }, { text: "Then stop.", start: 6, end: 7 }]).map((x) => x.text), ["Twice a day for 10 days.", "Then stop."], "a sentence broken in two is joined");
+});
+
+await test("on-device speech: engine", async () => {
+  const log = [];
+  const reply = (m, n) => m.op === "load" ? [{ op: "progress", file: "a", loaded: SPEECH_MODELS.small.size / 2 }, { op: "ready" }] : { op: "result", text: "", chunks: [{ text: `piece ${n}`, start: 1, end: 2 }] };
+  const e = new SpeechEngine({ worker: fakeSpeechWorker(reply, log) });
+  const shares = [], live = [];
+  await e.load(SPEECH_MODELS.small, { onProgress: (p) => shares.push(p) });
+  await e.load(SPEECH_MODELS.small);
+  eq(log.filter((m) => m.op === "load").length, 1, "loading the same model again is free");
+  eq(shares, [0.5, 1], "download progress");
+  const segs = await e.transcribe(tone([20, 0.3], [1, 0], [20, 0.3]), { language: "fr-FR", onSegments: (s) => live.push(...s) });
+  eq(segs.map((s) => s.text), ["piece 1", "piece 2"], "every piece transcribed");
+  eq(live, segs, "lines arrive as they're ready");
+  ok(segs[1].start > 21, "second piece's times are offset");
+  eq(log.find((m) => m.op === "run").language, "fr", "language passed on");
+  ok(!JSON.stringify(log.map((m) => Object.keys(m))).match(/key|notes/i), "the worker is never given keys or notes");
+
+  const why = async (p) => { try { await p; return "no error"; } catch (x) { return x.name === "AbortError" ? "aborted" : x.message; } };
+  const stop = new AbortController();
+  const run = e.transcribe(tone([20, 0.3], [1, 0], [20, 0.3]), { signal: stop.signal, onSegments: () => stop.abort() });
+  eq(await why(run), "aborted", "can be stopped part-way");
+  eq(e.worker, null, "and the worker is ended");
+  const gone = new AbortController(); gone.abort();
+  eq(await why(e.load(SPEECH_MODELS.small, { signal: gone.signal })), "aborted", "stopped before it began");
+  const offline = new SpeechEngine({ worker: fakeSpeechWorker(() => ({ op: "error", id: null, message: "Failed to fetch" })) });
+  ok(/Check your connection/.test(await why(offline.load(SPEECH_MODELS.small))), "clear message when the download fails");
+});
+
+await test("on-device speech: choices", async () => {
+  const c = await speechChoices("en-US");
+  ok(c.length >= 1 && c.every((m) => m.size > 0 && m.credit && /^[0-9a-f]{40}$/.test(m.revision)), "every model is pinned, credited and has a size");
+  ok(!(await speechChoices("hi-IN")).includes(SPEECH_MODELS.accurate), "a language the larger model doesn't know");
+});
+
 await test("helpers", () => {
   eq(sortChatModels(["text-embedding-3", "whisper-1", "gpt-4o", "gpt-5", "o4-mini"]).slice(0, 2), ["gpt-5", "gpt-4o"], "chat models first");
   const segs = deepgramSegments({ channel: { alternatives: [{ transcript: "hi there yes", words: [
@@ -870,7 +950,7 @@ await test("e2e sample → enhance → fill → detail → ask", async () => {
   doc().getElementById("s-key").dispatchEvent(new w.Event("input"));
   eq(doc().getElementById("s-provider").value, "custom", "a key typed for Other doesn't switch provider");
   doc().getElementById("s-key").value = "";
-  doc().getElementById("s-provider").value = "mock";
+  doc().getElementById("s-provider").value = "device";
   doc().getElementById("s-provider").dispatchEvent(new w.Event("change"));
   dlg.close();
   ok(!dlg.open, "settings closed");
@@ -903,6 +983,49 @@ await test("e2e live sample playback → stop → enhance", async () => {
   ok(await until(() => doc().querySelectorAll(".nl.noted").length >= 4 && !frame.contentWindow.__app.meeting.enhanced === false), "enhanced after live playback");
   ok(doc().querySelector("#enhanced").textContent.includes("Transcript suggests finance approved"), "example notes flag the $15K vs $10K conflict");
   ok(await until(() => JSON.parse(localStorage.getItem("mn.meetings.v1") || "[]").length === 1), "meeting saved locally");
+});
+
+await test("e2e no key: an uploaded recording is transcribed on the device", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  for (const k of ["mn.settings.v1", "mn.meetings.v1", "mn.keys.v1"]) { localStorage.removeItem(k); sessionStorage.removeItem(k); }
+  frame.src = "../index.html";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, doc = () => frame.contentDocument;
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  await until(() => w.__app);
+  let hang = true;
+  const texts = ["Priya will send the budget by Friday.", "Let's go with the smaller venue."];
+  w.__app.speech.makeWorker = fakeSpeechWorker((m, n) => m.op === "load" ? (hang ? null : { op: "ready" }) : { op: "result", text: "", chunks: [{ text: texts[(n - 1) % 2], start: 1, end: 4 }] });
+  w.fetch = async () => { throw new Error("nothing may be sent"); };
+  const wav = new w.Uint8Array(await encodeWav(tone([20, 0.3], [1, 0], [20, 0.3]), 16000).arrayBuffer());
+  const file = new w.File([wav], "Venue call.wav", { type: "audio/wav" });
+  const go = () => { const job = { done: false }; w.__app.uploadAudio(file).finally(() => { job.done = true; }); return job; };
+  const dialog = () => doc().getElementById("model-dialog");
+
+  let job = go();
+  ok(await until(() => dialog().open), "says what will be downloaded before downloading");
+  ok(/\d+ MB, one time/.test(dialog().textContent), "with its size");
+  doc().getElementById("model-cancel").click();
+  ok(await until(() => job.done), "cancel");
+  eq(w.__app.meeting.segments.length, 0, "cancel changes nothing");
+
+  if (location.search === "?fast") { skipped.push("on-device transcription, end to end (no audio decoding with the virtual clock)"); return; }
+  job = go(); await until(() => dialog().open);
+  doc().getElementById("model-form").requestSubmit();
+  ok(await until(() => doc().querySelector("#interim progress")), "progress is shown while it downloads");
+  ok(!doc().getElementById("editor").disabled, "notes can still be typed meanwhile");
+  doc().getElementById("status-pill").click();
+  ok(await until(() => job.done), "the download can be stopped");
+
+  hang = false;
+  job = go(); await until(() => dialog().open);
+  doc().getElementById("model-form").requestSubmit();
+  ok(await until(() => job.done, 120000), "finished");
+  eq(w.__app.meeting.segments.map((s) => s.text), texts, "transcript filled in without a key");
+  await w.__app.enhance();
+  ok(/budget/.test(doc().getElementById("enhanced").textContent), "and notes made from it");
 });
 
 test("samples: each one is made up, picks its own template, and has example notes", () => {
@@ -1507,7 +1630,7 @@ await test("e2e consent reminder before real recordings", async () => {
 });
 
 await test("source code never uses HTML-string sinks", async () => {
-  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js"]) {
+  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "speech.js", "speech-worker.js"]) {
     const src = await (await fetch(`../js/${f}`)).text();
     const hits = src.split("\n").filter((l) => /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|new Function|\beval\(|srcdoc/.test(l) && !/^\s*(\/\/|\*|\/\*\*)/.test(l));
     eq(hits, [], `${f} has no innerHTML/eval`);
@@ -1553,3 +1676,4 @@ out.textContent = `${failed.length ? "FAIL" : "PASS"} ${results.length - failed.
   skipped.map((n) => `\n- skipped: ${n}`).join("");
 out.className = failed.length ? "fail" : "pass";
 document.body.dataset.done = failed.length ? "fail" : "pass";
+if (location.search === "?report") fetch("results", { method: "POST", body: out.textContent }).catch(() => {});   // read by run_tests.py --real

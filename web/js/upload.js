@@ -2,12 +2,12 @@
 //   - Deepgram: the whole file in one request, with speaker labels.
 //   - OpenAI:   whisper-1 with segment timestamps. Files over ~24 MB are decoded in the browser,
 //               turned into 16 kHz mono WAV pieces of 10 minutes and sent one by one.
-// The browser's free speech recognition can't read files, so a Deepgram or OpenAI key is needed.
+//   - This device (default, no key): speech.js, with a model downloaded once.
 import { deepgramKeyterms, transcriptionPrompt } from "./vocab.js";
 
 const OPENAI_LIMIT = 24 * 1024 * 1024;     // OpenAI accepts up to 25 MB per request
 const CHUNK_SECONDS = 600;                 // 10 min of 16 kHz 16-bit mono WAV ≈ 19 MB
-const DECODE_LIMIT = 200 * 1024 * 1024;    // decoding bigger files in the browser can run a phone out of memory
+export const DECODE_LIMIT = 200 * 1024 * 1024;    // decoding bigger files in the browser can run a phone out of memory
 const OPENAI_TYPES = /\.(flac|mp3|mp4|mpeg|mpga|m4a|ogg|oga|wav|webm)$/i;   // what OpenAI accepts as-is
 
 /** Turn Deepgram prerecorded results into segments (exported for tests). */
@@ -48,7 +48,7 @@ export function encodeWav(samples, rate) {
 }
 
 /** Decode any audio the browser can play, as 16 kHz mono. */
-async function decodeTo16k(file) {
+export async function decodeTo16k(file) {
   const rate = 16000;
   const Ctx = window.AudioContext || window.webkitAudioContext;
   // A 16 kHz context resamples while decoding, which uses ~3× less memory than decoding at 48 kHz first.

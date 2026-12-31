@@ -17,3 +17,17 @@ If a snippet is ever adapted, not just used as inspiration, add an entry here **
   - Apple system models: covered by Apple's developer terms.
 
 _No adapted code yet._
+
+## Bundled library (web app)
+
+Used unmodified apart from one import path, for speech-to-text on your own device. Details: [web/vendor/README.md](web/vendor/README.md).
+
+- **Transformers.js** 4.4.0 (https://github.com/huggingface/transformers.js): Apache-2.0, Copyright The Hugging Face team. Licence texts for both: [web/vendor/LICENSES.txt](web/vendor/LICENSES.txt)
+- **ONNX Runtime Web** 1.31.1 (https://github.com/microsoft/onnxruntime): MIT, Copyright (c) Microsoft Corporation.
+
+## Models the web app can download
+
+Not part of this repository. They come from huggingface.co when you choose one.
+
+- **Cohere Transcribe 2 Nano** (`onnx-community/cohere-transcribe-2.0-nano-ONNX`), by Cohere: Apache-2.0.
+- **Whisper base** and **Whisper tiny** (`onnx-community/whisper-base_timestamped`, `whisper-tiny_timestamped`), by OpenAI: Apache-2.0.

@@ -18,7 +18,7 @@ Step-by-step instructions for non-developers: [docs/USER_GUIDE.md](../docs/USER_
    - Deepgram (your key; adds speaker labels)
    - OpenAI transcription (your key)
    - or **▶ Try sample meeting ▾** to play one of 5 made-up meetings (team sync, lecture, customer check-in, 1:1, doctor visit) at 5× speed, with no microphone needed.
-   - Already have a recording (Voice Memo, Zoom, phone call)? **⬆ Upload audio**, or drop the file on the page. This needs a Deepgram key (speaker labels) or an OpenAI key. Long files are split automatically.
+   - Already have a recording (Voice Memo, Zoom, phone call)? **⬆ Upload audio**, or drop the file on the page. It is turned into text on your own device, with no key; the first time, you choose a speech model to download. With a Deepgram key (adds speaker labels) or an OpenAI key, that service is used instead. Long files are split automatically.
    - Click a speaker label (e.g. "Speaker 2:") to rename that person everywhere.
    - ✎ on a line corrects it; **🔤 Fix a word** replaces a misheard word everywhere and can add it to **Words to get right** (Settings), which are sent as spelling hints to Deepgram (English) / OpenAI transcription and to the AI.
 2. **Take rough notes** on the left while you listen.
@@ -62,7 +62,8 @@ Nothing to set up: the default works on your device. Add a key only if you want 
 - Keys are kept for the current tab only, unless you tick "Remember keys on this device" (then they're stored in `localStorage`).
   - Anything stored by a `*.github.io` page is readable by other pages on the same `username.github.io` origin. Don't tick "remember" on a shared computer.
 - Chrome's built-in speech recognition sends audio to Google; Safari's goes to Apple. For no third party at all, use the iPhone app (on-device transcription).
-- No dependencies and no CDN scripts: no third-party code ever runs on a page where you paste a key.
+- No CDN scripts, and no third-party code on the page where you paste a key. The one bundled library ([web/vendor](vendor/README.md)) turns speech into text in a separate worker that is only ever given audio.
+- Speech models come from huggingface.co, once, after you agree. That request says which model, never anything about your recording. See [how on-device transcription works](../docs/ON_DEVICE.md).
 
 ## Develop
 ```bash
