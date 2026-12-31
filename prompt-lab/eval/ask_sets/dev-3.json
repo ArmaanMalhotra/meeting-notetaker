@@ -1,0 +1,3765 @@
+{
+ "meetings": [
+  {
+   "id": "dev3_wedding",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 0,
+     "end": 6,
+     "speaker": "Speaker 1",
+     "text": "Hi, hi, come on in, sorry about the, uh, the ladders. We're rehanging the lights."
+    },
+    {
+     "idx": 1,
+     "start": 7,
+     "end": 10,
+     "speaker": "Speaker 2",
+     "text": "No worries. It looks bigger than in the photos."
+    },
+    {
+     "idx": 2,
+     "start": 11,
+     "end": 18,
+     "speaker": "Speaker 1",
+     "text": "Everybody says that. Okay so I've got you down for Saturday the 14th of June, ceremony at three."
+    },
+    {
+     "idx": 3,
+     "start": 19,
+     "end": 24,
+     "speaker": "Speaker 3",
+     "text": "Yep. Well, ceremony at three, but people can come from two, right?"
+    },
+    {
+     "idx": 4,
+     "start": 25,
+     "end": 30,
+     "speaker": "Speaker 1",
+     "text": "Two fifteen, realistically. We've got a lunch party clearing out before you."
+    },
+    {
+     "idx": 5,
+     "start": 31,
+     "end": 34,
+     "speaker": "Speaker 2",
+     "text": "Okay, two fifteen. I'll put that on the invitations."
+    },
+    {
+     "idx": 6,
+     "start": 35,
+     "end": 38,
+     "speaker": "Speaker 1",
+     "text": "And headcount, last time you said eighty-five."
+    },
+    {
+     "idx": 7,
+     "start": 39,
+     "end": 43,
+     "speaker": "Speaker 3",
+     "text": "So that's, um, that's gone up. My mother found some cousins."
+    },
+    {
+     "idx": 8,
+     "start": 44,
+     "end": 47,
+     "speaker": "Speaker 1",
+     "text": "They always do. What are we at?"
+    },
+    {
+     "idx": 9,
+     "start": 48,
+     "end": 53,
+     "speaker": "Speaker 2",
+     "text": "A hundred and four. That's final, I'm not, I'm not inviting anyone else."
+    },
+    {
+     "idx": 10,
+     "start": 54,
+     "end": 62,
+     "speaker": "Speaker 1",
+     "text": "Right, a hundred and four. The garden room seats a hundred and ten so you're fine, just no dance floor in there."
+    },
+    {
+     "idx": 11,
+     "start": 63,
+     "end": 65,
+     "speaker": "Speaker 3",
+     "text": "Wait, so where do we dance?"
+    },
+    {
+     "idx": 12,
+     "start": 66,
+     "end": 69,
+     "speaker": "Speaker 1",
+     "text": "The barn. It's across the courtyard, holds one-fifty standing."
+    },
+    {
+     "idx": 13,
+     "start": 70,
+     "end": 72,
+     "speaker": "Speaker 2",
+     "text": "And if it rains?"
+    },
+    {
+     "idx": 14,
+     "start": 73,
+     "end": 79,
+     "speaker": "Speaker 1",
+     "text": "We put up the canopy between the two. It's included, you don't pay extra for it."
+    },
+    {
+     "idx": 15,
+     "start": 80,
+     "end": 84,
+     "speaker": "Speaker 3",
+     "text": "Oh good. Um, food. We did the tasting on Tuesday."
+    },
+    {
+     "idx": 16,
+     "start": 85,
+     "end": 86,
+     "speaker": "Speaker 1",
+     "text": "And?"
+    },
+    {
+     "idx": 17,
+     "start": 87,
+     "end": 92,
+     "speaker": "Speaker 2",
+     "text": "Loved the lamb. Didn't love the fish, it was a bit, it was dry."
+    },
+    {
+     "idx": 18,
+     "start": 93,
+     "end": 97,
+     "speaker": "Speaker 3",
+     "text": "So lamb, and then the mushroom thing for the vegetarians."
+    },
+    {
+     "idx": 19,
+     "start": 98,
+     "end": 101,
+     "speaker": "Speaker 1",
+     "text": "Lamb and the mushroom wellington, great. How many vegetarians?"
+    },
+    {
+     "idx": 20,
+     "start": 102,
+     "end": 109,
+     "speaker": "Speaker 2",
+     "text": "Nineteen. And one of those is also a nut allergy, my friend, it's serious, like EpiPen serious."
+    },
+    {
+     "idx": 21,
+     "start": 110,
+     "end": 115,
+     "speaker": "Speaker 1",
+     "text": "Okay I'm writing that in red. The kitchen will do hers separately."
+    },
+    {
+     "idx": 22,
+     "start": 116,
+     "end": 124,
+     "speaker": "Speaker 3",
+     "text": "The cake, we still haven't, like, we've gone back and forth. His aunt offered to make it but then there's that bakery."
+    },
+    {
+     "idx": 23,
+     "start": 125,
+     "end": 129,
+     "speaker": "Speaker 2",
+     "text": "Can we tell you later? We honestly don't know yet."
+    },
+    {
+     "idx": 24,
+     "start": 130,
+     "end": 133,
+     "speaker": "Speaker 1",
+     "text": "Sure, just before the end of May please."
+    },
+    {
+     "idx": 25,
+     "start": 134,
+     "end": 138,
+     "speaker": "Speaker 3",
+     "text": "And the music thing. What time does it have to stop?"
+    },
+    {
+     "idx": 26,
+     "start": 139,
+     "end": 146,
+     "speaker": "Speaker 1",
+     "text": "Music off at eleven, and everyone out by half past. It's the licence, I can't bend it."
+    },
+    {
+     "idx": 27,
+     "start": 147,
+     "end": 150,
+     "speaker": "Speaker 2",
+     "text": "Eleven's fine. The band only does two sets anyway."
+    },
+    {
+     "idx": 28,
+     "start": 151,
+     "end": 157,
+     "speaker": "Speaker 1",
+     "text": "So money. You've paid the two thousand deposit, and the balance is due four weeks before."
+    },
+    {
+     "idx": 29,
+     "start": 158,
+     "end": 161,
+     "speaker": "Speaker 3",
+     "text": "And that's how much now, with the extra people?"
+    },
+    {
+     "idx": 30,
+     "start": 162,
+     "end": 169,
+     "speaker": "Speaker 1",
+     "text": "It was seven thousand six hundred, so with nineteen more at, hang on... eight thousand nine hundred and thirty."
+    },
+    {
+     "idx": 31,
+     "start": 170,
+     "end": 171,
+     "speaker": "Speaker 2",
+     "text": "Ouch. Okay."
+    },
+    {
+     "idx": 32,
+     "start": 172,
+     "end": 180,
+     "speaker": "Speaker 3",
+     "text": "Oh, about the start. The registrar emailed, she's got another wedding at three so, can we, would half three work?"
+    },
+    {
+     "idx": 33,
+     "start": 181,
+     "end": 188,
+     "speaker": "Speaker 1",
+     "text": "Half three's fine by me. I'll move the ceremony to three thirty and then guests from two forty-five."
+    },
+    {
+     "idx": 34,
+     "start": 189,
+     "end": 192,
+     "speaker": "Speaker 2",
+     "text": "I'm glad I didn't print the invitations."
+    },
+    {
+     "idx": 35,
+     "start": 193,
+     "end": 196,
+     "speaker": "Speaker 3",
+     "text": "Flowers, do we have to use your person?"
+    },
+    {
+     "idx": 36,
+     "start": 197,
+     "end": 202,
+     "speaker": "Speaker 1",
+     "text": "No, bring whoever you want. They can get in from nine that morning."
+    },
+    {
+     "idx": 37,
+     "start": 203,
+     "end": 208,
+     "speaker": "Speaker 2",
+     "text": "And a, um, a shuttle from the hotel? We talked about a minibus."
+    },
+    {
+     "idx": 38,
+     "start": 209,
+     "end": 216,
+     "speaker": "Speaker 3",
+     "text": "We talked about it, we didn't book it. I don't know if enough people would use it."
+    },
+    {
+     "idx": 39,
+     "start": 217,
+     "end": 221,
+     "speaker": "Speaker 1",
+     "text": "Have a think. I've got a number if you want it."
+    }
+   ],
+   "questions": [
+    {
+     "q": "what time do we get married",
+     "type": "answered",
+     "gold": [
+      33
+     ],
+     "also_ok": [
+      32
+     ]
+    },
+    {
+     "q": "when can guests start turning up",
+     "type": "answered",
+     "gold": [
+      33
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how many people are coming",
+     "type": "answered",
+     "gold": [
+      9,
+      10
+     ],
+     "also_ok": [
+      8
+     ]
+    },
+    {
+     "q": "where's the dancing",
+     "type": "answered",
+     "gold": [
+      12
+     ],
+     "also_ok": [
+      10,
+      11
+     ]
+    },
+    {
+     "q": "what are the veggies eating",
+     "type": "answered",
+     "gold": [
+      18,
+      19
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "why didnt we go for the fish",
+     "type": "answered",
+     "gold": [
+      17
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how late can the band play",
+     "type": "answered",
+     "gold": [
+      26
+     ],
+     "also_ok": [
+      25,
+      27
+     ]
+    },
+    {
+     "q": "how much do we still have to pay",
+     "type": "answered",
+     "gold": [
+      30
+     ],
+     "also_ok": [
+      28,
+      29
+     ]
+    },
+    {
+     "q": "when is the rest of the money due",
+     "type": "answered",
+     "gold": [
+      28
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how early can the florist get in",
+     "type": "answered",
+     "gold": [
+      36
+     ],
+     "also_ok": [
+      35
+     ]
+    },
+    {
+     "q": "ceremony start time?",
+     "type": "answered",
+     "gold": [
+      2,
+      3
+     ],
+     "also_ok": [],
+     "until": 20
+    },
+    {
+     "q": "who's making the cake",
+     "type": "undecided",
+     "gold": [
+      22,
+      23
+     ],
+     "also_ok": [
+      24
+     ]
+    },
+    {
+     "q": "are we getting a bus for the hotel people",
+     "type": "undecided",
+     "gold": [
+      38
+     ],
+     "also_ok": [
+      37,
+      39
+     ]
+    },
+    {
+     "q": "who is taking the photos",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what's the hotel called",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "is there parking for guests",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "which songs did we pick for the first dance",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "dev3_theatre",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 0,
+     "end": 5,
+     "speaker": "Speaker 1",
+     "text": "Is everyone here? Where's, okay, the lighting guy's not coming. Let's just start."
+    },
+    {
+     "idx": 1,
+     "start": 6,
+     "end": 8,
+     "speaker": "Speaker 2",
+     "text": "He texted, he's stuck at work."
+    },
+    {
+     "idx": 2,
+     "start": 9,
+     "end": 13,
+     "speaker": "Speaker 1",
+     "text": "Fine. So, four weeks out. Where are we on the set?"
+    },
+    {
+     "idx": 3,
+     "start": 14,
+     "end": 17,
+     "speaker": "Speaker 2",
+     "text": "The staircase is built. It wobbles, but it's built."
+    },
+    {
+     "idx": 4,
+     "start": 18,
+     "end": 19,
+     "speaker": "Speaker 1",
+     "text": "Wobbles how much?"
+    },
+    {
+     "idx": 5,
+     "start": 20,
+     "end": 27,
+     "speaker": "Speaker 2",
+     "text": "Enough that I don't want Pilar going up it in heels yet. I'm bracing it on Sunday."
+    },
+    {
+     "idx": 6,
+     "start": 28,
+     "end": 33,
+     "speaker": "Speaker 3",
+     "text": "She's not in heels anymore, by the way. I changed them to flat boots."
+    },
+    {
+     "idx": 7,
+     "start": 34,
+     "end": 36,
+     "speaker": "Speaker 1",
+     "text": "Oh. Good, actually, that suits her."
+    },
+    {
+     "idx": 8,
+     "start": 37,
+     "end": 42,
+     "speaker": "Speaker 3",
+     "text": "Costumes overall, I've got eleven done out of sixteen. The soldiers are the problem."
+    },
+    {
+     "idx": 9,
+     "start": 43,
+     "end": 45,
+     "speaker": "Speaker 1",
+     "text": "Why, what's wrong with the soldiers?"
+    },
+    {
+     "idx": 10,
+     "start": 46,
+     "end": 51,
+     "speaker": "Speaker 3",
+     "text": "The jackets came in the wrong green. Like, lime. I've sent them back."
+    },
+    {
+     "idx": 11,
+     "start": 52,
+     "end": 55,
+     "speaker": "Speaker 4",
+     "text": "Did we get the refund for those?"
+    },
+    {
+     "idx": 12,
+     "start": 56,
+     "end": 58,
+     "speaker": "Speaker 3",
+     "text": "They said seven to ten days."
+    },
+    {
+     "idx": 13,
+     "start": 59,
+     "end": 64,
+     "speaker": "Speaker 4",
+     "text": "Okay because that's a hundred and eighty pounds and I'm, the account's pretty thin."
+    },
+    {
+     "idx": 14,
+     "start": 65,
+     "end": 66,
+     "speaker": "Speaker 1",
+     "text": "How thin?"
+    },
+    {
+     "idx": 15,
+     "start": 67,
+     "end": 74,
+     "speaker": "Speaker 4",
+     "text": "We've got six hundred and forty in there. And the hall wants three hundred by the first."
+    },
+    {
+     "idx": 16,
+     "start": 75,
+     "end": 79,
+     "speaker": "Speaker 2",
+     "text": "Is that the rest of the hire or just rehearsals?"
+    },
+    {
+     "idx": 17,
+     "start": 80,
+     "end": 86,
+     "speaker": "Speaker 4",
+     "text": "Rehearsals. The show week is separate, that's nine hundred, and that comes out of ticket money."
+    },
+    {
+     "idx": 18,
+     "start": 87,
+     "end": 90,
+     "speaker": "Speaker 1",
+     "text": "And tickets are how many so far?"
+    },
+    {
+     "idx": 19,
+     "start": 91,
+     "end": 96,
+     "speaker": "Speaker 4",
+     "text": "A hundred and twelve across the three nights. Friday's the best, Thursday's dismal."
+    },
+    {
+     "idx": 20,
+     "start": 97,
+     "end": 101,
+     "speaker": "Speaker 2",
+     "text": "Could we do like a two for one on the Thursday?"
+    },
+    {
+     "idx": 21,
+     "start": 102,
+     "end": 108,
+     "speaker": "Speaker 4",
+     "text": "We could. I'd want to see the numbers next week before we start giving stuff away."
+    },
+    {
+     "idx": 22,
+     "start": 109,
+     "end": 115,
+     "speaker": "Speaker 1",
+     "text": "Yeah let's look again next week. Um, dress rehearsal. That's Tuesday the 18th, seven o'clock."
+    },
+    {
+     "idx": 23,
+     "start": 116,
+     "end": 118,
+     "speaker": "Speaker 3",
+     "text": "In the hall or the school?"
+    },
+    {
+     "idx": 24,
+     "start": 119,
+     "end": 123,
+     "speaker": "Speaker 1",
+     "text": "The hall. It has to be on the real stage."
+    },
+    {
+     "idx": 25,
+     "start": 124,
+     "end": 132,
+     "speaker": "Speaker 2",
+     "text": "Hmm, hang on, no. The hall's got the choir on Tuesdays. They told me last week, I forgot to say."
+    },
+    {
+     "idx": 26,
+     "start": 133,
+     "end": 135,
+     "speaker": "Speaker 1",
+     "text": "Oh for, okay. Monday then?"
+    },
+    {
+     "idx": 27,
+     "start": 136,
+     "end": 142,
+     "speaker": "Speaker 2",
+     "text": "Monday's free. I checked, Monday the 17th, but we can't get in till half seven."
+    },
+    {
+     "idx": 28,
+     "start": 143,
+     "end": 148,
+     "speaker": "Speaker 1",
+     "text": "Right, Monday the 17th, half seven. Can everybody tell their people please."
+    },
+    {
+     "idx": 29,
+     "start": 149,
+     "end": 152,
+     "speaker": "Speaker 3",
+     "text": "I'll put it in the group chat tonight."
+    },
+    {
+     "idx": 30,
+     "start": 153,
+     "end": 156,
+     "speaker": "Speaker 1",
+     "text": "Thank you. Now, the gunshot in act two."
+    },
+    {
+     "idx": 31,
+     "start": 157,
+     "end": 164,
+     "speaker": "Speaker 2",
+     "text": "So I've got a starter pistol, or we do a sound effect. The pistol's better but there's paperwork."
+    },
+    {
+     "idx": 32,
+     "start": 165,
+     "end": 167,
+     "speaker": "Speaker 4",
+     "text": "What sort of paperwork?"
+    },
+    {
+     "idx": 33,
+     "start": 168,
+     "end": 173,
+     "speaker": "Speaker 2",
+     "text": "Like you have to notify the police, and there's an insurance thing."
+    },
+    {
+     "idx": 34,
+     "start": 174,
+     "end": 180,
+     "speaker": "Speaker 1",
+     "text": "I'd love the real bang. But I don't know. Let me, let me sleep on it."
+    },
+    {
+     "idx": 35,
+     "start": 181,
+     "end": 185,
+     "speaker": "Speaker 3",
+     "text": "My vote's the sound effect. My nerves can't take it."
+    },
+    {
+     "idx": 36,
+     "start": 186,
+     "end": 188,
+     "speaker": "Speaker 1",
+     "text": "Noted. Programmes, who's doing programmes?"
+    },
+    {
+     "idx": 37,
+     "start": 189,
+     "end": 194,
+     "speaker": "Speaker 4",
+     "text": "My daughter's designing it. She needs everyone's bios by Friday, fifty words max."
+    },
+    {
+     "idx": 38,
+     "start": 195,
+     "end": 197,
+     "speaker": "Speaker 2",
+     "text": "Fifty? Gareth's will be five hundred."
+    },
+    {
+     "idx": 39,
+     "start": 198,
+     "end": 204,
+     "speaker": "Speaker 1",
+     "text": "Then cut him. Um, understudy for the grandmother, we still don't have one, do we."
+    },
+    {
+     "idx": 40,
+     "start": 205,
+     "end": 210,
+     "speaker": "Speaker 3",
+     "text": "No. I asked Wendy and she said maybe, she's got her hip thing."
+    },
+    {
+     "idx": 41,
+     "start": 211,
+     "end": 214,
+     "speaker": "Speaker 1",
+     "text": "Okay. Well, fingers crossed. Same time next Wednesday, everyone?"
+    },
+    {
+     "idx": 42,
+     "start": 215,
+     "end": 220,
+     "speaker": "Speaker 2",
+     "text": "Yep. And I need two people Sunday for the staircase, ten in the morning."
+    },
+    {
+     "idx": 43,
+     "start": 221,
+     "end": 226,
+     "speaker": "Speaker 4",
+     "text": "I'll come. I'm no use with a drill but I can hold things."
+    }
+   ],
+   "questions": [
+    {
+     "q": "when's the dress rehearsal",
+     "type": "answered",
+     "gold": [
+      28
+     ],
+     "also_ok": [
+      26,
+      27
+     ]
+    },
+    {
+     "q": "why cant we rehearse on the tuesday",
+     "type": "answered",
+     "gold": [
+      25
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how many outfits are finished",
+     "type": "answered",
+     "gold": [
+      8
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "whats wrong with the soldier jackets",
+     "type": "answered",
+     "gold": [
+      10
+     ],
+     "also_ok": [
+      9
+     ]
+    },
+    {
+     "q": "what does the venue charge for the performance week",
+     "type": "answered",
+     "gold": [
+      17
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how many seats have we sold",
+     "type": "answered",
+     "gold": [
+      19
+     ],
+     "also_ok": [
+      18
+     ]
+    },
+    {
+     "q": "what's pilar wearing on her feet",
+     "type": "answered",
+     "gold": [
+      6
+     ],
+     "also_ok": [
+      5
+     ]
+    },
+    {
+     "q": "how long can my bio be",
+     "type": "answered",
+     "gold": [
+      37
+     ],
+     "also_ok": [
+      38
+     ]
+    },
+    {
+     "q": "who offered to help with the stairs",
+     "type": "answered",
+     "gold": [
+      43
+     ],
+     "also_ok": [
+      42
+     ]
+    },
+    {
+     "q": "what day is dress rehearsal",
+     "type": "answered",
+     "gold": [
+      22
+     ],
+     "also_ok": [],
+     "until": 24
+    },
+    {
+     "q": "are we using a real gun on stage",
+     "type": "undecided",
+     "gold": [
+      34
+     ],
+     "also_ok": [
+      31,
+      33,
+      35
+     ]
+    },
+    {
+     "q": "is there gonna be a thursday discount",
+     "type": "undecided",
+     "gold": [
+      21,
+      22
+     ],
+     "also_ok": [
+      20
+     ]
+    },
+    {
+     "q": "who steps in if the grandmother is ill",
+     "type": "undecided",
+     "gold": [
+      39,
+      40
+     ],
+     "also_ok": [
+      41
+     ]
+    },
+    {
+     "q": "how much is a ticket",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "did anyone sort the microphones",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "who's running the bar at the interval",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what did they say about the gunshot",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "until": 28
+    }
+   ]
+  },
+  {
+   "id": "dev3_warehouse",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 0,
+     "end": 5,
+     "speaker": "Speaker 1",
+     "text": "Right, quick one 'cause I want to get home. Dock four's shut."
+    },
+    {
+     "idx": 1,
+     "start": 6,
+     "end": 7,
+     "speaker": "Speaker 2",
+     "text": "Again?"
+    },
+    {
+     "idx": 2,
+     "start": 8,
+     "end": 12,
+     "speaker": "Speaker 1",
+     "text": "The leveller's stuck. Engineer's coming tomorrow between eight and ten."
+    },
+    {
+     "idx": 3,
+     "start": 13,
+     "end": 16,
+     "speaker": "Speaker 2",
+     "text": "So what do I do with the paper trucks?"
+    },
+    {
+     "idx": 4,
+     "start": 17,
+     "end": 21,
+     "speaker": "Speaker 1",
+     "text": "Send them to six. Six is clear, I moved the pallets."
+    },
+    {
+     "idx": 5,
+     "start": 22,
+     "end": 25,
+     "speaker": "Speaker 2",
+     "text": "Okay, six. How many have I got tonight?"
+    },
+    {
+     "idx": 6,
+     "start": 26,
+     "end": 30,
+     "speaker": "Speaker 1",
+     "text": "Nine inbound, five out. The first one's at ten forty."
+    },
+    {
+     "idx": 7,
+     "start": 31,
+     "end": 34,
+     "speaker": "Speaker 2",
+     "text": "Nine. Nice, it was fourteen last night."
+    },
+    {
+     "idx": 8,
+     "start": 35,
+     "end": 40,
+     "speaker": "Speaker 3",
+     "text": "Can I jump in with the safety bit before you two get going?"
+    },
+    {
+     "idx": 9,
+     "start": 41,
+     "end": 42,
+     "speaker": "Speaker 1",
+     "text": "Go on."
+    },
+    {
+     "idx": 10,
+     "start": 43,
+     "end": 52,
+     "speaker": "Speaker 3",
+     "text": "So there was a near miss in aisle twelve at, what was it, about half one. A pallet came off the third level."
+    },
+    {
+     "idx": 11,
+     "start": 53,
+     "end": 54,
+     "speaker": "Speaker 2",
+     "text": "Anyone hurt?"
+    },
+    {
+     "idx": 12,
+     "start": 55,
+     "end": 62,
+     "speaker": "Speaker 3",
+     "text": "No. Nobody was under it, thank God. But the wrap was split, it should never have gone up."
+    },
+    {
+     "idx": 13,
+     "start": 63,
+     "end": 67,
+     "speaker": "Speaker 1",
+     "text": "That was one of the agency lads. I've talked to him."
+    },
+    {
+     "idx": 14,
+     "start": 68,
+     "end": 73,
+     "speaker": "Speaker 3",
+     "text": "Talked to him's fine but I need the form by end of tomorrow."
+    },
+    {
+     "idx": 15,
+     "start": 74,
+     "end": 75,
+     "speaker": "Speaker 1",
+     "text": "You'll have it."
+    },
+    {
+     "idx": 16,
+     "start": 76,
+     "end": 80,
+     "speaker": "Speaker 3",
+     "text": "And aisle twelve stays taped off until the rack's been inspected."
+    },
+    {
+     "idx": 17,
+     "start": 81,
+     "end": 82,
+     "speaker": "Speaker 2",
+     "text": "When's that?"
+    },
+    {
+     "idx": 18,
+     "start": 83,
+     "end": 86,
+     "speaker": "Speaker 3",
+     "text": "They haven't given me a date. I've rung twice."
+    },
+    {
+     "idx": 19,
+     "start": 87,
+     "end": 89,
+     "speaker": "Speaker 2",
+     "text": "Great. So I'm picking around it."
+    },
+    {
+     "idx": 20,
+     "start": 90,
+     "end": 96,
+     "speaker": "Speaker 1",
+     "text": "Um, people. You're two short tonight. Osei's off sick and Marta's on holiday until the 9th."
+    },
+    {
+     "idx": 21,
+     "start": 97,
+     "end": 99,
+     "speaker": "Speaker 2",
+     "text": "Did you get me any cover?"
+    },
+    {
+     "idx": 22,
+     "start": 100,
+     "end": 106,
+     "speaker": "Speaker 1",
+     "text": "One. He's called Dev, he's from the agency, he's got his counterbalance ticket but not reach."
+    },
+    {
+     "idx": 23,
+     "start": 107,
+     "end": 110,
+     "speaker": "Speaker 2",
+     "text": "So no reach truck for him. Okay."
+    },
+    {
+     "idx": 24,
+     "start": 111,
+     "end": 119,
+     "speaker": "Speaker 1",
+     "text": "And the reach, number three, the battery's dying after about four hours. Swap it at two, don't wait for the light."
+    },
+    {
+     "idx": 25,
+     "start": 120,
+     "end": 125,
+     "speaker": "Speaker 2",
+     "text": "Got it. What about the scanners? Last night half of them kept dropping off."
+    },
+    {
+     "idx": 26,
+     "start": 126,
+     "end": 133,
+     "speaker": "Speaker 1",
+     "text": "IT did something. They said they restarted the, the access point, whatever that is. It's been fine since lunch."
+    },
+    {
+     "idx": 27,
+     "start": 134,
+     "end": 138,
+     "speaker": "Speaker 2",
+     "text": "We'll see. Oh, the stock count, is that still this Saturday?"
+    },
+    {
+     "idx": 28,
+     "start": 139,
+     "end": 144,
+     "speaker": "Speaker 1",
+     "text": "No, they pushed it. It's the Saturday after, the 12th. Six a.m. start."
+    },
+    {
+     "idx": 29,
+     "start": 145,
+     "end": 147,
+     "speaker": "Speaker 2",
+     "text": "Six. On a Saturday."
+    },
+    {
+     "idx": 30,
+     "start": 148,
+     "end": 150,
+     "speaker": "Speaker 1",
+     "text": "It's time and a half."
+    },
+    {
+     "idx": 31,
+     "start": 151,
+     "end": 158,
+     "speaker": "Speaker 3",
+     "text": "Double, actually. I saw the email this afternoon, they changed it to double time for the count."
+    },
+    {
+     "idx": 32,
+     "start": 159,
+     "end": 161,
+     "speaker": "Speaker 1",
+     "text": "Oh! Well. There you go."
+    },
+    {
+     "idx": 33,
+     "start": 162,
+     "end": 167,
+     "speaker": "Speaker 2",
+     "text": "Put me down then. Is it the whole building or just the top half?"
+    },
+    {
+     "idx": 34,
+     "start": 168,
+     "end": 172,
+     "speaker": "Speaker 1",
+     "text": "That's what nobody's told us. Depends on the auditors, I think."
+    },
+    {
+     "idx": 35,
+     "start": 173,
+     "end": 179,
+     "speaker": "Speaker 3",
+     "text": "Are we still doing the new start times, by the way? The ten p.m. thing?"
+    },
+    {
+     "idx": 36,
+     "start": 180,
+     "end": 186,
+     "speaker": "Speaker 1",
+     "text": "There was talk. Half the night crew hate it. Management said they'd come back to us."
+    },
+    {
+     "idx": 37,
+     "start": 187,
+     "end": 190,
+     "speaker": "Speaker 2",
+     "text": "I'm one of the half. Right, keys?"
+    },
+    {
+     "idx": 38,
+     "start": 191,
+     "end": 202,
+     "speaker": "Speaker 1",
+     "text": "Keys are on the hook, alarm code's the same. Oh, and the cage is locked, I've got a pallet of laptops in there till the courier comes at seven."
+    },
+    {
+     "idx": 39,
+     "start": 203,
+     "end": 205,
+     "speaker": "Speaker 2",
+     "text": "Seven tonight or seven morning?"
+    },
+    {
+     "idx": 40,
+     "start": 206,
+     "end": 209,
+     "speaker": "Speaker 1",
+     "text": "Morning. Don't open it for anybody else."
+    }
+   ],
+   "questions": [
+    {
+     "q": "where do the paper lorries go now",
+     "type": "answered",
+     "gold": [
+      4,
+      5
+     ],
+     "also_ok": [
+      3
+     ]
+    },
+    {
+     "q": "when is someone coming to fix the dock",
+     "type": "answered",
+     "gold": [
+      2
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how many deliveries coming in tonight",
+     "type": "answered",
+     "gold": [
+      6,
+      7
+     ],
+     "also_ok": [
+      5
+     ]
+    },
+    {
+     "q": "did anybody get injured",
+     "type": "answered",
+     "gold": [
+      12
+     ],
+     "also_ok": [
+      11
+     ]
+    },
+    {
+     "q": "deadline for the incident form",
+     "type": "answered",
+     "gold": [
+      14
+     ],
+     "also_ok": [
+      15
+     ]
+    },
+    {
+     "q": "who's away tonight",
+     "type": "answered",
+     "gold": [
+      20
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what isn't dev allowed to drive",
+     "type": "answered",
+     "gold": [
+      22,
+      23
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what time do i change the battery",
+     "type": "answered",
+     "gold": [
+      24
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when's the inventory",
+     "type": "answered",
+     "gold": [
+      28
+     ],
+     "also_ok": [
+      27
+     ]
+    },
+    {
+     "q": "what are they paying us for the saturday",
+     "type": "answered",
+     "gold": [
+      31
+     ],
+     "also_ok": [
+      32
+     ]
+    },
+    {
+     "q": "when are the laptops getting picked up",
+     "type": "answered",
+     "gold": [
+      40
+     ],
+     "also_ok": [
+      38,
+      39
+     ]
+    },
+    {
+     "q": "how much extra do we get for doing the stock count",
+     "type": "answered",
+     "gold": [
+      30
+     ],
+     "also_ok": [],
+     "until": 30
+    },
+    {
+     "q": "when is the rack getting checked",
+     "type": "undecided",
+     "gold": [
+      18
+     ],
+     "also_ok": [
+      16,
+      17
+     ]
+    },
+    {
+     "q": "are we counting the entire building",
+     "type": "undecided",
+     "gold": [
+      34
+     ],
+     "also_ok": [
+      33
+     ]
+    },
+    {
+     "q": "are nights starting at 10 now",
+     "type": "undecided",
+     "gold": [
+      36
+     ],
+     "also_ok": [
+      35,
+      37
+     ]
+    },
+    {
+     "q": "when is osei back",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "how much was the damaged pallet worth",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "who won employee of the month",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "did the fire drill go ok",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "dev3_vet",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 0,
+     "end": 4,
+     "speaker": "Speaker 1",
+     "text": "So this is Biscuit. Hello, Biscuit. Oh, you're a big lad."
+    },
+    {
+     "idx": 1,
+     "start": 5,
+     "end": 8,
+     "speaker": "Speaker 2",
+     "text": "He's, yeah, he's had a good summer."
+    },
+    {
+     "idx": 2,
+     "start": 9,
+     "end": 13,
+     "speaker": "Speaker 1",
+     "text": "Let's see, he's thirty-four kilos. Last time he was thirty-one."
+    },
+    {
+     "idx": 3,
+     "start": 14,
+     "end": 16,
+     "speaker": "Speaker 3",
+     "text": "I told you. It's the cheese."
+    },
+    {
+     "idx": 4,
+     "start": 17,
+     "end": 20,
+     "speaker": "Speaker 2",
+     "text": "It's not just me giving him cheese."
+    },
+    {
+     "idx": 5,
+     "start": 21,
+     "end": 26,
+     "speaker": "Speaker 1",
+     "text": "Ideally I'd want him around thirty. What's he eating at the moment?"
+    },
+    {
+     "idx": 6,
+     "start": 27,
+     "end": 32,
+     "speaker": "Speaker 2",
+     "text": "The dry stuff, two cups in the morning and two at night."
+    },
+    {
+     "idx": 7,
+     "start": 33,
+     "end": 39,
+     "speaker": "Speaker 1",
+     "text": "Let's bring that down to one and a half each time. And, uh, no cheese."
+    },
+    {
+     "idx": 8,
+     "start": 40,
+     "end": 41,
+     "speaker": "Speaker 3",
+     "text": "Ha."
+    },
+    {
+     "idx": 9,
+     "start": 42,
+     "end": 45,
+     "speaker": "Speaker 1",
+     "text": "Now you said on the phone it's the leg."
+    },
+    {
+     "idx": 10,
+     "start": 46,
+     "end": 51,
+     "speaker": "Speaker 2",
+     "text": "Back left. He's been limping since, I want to say, the weekend before last."
+    },
+    {
+     "idx": 11,
+     "start": 52,
+     "end": 57,
+     "speaker": "Speaker 3",
+     "text": "It was after the beach. He went mad chasing that other dog."
+    },
+    {
+     "idx": 12,
+     "start": 58,
+     "end": 66,
+     "speaker": "Speaker 1",
+     "text": "Okay, let me just have a feel. Yeah, he doesn't like that. It's the knee, there's a bit of swelling."
+    },
+    {
+     "idx": 13,
+     "start": 67,
+     "end": 68,
+     "speaker": "Speaker 2",
+     "text": "Is it broken?"
+    },
+    {
+     "idx": 14,
+     "start": 69,
+     "end": 76,
+     "speaker": "Speaker 1",
+     "text": "No, no. I think he's strained the ligament. What I can't tell from this is if it's partly torn."
+    },
+    {
+     "idx": 15,
+     "start": 77,
+     "end": 79,
+     "speaker": "Speaker 2",
+     "text": "How would you tell?"
+    },
+    {
+     "idx": 16,
+     "start": 80,
+     "end": 88,
+     "speaker": "Speaker 1",
+     "text": "X-ray, under sedation. I wouldn't do it today. Let's rest him two weeks and see if he improves, and then decide."
+    },
+    {
+     "idx": 17,
+     "start": 89,
+     "end": 91,
+     "speaker": "Speaker 3",
+     "text": "Rest him how? He's a lunatic."
+    },
+    {
+     "idx": 18,
+     "start": 92,
+     "end": 99,
+     "speaker": "Speaker 1",
+     "text": "Short walks on the lead, ten minutes, three times a day. No stairs, no jumping on the sofa."
+    },
+    {
+     "idx": 19,
+     "start": 100,
+     "end": 101,
+     "speaker": "Speaker 2",
+     "text": "He sleeps upstairs."
+    },
+    {
+     "idx": 20,
+     "start": 102,
+     "end": 105,
+     "speaker": "Speaker 1",
+     "text": "Then he's sleeping downstairs for a fortnight, sorry."
+    },
+    {
+     "idx": 21,
+     "start": 106,
+     "end": 108,
+     "speaker": "Speaker 3",
+     "text": "And for the pain?"
+    },
+    {
+     "idx": 22,
+     "start": 109,
+     "end": 114,
+     "speaker": "Speaker 1",
+     "text": "I'll give you some anti-inflammatory tablets. One and a half a day, with food."
+    },
+    {
+     "idx": 23,
+     "start": 115,
+     "end": 121,
+     "speaker": "Speaker 2",
+     "text": "He had something like that before and it, um, it upset his stomach. Really badly."
+    },
+    {
+     "idx": 24,
+     "start": 122,
+     "end": 135,
+     "speaker": "Speaker 1",
+     "text": "Did he? Let me look back. Oh yes, two years ago. Okay, so let's go lower, one tablet a day, and if he's sick or off his food you stop and ring me."
+    },
+    {
+     "idx": 25,
+     "start": 136,
+     "end": 138,
+     "speaker": "Speaker 2",
+     "text": "One a day. With breakfast?"
+    },
+    {
+     "idx": 26,
+     "start": 139,
+     "end": 141,
+     "speaker": "Speaker 1",
+     "text": "Breakfast's perfect. Ten days' worth."
+    },
+    {
+     "idx": 27,
+     "start": 142,
+     "end": 145,
+     "speaker": "Speaker 3",
+     "text": "What about the lump? Show her the lump."
+    },
+    {
+     "idx": 28,
+     "start": 146,
+     "end": 150,
+     "speaker": "Speaker 2",
+     "text": "Oh, yeah, there's a little lump on his chest, just there."
+    },
+    {
+     "idx": 29,
+     "start": 151,
+     "end": 159,
+     "speaker": "Speaker 1",
+     "text": "Mm, that's soft, it moves. That's a fatty lump, that's nothing to worry about. If it grows, bring him in."
+    },
+    {
+     "idx": 30,
+     "start": 160,
+     "end": 163,
+     "speaker": "Speaker 2",
+     "text": "Phew. And is he due any jabs?"
+    },
+    {
+     "idx": 31,
+     "start": 164,
+     "end": 170,
+     "speaker": "Speaker 1",
+     "text": "His booster's not till November. The kennel cough one he had in March, so he's covered."
+    },
+    {
+     "idx": 32,
+     "start": 171,
+     "end": 176,
+     "speaker": "Speaker 3",
+     "text": "We're going away in October so he'll be in kennels. If his leg's okay."
+    },
+    {
+     "idx": 33,
+     "start": 177,
+     "end": 182,
+     "speaker": "Speaker 2",
+     "text": "Or my sister has him. We haven't, we haven't worked that out."
+    },
+    {
+     "idx": 34,
+     "start": 183,
+     "end": 187,
+     "speaker": "Speaker 1",
+     "text": "Either's fine, just tell whoever it is about the knee."
+    },
+    {
+     "idx": 35,
+     "start": 188,
+     "end": 191,
+     "speaker": "Speaker 2",
+     "text": "What do we owe you for today?"
+    },
+    {
+     "idx": 36,
+     "start": 192,
+     "end": 196,
+     "speaker": "Speaker 1",
+     "text": "The consult's forty-eight and the tablets are twenty-two, so seventy."
+    },
+    {
+     "idx": 37,
+     "start": 197,
+     "end": 200,
+     "speaker": "Speaker 2",
+     "text": "And the X-ray, if he needs it?"
+    },
+    {
+     "idx": 38,
+     "start": 201,
+     "end": 208,
+     "speaker": "Speaker 1",
+     "text": "Around three hundred and twenty with the sedation. Your insurance should cover most of that, but check your excess."
+    },
+    {
+     "idx": 39,
+     "start": 209,
+     "end": 212,
+     "speaker": "Speaker 3",
+     "text": "Do we need to book the next one now?"
+    },
+    {
+     "idx": 40,
+     "start": 213,
+     "end": 219,
+     "speaker": "Speaker 1",
+     "text": "Yes, do it at the desk. Two weeks today, so the 23rd. I'm in all day."
+    },
+    {
+     "idx": 41,
+     "start": 220,
+     "end": 222,
+     "speaker": "Speaker 2",
+     "text": "Morning's better for us."
+    },
+    {
+     "idx": 42,
+     "start": 223,
+     "end": 226,
+     "speaker": "Speaker 3",
+     "text": "No, I've got the car in the morning. Afternoon."
+    },
+    {
+     "idx": 43,
+     "start": 227,
+     "end": 230,
+     "speaker": "Speaker 2",
+     "text": "Fine, we'll argue about it at the desk."
+    }
+   ],
+   "questions": [
+    {
+     "q": "how much food should he be getting",
+     "type": "answered",
+     "gold": [
+      7
+     ],
+     "also_ok": [
+      6
+     ]
+    },
+    {
+     "q": "how did he hurt himself",
+     "type": "answered",
+     "gold": [
+      11
+     ],
+     "also_ok": [
+      10
+     ]
+    },
+    {
+     "q": "how long can i walk him for",
+     "type": "answered",
+     "gold": [
+      18
+     ],
+     "also_ok": [
+      17
+     ]
+    },
+    {
+     "q": "how many pills a day",
+     "type": "answered",
+     "gold": [
+      24,
+      25
+     ],
+     "also_ok": [
+      26
+     ]
+    },
+    {
+     "q": "what if the medicine makes him throw up",
+     "type": "answered",
+     "gold": [
+      24
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "is the lump anything bad",
+     "type": "answered",
+     "gold": [
+      29
+     ],
+     "also_ok": [
+      28
+     ]
+    },
+    {
+     "q": "when's his next vaccine",
+     "type": "answered",
+     "gold": [
+      31
+     ],
+     "also_ok": [
+      30
+     ]
+    },
+    {
+     "q": "what was the bill today",
+     "type": "answered",
+     "gold": [
+      36
+     ],
+     "also_ok": [
+      35
+     ]
+    },
+    {
+     "q": "how much would the scan of his leg cost",
+     "type": "answered",
+     "gold": [
+      38
+     ],
+     "also_ok": [
+      37
+     ]
+    },
+    {
+     "q": "what date do we go back",
+     "type": "answered",
+     "gold": [
+      40
+     ],
+     "also_ok": [
+      39
+     ]
+    },
+    {
+     "q": "how many tablets does he get",
+     "type": "answered",
+     "gold": [
+      22
+     ],
+     "also_ok": [],
+     "until": 23
+    },
+    {
+     "q": "is the ligament torn",
+     "type": "undecided",
+     "gold": [
+      14
+     ],
+     "also_ok": [
+      16
+     ]
+    },
+    {
+     "q": "who's having the dog when we're on holiday",
+     "type": "undecided",
+     "gold": [
+      33
+     ],
+     "also_ok": [
+      32,
+      34
+     ]
+    },
+    {
+     "q": "what time is the follow up",
+     "type": "undecided",
+     "gold": [
+      43
+     ],
+     "also_ok": [
+      41,
+      42
+     ]
+    },
+    {
+     "q": "how old is biscuit",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "did she check his teeth",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what brand of dog food did she recommend",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what did the vet say about the lump",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "until": 26
+    }
+   ]
+  },
+  {
+   "id": "dev3_residents",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 0,
+     "end": 5,
+     "speaker": "Speaker 1",
+     "text": "Okay it's five past, I think this is us. Nobody from number nine?"
+    },
+    {
+     "idx": 1,
+     "start": 6,
+     "end": 7,
+     "speaker": "Speaker 2",
+     "text": "They never come."
+    },
+    {
+     "idx": 2,
+     "start": 8,
+     "end": 13,
+     "speaker": "Speaker 1",
+     "text": "Right. First thing, the gate. It's been stuck open since the storm."
+    },
+    {
+     "idx": 3,
+     "start": 14,
+     "end": 20,
+     "speaker": "Speaker 3",
+     "text": "Which means anyone can drive in. There was a van in my space all Thursday."
+    },
+    {
+     "idx": 4,
+     "start": 21,
+     "end": 27,
+     "speaker": "Speaker 1",
+     "text": "I know. I've had two quotes. One's eleven hundred, and one's eight hundred and fifty."
+    },
+    {
+     "idx": 5,
+     "start": 28,
+     "end": 29,
+     "speaker": "Speaker 4",
+     "text": "What's the difference?"
+    },
+    {
+     "idx": 6,
+     "start": 30,
+     "end": 36,
+     "speaker": "Speaker 1",
+     "text": "The eleven hundred's a new motor. The cheaper one, they just repair the old motor."
+    },
+    {
+     "idx": 7,
+     "start": 37,
+     "end": 40,
+     "speaker": "Speaker 2",
+     "text": "And then it breaks again in the winter."
+    },
+    {
+     "idx": 8,
+     "start": 41,
+     "end": 43,
+     "speaker": "Speaker 4",
+     "text": "I'd rather pay once, honestly."
+    },
+    {
+     "idx": 9,
+     "start": 44,
+     "end": 49,
+     "speaker": "Speaker 1",
+     "text": "Shall we vote? New motor, hands up. Okay, that's everyone. New motor, then."
+    },
+    {
+     "idx": 10,
+     "start": 50,
+     "end": 52,
+     "speaker": "Speaker 3",
+     "text": "When can they do it?"
+    },
+    {
+     "idx": 11,
+     "start": 53,
+     "end": 58,
+     "speaker": "Speaker 1",
+     "text": "They said the week of the 20th. I'll ring them in the morning."
+    },
+    {
+     "idx": 12,
+     "start": 59,
+     "end": 62,
+     "speaker": "Speaker 2",
+     "text": "Does that come out of the reserve?"
+    },
+    {
+     "idx": 13,
+     "start": 63,
+     "end": 68,
+     "speaker": "Speaker 1",
+     "text": "Yes. There's four thousand two hundred in the reserve, so it's not a disaster."
+    },
+    {
+     "idx": 14,
+     "start": 69,
+     "end": 72,
+     "speaker": "Speaker 4",
+     "text": "And the monthly fee stays the same?"
+    },
+    {
+     "idx": 15,
+     "start": 73,
+     "end": 78,
+     "speaker": "Speaker 1",
+     "text": "It stays at sixty-five for now. We look at it every January."
+    },
+    {
+     "idx": 16,
+     "start": 79,
+     "end": 84,
+     "speaker": "Speaker 3",
+     "text": "Can I, sorry, can I bring up the bins? It's disgusting back there."
+    },
+    {
+     "idx": 17,
+     "start": 85,
+     "end": 86,
+     "speaker": "Speaker 2",
+     "text": "It's foxes."
+    },
+    {
+     "idx": 18,
+     "start": 87,
+     "end": 89,
+     "speaker": "Speaker 3",
+     "text": "It's people not closing the lids."
+    },
+    {
+     "idx": 19,
+     "start": 90,
+     "end": 95,
+     "speaker": "Speaker 1",
+     "text": "The council's changing the day, actually. From next month it's Wednesdays, not Mondays."
+    },
+    {
+     "idx": 20,
+     "start": 96,
+     "end": 97,
+     "speaker": "Speaker 2",
+     "text": "Recycling as well?"
+    },
+    {
+     "idx": 21,
+     "start": 98,
+     "end": 101,
+     "speaker": "Speaker 1",
+     "text": "No, recycling stays on the Friday. Every other Friday."
+    },
+    {
+     "idx": 22,
+     "start": 102,
+     "end": 104,
+     "speaker": "Speaker 4",
+     "text": "So bins out Tuesday night. Okay."
+    },
+    {
+     "idx": 23,
+     "start": 105,
+     "end": 107,
+     "speaker": "Speaker 1",
+     "text": "Um, what else. The tree."
+    },
+    {
+     "idx": 24,
+     "start": 108,
+     "end": 113,
+     "speaker": "Speaker 4",
+     "text": "The tree! It's blocking all my light, I've got the lamp on at noon."
+    },
+    {
+     "idx": 25,
+     "start": 114,
+     "end": 118,
+     "speaker": "Speaker 1",
+     "text": "We need permission to cut it 'cause it's protected. I've applied."
+    },
+    {
+     "idx": 26,
+     "start": 119,
+     "end": 120,
+     "speaker": "Speaker 4",
+     "text": "And?"
+    },
+    {
+     "idx": 27,
+     "start": 121,
+     "end": 127,
+     "speaker": "Speaker 1",
+     "text": "And nothing, they've got eight weeks to answer. So we don't know if we're allowed."
+    },
+    {
+     "idx": 28,
+     "start": 128,
+     "end": 130,
+     "speaker": "Speaker 3",
+     "text": "What if they say no?"
+    },
+    {
+     "idx": 29,
+     "start": 131,
+     "end": 134,
+     "speaker": "Speaker 1",
+     "text": "Then we, I don't know, we talk again."
+    },
+    {
+     "idx": 30,
+     "start": 135,
+     "end": 140,
+     "speaker": "Speaker 2",
+     "text": "Can we do the summer party? I've got to go in ten minutes."
+    },
+    {
+     "idx": 31,
+     "start": 141,
+     "end": 142,
+     "speaker": "Speaker 1",
+     "text": "Go on then."
+    },
+    {
+     "idx": 32,
+     "start": 143,
+     "end": 148,
+     "speaker": "Speaker 2",
+     "text": "So I was thinking Saturday the 5th of July, on the grass, from four."
+    },
+    {
+     "idx": 33,
+     "start": 149,
+     "end": 155,
+     "speaker": "Speaker 3",
+     "text": "The 5th we're in, we're away. Half the block's away that week, it's the school thing."
+    },
+    {
+     "idx": 34,
+     "start": 156,
+     "end": 157,
+     "speaker": "Speaker 2",
+     "text": "Oh. The 12th?"
+    },
+    {
+     "idx": 35,
+     "start": 158,
+     "end": 160,
+     "speaker": "Speaker 4",
+     "text": "12th works for me."
+    },
+    {
+     "idx": 36,
+     "start": 161,
+     "end": 164,
+     "speaker": "Speaker 1",
+     "text": "And me. Let's say the 12th, same time."
+    },
+    {
+     "idx": 37,
+     "start": 165,
+     "end": 170,
+     "speaker": "Speaker 2",
+     "text": "Okay the 12th. I'll do the barbecue, and can somebody do drinks?"
+    },
+    {
+     "idx": 38,
+     "start": 171,
+     "end": 174,
+     "speaker": "Speaker 3",
+     "text": "I'll do drinks. Is there a budget?"
+    },
+    {
+     "idx": 39,
+     "start": 175,
+     "end": 179,
+     "speaker": "Speaker 1",
+     "text": "A hundred and fifty, same as last year. Keep the receipts."
+    },
+    {
+     "idx": 40,
+     "start": 180,
+     "end": 184,
+     "speaker": "Speaker 4",
+     "text": "Are we having a bouncy castle again? The kids'll ask."
+    },
+    {
+     "idx": 41,
+     "start": 185,
+     "end": 188,
+     "speaker": "Speaker 2",
+     "text": "Depends on the insurance. Somebody needs to check."
+    },
+    {
+     "idx": 42,
+     "start": 189,
+     "end": 195,
+     "speaker": "Speaker 1",
+     "text": "Not me. Okay, we'll leave that hanging. Last thing, the cyclists want a bike rack."
+    },
+    {
+     "idx": 43,
+     "start": 196,
+     "end": 198,
+     "speaker": "Speaker 3",
+     "text": "Where, though? There's no room."
+    },
+    {
+     "idx": 44,
+     "start": 199,
+     "end": 207,
+     "speaker": "Speaker 1",
+     "text": "By the side door, or where the old bench is. People have opinions. Can we put it on the next agenda?"
+    }
+   ],
+   "questions": [
+    {
+     "q": "did we go for the repair or a new motor",
+     "type": "answered",
+     "gold": [
+      9
+     ],
+     "also_ok": [
+      6,
+      8
+     ]
+    },
+    {
+     "q": "how much is the new motor",
+     "type": "answered",
+     "gold": [
+      6
+     ],
+     "also_ok": [
+      4
+     ]
+    },
+    {
+     "q": "when will the gate be fixed",
+     "type": "answered",
+     "gold": [
+      11
+     ],
+     "also_ok": [
+      10
+     ]
+    },
+    {
+     "q": "what do we pay each month",
+     "type": "answered",
+     "gold": [
+      15
+     ],
+     "also_ok": [
+      14
+     ]
+    },
+    {
+     "q": "what day will the rubbish get picked up",
+     "type": "answered",
+     "gold": [
+      19
+     ],
+     "also_ok": [
+      22
+     ]
+    },
+    {
+     "q": "when does recycling go",
+     "type": "answered",
+     "gold": [
+      21
+     ],
+     "also_ok": [
+      20
+     ]
+    },
+    {
+     "q": "what date is the party",
+     "type": "answered",
+     "gold": [
+      36,
+      37
+     ],
+     "also_ok": [
+      34,
+      35
+     ]
+    },
+    {
+     "q": "party budget?",
+     "type": "answered",
+     "gold": [
+      39
+     ],
+     "also_ok": [
+      38
+     ]
+    },
+    {
+     "q": "who's cooking at the summer do",
+     "type": "answered",
+     "gold": [
+      37
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "why can't we just chop the tree down",
+     "type": "answered",
+     "gold": [
+      25
+     ],
+     "also_ok": [
+      24
+     ]
+    },
+    {
+     "q": "did we get the ok for the tree",
+     "type": "undecided",
+     "gold": [
+      27
+     ],
+     "also_ok": [
+      25,
+      26,
+      28,
+      29
+     ]
+    },
+    {
+     "q": "will there be a bouncy castle",
+     "type": "undecided",
+     "gold": [
+      41,
+      42
+     ],
+     "also_ok": [
+      40
+     ]
+    },
+    {
+     "q": "where are the bikes going to be kept",
+     "type": "undecided",
+     "gold": [
+      44
+     ],
+     "also_ok": [
+      42,
+      43
+     ]
+    },
+    {
+     "q": "whose van was it",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "did we agree on security cameras",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what did they decide about noise after 10pm",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "how much will the bike rack cost",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "dev3_lab",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 0,
+     "end": 5,
+     "speaker": "Speaker 1",
+     "text": "Okay, can you see my, no, forget the slides, let's just talk."
+    },
+    {
+     "idx": 1,
+     "start": 6,
+     "end": 10,
+     "speaker": "Speaker 2",
+     "text": "Sure. So I finished the river samples. Forty-eight of them."
+    },
+    {
+     "idx": 2,
+     "start": 11,
+     "end": 12,
+     "speaker": "Speaker 1",
+     "text": "All forty-eight?"
+    },
+    {
+     "idx": 3,
+     "start": 13,
+     "end": 18,
+     "speaker": "Speaker 2",
+     "text": "Well. Forty-eight ran. Three I don't trust, the bottles weren't sealed properly."
+    },
+    {
+     "idx": 4,
+     "start": 19,
+     "end": 20,
+     "speaker": "Speaker 1",
+     "text": "So forty-five usable."
+    },
+    {
+     "idx": 5,
+     "start": 21,
+     "end": 22,
+     "speaker": "Speaker 2",
+     "text": "Forty-five, yeah."
+    },
+    {
+     "idx": 6,
+     "start": 23,
+     "end": 26,
+     "speaker": "Speaker 1",
+     "text": "And the nitrate, is it what we thought?"
+    },
+    {
+     "idx": 7,
+     "start": 27,
+     "end": 34,
+     "speaker": "Speaker 2",
+     "text": "Higher downstream, like we thought. Average of six point two below the farm, and two point eight above it."
+    },
+    {
+     "idx": 8,
+     "start": 35,
+     "end": 37,
+     "speaker": "Speaker 3",
+     "text": "Is that milligrams per litre?"
+    },
+    {
+     "idx": 9,
+     "start": 38,
+     "end": 39,
+     "speaker": "Speaker 2",
+     "text": "Per litre, yep."
+    },
+    {
+     "idx": 10,
+     "start": 40,
+     "end": 44,
+     "speaker": "Speaker 1",
+     "text": "That's a big gap. What's the safe limit again, ten?"
+    },
+    {
+     "idx": 11,
+     "start": 45,
+     "end": 50,
+     "speaker": "Speaker 2",
+     "text": "Ten for drinking water, so it's under. But for the fish it's not great."
+    },
+    {
+     "idx": 12,
+     "start": 51,
+     "end": 53,
+     "speaker": "Speaker 1",
+     "text": "Okay. Nice. How about the lake?"
+    },
+    {
+     "idx": 13,
+     "start": 54,
+     "end": 61,
+     "speaker": "Speaker 3",
+     "text": "So, the lake's me. I've only done twelve out of thirty because the, um, the spectrometer's been weird."
+    },
+    {
+     "idx": 14,
+     "start": 62,
+     "end": 63,
+     "speaker": "Speaker 1",
+     "text": "Weird how?"
+    },
+    {
+     "idx": 15,
+     "start": 64,
+     "end": 69,
+     "speaker": "Speaker 3",
+     "text": "It drifts. You run the blank twice and you get two different answers."
+    },
+    {
+     "idx": 16,
+     "start": 70,
+     "end": 73,
+     "speaker": "Speaker 2",
+     "text": "It did that in spring. It was the lamp."
+    },
+    {
+     "idx": 17,
+     "start": 74,
+     "end": 79,
+     "speaker": "Speaker 3",
+     "text": "I ordered a lamp on Monday. It's supposed to come on the 8th."
+    },
+    {
+     "idx": 18,
+     "start": 80,
+     "end": 83,
+     "speaker": "Speaker 1",
+     "text": "And you can't use the one downstairs?"
+    },
+    {
+     "idx": 19,
+     "start": 84,
+     "end": 88,
+     "speaker": "Speaker 3",
+     "text": "I asked. They'll let me have it Thursday afternoons only."
+    },
+    {
+     "idx": 20,
+     "start": 89,
+     "end": 92,
+     "speaker": "Speaker 1",
+     "text": "Take it. Take what you can get."
+    },
+    {
+     "idx": 21,
+     "start": 93,
+     "end": 95,
+     "speaker": "Speaker 3",
+     "text": "Okay. I'll start this Thursday."
+    },
+    {
+     "idx": 22,
+     "start": 96,
+     "end": 99,
+     "speaker": "Speaker 1",
+     "text": "Right, the abstract. The conference deadline's the 15th."
+    },
+    {
+     "idx": 23,
+     "start": 100,
+     "end": 106,
+     "speaker": "Speaker 2",
+     "text": "I've got a draft. It's about four hundred words and the limit's two fifty, so."
+    },
+    {
+     "idx": 24,
+     "start": 107,
+     "end": 110,
+     "speaker": "Speaker 1",
+     "text": "Send it to me tonight, I'll hack at it."
+    },
+    {
+     "idx": 25,
+     "start": 111,
+     "end": 114,
+     "speaker": "Speaker 2",
+     "text": "Who's going, though? To the actual conference?"
+    },
+    {
+     "idx": 26,
+     "start": 115,
+     "end": 120,
+     "speaker": "Speaker 1",
+     "text": "We've got money for two. I'm going. And then it's one of you."
+    },
+    {
+     "idx": 27,
+     "start": 121,
+     "end": 125,
+     "speaker": "Speaker 3",
+     "text": "I'd, I mean I'd love to, but it's her data."
+    },
+    {
+     "idx": 28,
+     "start": 126,
+     "end": 130,
+     "speaker": "Speaker 1",
+     "text": "Let's not do that now. Let's see whose results hold up."
+    },
+    {
+     "idx": 29,
+     "start": 131,
+     "end": 138,
+     "speaker": "Speaker 2",
+     "text": "Fair enough. Um, the deadline, hang on, I've got the page open. It says extended to the 22nd."
+    },
+    {
+     "idx": 30,
+     "start": 139,
+     "end": 142,
+     "speaker": "Speaker 1",
+     "text": "Oh, lovely. So the 22nd. Still send it tonight."
+    },
+    {
+     "idx": 31,
+     "start": 143,
+     "end": 144,
+     "speaker": "Speaker 2",
+     "text": "Will do."
+    },
+    {
+     "idx": 32,
+     "start": 145,
+     "end": 152,
+     "speaker": "Speaker 1",
+     "text": "Field trip. We need another round before the leaves come down. Can we do the van on the 3rd?"
+    },
+    {
+     "idx": 33,
+     "start": 153,
+     "end": 160,
+     "speaker": "Speaker 3",
+     "text": "The van's booked on the 3rd. The geology people have it. I can get it on the 4th."
+    },
+    {
+     "idx": 34,
+     "start": 161,
+     "end": 163,
+     "speaker": "Speaker 1",
+     "text": "The 4th, then. Leave at seven."
+    },
+    {
+     "idx": 35,
+     "start": 164,
+     "end": 165,
+     "speaker": "Speaker 3",
+     "text": "Seven?!"
+    },
+    {
+     "idx": 36,
+     "start": 166,
+     "end": 172,
+     "speaker": "Speaker 1",
+     "text": "It's two hours' drive. And bring the waders, the long ones, last time I was soaked."
+    },
+    {
+     "idx": 37,
+     "start": 173,
+     "end": 176,
+     "speaker": "Speaker 2",
+     "text": "How many sites are we doing, all six?"
+    },
+    {
+     "idx": 38,
+     "start": 177,
+     "end": 183,
+     "speaker": "Speaker 1",
+     "text": "I'd like all six. It depends on the light, so, we'll see when we're there."
+    },
+    {
+     "idx": 39,
+     "start": 184,
+     "end": 188,
+     "speaker": "Speaker 3",
+     "text": "And are we adding phosphate? You mentioned it in the summer."
+    },
+    {
+     "idx": 40,
+     "start": 189,
+     "end": 197,
+     "speaker": "Speaker 1",
+     "text": "I did. It's another, what, nine pounds a sample. I need to look at the budget before I say yes."
+    },
+    {
+     "idx": 41,
+     "start": 198,
+     "end": 202,
+     "speaker": "Speaker 2",
+     "text": "If we do it, we need different bottles, just saying."
+    },
+    {
+     "idx": 42,
+     "start": 203,
+     "end": 208,
+     "speaker": "Speaker 1",
+     "text": "Good point. Okay. Same time next week, and somebody water that plant."
+    }
+   ],
+   "questions": [
+    {
+     "q": "how many river samples are any good",
+     "type": "answered",
+     "gold": [
+      4,
+      5
+     ],
+     "also_ok": [
+      3
+     ]
+    },
+    {
+     "q": "nitrate level below the farm?",
+     "type": "answered",
+     "gold": [
+      7
+     ],
+     "also_ok": [
+      9
+     ]
+    },
+    {
+     "q": "is the river over the drinking water limit",
+     "type": "answered",
+     "gold": [
+      11
+     ],
+     "also_ok": [
+      10
+     ]
+    },
+    {
+     "q": "how far along is the lake stuff",
+     "type": "answered",
+     "gold": [
+      13
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when does the replacement part get here",
+     "type": "answered",
+     "gold": [
+      17
+     ],
+     "also_ok": [
+      16
+     ]
+    },
+    {
+     "q": "when can we borrow the one downstairs",
+     "type": "answered",
+     "gold": [
+      19
+     ],
+     "also_ok": [
+      18,
+      21
+     ]
+    },
+    {
+     "q": "when is the abstract due",
+     "type": "answered",
+     "gold": [
+      29,
+      30
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "word limit for the abstract",
+     "type": "answered",
+     "gold": [
+      23
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what day are we going sampling",
+     "type": "answered",
+     "gold": [
+      34
+     ],
+     "also_ok": [
+      33
+     ]
+    },
+    {
+     "q": "what do i need to pack for the field",
+     "type": "answered",
+     "gold": [
+      36
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "deadline for the conference submission",
+     "type": "answered",
+     "gold": [
+      22
+     ],
+     "also_ok": [],
+     "until": 27
+    },
+    {
+     "q": "who gets the other conference place",
+     "type": "undecided",
+     "gold": [
+      26,
+      28
+     ],
+     "also_ok": [
+      25,
+      27
+     ]
+    },
+    {
+     "q": "how many sites will we get to",
+     "type": "undecided",
+     "gold": [
+      38
+     ],
+     "also_ok": [
+      37
+     ]
+    },
+    {
+     "q": "are we going to measure phosphate too",
+     "type": "undecided",
+     "gold": [
+      40
+     ],
+     "also_ok": [
+      39,
+      41
+     ]
+    },
+    {
+     "q": "where is the conference",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "who's driving the van",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "how much did the lamp cost",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "any news on the grant",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "dev3_camping",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 0,
+     "end": 2,
+     "speaker": null,
+     "text": "ok can everyone hear me"
+    },
+    {
+     "idx": 1,
+     "start": 3,
+     "end": 6,
+     "speaker": null,
+     "text": "yeah you're a bit echoey but yeah"
+    },
+    {
+     "idx": 2,
+     "start": 7,
+     "end": 14,
+     "speaker": null,
+     "text": "cool so the campsite i rang them and they've got two pitches left for the bank holiday"
+    },
+    {
+     "idx": 3,
+     "start": 15,
+     "end": 18,
+     "speaker": null,
+     "text": "is that the one by the lake"
+    },
+    {
+     "idx": 4,
+     "start": 19,
+     "end": 25,
+     "speaker": null,
+     "text": "no the lake one's full this is the one near the forest with the hot showers"
+    },
+    {
+     "idx": 5,
+     "start": 26,
+     "end": 28,
+     "speaker": null,
+     "text": "oh thank god showers"
+    },
+    {
+     "idx": 6,
+     "start": 29,
+     "end": 35,
+     "speaker": null,
+     "text": "it's twenty eight a night per pitch so for three nights that's eighty four each pitch"
+    },
+    {
+     "idx": 7,
+     "start": 36,
+     "end": 38,
+     "speaker": null,
+     "text": "so one sixty eight altogether"
+    },
+    {
+     "idx": 8,
+     "start": 39,
+     "end": 43,
+     "speaker": null,
+     "text": "yeah and they want half of it now to hold it"
+    },
+    {
+     "idx": 9,
+     "start": 44,
+     "end": 49,
+     "speaker": null,
+     "text": "ok i'll pay that and you can all send me your bit"
+    },
+    {
+     "idx": 10,
+     "start": 50,
+     "end": 52,
+     "speaker": null,
+     "text": "so what friday to monday"
+    },
+    {
+     "idx": 11,
+     "start": 53,
+     "end": 56,
+     "speaker": null,
+     "text": "friday to monday yeah check in's from one o'clock"
+    },
+    {
+     "idx": 12,
+     "start": 57,
+     "end": 60,
+     "speaker": null,
+     "text": "i don't finish work till four on the friday"
+    },
+    {
+     "idx": 13,
+     "start": 61,
+     "end": 65,
+     "speaker": null,
+     "text": "that's fine you can come with priya she's leaving at five"
+    },
+    {
+     "idx": 14,
+     "start": 66,
+     "end": 69,
+     "speaker": null,
+     "text": "oh perfect yeah i'll go with priya"
+    },
+    {
+     "idx": 15,
+     "start": 70,
+     "end": 74,
+     "speaker": null,
+     "text": "who's got tents because mine's got a hole in it"
+    },
+    {
+     "idx": 16,
+     "start": 75,
+     "end": 78,
+     "speaker": null,
+     "text": "i've got the big one sleeps six"
+    },
+    {
+     "idx": 17,
+     "start": 79,
+     "end": 81,
+     "speaker": null,
+     "text": "and i've got a two man"
+    },
+    {
+     "idx": 18,
+     "start": 82,
+     "end": 86,
+     "speaker": null,
+     "text": "so that's eight and there's seven of us so we're good"
+    },
+    {
+     "idx": 19,
+     "start": 87,
+     "end": 91,
+     "speaker": null,
+     "text": "wait is tom coming i thought he was a maybe"
+    },
+    {
+     "idx": 20,
+     "start": 92,
+     "end": 96,
+     "speaker": null,
+     "text": "he's still a maybe he has to ask about his shifts"
+    },
+    {
+     "idx": 21,
+     "start": 97,
+     "end": 99,
+     "speaker": null,
+     "text": "ok so six or seven"
+    },
+    {
+     "idx": 22,
+     "start": 100,
+     "end": 108,
+     "speaker": null,
+     "text": "right food um i thought we do one big cook on the saturday and everyone sorts themselves out the rest"
+    },
+    {
+     "idx": 23,
+     "start": 109,
+     "end": 110,
+     "speaker": null,
+     "text": "chilli"
+    },
+    {
+     "idx": 24,
+     "start": 111,
+     "end": 117,
+     "speaker": null,
+     "text": "chilli yes i'll make the chilli at home and bring it in the cool box"
+    },
+    {
+     "idx": 25,
+     "start": 118,
+     "end": 120,
+     "speaker": null,
+     "text": "is anyone still veggie"
+    },
+    {
+     "idx": 26,
+     "start": 121,
+     "end": 124,
+     "speaker": null,
+     "text": "me and also no dairy now sorry"
+    },
+    {
+     "idx": 27,
+     "start": 125,
+     "end": 128,
+     "speaker": null,
+     "text": "ok bean chilli then no cheese in it easy"
+    },
+    {
+     "idx": 28,
+     "start": 129,
+     "end": 131,
+     "speaker": null,
+     "text": "what about the stove"
+    },
+    {
+     "idx": 29,
+     "start": 132,
+     "end": 137,
+     "speaker": null,
+     "text": "mine's dead but my brother's lending me his and i need to buy gas"
+    },
+    {
+     "idx": 30,
+     "start": 138,
+     "end": 140,
+     "speaker": null,
+     "text": "and no fires right"
+    },
+    {
+     "idx": 31,
+     "start": 141,
+     "end": 149,
+     "speaker": null,
+     "text": "no you can have fires but only in the pits and you have to buy their wood it's six quid a bag"
+    },
+    {
+     "idx": 32,
+     "start": 150,
+     "end": 155,
+     "speaker": null,
+     "text": "nice what are we doing on the sunday are we doing the big hike"
+    },
+    {
+     "idx": 33,
+     "start": 156,
+     "end": 158,
+     "speaker": null,
+     "text": "the fourteen mile one absolutely not"
+    },
+    {
+     "idx": 34,
+     "start": 159,
+     "end": 164,
+     "speaker": null,
+     "text": "there's a shorter one it's like six miles goes past the waterfall"
+    },
+    {
+     "idx": 35,
+     "start": 165,
+     "end": 167,
+     "speaker": null,
+     "text": "i could do six"
+    },
+    {
+     "idx": 36,
+     "start": 168,
+     "end": 174,
+     "speaker": null,
+     "text": "let's see what the weather does i don't want to commit to it if it's pouring"
+    },
+    {
+     "idx": 37,
+     "start": 175,
+     "end": 180,
+     "speaker": null,
+     "text": "the guy from the campsite just texted by the way while we were talking"
+    },
+    {
+     "idx": 38,
+     "start": 181,
+     "end": 182,
+     "speaker": null,
+     "text": "and"
+    },
+    {
+     "idx": 39,
+     "start": 183,
+     "end": 188,
+     "speaker": null,
+     "text": "he's made a mistake it's thirty two a night not twenty eight"
+    },
+    {
+     "idx": 40,
+     "start": 189,
+     "end": 191,
+     "speaker": null,
+     "text": "ugh so what's that"
+    },
+    {
+     "idx": 41,
+     "start": 192,
+     "end": 196,
+     "speaker": null,
+     "text": "ninety six a pitch so one ninety two for both"
+    },
+    {
+     "idx": 42,
+     "start": 197,
+     "end": 198,
+     "speaker": null,
+     "text": "that's still cheap"
+    },
+    {
+     "idx": 43,
+     "start": 199,
+     "end": 201,
+     "speaker": null,
+     "text": "also can i bring the dog"
+    },
+    {
+     "idx": 44,
+     "start": 202,
+     "end": 205,
+     "speaker": null,
+     "text": "i didn't ask i'll text him back now"
+    }
+   ],
+   "questions": [
+    {
+     "q": "how much is a pitch per night",
+     "type": "answered",
+     "gold": [
+      39
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "total cost for the campsite",
+     "type": "answered",
+     "gold": [
+      41
+     ],
+     "also_ok": [
+      40
+     ]
+    },
+    {
+     "q": "what time can we get in on friday",
+     "type": "answered",
+     "gold": [
+      11
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when is priya setting off",
+     "type": "answered",
+     "gold": [
+      13
+     ],
+     "also_ok": [
+      14
+     ]
+    },
+    {
+     "q": "whats for dinner saturday",
+     "type": "answered",
+     "gold": [
+      23,
+      24,
+      27
+     ],
+     "also_ok": [
+      22
+     ]
+    },
+    {
+     "q": "any food restrictions",
+     "type": "answered",
+     "gold": [
+      26
+     ],
+     "also_ok": [
+      25,
+      27
+     ]
+    },
+    {
+     "q": "whose cooker are we using",
+     "type": "answered",
+     "gold": [
+      29
+     ],
+     "also_ok": [
+      28
+     ]
+    },
+    {
+     "q": "are campfires allowed",
+     "type": "answered",
+     "gold": [
+      31
+     ],
+     "also_ok": [
+      30
+     ]
+    },
+    {
+     "q": "how long is the easier walk",
+     "type": "answered",
+     "gold": [
+      34
+     ],
+     "also_ok": [
+      35
+     ]
+    },
+    {
+     "q": "what does it come to for both pitches",
+     "type": "answered",
+     "gold": [
+      7
+     ],
+     "also_ok": [
+      6
+     ],
+     "until": 30
+    },
+    {
+     "q": "is tom in or not",
+     "type": "undecided",
+     "gold": [
+      20
+     ],
+     "also_ok": [
+      19,
+      21
+     ],
+     "until": 27
+    },
+    {
+     "q": "are we doing a walk on sunday",
+     "type": "undecided",
+     "gold": [
+      36
+     ],
+     "also_ok": [
+      32,
+      33,
+      34,
+      35
+     ]
+    },
+    {
+     "q": "is the dog allowed",
+     "type": "undecided",
+     "gold": [
+      44
+     ],
+     "also_ok": [
+      43
+     ]
+    },
+    {
+     "q": "what's the campsite called",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "who's bringing sleeping bags",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what's the forecast looking like",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "can we light a fire there",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "until": 24
+    }
+   ]
+  },
+  {
+   "id": "dev3_hiring",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 0,
+     "end": 5,
+     "speaker": null,
+     "text": "Okay, that's the last of them. Let's do this while it's fresh."
+    },
+    {
+     "idx": 1,
+     "start": 6,
+     "end": 10,
+     "speaker": null,
+     "text": "Can I just get a coffee? No, fine, go on."
+    },
+    {
+     "idx": 2,
+     "start": 11,
+     "end": 16,
+     "speaker": null,
+     "text": "So three people. Ines, then Callum, then the one from this morning, Ruth."
+    },
+    {
+     "idx": 3,
+     "start": 17,
+     "end": 19,
+     "speaker": null,
+     "text": "I thought Ruth was great."
+    },
+    {
+     "idx": 4,
+     "start": 20,
+     "end": 22,
+     "speaker": null,
+     "text": "You always like the last one."
+    },
+    {
+     "idx": 5,
+     "start": 23,
+     "end": 29,
+     "speaker": null,
+     "text": "I do not. Okay maybe. But she's actually run a library programme, the others haven't."
+    },
+    {
+     "idx": 6,
+     "start": 30,
+     "end": 33,
+     "speaker": null,
+     "text": "How long did she do that for?"
+    },
+    {
+     "idx": 7,
+     "start": 34,
+     "end": 39,
+     "speaker": null,
+     "text": "Six years. And before that she was two years in a museum."
+    },
+    {
+     "idx": 8,
+     "start": 40,
+     "end": 42,
+     "speaker": null,
+     "text": "And Ines has, what, four?"
+    },
+    {
+     "idx": 9,
+     "start": 43,
+     "end": 47,
+     "speaker": null,
+     "text": "Four, yeah, but in schools, so it's a bit different."
+    },
+    {
+     "idx": 10,
+     "start": 48,
+     "end": 50,
+     "speaker": null,
+     "text": "What did we think of Callum?"
+    },
+    {
+     "idx": 11,
+     "start": 51,
+     "end": 56,
+     "speaker": null,
+     "text": "Lovely guy. He didn't answer the question about the budget. Like, at all."
+    },
+    {
+     "idx": 12,
+     "start": 57,
+     "end": 62,
+     "speaker": null,
+     "text": "He said he'd never managed one. I mean at least he was honest."
+    },
+    {
+     "idx": 13,
+     "start": 63,
+     "end": 70,
+     "speaker": null,
+     "text": "Yeah, but this job's got sixty thousand a year to look after. I can't teach that in a month."
+    },
+    {
+     "idx": 14,
+     "start": 71,
+     "end": 73,
+     "speaker": null,
+     "text": "So Callum's a no?"
+    },
+    {
+     "idx": 15,
+     "start": 74,
+     "end": 77,
+     "speaker": null,
+     "text": "Callum's a no. Everyone all right with that?"
+    },
+    {
+     "idx": 16,
+     "start": 78,
+     "end": 79,
+     "speaker": null,
+     "text": "Yeah."
+    },
+    {
+     "idx": 17,
+     "start": 80,
+     "end": 81,
+     "speaker": null,
+     "text": "Yeah, sadly."
+    },
+    {
+     "idx": 18,
+     "start": 82,
+     "end": 86,
+     "speaker": null,
+     "text": "I'll email him today then. I don't like leaving people hanging."
+    },
+    {
+     "idx": 19,
+     "start": 87,
+     "end": 90,
+     "speaker": null,
+     "text": "Okay so it's between Ines and Ruth."
+    },
+    {
+     "idx": 20,
+     "start": 91,
+     "end": 93,
+     "speaker": null,
+     "text": "What are they asking for? Money-wise."
+    },
+    {
+     "idx": 21,
+     "start": 94,
+     "end": 96,
+     "speaker": null,
+     "text": "Ines said thirty-four. Ruth wants thirty-eight."
+    },
+    {
+     "idx": 22,
+     "start": 97,
+     "end": 99,
+     "speaker": null,
+     "text": "And what have we got?"
+    },
+    {
+     "idx": 23,
+     "start": 100,
+     "end": 102,
+     "speaker": null,
+     "text": "The advert said thirty-two to thirty-six."
+    },
+    {
+     "idx": 24,
+     "start": 103,
+     "end": 104,
+     "speaker": null,
+     "text": "So Ruth's over."
+    },
+    {
+     "idx": 25,
+     "start": 105,
+     "end": 110,
+     "speaker": null,
+     "text": "She's over, but I could ask HR if there's any room. No promises."
+    },
+    {
+     "idx": 26,
+     "start": 111,
+     "end": 113,
+     "speaker": null,
+     "text": "When could they start?"
+    },
+    {
+     "idx": 27,
+     "start": 114,
+     "end": 121,
+     "speaker": null,
+     "text": "Ines can start on the 1st of March. Ruth's got three months' notice, so she said May."
+    },
+    {
+     "idx": 28,
+     "start": 122,
+     "end": 124,
+     "speaker": null,
+     "text": "May! The spring festival's in April."
+    },
+    {
+     "idx": 29,
+     "start": 125,
+     "end": 127,
+     "speaker": null,
+     "text": "I know. That's the thing."
+    },
+    {
+     "idx": 30,
+     "start": 128,
+     "end": 130,
+     "speaker": null,
+     "text": "Could somebody cover until May?"
+    },
+    {
+     "idx": 31,
+     "start": 131,
+     "end": 136,
+     "speaker": null,
+     "text": "Maybe me, two days a week. I'd have to check with my boss."
+    },
+    {
+     "idx": 32,
+     "start": 137,
+     "end": 139,
+     "speaker": null,
+     "text": "Did anyone do the references?"
+    },
+    {
+     "idx": 33,
+     "start": 140,
+     "end": 146,
+     "speaker": null,
+     "text": "I did Ines's. Both good. One of them said she's a bit slow with email."
+    },
+    {
+     "idx": 34,
+     "start": 147,
+     "end": 149,
+     "speaker": null,
+     "text": "Who isn't. And Ruth's?"
+    },
+    {
+     "idx": 35,
+     "start": 150,
+     "end": 155,
+     "speaker": null,
+     "text": "One's back and it's glowing. The other one hasn't replied, I'll chase them tomorrow."
+    },
+    {
+     "idx": 36,
+     "start": 156,
+     "end": 166,
+     "speaker": null,
+     "text": "Hang on, Ruth just emailed. She says she's talked to her work and she can leave early, she can start on the 7th of April."
+    },
+    {
+     "idx": 37,
+     "start": 167,
+     "end": 169,
+     "speaker": null,
+     "text": "Oh, well that changes things."
+    },
+    {
+     "idx": 38,
+     "start": 170,
+     "end": 172,
+     "speaker": null,
+     "text": "It's still tight for the festival."
+    },
+    {
+     "idx": 39,
+     "start": 173,
+     "end": 175,
+     "speaker": null,
+     "text": "It's tight but it's not May."
+    },
+    {
+     "idx": 40,
+     "start": 176,
+     "end": 179,
+     "speaker": null,
+     "text": "So are we offering it to Ruth?"
+    },
+    {
+     "idx": 41,
+     "start": 180,
+     "end": 187,
+     "speaker": null,
+     "text": "I want to hear from HR first. If they can't go over thirty-six then I don't know."
+    },
+    {
+     "idx": 42,
+     "start": 188,
+     "end": 192,
+     "speaker": null,
+     "text": "Okay, we meet again on Thursday and settle it. Eleven?"
+    },
+    {
+     "idx": 43,
+     "start": 193,
+     "end": 196,
+     "speaker": null,
+     "text": "I've got the dentist at eleven. Make it two."
+    },
+    {
+     "idx": 44,
+     "start": 197,
+     "end": 198,
+     "speaker": null,
+     "text": "Thursday at two."
+    }
+   ],
+   "questions": [
+    {
+     "q": "who did we rule out",
+     "type": "answered",
+     "gold": [
+      15
+     ],
+     "also_ok": [
+      14,
+      16,
+      17
+     ]
+    },
+    {
+     "q": "why not callum",
+     "type": "answered",
+     "gold": [
+      11,
+      12,
+      13
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how long did ruth work in libraries",
+     "type": "answered",
+     "gold": [
+      7
+     ],
+     "also_ok": [
+      5,
+      6
+     ]
+    },
+    {
+     "q": "how big a budget would they be in charge of",
+     "type": "answered",
+     "gold": [
+      13
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what salary is ruth after",
+     "type": "answered",
+     "gold": [
+      21
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when could ruth start",
+     "type": "answered",
+     "gold": [
+      36
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "earliest start for ines",
+     "type": "answered",
+     "gold": [
+      27
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what did ines's referees say",
+     "type": "answered",
+     "gold": [
+      33
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when are we meeting to decide",
+     "type": "answered",
+     "gold": [
+      43,
+      44
+     ],
+     "also_ok": [
+      42
+     ]
+    },
+    {
+     "q": "ruth start date",
+     "type": "answered",
+     "gold": [
+      27
+     ],
+     "also_ok": [
+      28
+     ],
+     "until": 35
+    },
+    {
+     "q": "who's getting the job",
+     "type": "undecided",
+     "gold": [
+      41,
+      42
+     ],
+     "also_ok": [
+      19,
+      40
+     ]
+    },
+    {
+     "q": "can we pay ruth above the range",
+     "type": "undecided",
+     "gold": [
+      25,
+      41
+     ],
+     "also_ok": [
+      24
+     ]
+    },
+    {
+     "q": "who's filling in till the new person starts",
+     "type": "undecided",
+     "gold": [
+      31
+     ],
+     "also_ok": [
+      30
+     ]
+    },
+    {
+     "q": "how many people applied",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "can they work from home",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what did ruth say when we asked about managing money",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what pay did they ask for",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "until": 18
+    }
+   ]
+  }
+ ]
+}

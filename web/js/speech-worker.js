@@ -1,5 +1,5 @@
-// Runs a speech-to-text model on this device, off the main thread. The only file that imports third-party
-// code (web/vendor). It is given audio samples and nothing else: no keys, no notes, no page access.
+// Runs a speech-to-text model on this device, off the main thread. It imports third-party
+// code (web/vendor), like rank-worker.js. It is given audio samples and nothing else: no keys, no notes, no page access.
 // Messages in:  {op:"load", model, revision, device, dtype}   {op:"run", id, audio, words, language}
 // Messages out: {op:"progress", file, loaded} · {op:"ready"} · {op:"result", id, chunks, text} · {op:"error", id, message}
 import { env, pipeline } from "../vendor/transformers.web.min.js";

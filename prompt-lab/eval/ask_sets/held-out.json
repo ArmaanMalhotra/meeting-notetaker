@@ -1,0 +1,5094 @@
+{
+ "meetings": [
+  {
+   "id": "vet-visit",
+   "title": "Pretzel at the vet",
+   "kind": "vet visit",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 3.3,
+     "end": 7.7,
+     "speaker": "Speaker 1",
+     "text": "Hi, come on in. This is Pretzel, right? Oh, hello, you're a sniffer."
+    },
+    {
+     "idx": 1,
+     "start": 8.0,
+     "end": 11.1,
+     "speaker": "Speaker 2",
+     "text": "Yeah, sorry, he's gonna investigate literally everything in here."
+    },
+    {
+     "idx": 2,
+     "start": 11.3,
+     "end": 17.5,
+     "speaker": "Speaker 1",
+     "text": "That's fine, that's his job. I'm Dr. Okonjo, I don't think we've met. You usually see Dr. Lindqvist."
+    },
+    {
+     "idx": 3,
+     "start": 17.7,
+     "end": 21.4,
+     "speaker": "Speaker 2",
+     "text": "Right, yeah. Is she, um, is she still here?"
+    },
+    {
+     "idx": 4,
+     "start": 21.7,
+     "end": 27.8,
+     "speaker": "Speaker 1",
+     "text": "She is, she's just on leave till spring. So what's going on with him today?"
+    },
+    {
+     "idx": 5,
+     "start": 28.1,
+     "end": 37.4,
+     "speaker": "Speaker 2",
+     "text": "So, two things. He's been scratching his ears like crazy, the left one mostly, and then he's been kind of stiff getting up, especially in the mornings."
+    },
+    {
+     "idx": 6,
+     "start": 37.6,
+     "end": 40.1,
+     "speaker": "Speaker 1",
+     "text": "Okay. How long on the ears?"
+    },
+    {
+     "idx": 7,
+     "start": 41.5,
+     "end": 46.4,
+     "speaker": "Speaker 2",
+     "text": "Um, maybe ten days? It was after we got back from the lake."
+    },
+    {
+     "idx": 8,
+     "start": 47.8,
+     "end": 48.8,
+     "speaker": "Speaker 1",
+     "text": "And the stiffness?"
+    },
+    {
+     "idx": 9,
+     "start": 49.0,
+     "end": 55.0,
+     "speaker": "Speaker 2",
+     "text": "That's longer. Since, I want to say, October. My husband thinks it's just age, he's nine."
+    },
+    {
+     "idx": 10,
+     "start": 55.5,
+     "end": 59.4,
+     "speaker": "Speaker 1",
+     "text": "Nine's not ancient for a beagle mix. Does he still do stairs?"
+    },
+    {
+     "idx": 11,
+     "start": 59.6,
+     "end": 63.4,
+     "speaker": "Speaker 2",
+     "text": "Up, yes. Down, he kind of stands there and thinks about it."
+    },
+    {
+     "idx": 12,
+     "start": 64.2,
+     "end": 71.4,
+     "speaker": "Speaker 1",
+     "text": "Ha. Yeah, that's pretty classic. Okay, let me get a look at these ears. Sorry, bud, I know, I know."
+    },
+    {
+     "idx": 13,
+     "start": 71.9,
+     "end": 73.5,
+     "speaker": "Speaker 2",
+     "text": "He hates this part."
+    },
+    {
+     "idx": 14,
+     "start": 74.9,
+     "end": 87.2,
+     "speaker": "Speaker 1",
+     "text": "Yep, so the left is pretty red and there's a lot of brown gunk. Right one's actually fine. I took a swab, Tomás will run it while we talk."
+    },
+    {
+     "idx": 15,
+     "start": 88.6,
+     "end": 90.6,
+     "speaker": "Speaker 3",
+     "text": "I'll be like five minutes."
+    },
+    {
+     "idx": 16,
+     "start": 90.9,
+     "end": 99.3,
+     "speaker": "Speaker 1",
+     "text": "Thanks. And let me just extend this leg... yeah, see, he's not loving that. He's got reduced range in both hips, worse on the right."
+    },
+    {
+     "idx": 17,
+     "start": 101.9,
+     "end": 104.3,
+     "speaker": "Speaker 2",
+     "text": "Oh, poor guy. Is that arthritis?"
+    },
+    {
+     "idx": 18,
+     "start": 106.9,
+     "end": 118.1,
+     "speaker": "Speaker 1",
+     "text": "Most likely, yeah. We could do X-rays to confirm, but it wouldn't really change what I'd do today, so I'm comfortable treating it and seeing if he responds."
+    },
+    {
+     "idx": 19,
+     "start": 118.9,
+     "end": 123.4,
+     "speaker": "Speaker 2",
+     "text": "Okay. I'd rather not sedate him if we don't have to."
+    },
+    {
+     "idx": 20,
+     "start": 124.8,
+     "end": 129.0,
+     "speaker": "Speaker 1",
+     "text": "Totally. So I'd start him on carprofen, it's an anti-inflammatory."
+    },
+    {
+     "idx": 21,
+     "start": 129.5,
+     "end": 133.4,
+     "speaker": "Speaker 1",
+     "text": "That'll be one fifty milligram tablet twice a day, with food."
+    },
+    {
+     "idx": 22,
+     "start": 134.2,
+     "end": 137.2,
+     "speaker": "Speaker 2",
+     "text": "Fifty, twice a day, with food. Okay."
+    },
+    {
+     "idx": 23,
+     "start": 137.7,
+     "end": 145.8,
+     "speaker": "Speaker 1",
+     "text": "With food is important, it can be rough on the stomach. If you see vomiting, diarrhea, or he stops eating, stop it and call us."
+    },
+    {
+     "idx": 24,
+     "start": 148.4,
+     "end": 156.5,
+     "speaker": "Speaker 2",
+     "text": "Got it. Our other dog had something like that once and she threw up on the one rug we own that can't be washed."
+    },
+    {
+     "idx": 25,
+     "start": 157.9,
+     "end": 159.5,
+     "speaker": "Speaker 1",
+     "text": "It's always the rug."
+    },
+    {
+     "idx": 26,
+     "start": 162.1,
+     "end": 168.9,
+     "speaker": "Speaker 3",
+     "text": "Okay, swab's back. It's yeast, lots of it. No bacteria that I could see, no mites."
+    },
+    {
+     "idx": 27,
+     "start": 169.7,
+     "end": 172.4,
+     "speaker": "Speaker 1",
+     "text": "Perfect, thank you. So that's easy enough."
+    },
+    {
+     "idx": 28,
+     "start": 172.6,
+     "end": 179.9,
+     "speaker": "Speaker 1",
+     "text": "I'll send home an ear drop. Eight drops in the left ear, once a day, for ten days."
+    },
+    {
+     "idx": 29,
+     "start": 180.4,
+     "end": 181.6,
+     "speaker": "Speaker 2",
+     "text": "Just the left?"
+    },
+    {
+     "idx": 30,
+     "start": 182.1,
+     "end": 189.6,
+     "speaker": "Speaker 1",
+     "text": "Just the left. And clean it first with the rinse, but only every other day, not every day, or it gets irritated."
+    },
+    {
+     "idx": 31,
+     "start": 192.2,
+     "end": 197.7,
+     "speaker": "Speaker 2",
+     "text": "Why does he keep getting this, though? This is like the third one this year."
+    },
+    {
+     "idx": 32,
+     "start": 197.9,
+     "end": 209.2,
+     "speaker": "Speaker 1",
+     "text": "So three in a year makes me think there's an allergy underneath. Could be food, could be pollen or dust mites, I honestly can't tell you which from one visit."
+    },
+    {
+     "idx": 33,
+     "start": 210.6,
+     "end": 212.2,
+     "speaker": "Speaker 2",
+     "text": "Should I change his food?"
+    },
+    {
+     "idx": 34,
+     "start": 212.7,
+     "end": 228.5,
+     "speaker": "Speaker 1",
+     "text": "Maybe. There's a prescription diet trial we could do, it's eight weeks and it's strict, no treats, no table scraps. I don't want to start that the same day as a new pain med. Let's talk about it at the recheck and decide then."
+    },
+    {
+     "idx": 35,
+     "start": 229.0,
+     "end": 231.9,
+     "speaker": "Speaker 2",
+     "text": "No treats for eight weeks. He's gonna report us."
+    },
+    {
+     "idx": 36,
+     "start": 232.1,
+     "end": 237.7,
+     "speaker": "Speaker 1",
+     "text": "He will. Oh, hang on. Tomás, what did he weigh when you brought him back?"
+    },
+    {
+     "idx": 37,
+     "start": 239.1,
+     "end": 240.2,
+     "speaker": "Speaker 3",
+     "text": "Twenty-eight pounds even."
+    },
+    {
+     "idx": 38,
+     "start": 240.5,
+     "end": 245.7,
+     "speaker": "Speaker 1",
+     "text": "Twenty-eight. Okay, I'm glad I asked, I had Waffles's chart open, she's the fifty-five pounder."
+    },
+    {
+     "idx": 39,
+     "start": 246.5,
+     "end": 248.2,
+     "speaker": "Speaker 2",
+     "text": "Yes! That's the rug one."
+    },
+    {
+     "idx": 40,
+     "start": 248.7,
+     "end": 257.5,
+     "speaker": "Speaker 1",
+     "text": "So scratch what I said about the carprofen. For his size it's twenty-five milligrams, still twice a day. The label will say twenty-five."
+    },
+    {
+     "idx": 41,
+     "start": 257.8,
+     "end": 260.9,
+     "speaker": "Speaker 2",
+     "text": "Okay, twenty-five, not fifty. I'm crossing that out."
+    },
+    {
+     "idx": 42,
+     "start": 261.2,
+     "end": 267.3,
+     "speaker": "Speaker 1",
+     "text": "Please do. And don't share between the two of them, even though it's the same drug."
+    },
+    {
+     "idx": 43,
+     "start": 268.7,
+     "end": 276.9,
+     "speaker": "Speaker 2",
+     "text": "Um, while I'm here, he's got the gabapentin from Dr. Lindqvist for, like, fireworks and thunderstorms. Can he still have that?"
+    },
+    {
+     "idx": 44,
+     "start": 277.7,
+     "end": 288.2,
+     "speaker": "Speaker 1",
+     "text": "He can, they're fine together. That one's a hundred milligrams at bedtime on a regular night, if you want to use it for the stiffness, and two hundred about two hours before fireworks."
+    },
+    {
+     "idx": 45,
+     "start": 288.4,
+     "end": 293.1,
+     "speaker": "Speaker 2",
+     "text": "So a hundred normally and two hundred for the scary stuff."
+    },
+    {
+     "idx": 46,
+     "start": 293.3,
+     "end": 298.3,
+     "speaker": "Speaker 1",
+     "text": "Exactly. He'll be a little wobbly on the two hundred, so block off those stairs."
+    },
+    {
+     "idx": 47,
+     "start": 298.5,
+     "end": 303.6,
+     "speaker": "Speaker 2",
+     "text": "Okay. What about his teeth? Dr. Lindqvist mentioned a cleaning last time."
+    },
+    {
+     "idx": 48,
+     "start": 306.2,
+     "end": 313.1,
+     "speaker": "Speaker 1",
+     "text": "Yeah, he's got some tartar back there, and that molar's a bit, meh. He'd need to go under for it."
+    },
+    {
+     "idx": 49,
+     "start": 313.6,
+     "end": 319.4,
+     "speaker": "Speaker 1",
+     "text": "I'd like to see bloodwork before I commit to anesthesia, so let's not book it yet."
+    },
+    {
+     "idx": 50,
+     "start": 322.0,
+     "end": 328.5,
+     "speaker": "Speaker 3",
+     "text": "I can draw that today if you want, it's the same panel we'd want for the carprofen anyway."
+    },
+    {
+     "idx": 51,
+     "start": 329.3,
+     "end": 333.7,
+     "speaker": "Speaker 1",
+     "text": "Yeah, let's do that today. Results should be back tomorrow, somebody will call you."
+    },
+    {
+     "idx": 52,
+     "start": 333.9,
+     "end": 338.2,
+     "speaker": "Speaker 2",
+     "text": "Call my cell, not the house. The house phone is basically decoration."
+    },
+    {
+     "idx": 53,
+     "start": 338.5,
+     "end": 344.5,
+     "speaker": "Speaker 3",
+     "text": "Ha, noted. And I put you in for the recheck, two weeks from now, Thursday the fourteenth."
+    },
+    {
+     "idx": 54,
+     "start": 347.1,
+     "end": 351.6,
+     "speaker": "Speaker 2",
+     "text": "Oh, no, we're at my sister's until the fifteenth. Can we push that?"
+    },
+    {
+     "idx": 55,
+     "start": 354.2,
+     "end": 358.3,
+     "speaker": "Speaker 3",
+     "text": "Sure. Tuesday the nineteenth instead? I've got nine twenty in the morning."
+    },
+    {
+     "idx": 56,
+     "start": 358.8,
+     "end": 360.8,
+     "speaker": "Speaker 2",
+     "text": "Nine twenty on the nineteenth, perfect."
+    },
+    {
+     "idx": 57,
+     "start": 363.4,
+     "end": 368.9,
+     "speaker": "Speaker 1",
+     "text": "And until then, short walks. Fifteen minutes, twice a day, rather than one big hike on Saturday."
+    },
+    {
+     "idx": 58,
+     "start": 369.7,
+     "end": 372.8,
+     "speaker": "Speaker 2",
+     "text": "My husband's not gonna love that, but okay."
+    },
+    {
+     "idx": 59,
+     "start": 373.6,
+     "end": 379.6,
+     "speaker": "Speaker 1",
+     "text": "Blame me. All right, Pretzel, you've been very brave. Let's go get that blood."
+    }
+   ],
+   "notes": "pretzel vet - ears + stiff\ncarprofen 2x day w food\near drops left only\ngabapentin ok for fireworks\nbloodwork today\nrecheck??",
+   "questions": [
+    {
+     "q": "what dose of carprofen should he get",
+     "type": "answered",
+     "gold": [
+      40
+     ],
+     "also_ok": [
+      20,
+      37,
+      38,
+      41
+     ],
+     "answer": "25 mg twice a day with food (not the 50 mg first said)."
+    },
+    {
+     "q": "when do we go back",
+     "type": "answered",
+     "gold": [
+      55,
+      56
+     ],
+     "also_ok": [
+      54
+     ],
+     "answer": "Tuesday the 19th at 9:20 am."
+    },
+    {
+     "q": "which ear is infected",
+     "type": "answered",
+     "gold": [
+      14
+     ],
+     "also_ok": [
+      5,
+      26,
+      28,
+      30
+     ],
+     "answer": "The left; the right ear is fine."
+    },
+    {
+     "q": "how much gabapentin before fireworks?",
+     "type": "answered",
+     "gold": [
+      44
+     ],
+     "also_ok": [
+      45,
+      46
+     ],
+     "answer": "200 mg about two hours before."
+    },
+    {
+     "q": "What did the ear test come back as?",
+     "type": "answered",
+     "gold": [
+      26
+     ],
+     "also_ok": [],
+     "answer": "Yeast; no bacteria and no mites seen."
+    },
+    {
+     "q": "bad reactions to watch for with the new pain pills",
+     "type": "answered",
+     "gold": [
+      23
+     ],
+     "also_ok": [],
+     "answer": "Vomiting, diarrhea or not eating; stop it and call."
+    },
+    {
+     "q": "how long do i keep doing the ear drops",
+     "type": "answered",
+     "gold": [
+      28
+     ],
+     "also_ok": [
+      30
+     ],
+     "answer": "Ten days, once a day, eight drops in the left ear."
+    },
+    {
+     "q": "when will we hear about the blood results",
+     "type": "answered",
+     "gold": [
+      51
+     ],
+     "also_ok": [
+      50,
+      52
+     ],
+     "answer": "Tomorrow, by phone on the owner's cell."
+    },
+    {
+     "q": "how many mg of carprofen?",
+     "type": "answered",
+     "gold": [
+      21
+     ],
+     "also_ok": [
+      20,
+      22
+     ],
+     "until": 31,
+     "answer": "At that point: 50 mg twice a day with food."
+    },
+    {
+     "q": "are we switching his food",
+     "type": "undecided",
+     "gold": [
+      34
+     ],
+     "also_ok": [
+      32,
+      33
+     ],
+     "answer": "Not decided; an eight-week diet trial will be discussed at the recheck."
+    },
+    {
+     "q": "when is the dental cleaning",
+     "type": "undecided",
+     "gold": [
+      49
+     ],
+     "also_ok": [
+      48
+     ],
+     "answer": "Not booked; waiting on bloodwork first."
+    },
+    {
+     "q": "what is he allergic to",
+     "type": "undecided",
+     "gold": [
+      32
+     ],
+     "also_ok": [
+      31,
+      34
+     ],
+     "answer": "Unknown; could be food, pollen or dust mites."
+    },
+    {
+     "q": "how much is all this going to cost",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "is he due for his rabies shot",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "can he go swimming in the lake again?",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed; the lake only came up as when the itching began."
+    },
+    {
+     "q": "how much does he weigh",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "until": 23,
+     "answer": "Not mentioned yet at that point."
+    }
+   ],
+   "key_facts": [
+    {
+     "fact": "Left ear has a yeast infection; right ear is fine",
+     "segs": [
+      14,
+      26
+     ]
+    },
+    {
+     "fact": "Ear drops: 8 drops in left ear once a day for 10 days",
+     "segs": [
+      28
+     ]
+    },
+    {
+     "fact": "Clean the ear with the rinse every other day only",
+     "segs": [
+      30
+     ]
+    },
+    {
+     "fact": "Likely arthritis in both hips, treating without X-rays",
+     "segs": [
+      16,
+      18
+     ]
+    },
+    {
+     "fact": "Carprofen 25 mg twice a day with food",
+     "segs": [
+      40
+     ]
+    },
+    {
+     "fact": "Stop carprofen and call if vomiting, diarrhea or not eating",
+     "segs": [
+      23
+     ]
+    },
+    {
+     "fact": "Gabapentin 100 mg at bedtime, 200 mg two hours before fireworks",
+     "segs": [
+      44
+     ]
+    },
+    {
+     "fact": "Bloodwork drawn today, results by phone tomorrow",
+     "segs": [
+      51
+     ]
+    },
+    {
+     "fact": "Dental cleaning not booked until bloodwork is seen",
+     "segs": [
+      49
+     ]
+    },
+    {
+     "fact": "Possible underlying allergy; diet trial to be decided at recheck",
+     "segs": [
+      32,
+      34
+     ]
+    },
+    {
+     "fact": "Recheck Tuesday the 19th at 9:20",
+     "segs": [
+      55,
+      56
+     ]
+    },
+    {
+     "fact": "Short walks, 15 minutes twice a day",
+     "segs": [
+      57
+     ]
+    }
+   ],
+   "corrections": [
+    {
+     "old_segs": [
+      21
+     ],
+     "new_segs": [
+      40
+     ],
+     "old": "carprofen 50 mg twice a day",
+     "new": "carprofen 25 mg twice a day"
+    },
+    {
+     "old_segs": [
+      53
+     ],
+     "new_segs": [
+      55,
+      56
+     ],
+     "old": "recheck Thursday the 14th",
+     "new": "recheck Tuesday the 19th at 9:20"
+    }
+   ]
+  },
+  {
+   "id": "release-4-2",
+   "title": "4.2 scope",
+   "kind": "product/engineering meeting",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 2.9,
+     "end": 8.7,
+     "speaker": "Speaker 1",
+     "text": "Okay, I think that's everyone. Wes, are you on mute or are you just thoughtful?"
+    },
+    {
+     "idx": 1,
+     "start": 9.0,
+     "end": 9.7,
+     "speaker": "Speaker 3",
+     "text": "Both. Hi."
+    },
+    {
+     "idx": 2,
+     "start": 10.0,
+     "end": 13.4,
+     "speaker": "Speaker 4",
+     "text": "He's eating a burrito, I can see it."
+    },
+    {
+     "idx": 3,
+     "start": 14.8,
+     "end": 16.1,
+     "speaker": "Speaker 3",
+     "text": "It's a working burrito."
+    },
+    {
+     "idx": 4,
+     "start": 17.5,
+     "end": 25.6,
+     "speaker": "Speaker 1",
+     "text": "Alright. So, uh, agenda is 4.2, what's in, what's out, and then the Android thing if we get to it."
+    },
+    {
+     "idx": 5,
+     "start": 25.8,
+     "end": 37.8,
+     "speaker": "Speaker 2",
+     "text": "I can start. Offline sync is basically done. The conflict handling landed on Monday, it's last write wins per field, not per form, which was the big argument."
+    },
+    {
+     "idx": 6,
+     "start": 38.3,
+     "end": 40.7,
+     "speaker": "Speaker 3",
+     "text": "The big argument that I won."
+    },
+    {
+     "idx": 7,
+     "start": 41.5,
+     "end": 42.9,
+     "speaker": "Speaker 2",
+     "text": "That you won, yes."
+    },
+    {
+     "idx": 8,
+     "start": 43.4,
+     "end": 52.3,
+     "speaker": "Speaker 4",
+     "text": "And from the testing side, I ran the airplane mode script on, like, six devices, and one of them lost a photo. The Pixel 6a. I filed it."
+    },
+    {
+     "idx": 9,
+     "start": 52.5,
+     "end": 60.6,
+     "speaker": "Speaker 2",
+     "text": "Yeah, that's the upload queue. I know what it is. It's a day, maybe a day and a half."
+    },
+    {
+     "idx": 10,
+     "start": 60.9,
+     "end": 62.5,
+     "speaker": "Speaker 1",
+     "text": "Is that a blocker?"
+    },
+    {
+     "idx": 11,
+     "start": 62.7,
+     "end": 69.7,
+     "speaker": "Speaker 2",
+     "text": "I'd call it a blocker. Losing an inspector's photo is like the one thing we can't do."
+    },
+    {
+     "idx": 12,
+     "start": 70.5,
+     "end": 72.5,
+     "speaker": "Speaker 1",
+     "text": "Agreed. Okay, blocker, Joaquin's on it."
+    },
+    {
+     "idx": 13,
+     "start": 73.9,
+     "end": 77.2,
+     "speaker": "Speaker 1",
+     "text": "Next is CSV export. Do we want that in 4.2?"
+    },
+    {
+     "idx": 14,
+     "start": 79.8,
+     "end": 83.8,
+     "speaker": "Speaker 3",
+     "text": "I mean, it's built. The button's there. I'd say ship it."
+    },
+    {
+     "idx": 15,
+     "start": 84.0,
+     "end": 89.1,
+     "speaker": "Speaker 4",
+     "text": "Customers have been asking since forever. Brightwater asks on every single call."
+    },
+    {
+     "idx": 16,
+     "start": 91.7,
+     "end": 95.7,
+     "speaker": "Speaker 1",
+     "text": "Okay, then yeah, export goes in 4.2. Good. Easy one."
+    },
+    {
+     "idx": 17,
+     "start": 96.5,
+     "end": 98.9,
+     "speaker": "Speaker 3",
+     "text": "Write down that that one was easy."
+    },
+    {
+     "idx": 18,
+     "start": 99.2,
+     "end": 102.3,
+     "speaker": "Speaker 1",
+     "text": "Release date. We've been saying March third."
+    },
+    {
+     "idx": 19,
+     "start": 104.9,
+     "end": 105.6,
+     "speaker": "Speaker 2",
+     "text": "Mm-hm."
+    },
+    {
+     "idx": 20,
+     "start": 106.1,
+     "end": 112.0,
+     "speaker": "Speaker 3",
+     "text": "That's assuming app review doesn't do the thing it did in November. I'd want to submit a week before."
+    },
+    {
+     "idx": 21,
+     "start": 112.3,
+     "end": 115.2,
+     "speaker": "Speaker 1",
+     "text": "So submit by the twenty-fourth of February."
+    },
+    {
+     "idx": 22,
+     "start": 115.5,
+     "end": 127.9,
+     "speaker": "Speaker 4",
+     "text": "Can I, sorry, can I jump back? On the export. I was just clicking around while you were talking and, um, if I log in as a viewer, I can export sites I'm not assigned to."
+    },
+    {
+     "idx": 23,
+     "start": 128.4,
+     "end": 129.2,
+     "speaker": "Speaker 2",
+     "text": "Wait, what?"
+    },
+    {
+     "idx": 24,
+     "start": 129.4,
+     "end": 139.2,
+     "speaker": "Speaker 4",
+     "text": "Yeah, I'm looking at it right now. I've got the whole Dunmore region in a spreadsheet. I shouldn't even be able to see Dunmore."
+    },
+    {
+     "idx": 25,
+     "start": 139.7,
+     "end": 149.5,
+     "speaker": "Speaker 2",
+     "text": "Oh no. Yeah. The export endpoint must not be going through the permission filter. That's, okay, that's not a small fix, because the report builder uses the same path."
+    },
+    {
+     "idx": 26,
+     "start": 150.3,
+     "end": 151.3,
+     "speaker": "Speaker 1",
+     "text": "How not small?"
+    },
+    {
+     "idx": 27,
+     "start": 152.1,
+     "end": 158.1,
+     "speaker": "Speaker 2",
+     "text": "A week? And I'd want someone to review it properly. I don't want to rush that one."
+    },
+    {
+     "idx": 28,
+     "start": 160.7,
+     "end": 162.2,
+     "speaker": "Speaker 3",
+     "text": "My burrito's gone cold."
+    },
+    {
+     "idx": 29,
+     "start": 163.6,
+     "end": 171.5,
+     "speaker": "Speaker 1",
+     "text": "Okay. Then I take it back, export's out of 4.2. We'll do it in 4.3 once the permissions are right."
+    },
+    {
+     "idx": 30,
+     "start": 171.7,
+     "end": 175.5,
+     "speaker": "Speaker 4",
+     "text": "Yeah. I'd much rather disappoint Brightwater than explain that one."
+    },
+    {
+     "idx": 31,
+     "start": 175.8,
+     "end": 179.8,
+     "speaker": "Speaker 3",
+     "text": "I'll hide the button behind the flag so nobody stumbles on it."
+    },
+    {
+     "idx": 32,
+     "start": 181.2,
+     "end": 183.2,
+     "speaker": "Speaker 1",
+     "text": "Thank you. And I'll tell Brightwater."
+    },
+    {
+     "idx": 33,
+     "start": 184.6,
+     "end": 190.0,
+     "speaker": "Speaker 1",
+     "text": "Does that change the date, though? Joaquin, you've got the photo thing plus now this."
+    },
+    {
+     "idx": 34,
+     "start": 190.3,
+     "end": 197.0,
+     "speaker": "Speaker 2",
+     "text": "The photo bug, no. But I'm out the week of the sixteenth, remember, my brother's wedding."
+    },
+    {
+     "idx": 35,
+     "start": 199.6,
+     "end": 203.1,
+     "speaker": "Speaker 4",
+     "text": "Oh, is that the one in Oaxaca? So jealous."
+    },
+    {
+     "idx": 36,
+     "start": 203.6,
+     "end": 209.1,
+     "speaker": "Speaker 2",
+     "text": "It's gonna be chaos. But yeah, if I'm out that week, testing gets squeezed."
+    },
+    {
+     "idx": 37,
+     "start": 210.5,
+     "end": 218.7,
+     "speaker": "Speaker 4",
+     "text": "I need five full days on a frozen build. I can't do that if things are still moving on the twentieth."
+    },
+    {
+     "idx": 38,
+     "start": 219.5,
+     "end": 225.6,
+     "speaker": "Speaker 1",
+     "text": "Okay, so let's be honest about it and move it. March tenth. And we submit on the third."
+    },
+    {
+     "idx": 39,
+     "start": 228.2,
+     "end": 230.4,
+     "speaker": "Speaker 3",
+     "text": "March tenth works. That's a Tuesday?"
+    },
+    {
+     "idx": 40,
+     "start": 230.9,
+     "end": 233.4,
+     "speaker": "Speaker 1",
+     "text": "Tuesday, yeah. Okay, battery. Wes, you had numbers."
+    },
+    {
+     "idx": 41,
+     "start": 234.8,
+     "end": 245.1,
+     "speaker": "Speaker 3",
+     "text": "Yeah, so background sync every five minutes was eating like eleven percent over a shift. I moved it to fifteen and it's down to four."
+    },
+    {
+     "idx": 42,
+     "start": 247.7,
+     "end": 249.5,
+     "speaker": "Speaker 4",
+     "text": "Does anyone notice the delay?"
+    },
+    {
+     "idx": 43,
+     "start": 250.9,
+     "end": 256.8,
+     "speaker": "Speaker 3",
+     "text": "On Wi-Fi it still goes every five. It's only on cellular that it's fifteen."
+    },
+    {
+     "idx": 44,
+     "start": 257.1,
+     "end": 261.7,
+     "speaker": "Speaker 1",
+     "text": "So five on Wi-Fi, fifteen on cellular. I love that. Keep it."
+    },
+    {
+     "idx": 45,
+     "start": 262.2,
+     "end": 265.8,
+     "speaker": "Speaker 1",
+     "text": "Okay, Android 9. Do we drop it or not?"
+    },
+    {
+     "idx": 46,
+     "start": 268.4,
+     "end": 273.8,
+     "speaker": "Speaker 3",
+     "text": "I'd love to drop it. It's like a third of my crash reports."
+    },
+    {
+     "idx": 47,
+     "start": 274.1,
+     "end": 276.9,
+     "speaker": "Speaker 2",
+     "text": "It's also, what, six percent of active devices?"
+    },
+    {
+     "idx": 48,
+     "start": 277.2,
+     "end": 284.6,
+     "speaker": "Speaker 1",
+     "text": "And I think a chunk of those are one customer, the county. I don't know what their upgrade plan is."
+    },
+    {
+     "idx": 49,
+     "start": 284.9,
+     "end": 286.9,
+     "speaker": "Speaker 3",
+     "text": "We could just ask them."
+    },
+    {
+     "idx": 50,
+     "start": 287.2,
+     "end": 292.7,
+     "speaker": "Speaker 1",
+     "text": "I'll email them. I don't want to decide that today without knowing. Let's leave it open."
+    },
+    {
+     "idx": 51,
+     "start": 293.5,
+     "end": 299.8,
+     "speaker": "Speaker 4",
+     "text": "Also, who's on call launch week? Because last time it was sort of everybody, which meant nobody."
+    },
+    {
+     "idx": 52,
+     "start": 300.3,
+     "end": 301.5,
+     "speaker": "Speaker 3",
+     "text": "It meant me."
+    },
+    {
+     "idx": 53,
+     "start": 302.9,
+     "end": 306.4,
+     "speaker": "Speaker 2",
+     "text": "I could, but... I dunno. Let me look at my calendar."
+    },
+    {
+     "idx": 54,
+     "start": 306.7,
+     "end": 309.2,
+     "speaker": "Speaker 1",
+     "text": "Okay, we'll figure that out in standup."
+    },
+    {
+     "idx": 55,
+     "start": 309.7,
+     "end": 315.7,
+     "speaker": "Speaker 1",
+     "text": "Last thing. Is offline gonna be in all plans or just Pro? Because sales keeps asking me."
+    },
+    {
+     "idx": 56,
+     "start": 316.5,
+     "end": 318.5,
+     "speaker": "Speaker 4",
+     "text": "I thought it was Pro."
+    },
+    {
+     "idx": 57,
+     "start": 319.3,
+     "end": 324.9,
+     "speaker": "Speaker 1",
+     "text": "That's what Gideon wants. I've been pushing for everybody. We're meeting about it Thursday, so, no answer yet."
+    },
+    {
+     "idx": 58,
+     "start": 325.1,
+     "end": 330.2,
+     "speaker": "Speaker 3",
+     "text": "If it's Pro only I need to know before I build the upsell screen, just saying."
+    },
+    {
+     "idx": 59,
+     "start": 332.8,
+     "end": 336.9,
+     "speaker": "Speaker 1",
+     "text": "Heard. Okay. Ifeoma, can you do the release notes draft?"
+    },
+    {
+     "idx": 60,
+     "start": 338.3,
+     "end": 340.2,
+     "speaker": "Speaker 4",
+     "text": "Yeah, I'll have it Friday."
+    },
+    {
+     "idx": 61,
+     "start": 340.4,
+     "end": 342.6,
+     "speaker": "Speaker 1",
+     "text": "Great. Go reheat your burrito."
+    }
+   ],
+   "notes": "4.2 scope\noffline sync done, photo bug = blocker\ncsv export\nrelease date march\nandroid 9??\nrelease notes - Ifeoma",
+   "questions": [
+    {
+     "q": "is csv export shipping in 4.2?",
+     "type": "answered",
+     "gold": [
+      29
+     ],
+     "also_ok": [
+      25,
+      27,
+      31
+     ],
+     "answer": "No, it was pulled and moves to 4.3 once permissions are fixed."
+    },
+    {
+     "q": "when does 4.2 go out",
+     "type": "answered",
+     "gold": [
+      38
+     ],
+     "also_ok": [
+      39
+     ],
+     "answer": "March 10 (submit to the store on March 3)."
+    },
+    {
+     "q": "why did we pull the export feature",
+     "type": "answered",
+     "gold": [
+      22,
+      25
+     ],
+     "also_ok": [
+      24,
+      27,
+      29
+     ],
+     "answer": "Viewers could export sites they aren't assigned to; the endpoint skips the permission filter."
+    },
+    {
+     "q": "who's fixing the lost picture bug",
+     "type": "answered",
+     "gold": [
+      12
+     ],
+     "also_ok": [
+      8,
+      9,
+      11
+     ],
+     "answer": "Joaquin."
+    },
+    {
+     "q": "how often does it sync on mobile data",
+     "type": "answered",
+     "gold": [
+      43
+     ],
+     "also_ok": [
+      41,
+      44
+     ],
+     "answer": "Every fifteen minutes on cellular (five on Wi-Fi)."
+    },
+    {
+     "q": "when is joaquin away",
+     "type": "answered",
+     "gold": [
+      34
+     ],
+     "also_ok": [
+      36
+     ],
+     "answer": "The week of the sixteenth, for his brother's wedding."
+    },
+    {
+     "q": "who is writing the release notes and by when",
+     "type": "answered",
+     "gold": [
+      59,
+      60
+     ],
+     "also_ok": [],
+     "answer": "Ifeoma, draft by Friday."
+    },
+    {
+     "q": "What happens if two people edit the same form offline?",
+     "type": "answered",
+     "gold": [
+      5
+     ],
+     "also_ok": [],
+     "answer": "Last write wins, per field rather than per form."
+    },
+    {
+     "q": "is export in the release",
+     "type": "answered",
+     "gold": [
+      16
+     ],
+     "also_ok": [
+      13,
+      14
+     ],
+     "until": 18,
+     "answer": "At that point: yes, export goes in 4.2."
+    },
+    {
+     "q": "are we dropping android 9",
+     "type": "undecided",
+     "gold": [
+      50
+     ],
+     "also_ok": [
+      45,
+      46,
+      47,
+      48
+     ],
+     "answer": "Left open until the county's upgrade plan is known."
+    },
+    {
+     "q": "whos on call for launch",
+     "type": "undecided",
+     "gold": [
+      54
+     ],
+     "also_ok": [
+      51,
+      53
+     ],
+     "answer": "Not decided; to be sorted in standup."
+    },
+    {
+     "q": "which pricing tiers get offline mode",
+     "type": "undecided",
+     "gold": [
+      57
+     ],
+     "also_ok": [
+      55,
+      56,
+      58
+     ],
+     "answer": "No answer yet; being discussed Thursday."
+    },
+    {
+     "q": "when is Brightwater's contract up for renewal",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed; Brightwater only came up as asking for export."
+    },
+    {
+     "q": "do we have an ipad version planned",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "what did marketing say about the launch",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "what's the release date",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "until": 16,
+     "answer": "Not discussed yet at that point."
+    }
+   ],
+   "key_facts": [
+    {
+     "fact": "Offline sync is done, last write wins per field",
+     "segs": [
+      5
+     ]
+    },
+    {
+     "fact": "Lost photo bug is a release blocker, Joaquin is fixing it",
+     "segs": [
+      11,
+      12
+     ]
+    },
+    {
+     "fact": "CSV export is out of 4.2, moved to 4.3",
+     "segs": [
+      29
+     ]
+    },
+    {
+     "fact": "Export lets viewers see sites they are not assigned to",
+     "segs": [
+      22,
+      25
+     ]
+    },
+    {
+     "fact": "Release moved to March 10, submit March 3",
+     "segs": [
+      38
+     ]
+    },
+    {
+     "fact": "Joaquin is out the week of the 16th",
+     "segs": [
+      34
+     ]
+    },
+    {
+     "fact": "Background sync is every 5 min on Wi-Fi, 15 on cellular",
+     "segs": [
+      43,
+      44
+     ]
+    },
+    {
+     "fact": "Android 9 support still open; ask the county first",
+     "segs": [
+      50
+     ]
+    },
+    {
+     "fact": "On-call for launch week not assigned yet",
+     "segs": [
+      54
+     ]
+    },
+    {
+     "fact": "Offline plan tier undecided, meeting Thursday",
+     "segs": [
+      57
+     ]
+    },
+    {
+     "fact": "Ifeoma drafts release notes by Friday",
+     "segs": [
+      59,
+      60
+     ]
+    },
+    {
+     "fact": "Wes hides the export button; PM tells Brightwater",
+     "segs": [
+      31,
+      32
+     ]
+    }
+   ],
+   "corrections": [
+    {
+     "old_segs": [
+      16
+     ],
+     "new_segs": [
+      29
+     ],
+     "old": "CSV export goes in 4.2",
+     "new": "CSV export out of 4.2, moved to 4.3"
+    },
+    {
+     "old_segs": [
+      18
+     ],
+     "new_segs": [
+      38
+     ],
+     "old": "release March 3",
+     "new": "release March 10"
+    },
+    {
+     "old_segs": [
+      21
+     ],
+     "new_segs": [
+      38
+     ],
+     "old": "submit February 24",
+     "new": "submit March 3"
+    }
+   ]
+  },
+  {
+   "id": "sales-call",
+   "title": "Harrow & Pine follow-up",
+   "kind": "sales call",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 3.3,
+     "end": 6.1,
+     "speaker": "Speaker 1",
+     "text": "Hey Luis, can you hear me okay?"
+    },
+    {
+     "idx": 1,
+     "start": 8.7,
+     "end": 13.2,
+     "speaker": "Speaker 2",
+     "text": "Yep. Bea's joining too, she's just, she's fighting with the conference room."
+    },
+    {
+     "idx": 2,
+     "start": 13.7,
+     "end": 16.1,
+     "speaker": "Speaker 3",
+     "text": "I'm here. The conference room lost."
+    },
+    {
+     "idx": 3,
+     "start": 16.3,
+     "end": 20.7,
+     "speaker": "Speaker 1",
+     "text": "Love it. Well, thanks for making time. How's peak season treating you?"
+    },
+    {
+     "idx": 4,
+     "start": 23.3,
+     "end": 29.1,
+     "speaker": "Speaker 2",
+     "text": "Ugh. We had two trucks stuck in Reno for three days because of snow. So, you know. Great."
+    },
+    {
+     "idx": 5,
+     "start": 29.6,
+     "end": 40.5,
+     "speaker": "Speaker 1",
+     "text": "Oh no. Well, hopefully we make at least one thing easier. I figured we'd pick up where the demo left off, answer questions, and talk numbers. Sound right?"
+    },
+    {
+     "idx": 6,
+     "start": 40.8,
+     "end": 46.9,
+     "speaker": "Speaker 2",
+     "text": "Yeah. So honestly, the demo landed well. The shift swap thing, the supervisors went nuts for it."
+    },
+    {
+     "idx": 7,
+     "start": 47.1,
+     "end": 51.6,
+     "speaker": "Speaker 1",
+     "text": "That's usually the one. What are they doing today, for swaps?"
+    },
+    {
+     "idx": 8,
+     "start": 54.2,
+     "end": 63.4,
+     "speaker": "Speaker 2",
+     "text": "Text messages. And a whiteboard. And then somebody types it into a spreadsheet at, like, midnight, and that's wrong by morning."
+    },
+    {
+     "idx": 9,
+     "start": 63.6,
+     "end": 70.3,
+     "speaker": "Speaker 2",
+     "text": "We figure we missed about thirty shifts last quarter just because of that. Nobody showed because nobody knew."
+    },
+    {
+     "idx": 10,
+     "start": 70.8,
+     "end": 74.4,
+     "speaker": "Speaker 1",
+     "text": "Thirty. Wow, okay. What does a missed shift cost you, roughly?"
+    },
+    {
+     "idx": 11,
+     "start": 75.8,
+     "end": 79.1,
+     "speaker": "Speaker 2",
+     "text": "I'd say four hundred bucks, between overtime and late loads."
+    },
+    {
+     "idx": 12,
+     "start": 79.3,
+     "end": 83.7,
+     "speaker": "Speaker 1",
+     "text": "So that's twelve grand a quarter. That's helpful for the business case."
+    },
+    {
+     "idx": 13,
+     "start": 84.5,
+     "end": 86.8,
+     "speaker": "Speaker 3",
+     "text": "Can I ask the boring questions?"
+    },
+    {
+     "idx": 14,
+     "start": 87.6,
+     "end": 88.3,
+     "speaker": "Speaker 1",
+     "text": "Please."
+    },
+    {
+     "idx": 15,
+     "start": 89.1,
+     "end": 92.2,
+     "speaker": "Speaker 3",
+     "text": "Payroll. We're on Paylark. Does it talk to Paylark?"
+    },
+    {
+     "idx": 16,
+     "start": 92.5,
+     "end": 98.2,
+     "speaker": "Speaker 1",
+     "text": "It does. That's a native integration, hours sync nightly. You don't need to build anything."
+    },
+    {
+     "idx": 17,
+     "start": 99.6,
+     "end": 100.9,
+     "speaker": "Speaker 3",
+     "text": "Nightly, not real time?"
+    },
+    {
+     "idx": 18,
+     "start": 101.2,
+     "end": 106.6,
+     "speaker": "Speaker 1",
+     "text": "Nightly. There's a manual push button if you need it on payroll day."
+    },
+    {
+     "idx": 19,
+     "start": 106.9,
+     "end": 108.8,
+     "speaker": "Speaker 3",
+     "text": "Okay, that's fine. And single sign-on?"
+    },
+    {
+     "idx": 20,
+     "start": 109.1,
+     "end": 114.3,
+     "speaker": "Speaker 1",
+     "text": "It's available. It's an add-on on the Team plan and it's included in Business."
+    },
+    {
+     "idx": 21,
+     "start": 116.9,
+     "end": 124.3,
+     "speaker": "Speaker 3",
+     "text": "I don't know yet if we'd need it. Half the drivers don't even have company emails. I gotta check with our security person."
+    },
+    {
+     "idx": 22,
+     "start": 124.6,
+     "end": 126.9,
+     "speaker": "Speaker 1",
+     "text": "No rush, we can add it later."
+    },
+    {
+     "idx": 23,
+     "start": 127.2,
+     "end": 131.2,
+     "speaker": "Speaker 2",
+     "text": "How many seats are you quoting us for, by the way?"
+    },
+    {
+     "idx": 24,
+     "start": 132.6,
+     "end": 137.3,
+     "speaker": "Speaker 1",
+     "text": "I had a hundred and twenty down from the first call."
+    },
+    {
+     "idx": 25,
+     "start": 137.6,
+     "end": 145.1,
+     "speaker": "Speaker 2",
+     "text": "Yeah, so, a hundred and twenty was just the two warehouses. If we're including the drivers, which we are now, it's one sixty-five."
+    },
+    {
+     "idx": 26,
+     "start": 145.9,
+     "end": 149.4,
+     "speaker": "Speaker 1",
+     "text": "One sixty-five. Okay, let me redo my math. Happy to."
+    },
+    {
+     "idx": 27,
+     "start": 152.0,
+     "end": 153.1,
+     "speaker": "Speaker 2",
+     "text": "Sorry about that."
+    },
+    {
+     "idx": 28,
+     "start": 153.4,
+     "end": 155.7,
+     "speaker": "Speaker 1",
+     "text": "No, that's the good kind of sorry."
+    },
+    {
+     "idx": 29,
+     "start": 155.9,
+     "end": 163.7,
+     "speaker": "Speaker 1",
+     "text": "So on Team it's fourteen dollars per person per month if you pay annually, seventeen if you go month to month."
+    },
+    {
+     "idx": 30,
+     "start": 164.5,
+     "end": 167.0,
+     "speaker": "Speaker 2",
+     "text": "So three bucks more for the flexibility."
+    },
+    {
+     "idx": 31,
+     "start": 167.8,
+     "end": 170.7,
+     "speaker": "Speaker 1",
+     "text": "Right. Most folks your size go annual."
+    },
+    {
+     "idx": 32,
+     "start": 171.2,
+     "end": 175.2,
+     "speaker": "Speaker 1",
+     "text": "And at that size I can do fifteen percent off the annual."
+    },
+    {
+     "idx": 33,
+     "start": 175.7,
+     "end": 180.4,
+     "speaker": "Speaker 2",
+     "text": "Fifteen. Okay. I'm writing that down, you can't take it back."
+    },
+    {
+     "idx": 34,
+     "start": 181.2,
+     "end": 190.0,
+     "speaker": "Speaker 1",
+     "text": "Ha. Well, uh, actually, let me look at this, because I don't want to get you in trouble with your CFO."
+    },
+    {
+     "idx": 35,
+     "start": 190.8,
+     "end": 197.8,
+     "speaker": "Speaker 1",
+     "text": "Yeah, sorry, I do have to take it back. Fifteen is for two-year deals. On a one-year it's ten percent."
+    },
+    {
+     "idx": 36,
+     "start": 198.3,
+     "end": 199.0,
+     "speaker": "Speaker 2",
+     "text": "Aw, man."
+    },
+    {
+     "idx": 37,
+     "start": 199.8,
+     "end": 204.1,
+     "speaker": "Speaker 1",
+     "text": "I know. I should've checked before I opened my mouth."
+    },
+    {
+     "idx": 38,
+     "start": 204.6,
+     "end": 209.9,
+     "speaker": "Speaker 2",
+     "text": "It's fine. I don't think we'd sign two years out of the gate anyway."
+    },
+    {
+     "idx": 39,
+     "start": 211.3,
+     "end": 216.4,
+     "speaker": "Speaker 3",
+     "text": "What about the drivers' phones? Some of those phones are, um, vintage."
+    },
+    {
+     "idx": 40,
+     "start": 216.6,
+     "end": 225.8,
+     "speaker": "Speaker 1",
+     "text": "There's an app for iPhone and Android, and anybody without a smartphone gets plain text messages. They can accept a shift by replying yes."
+    },
+    {
+     "idx": 41,
+     "start": 226.1,
+     "end": 230.0,
+     "speaker": "Speaker 2",
+     "text": "Oh, that's good. That's Earl. Earl has a flip phone."
+    },
+    {
+     "idx": 42,
+     "start": 231.4,
+     "end": 233.1,
+     "speaker": "Speaker 1",
+     "text": "Every company has an Earl."
+    },
+    {
+     "idx": 43,
+     "start": 233.6,
+     "end": 235.4,
+     "speaker": "Speaker 3",
+     "text": "And where's our data sitting?"
+    },
+    {
+     "idx": 44,
+     "start": 235.6,
+     "end": 242.0,
+     "speaker": "Speaker 1",
+     "text": "US only, two regions. We keep schedule history for seven years, and I can send over the security packet today."
+    },
+    {
+     "idx": 45,
+     "start": 242.5,
+     "end": 243.6,
+     "speaker": "Speaker 3",
+     "text": "Please. That'd help."
+    },
+    {
+     "idx": 46,
+     "start": 246.2,
+     "end": 250.4,
+     "speaker": "Speaker 2",
+     "text": "So how would we start? I don't want to flip everybody at once."
+    },
+    {
+     "idx": 47,
+     "start": 251.8,
+     "end": 256.8,
+     "speaker": "Speaker 1",
+     "text": "I'd suggest a thirty-day pilot at one site, no charge. Then roll out the rest."
+    },
+    {
+     "idx": 48,
+     "start": 257.1,
+     "end": 262.6,
+     "speaker": "Speaker 2",
+     "text": "I like that. Question is which site. Sparks is bigger, but the Fernley supervisor actually likes computers."
+    },
+    {
+     "idx": 49,
+     "start": 262.9,
+     "end": 264.9,
+     "speaker": "Speaker 3",
+     "text": "Fernley has terrible Wi-Fi, though."
+    },
+    {
+     "idx": 50,
+     "start": 265.4,
+     "end": 270.9,
+     "speaker": "Speaker 2",
+     "text": "True. Let me talk to both of them and get back to you on which one."
+    },
+    {
+     "idx": 51,
+     "start": 271.7,
+     "end": 276.8,
+     "speaker": "Speaker 1",
+     "text": "Sounds good. And is there anyone else who has to sign off on this?"
+    },
+    {
+     "idx": 52,
+     "start": 277.0,
+     "end": 283.6,
+     "speaker": "Speaker 2",
+     "text": "Our CFO, Marianne. Anything over twenty thousand a year goes through her. And this'd be over."
+    },
+    {
+     "idx": 53,
+     "start": 283.9,
+     "end": 287.5,
+     "speaker": "Speaker 1",
+     "text": "It would. Do you want me to join that conversation?"
+    },
+    {
+     "idx": 54,
+     "start": 288.0,
+     "end": 292.8,
+     "speaker": "Speaker 2",
+     "text": "Maybe. Let me warm her up first. Send me a one-pager with the numbers."
+    },
+    {
+     "idx": 55,
+     "start": 293.1,
+     "end": 297.8,
+     "speaker": "Speaker 1",
+     "text": "You'll have it tomorrow. With the one sixty-five seats and the ten percent."
+    },
+    {
+     "idx": 56,
+     "start": 300.4,
+     "end": 304.4,
+     "speaker": "Speaker 2",
+     "text": "Perfect. What kind of timeline are we on, if she says yes?"
+    },
+    {
+     "idx": 57,
+     "start": 307.0,
+     "end": 311.3,
+     "speaker": "Speaker 1",
+     "text": "Setup's usually about two weeks. Importing people, the payroll connection, training the supervisors."
+    },
+    {
+     "idx": 58,
+     "start": 312.1,
+     "end": 318.6,
+     "speaker": "Speaker 2",
+     "text": "Okay. I'd love to be live before the spring rush, but I'm not gonna promise a date."
+    },
+    {
+     "idx": 59,
+     "start": 318.8,
+     "end": 321.8,
+     "speaker": "Speaker 1",
+     "text": "We don't have to pin it down now."
+    },
+    {
+     "idx": 60,
+     "start": 322.1,
+     "end": 323.7,
+     "speaker": "Speaker 3",
+     "text": "Does training cost extra?"
+    },
+    {
+     "idx": 61,
+     "start": 323.9,
+     "end": 328.2,
+     "speaker": "Speaker 1",
+     "text": "No, two live sessions are included, and then there's videos."
+    },
+    {
+     "idx": 62,
+     "start": 328.5,
+     "end": 331.2,
+     "speaker": "Speaker 2",
+     "text": "Cool. Can we talk again next week?"
+    },
+    {
+     "idx": 63,
+     "start": 331.7,
+     "end": 333.9,
+     "speaker": "Speaker 1",
+     "text": "I've got Thursday at ten?"
+    },
+    {
+     "idx": 64,
+     "start": 334.4,
+     "end": 339.2,
+     "speaker": "Speaker 2",
+     "text": "Works for me. I'll be back from Reno by then, hopefully with my trucks."
+    },
+    {
+     "idx": 65,
+     "start": 339.4,
+     "end": 343.3,
+     "speaker": "Speaker 1",
+     "text": "Ha. Great, I'll send the invite. Thanks, both of you."
+    }
+   ],
+   "notes": "harrow & pine - luis + bea (IT)\nswaps by text + whiteboard, missed shifts\npaylark ok\nTeam plan pricing, discount\npilot 30 days free\nCFO signs off",
+   "questions": [
+    {
+     "q": "how many seats do they need",
+     "type": "answered",
+     "gold": [
+      25
+     ],
+     "also_ok": [
+      26,
+      55
+     ],
+     "answer": "165, now that drivers are included."
+    },
+    {
+     "q": "what discount do they get on a one year deal",
+     "type": "answered",
+     "gold": [
+      35
+     ],
+     "also_ok": [
+      55
+     ],
+     "answer": "10 percent; 15 percent needs a two-year deal."
+    },
+    {
+     "q": "price per user if they don't pay annually",
+     "type": "answered",
+     "gold": [
+      29
+     ],
+     "also_ok": [
+      30
+     ],
+     "answer": "$17 per person per month (versus $14 annual)."
+    },
+    {
+     "q": "who has to approve the purchase",
+     "type": "answered",
+     "gold": [
+      52
+     ],
+     "also_ok": [
+      54
+     ],
+     "answer": "Their CFO, Marianne, since it is over $20,000 a year."
+    },
+    {
+     "q": "does it work with their payroll system",
+     "type": "answered",
+     "gold": [
+      16
+     ],
+     "also_ok": [
+      15,
+      18
+     ],
+     "answer": "Yes, native Paylark integration that syncs hours nightly."
+    },
+    {
+     "q": "What do employees without smartphones do?",
+     "type": "answered",
+     "gold": [
+      40
+     ],
+     "also_ok": [],
+     "answer": "They get plain texts and reply yes to accept a shift."
+    },
+    {
+     "q": "how much are no-shows costing them",
+     "type": "answered",
+     "gold": [
+      9,
+      11,
+      12
+     ],
+     "also_ok": [],
+     "answer": "About 30 a quarter at $400 each, roughly $12,000 a quarter."
+    },
+    {
+     "q": "what did i promise to send them",
+     "type": "answered",
+     "gold": [
+      44,
+      55
+     ],
+     "also_ok": [
+      54,
+      65
+     ],
+     "answer": "A one-pager with the numbers tomorrow and the security packet today (plus the invite)."
+    },
+    {
+     "q": "what discount did I offer",
+     "type": "answered",
+     "gold": [
+      32
+     ],
+     "also_ok": [
+      33
+     ],
+     "until": 33,
+     "answer": "At that point: 15 percent off the annual price."
+    },
+    {
+     "q": "which warehouse is doing the pilot",
+     "type": "undecided",
+     "gold": [
+      48,
+      50
+     ],
+     "also_ok": [
+      47,
+      49
+     ],
+     "answer": "Not chosen; Luis will talk to Sparks and Fernley and get back."
+    },
+    {
+     "q": "do they need sso",
+     "type": "undecided",
+     "gold": [
+      21
+     ],
+     "also_ok": [
+      19,
+      20
+     ],
+     "answer": "Unknown; Bea has to check with their security person."
+    },
+    {
+     "q": "go live date",
+     "type": "undecided",
+     "gold": [
+      58,
+      59
+     ],
+     "also_ok": [
+      57
+     ],
+     "answer": "No date set; hoping before the spring rush."
+    },
+    {
+     "q": "what other vendors are they looking at",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "how many trucks do they run",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed; only two stuck trucks were mentioned."
+    },
+    {
+     "q": "whats our cancellation policy",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "is the app available in spanish",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    }
+   ],
+   "key_facts": [
+    {
+     "fact": "Swaps are run on texts, a whiteboard and a spreadsheet",
+     "segs": [
+      8
+     ]
+    },
+    {
+     "fact": "About 30 missed shifts a quarter at $400 each",
+     "segs": [
+      9,
+      11
+     ]
+    },
+    {
+     "fact": "Paylark integration is native, nightly sync",
+     "segs": [
+      16
+     ]
+    },
+    {
+     "fact": "165 seats including drivers",
+     "segs": [
+      25
+     ]
+    },
+    {
+     "fact": "Team plan $14 per person annual, $17 month to month",
+     "segs": [
+      29
+     ]
+    },
+    {
+     "fact": "10 percent off for one year, 15 percent only for two years",
+     "segs": [
+      35
+     ]
+    },
+    {
+     "fact": "30-day free pilot at one site, site not chosen",
+     "segs": [
+      47,
+      50
+     ]
+    },
+    {
+     "fact": "SSO need unknown, Bea to check",
+     "segs": [
+      21
+     ]
+    },
+    {
+     "fact": "CFO Marianne approves anything over $20k a year",
+     "segs": [
+      52
+     ]
+    },
+    {
+     "fact": "Send one-pager tomorrow",
+     "segs": [
+      55
+     ]
+    },
+    {
+     "fact": "Send security packet today",
+     "segs": [
+      44
+     ]
+    },
+    {
+     "fact": "Next call Thursday at ten",
+     "segs": [
+      63,
+      64
+     ]
+    }
+   ],
+   "corrections": [
+    {
+     "old_segs": [
+      24
+     ],
+     "new_segs": [
+      25
+     ],
+     "old": "120 seats",
+     "new": "165 seats including drivers"
+    },
+    {
+     "old_segs": [
+      32
+     ],
+     "new_segs": [
+      35
+     ],
+     "old": "15 percent off the annual price",
+     "new": "10 percent on a one-year deal"
+    }
+   ]
+  },
+  {
+   "id": "epi-lecture",
+   "title": "Epi lecture - screening tests",
+   "kind": "university lecture",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 2.0,
+     "end": 7.6,
+     "speaker": null,
+     "text": "okay let's get going um can people in the back hear me is this thing on"
+    },
+    {
+     "idx": 1,
+     "start": 9.0,
+     "end": 10.9,
+     "speaker": null,
+     "text": "yeah we can hear you"
+    },
+    {
+     "idx": 2,
+     "start": 11.1,
+     "end": 14.9,
+     "speaker": null,
+     "text": "great okay so a few housekeeping things before we get into it"
+    },
+    {
+     "idx": 3,
+     "start": 15.2,
+     "end": 22.4,
+     "speaker": null,
+     "text": "problem set three is due friday at noon not midnight noon i got a lot of emails about that last time"
+    },
+    {
+     "idx": 4,
+     "start": 25.0,
+     "end": 32.2,
+     "speaker": null,
+     "text": "and you submit it as a pdf please don't send me photos of your notebook i beg you"
+    },
+    {
+     "idx": 5,
+     "start": 32.7,
+     "end": 35.7,
+     "speaker": null,
+     "text": "is the final going to be take home"
+    },
+    {
+     "idx": 6,
+     "start": 38.3,
+     "end": 47.5,
+     "speaker": null,
+     "text": "so i don't know yet i've asked the department because of the room situation and i'm waiting to hear back so don't plan around either one"
+    },
+    {
+     "idx": 7,
+     "start": 48.3,
+     "end": 54.8,
+     "speaker": null,
+     "text": "okay so last week we did study design cohort versus case control and today is screening tests"
+    },
+    {
+     "idx": 8,
+     "start": 55.6,
+     "end": 60.5,
+     "speaker": null,
+     "text": "and this is my favorite lecture because everybody's intuition is wrong including doctors including mine"
+    },
+    {
+     "idx": 9,
+     "start": 60.8,
+     "end": 69.2,
+     "speaker": null,
+     "text": "so here's the setup you have a disease and you have a test and the test is not perfect it's never perfect"
+    },
+    {
+     "idx": 10,
+     "start": 71.8,
+     "end": 80.0,
+     "speaker": null,
+     "text": "two numbers describe the test the first is sensitivity so of the people who are actually sick what fraction test positive"
+    },
+    {
+     "idx": 11,
+     "start": 82.6,
+     "end": 89.4,
+     "speaker": null,
+     "text": "and the second is specificity so of the people who are healthy what fraction test negative"
+    },
+    {
+     "idx": 12,
+     "start": 89.9,
+     "end": 100.4,
+     "speaker": null,
+     "text": "the way i remember it uh somebody taught me this in grad school is snout and spin a sensitive test when it's negative rules out a specific test when it's positive rules in"
+    },
+    {
+     "idx": 13,
+     "start": 101.2,
+     "end": 103.5,
+     "speaker": null,
+     "text": "spelled like a pig snout yeah"
+    },
+    {
+     "idx": 14,
+     "start": 106.1,
+     "end": 114.8,
+     "speaker": null,
+     "text": "okay so let's say our test is ninety percent sensitive and ninety five percent specific that sounds pretty good right who would take that test"
+    },
+    {
+     "idx": 15,
+     "start": 115.0,
+     "end": 116.7,
+     "speaker": null,
+     "text": "okay most of you"
+    },
+    {
+     "idx": 16,
+     "start": 116.9,
+     "end": 122.9,
+     "speaker": null,
+     "text": "so now you test positive what's the chance you actually have the disease just shout it out"
+    },
+    {
+     "idx": 17,
+     "start": 123.2,
+     "end": 123.9,
+     "speaker": null,
+     "text": "ninety percent"
+    },
+    {
+     "idx": 18,
+     "start": 124.4,
+     "end": 125.1,
+     "speaker": null,
+     "text": "ninety five"
+    },
+    {
+     "idx": 19,
+     "start": 125.3,
+     "end": 127.2,
+     "speaker": null,
+     "text": "somebody said fifty okay brave"
+    },
+    {
+     "idx": 20,
+     "start": 127.7,
+     "end": 135.8,
+     "speaker": null,
+     "text": "so it depends and the thing it depends on is the prevalence how common the disease is in the people you're testing"
+    },
+    {
+     "idx": 21,
+     "start": 138.4,
+     "end": 147.2,
+     "speaker": null,
+     "text": "let's do it with actual people take ten thousand people and say one percent of them have it so that's a hundred sick people"
+    },
+    {
+     "idx": 22,
+     "start": 147.7,
+     "end": 151.6,
+     "speaker": null,
+     "text": "ninety of those hundred test positive because the sensitivity is ninety percent"
+    },
+    {
+     "idx": 23,
+     "start": 152.1,
+     "end": 160.3,
+     "speaker": null,
+     "text": "now the healthy ones there's nine thousand nine hundred and five percent of them test positive by mistake so that's four hundred and ninety five"
+    },
+    {
+     "idx": 24,
+     "start": 161.1,
+     "end": 171.0,
+     "speaker": null,
+     "text": "so you've got ninety real positives and four hundred ninety five false ones ninety out of five eighty five which is about fifteen percent"
+    },
+    {
+     "idx": 25,
+     "start": 171.8,
+     "end": 172.5,
+     "speaker": null,
+     "text": "wait fifteen"
+    },
+    {
+     "idx": 26,
+     "start": 172.7,
+     "end": 179.4,
+     "speaker": null,
+     "text": "fifteen yeah so you test positive on this great test and there's an eighty five percent chance you're fine"
+    },
+    {
+     "idx": 27,
+     "start": 180.8,
+     "end": 185.9,
+     "speaker": null,
+     "text": "that's called the positive predictive value or p p v write that down"
+    },
+    {
+     "idx": 28,
+     "start": 186.4,
+     "end": 191.1,
+     "speaker": null,
+     "text": "sorry is that why they don't just test everyone for everything"
+    },
+    {
+     "idx": 29,
+     "start": 191.4,
+     "end": 195.9,
+     "speaker": null,
+     "text": "that is exactly why yes hold on to that we're coming back to it"
+    },
+    {
+     "idx": 30,
+     "start": 196.1,
+     "end": 203.8,
+     "speaker": null,
+     "text": "now same test nothing changes about the test but you're in a specialist clinic and ten percent of the people walking in have it"
+    },
+    {
+     "idx": 31,
+     "start": 206.4,
+     "end": 215.6,
+     "speaker": null,
+     "text": "so now it's a thousand sick nine hundred of them test positive and nine thousand healthy so four hundred fifty false positives"
+    },
+    {
+     "idx": 32,
+     "start": 215.9,
+     "end": 219.6,
+     "speaker": null,
+     "text": "nine hundred out of thirteen fifty that's sixty seven percent"
+    },
+    {
+     "idx": 33,
+     "start": 220.4,
+     "end": 230.6,
+     "speaker": null,
+     "text": "so same test fifteen percent in the general population sixty seven in the clinic and they're both correct and that's the part that freaks people out"
+    },
+    {
+     "idx": 34,
+     "start": 231.4,
+     "end": 240.3,
+     "speaker": null,
+     "text": "so when a company tells you their test is ninety five percent accurate the first thing you ask is accurate in who"
+    },
+    {
+     "idx": 35,
+     "start": 240.8,
+     "end": 247.6,
+     "speaker": null,
+     "text": "um is somebody's phone ringing is that mine oh god it's mine sorry it's my daughter's school one second"
+    },
+    {
+     "idx": 36,
+     "start": 250.2,
+     "end": 253.2,
+     "speaker": null,
+     "text": "okay it's fine she forgot her lunch she'll live"
+    },
+    {
+     "idx": 37,
+     "start": 254.6,
+     "end": 261.5,
+     "speaker": null,
+     "text": "where was i uh harms so a false positive isn't free right there's the biopsy there's the anxiety there's the cost"
+    },
+    {
+     "idx": 38,
+     "start": 261.8,
+     "end": 272.6,
+     "speaker": null,
+     "text": "there's a study i like on this it followed women getting a mammogram every year for ten years and about half of them had at least one false positive"
+    },
+    {
+     "idx": 39,
+     "start": 273.4,
+     "end": 274.1,
+     "speaker": null,
+     "text": "half"
+    },
+    {
+     "idx": 40,
+     "start": 274.6,
+     "end": 281.1,
+     "speaker": null,
+     "text": "at least one over ten years yeah so that's cumulative any single screen is more like ten percent"
+    },
+    {
+     "idx": 41,
+     "start": 281.4,
+     "end": 292.9,
+     "speaker": null,
+     "text": "okay the other trap is lead time bias so say you find a cancer three years earlier but the person dies on the exact same day they would have anyway"
+    },
+    {
+     "idx": 42,
+     "start": 293.4,
+     "end": 298.8,
+     "speaker": null,
+     "text": "on paper they survived three years longer but really you just started the clock earlier"
+    },
+    {
+     "idx": 43,
+     "start": 299.3,
+     "end": 302.3,
+     "speaker": null,
+     "text": "so is survival just like a bad measure then"
+    },
+    {
+     "idx": 44,
+     "start": 302.6,
+     "end": 308.8,
+     "speaker": null,
+     "text": "for screening yeah you want to look at mortality so how many people die not how long since diagnosis"
+    },
+    {
+     "idx": 45,
+     "start": 310.2,
+     "end": 319.8,
+     "speaker": null,
+     "text": "and there's a cousin of that called length bias slow growing tumors hang around longer so screening catches more of them and they were gonna do better anyway"
+    },
+    {
+     "idx": 46,
+     "start": 320.0,
+     "end": 323.4,
+     "speaker": null,
+     "text": "how do you fix that in a study"
+    },
+    {
+     "idx": 47,
+     "start": 323.7,
+     "end": 332.6,
+     "speaker": null,
+     "text": "you randomize people to screening or no screening and you count deaths in both arms everything else is kind of a workaround"
+    },
+    {
+     "idx": 48,
+     "start": 332.8,
+     "end": 347.8,
+     "speaker": null,
+     "text": "okay i have what ten minutes um so there's this fight over whether forty or fifty is the right age to start breast screening and i'm not gonna settle it for you the guidelines have gone back and forth and reasonable people disagree"
+    },
+    {
+     "idx": 49,
+     "start": 348.3,
+     "end": 353.7,
+     "speaker": null,
+     "text": "for thursday's section read the two page handout on that and come with a position either one"
+    },
+    {
+     "idx": 50,
+     "start": 354.2,
+     "end": 356.2,
+     "speaker": null,
+     "text": "will this be on the midterm"
+    },
+    {
+     "idx": 51,
+     "start": 357.6,
+     "end": 365.3,
+     "speaker": null,
+     "text": "the two by two table yes absolutely you have to be able to build one from scratch the history of screening stuff no"
+    },
+    {
+     "idx": 52,
+     "start": 365.5,
+     "end": 367.1,
+     "speaker": null,
+     "text": "can we bring a calculator"
+    },
+    {
+     "idx": 53,
+     "start": 367.3,
+     "end": 376.8,
+     "speaker": null,
+     "text": "uh good question i think so but let me check with the t a's what we did last year and i'll post something"
+    },
+    {
+     "idx": 54,
+     "start": 377.1,
+     "end": 382.1,
+     "speaker": null,
+     "text": "and office hours this week are wednesday two to four because i'm at the dentist tuesday"
+    },
+    {
+     "idx": 55,
+     "start": 382.9,
+     "end": 385.0,
+     "speaker": null,
+     "text": "okay go eat lunch thank you"
+    }
+   ],
+   "notes": "pset 3 fri\nsensitivity vs specificity\nPPV depends on prevalence!!\nlead time bias / length bias\n2x2 table on midterm\nsection thurs - handout",
+   "questions": [
+    {
+     "q": "when is pset 3 due",
+     "type": "answered",
+     "gold": [
+      3
+     ],
+     "also_ok": [
+      4
+     ],
+     "answer": "Friday at noon."
+    },
+    {
+     "q": "whats the ppv when 1% of people have it",
+     "type": "answered",
+     "gold": [
+      24
+     ],
+     "also_ok": [
+      21,
+      22,
+      23,
+      26,
+      27,
+      33
+     ],
+     "answer": "About 15 percent (90 out of 585)."
+    },
+    {
+     "q": "chance a positive is real in the clinic example",
+     "type": "answered",
+     "gold": [
+      32,
+      33
+     ],
+     "also_ok": [
+      30,
+      31
+     ],
+     "answer": "About 67 percent, because prevalence there is 10 percent."
+    },
+    {
+     "q": "define specificity",
+     "type": "answered",
+     "gold": [
+      11
+     ],
+     "also_ok": [],
+     "answer": "The fraction of healthy people who test negative."
+    },
+    {
+     "q": "Why can finding cancer earlier make people look like they live longer?",
+     "type": "answered",
+     "gold": [
+      41,
+      42
+     ],
+     "also_ok": [
+      44,
+      45
+     ],
+     "answer": "Lead time bias: the clock starts earlier even if death comes the same day."
+    },
+    {
+     "q": "best study design to avoid those biases",
+     "type": "answered",
+     "gold": [
+      47
+     ],
+     "also_ok": [
+      44,
+      46
+     ],
+     "answer": "Randomize to screening or no screening and count deaths in both arms."
+    },
+    {
+     "q": "office hours this week?",
+     "type": "answered",
+     "gold": [
+      54
+     ],
+     "also_ok": [],
+     "answer": "Wednesday two to four."
+    },
+    {
+     "q": "what do i need to do before section",
+     "type": "answered",
+     "gold": [
+      49
+     ],
+     "also_ok": [
+      48
+     ],
+     "answer": "Read the two-page handout and come with a position on the starting age."
+    },
+    {
+     "q": "what will be tested on the midterm",
+     "type": "answered",
+     "gold": [
+      51
+     ],
+     "also_ok": [
+      50
+     ],
+     "answer": "Building a two-by-two table from scratch; not the history of screening."
+    },
+    {
+     "q": "why does prevalence matter",
+     "type": "answered",
+     "gold": [
+      20,
+      33
+     ],
+     "also_ok": [
+      21,
+      24,
+      30,
+      32,
+      34
+     ],
+     "until": 34,
+     "answer": "The chance a positive is real depends on it: 15 percent versus 67 percent for the same test."
+    },
+    {
+     "q": "is the final take home or in person",
+     "type": "undecided",
+     "gold": [
+      6
+     ],
+     "also_ok": [
+      5
+     ],
+     "answer": "Not known; waiting on the department."
+    },
+    {
+     "q": "calculator allowed on the exam?",
+     "type": "undecided",
+     "gold": [
+      53
+     ],
+     "also_ok": [
+      52
+     ],
+     "answer": "Probably, but she will check with the TAs and post."
+    },
+    {
+     "q": "what age should women start getting screened",
+     "type": "undecided",
+     "gold": [
+      48
+     ],
+     "also_ok": [
+      49
+     ],
+     "answer": "Left unsettled between forty and fifty; guidelines disagree."
+    },
+    {
+     "q": "how much is the midterm worth",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "how do you calculate an odds ratio",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not covered; case control was only named as last week's topic."
+    },
+    {
+     "q": "late penalty for problem sets",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "what is lead time bias",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "until": 29,
+     "answer": "Not covered yet at that point."
+    }
+   ],
+   "key_facts": [
+    {
+     "fact": "Problem set 3 due Friday at noon as a PDF",
+     "segs": [
+      3,
+      4
+     ]
+    },
+    {
+     "fact": "Sensitivity: share of sick people who test positive",
+     "segs": [
+      10
+     ]
+    },
+    {
+     "fact": "Specificity: share of healthy people who test negative",
+     "segs": [
+      11
+     ]
+    },
+    {
+     "fact": "Positive predictive value depends on prevalence",
+     "segs": [
+      20,
+      27
+     ]
+    },
+    {
+     "fact": "At 1 percent prevalence PPV is about 15 percent",
+     "segs": [
+      24
+     ]
+    },
+    {
+     "fact": "At 10 percent prevalence PPV is about 67 percent",
+     "segs": [
+      32
+     ]
+    },
+    {
+     "fact": "Lead time bias makes survival look longer",
+     "segs": [
+      41,
+      42
+     ]
+    },
+    {
+     "fact": "Length bias: screening catches slow tumors",
+     "segs": [
+      45
+     ]
+    },
+    {
+     "fact": "Judge screening by mortality in randomized trials",
+     "segs": [
+      44,
+      47
+     ]
+    },
+    {
+     "fact": "Two-by-two table is on the midterm",
+     "segs": [
+      51
+     ]
+    },
+    {
+     "fact": "Read the handout and take a position for Thursday section",
+     "segs": [
+      49
+     ]
+    },
+    {
+     "fact": "Final exam format not known yet",
+     "segs": [
+      6
+     ]
+    }
+   ],
+   "corrections": []
+  },
+  {
+   "id": "analyst-interview",
+   "title": "Interview: Noor, transit data analyst",
+   "kind": "job interview",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 4.0,
+     "end": 8.4,
+     "speaker": "Speaker 1",
+     "text": "Hi Noor, come in, come in. Did you find parking okay?"
+    },
+    {
+     "idx": 1,
+     "start": 9.8,
+     "end": 15.8,
+     "speaker": "Speaker 2",
+     "text": "I actually took the bus. I figured I should, you know, given the job."
+    },
+    {
+     "idx": 2,
+     "start": 16.1,
+     "end": 17.8,
+     "speaker": "Speaker 3",
+     "text": "Oh, that's a strong open."
+    },
+    {
+     "idx": 3,
+     "start": 20.4,
+     "end": 21.1,
+     "speaker": "Speaker 1",
+     "text": "Which line?"
+    },
+    {
+     "idx": 4,
+     "start": 21.4,
+     "end": 25.3,
+     "speaker": "Speaker 2",
+     "text": "The 14. It was four minutes late, not that I was counting."
+    },
+    {
+     "idx": 5,
+     "start": 26.1,
+     "end": 33.6,
+     "speaker": "Speaker 1",
+     "text": "You were counting. Good. I'm Hollis, I run the planning and data group, and this is Graham, he's our senior analyst."
+    },
+    {
+     "idx": 6,
+     "start": 34.4,
+     "end": 35.1,
+     "speaker": "Speaker 3",
+     "text": "Hey."
+    },
+    {
+     "idx": 7,
+     "start": 35.9,
+     "end": 43.7,
+     "speaker": "Speaker 1",
+     "text": "So we've got about forty-five minutes. We'll ask you some stuff, you ask us some stuff. Maybe start with what you're doing now?"
+    },
+    {
+     "idx": 8,
+     "start": 44.2,
+     "end": 56.9,
+     "speaker": "Speaker 2",
+     "text": "Sure. So I'm at a, um, grocery delivery company, Pantry Lane, I've been there three years. I do demand forecasting, mostly, so how many drivers do we need on a Tuesday in the rain, that sort of thing."
+    },
+    {
+     "idx": 9,
+     "start": 57.2,
+     "end": 59.3,
+     "speaker": "Speaker 3",
+     "text": "And what's that built in?"
+    },
+    {
+     "idx": 10,
+     "start": 60.1,
+     "end": 67.7,
+     "speaker": "Speaker 2",
+     "text": "Python for the models, and then dashboards in Tableau. A lot of SQL. Like, a lot of SQL."
+    },
+    {
+     "idx": 11,
+     "start": 68.0,
+     "end": 69.4,
+     "speaker": "Speaker 1",
+     "text": "How big's the team?"
+    },
+    {
+     "idx": 12,
+     "start": 70.2,
+     "end": 75.4,
+     "speaker": "Speaker 2",
+     "text": "The analytics team is five, and I lead, well, informally, I lead two of them."
+    },
+    {
+     "idx": 13,
+     "start": 76.8,
+     "end": 80.0,
+     "speaker": "Speaker 1",
+     "text": "Okay. Tell me about a project that went badly."
+    },
+    {
+     "idx": 14,
+     "start": 80.3,
+     "end": 91.9,
+     "speaker": "Speaker 2",
+     "text": "Ha. Okay. So, um, last winter I built a forecast that looked amazing. And then the week of the big storm it was off by, like, forty percent."
+    },
+    {
+     "idx": 15,
+     "start": 92.7,
+     "end": 100.4,
+     "speaker": "Speaker 2",
+     "text": "And it turned out I'd trained it on two really mild winters. So it had just never seen snow."
+    },
+    {
+     "idx": 16,
+     "start": 100.9,
+     "end": 102.3,
+     "speaker": "Speaker 3",
+     "text": "What did you do?"
+    },
+    {
+     "idx": 17,
+     "start": 103.1,
+     "end": 116.9,
+     "speaker": "Speaker 2",
+     "text": "In the moment, honestly, we went back to the dispatcher's gut for three days. Then I added weather data going back ten years, and, more importantly, I put a range on the dashboard rather than one number."
+    },
+    {
+     "idx": 18,
+     "start": 117.7,
+     "end": 119.9,
+     "speaker": "Speaker 3",
+     "text": "Huh. And did people use the range?"
+    },
+    {
+     "idx": 19,
+     "start": 122.5,
+     "end": 133.4,
+     "speaker": "Speaker 2",
+     "text": "Not at first. The ops lead said, quote, I don't want a range, I want a number. So I put the number in big and the range underneath, and that worked."
+    },
+    {
+     "idx": 20,
+     "start": 136.0,
+     "end": 138.9,
+     "speaker": "Speaker 1",
+     "text": "That's very much our life here, yeah."
+    },
+    {
+     "idx": 21,
+     "start": 139.4,
+     "end": 149.1,
+     "speaker": "Speaker 3",
+     "text": "So, technical one. The passenger counters on our buses, the sensors, they drop out. Maybe eight percent of trips have no count at all. What would you do with that?"
+    },
+    {
+     "idx": 22,
+     "start": 149.9,
+     "end": 161.5,
+     "speaker": "Speaker 2",
+     "text": "So first I'd ask if they're missing at random. Like, is it the same old buses, is it the same routes? Because if it's the crowded ones that fail, then your average is too low."
+    },
+    {
+     "idx": 23,
+     "start": 162.9,
+     "end": 165.9,
+     "speaker": "Speaker 3",
+     "text": "It is, in fact, the crowded ones."
+    },
+    {
+     "idx": 24,
+     "start": 166.7,
+     "end": 178.6,
+     "speaker": "Speaker 2",
+     "text": "Of course it is. Then I wouldn't just drop them. I'd probably estimate it off the fare taps for the same trip, and flag it as estimated, so nobody thinks it's a real count."
+    },
+    {
+     "idx": 25,
+     "start": 180.0,
+     "end": 184.1,
+     "speaker": "Speaker 3",
+     "text": "Yeah, good. That's, um, that's roughly what we're trying to do."
+    },
+    {
+     "idx": 26,
+     "start": 184.4,
+     "end": 195.9,
+     "speaker": "Speaker 1",
+     "text": "What made you look at us? You'd be going from, you know, a startup with snacks to a public agency. We have a vending machine and it's broken."
+    },
+    {
+     "idx": 27,
+     "start": 196.4,
+     "end": 206.4,
+     "speaker": "Speaker 2",
+     "text": "Um, so my mom doesn't drive. I grew up on the bus, basically. And I want to work on something where, if it gets better, it's better for someone like her."
+    },
+    {
+     "idx": 28,
+     "start": 206.6,
+     "end": 214.0,
+     "speaker": "Speaker 2",
+     "text": "And also, honestly, the startup's been through two rounds of layoffs and I'd like to stop updating my résumé every six months."
+    },
+    {
+     "idx": 29,
+     "start": 214.2,
+     "end": 215.9,
+     "speaker": "Speaker 1",
+     "text": "That's fair. That's very fair."
+    },
+    {
+     "idx": 30,
+     "start": 216.1,
+     "end": 227.5,
+     "speaker": "Speaker 1",
+     "text": "Let me tell you a bit about the job. So the first six months is mostly the service redesign. We're redoing the whole network, and the board wants ridership projections by June."
+    },
+    {
+     "idx": 31,
+     "start": 228.3,
+     "end": 230.9,
+     "speaker": "Speaker 3",
+     "text": "It's kind of all hands on that."
+    },
+    {
+     "idx": 32,
+     "start": 231.4,
+     "end": 236.2,
+     "speaker": "Speaker 1",
+     "text": "After that it's more regular reporting, the federal stuff, plus whatever's on fire."
+    },
+    {
+     "idx": 33,
+     "start": 237.0,
+     "end": 239.8,
+     "speaker": "Speaker 2",
+     "text": "Okay. And is it in the office?"
+    },
+    {
+     "idx": 34,
+     "start": 240.6,
+     "end": 249.5,
+     "speaker": "Speaker 1",
+     "text": "It's three days in, two at home. For the first ninety days we ask for four days in, just so you get to know people."
+    },
+    {
+     "idx": 35,
+     "start": 250.0,
+     "end": 252.9,
+     "speaker": "Speaker 2",
+     "text": "That works. I'm about thirty minutes away."
+    },
+    {
+     "idx": 36,
+     "start": 253.1,
+     "end": 255.7,
+     "speaker": "Speaker 2",
+     "text": "Can I ask about the pay range?"
+    },
+    {
+     "idx": 37,
+     "start": 256.0,
+     "end": 264.9,
+     "speaker": "Speaker 1",
+     "text": "Yep, it's posted, so no secrets. It's seventy-four to eighty-nine thousand for Analyst Two. And Senior Analyst is eighty-eight to one-oh-four."
+    },
+    {
+     "idx": 38,
+     "start": 265.1,
+     "end": 267.6,
+     "speaker": "Speaker 2",
+     "text": "And which one is this role?"
+    },
+    {
+     "idx": 39,
+     "start": 267.8,
+     "end": 274.8,
+     "speaker": "Speaker 1",
+     "text": "So that's, that's actually a live question. We posted it as either, depending on the person. We'd decide after we've met everyone."
+    },
+    {
+     "idx": 40,
+     "start": 275.3,
+     "end": 276.5,
+     "speaker": "Speaker 2",
+     "text": "Okay, got it."
+    },
+    {
+     "idx": 41,
+     "start": 277.9,
+     "end": 283.0,
+     "speaker": "Speaker 3",
+     "text": "The benefits are the good part. There's a pension, which, I know, sounds like 1962."
+    },
+    {
+     "idx": 42,
+     "start": 283.5,
+     "end": 285.4,
+     "speaker": "Speaker 2",
+     "text": "No, my dad's gonna be thrilled."
+    },
+    {
+     "idx": 43,
+     "start": 285.9,
+     "end": 289.6,
+     "speaker": "Speaker 1",
+     "text": "And you ride free, and so does one family member."
+    },
+    {
+     "idx": 44,
+     "start": 290.1,
+     "end": 292.7,
+     "speaker": "Speaker 2",
+     "text": "Oh, that's really nice. That's my mom sorted."
+    },
+    {
+     "idx": 45,
+     "start": 294.1,
+     "end": 297.5,
+     "speaker": "Speaker 2",
+     "text": "Do you pay for any, like, classes or training?"
+    },
+    {
+     "idx": 46,
+     "start": 298.9,
+     "end": 305.4,
+     "speaker": "Speaker 1",
+     "text": "There's a training budget, fifteen hundred a year per person. Graham used his for a mapping course."
+    },
+    {
+     "idx": 47,
+     "start": 305.7,
+     "end": 308.6,
+     "speaker": "Speaker 3",
+     "text": "I did. I make very good maps now."
+    },
+    {
+     "idx": 48,
+     "start": 311.2,
+     "end": 313.8,
+     "speaker": "Speaker 2",
+     "text": "What's the hardest part of the job?"
+    },
+    {
+     "idx": 49,
+     "start": 314.1,
+     "end": 328.1,
+     "speaker": "Speaker 3",
+     "text": "Um, the data's old. Like, there's a database from 2003 that only one guy understands, Walt, and he's retiring in the fall. So part of this is, somebody needs to learn it from him before he goes."
+    },
+    {
+     "idx": 50,
+     "start": 329.5,
+     "end": 331.8,
+     "speaker": "Speaker 2",
+     "text": "I kind of love that, though."
+    },
+    {
+     "idx": 51,
+     "start": 332.3,
+     "end": 333.0,
+     "speaker": "Speaker 3",
+     "text": "Careful."
+    },
+    {
+     "idx": 52,
+     "start": 333.8,
+     "end": 336.9,
+     "speaker": "Speaker 1",
+     "text": "If we did make an offer, when could you start?"
+    },
+    {
+     "idx": 53,
+     "start": 337.1,
+     "end": 348.5,
+     "speaker": "Speaker 2",
+     "text": "I'd have to give notice, and I'm, um, I'm not sure if they'd hold me to four weeks or two. I'd have to look at my contract. So I can't give you a date today."
+    },
+    {
+     "idx": 54,
+     "start": 349.9,
+     "end": 351.2,
+     "speaker": "Speaker 1",
+     "text": "That's fine, no pressure."
+    },
+    {
+     "idx": 55,
+     "start": 351.4,
+     "end": 359.6,
+     "speaker": "Speaker 1",
+     "text": "So, next steps. We've got two more people this week, and then there's a short take-home, it's about two hours, with some of our real data."
+    },
+    {
+     "idx": 56,
+     "start": 360.1,
+     "end": 362.5,
+     "speaker": "Speaker 2",
+     "text": "Okay. When would I get that?"
+    },
+    {
+     "idx": 57,
+     "start": 362.7,
+     "end": 366.1,
+     "speaker": "Speaker 1",
+     "text": "By Monday. And you'd have a week to do it."
+    },
+    {
+     "idx": 58,
+     "start": 366.3,
+     "end": 372.5,
+     "speaker": "Speaker 1",
+     "text": "And I'd need two references, one of them a manager, if you can. Doesn't have to be today."
+    },
+    {
+     "idx": 59,
+     "start": 373.0,
+     "end": 378.3,
+     "speaker": "Speaker 2",
+     "text": "Um, my current manager doesn't know I'm looking, so could it be a former one?"
+    },
+    {
+     "idx": 60,
+     "start": 379.7,
+     "end": 380.6,
+     "speaker": "Speaker 1",
+     "text": "Former's fine."
+    },
+    {
+     "idx": 61,
+     "start": 382.0,
+     "end": 386.6,
+     "speaker": "Speaker 2",
+     "text": "Great. And is it likely to be one more round after that, or...?"
+    },
+    {
+     "idx": 62,
+     "start": 386.9,
+     "end": 393.8,
+     "speaker": "Speaker 1",
+     "text": "Possibly a chat with our director. She hasn't decided whether she wants to meet finalists, so I'll let you know."
+    },
+    {
+     "idx": 63,
+     "start": 395.2,
+     "end": 398.7,
+     "speaker": "Speaker 2",
+     "text": "Okay. Thank you both, this was really fun."
+    },
+    {
+     "idx": 64,
+     "start": 399.5,
+     "end": 401.9,
+     "speaker": "Speaker 3",
+     "text": "Say hi to the 14 for us."
+    }
+   ],
+   "notes": "Noor - Pantry Lane, forecasting, 3 yrs\nstorm forecast story - good\nmissing counts answer v good\nwants stability, mom rides bus\ntake home by monday\n2 refs",
+   "questions": [
+    {
+     "q": "what does noor do at her current job",
+     "type": "answered",
+     "gold": [
+      8
+     ],
+     "also_ok": [
+      10,
+      12
+     ],
+     "answer": "Demand forecasting at Pantry Lane, a grocery delivery company, for three years."
+    },
+    {
+     "q": "whats the salary for senior",
+     "type": "answered",
+     "gold": [
+      37
+     ],
+     "also_ok": [],
+     "answer": "$88,000 to $104,000."
+    },
+    {
+     "q": "how many days in the office after the first 3 months",
+     "type": "answered",
+     "gold": [
+      34
+     ],
+     "also_ok": [],
+     "answer": "Three days in, two at home (four days in during the first ninety)."
+    },
+    {
+     "q": "why is she leaving",
+     "type": "answered",
+     "gold": [
+      28
+     ],
+     "also_ok": [
+      27
+     ],
+     "answer": "Two rounds of layoffs; she wants stability, and cares about transit."
+    },
+    {
+     "q": "how did she say she'd deal with the broken passenger sensors",
+     "type": "answered",
+     "gold": [
+      22,
+      24
+     ],
+     "also_ok": [
+      21,
+      25
+     ],
+     "answer": "Check whether it is random, then estimate from fare taps and flag as estimated."
+    },
+    {
+     "q": "What went wrong with her forecast?",
+     "type": "answered",
+     "gold": [
+      14,
+      15
+     ],
+     "also_ok": [
+      17
+     ],
+     "answer": "It was off about 40 percent in a storm because it was trained on two mild winters."
+    },
+    {
+     "q": "what are the next steps",
+     "type": "answered",
+     "gold": [
+      55,
+      57,
+      58
+     ],
+     "also_ok": [
+      60,
+      62
+     ],
+     "answer": "Take-home by Monday with a week to do it, and two references."
+    },
+    {
+     "q": "deadline for ridership projections",
+     "type": "answered",
+     "gold": [
+      30
+     ],
+     "also_ok": [],
+     "answer": "June, for the board."
+    },
+    {
+     "q": "how long has she been there",
+     "type": "answered",
+     "gold": [
+      8
+     ],
+     "also_ok": [],
+     "until": 12,
+     "answer": "Three years at Pantry Lane."
+    },
+    {
+     "q": "is this a senior position or analyst 2",
+     "type": "undecided",
+     "gold": [
+      39
+     ],
+     "also_ok": [
+      37,
+      38
+     ],
+     "answer": "Open; decided after everyone has been met."
+    },
+    {
+     "q": "when can she start",
+     "type": "undecided",
+     "gold": [
+      53
+     ],
+     "also_ok": [
+      52
+     ],
+     "answer": "No date; she must check whether her notice is two or four weeks."
+    },
+    {
+     "q": "will there be another interview after the take home",
+     "type": "undecided",
+     "gold": [
+      62
+     ],
+     "also_ok": [
+      61
+     ],
+     "answer": "Possibly with the director, who hasn't decided."
+    },
+    {
+     "q": "where did she go to college",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "how much vacation time do they give",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "what is she making right now",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "does she have a driver's license",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed; only that her mom doesn't drive."
+    },
+    {
+     "q": "whats the pay",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "until": 34,
+     "answer": "Not discussed yet at that point."
+    }
+   ],
+   "key_facts": [
+    {
+     "fact": "Noor does demand forecasting at Pantry Lane, three years",
+     "segs": [
+      8
+     ]
+    },
+    {
+     "fact": "Uses Python, Tableau and a lot of SQL",
+     "segs": [
+      10
+     ]
+    },
+    {
+     "fact": "Informally leads two on a team of five",
+     "segs": [
+      12
+     ]
+    },
+    {
+     "fact": "Storm forecast missed by 40 percent; fixed with more weather data and a range",
+     "segs": [
+      14,
+      15,
+      17
+     ]
+    },
+    {
+     "fact": "Would estimate missing counts from fare taps and flag them",
+     "segs": [
+      24
+     ]
+    },
+    {
+     "fact": "Motivated by transit for people like her mom, and stability",
+     "segs": [
+      27,
+      28
+     ]
+    },
+    {
+     "fact": "Hybrid: three days in office, four for first ninety days",
+     "segs": [
+      34
+     ]
+    },
+    {
+     "fact": "Pay: Analyst Two 74 to 89k, Senior 88 to 104k; level undecided",
+     "segs": [
+      37,
+      39
+     ]
+    },
+    {
+     "fact": "Start date unknown, notice two or four weeks",
+     "segs": [
+      53
+     ]
+    },
+    {
+     "fact": "Two-hour take-home by Monday, a week to complete",
+     "segs": [
+      55,
+      57
+     ]
+    },
+    {
+     "fact": "Two references, one a manager, former is fine",
+     "segs": [
+      58,
+      60
+     ]
+    }
+   ],
+   "corrections": []
+  },
+  {
+   "id": "book-sale",
+   "title": "Book sale planning",
+   "kind": "volunteer planning meeting",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 1.9,
+     "end": 6.4,
+     "speaker": null,
+     "text": "Okay, is everybody here? I've got muffins, they're the lemon ones, take two."
+    },
+    {
+     "idx": 1,
+     "start": 6.9,
+     "end": 8.4,
+     "speaker": null,
+     "text": "Did you make these?"
+    },
+    {
+     "idx": 2,
+     "start": 9.8,
+     "end": 14.3,
+     "speaker": null,
+     "text": "I bought them and put them on a plate, that's basically making them."
+    },
+    {
+     "idx": 3,
+     "start": 16.9,
+     "end": 21.3,
+     "speaker": null,
+     "text": "Okay, so, book sale. Um, last year we made, what was it, Colette?"
+    },
+    {
+     "idx": 4,
+     "start": 23.9,
+     "end": 28.7,
+     "speaker": null,
+     "text": "Two thousand three hundred and change. Twenty-three forty, I think. Best we've ever done."
+    },
+    {
+     "idx": 5,
+     "start": 31.3,
+     "end": 34.6,
+     "speaker": null,
+     "text": "Amazing. So let's try for three thousand this time."
+    },
+    {
+     "idx": 6,
+     "start": 37.2,
+     "end": 37.9,
+     "speaker": null,
+     "text": "Ambitious! Okay."
+    },
+    {
+     "idx": 7,
+     "start": 39.3,
+     "end": 44.9,
+     "speaker": null,
+     "text": "So the date is Saturday, May ninth, at the community hall, same as always."
+    },
+    {
+     "idx": 8,
+     "start": 45.7,
+     "end": 47.3,
+     "speaker": null,
+     "text": "Isn't that Mother's Day weekend?"
+    },
+    {
+     "idx": 9,
+     "start": 47.5,
+     "end": 52.6,
+     "speaker": null,
+     "text": "It was Mother's Day weekend last year and it was fine. People bring their mothers."
+    },
+    {
+     "idx": 10,
+     "start": 53.4,
+     "end": 54.1,
+     "speaker": null,
+     "text": "Ha, okay."
+    },
+    {
+     "idx": 11,
+     "start": 54.4,
+     "end": 61.1,
+     "speaker": null,
+     "text": "Where are we on donations? Because my garage, I can't park in it. There's like sixty boxes in there."
+    },
+    {
+     "idx": 12,
+     "start": 61.6,
+     "end": 63.2,
+     "speaker": null,
+     "text": "Sixty! Oh my gosh, Raj."
+    },
+    {
+     "idx": 13,
+     "start": 65.8,
+     "end": 68.0,
+     "speaker": null,
+     "text": "My wife has started making comments."
+    },
+    {
+     "idx": 14,
+     "start": 70.6,
+     "end": 79.3,
+     "speaker": null,
+     "text": "Okay, we need a sorting day. What about the last Saturday in April, the twenty-fifth? Ten o'clock at Raj's garage, everybody brings gloves."
+    },
+    {
+     "idx": 15,
+     "start": 79.8,
+     "end": 84.0,
+     "speaker": null,
+     "text": "I can do that. My kids can help too, they need service hours."
+    },
+    {
+     "idx": 16,
+     "start": 86.6,
+     "end": 93.2,
+     "speaker": null,
+     "text": "Perfect. Kids are good at the picture books, they actually check if the pages are sticky."
+    },
+    {
+     "idx": 17,
+     "start": 93.7,
+     "end": 102.4,
+     "speaker": null,
+     "text": "And no encyclopedias this year, and no textbooks older than ten years. We ended up paying someone to haul them off."
+    },
+    {
+     "idx": 18,
+     "start": 103.2,
+     "end": 107.7,
+     "speaker": null,
+     "text": "Can we put that on the flyer? Colette, you're doing the flyer again, right?"
+    },
+    {
+     "idx": 19,
+     "start": 110.3,
+     "end": 115.2,
+     "speaker": null,
+     "text": "I am, yeah. I'll have a draft by the end of next week."
+    },
+    {
+     "idx": 20,
+     "start": 117.8,
+     "end": 121.6,
+     "speaker": null,
+     "text": "Prices. Same as last time? Three dollars for hardcovers, two for paperbacks."
+    },
+    {
+     "idx": 21,
+     "start": 123.0,
+     "end": 124.9,
+     "speaker": null,
+     "text": "And kids' books are a dollar."
+    },
+    {
+     "idx": 22,
+     "start": 125.7,
+     "end": 130.4,
+     "speaker": null,
+     "text": "I always feel like we undercharge for the big art books."
+    },
+    {
+     "idx": 23,
+     "start": 131.2,
+     "end": 140.2,
+     "speaker": null,
+     "text": "Right, so put those on a separate table and price them one by one. Hanh, you know art books, would you do that?"
+    },
+    {
+     "idx": 24,
+     "start": 141.6,
+     "end": 143.3,
+     "speaker": null,
+     "text": "Sure, I'd love to."
+    },
+    {
+     "idx": 25,
+     "start": 143.8,
+     "end": 147.0,
+     "speaker": null,
+     "text": "Okay, food table. Dev, you said you'd run it?"
+    },
+    {
+     "idx": 26,
+     "start": 149.6,
+     "end": 152.2,
+     "speaker": null,
+     "text": "Yeah, put me down. Coffee, lemonade, baked goods."
+    },
+    {
+     "idx": 27,
+     "start": 153.6,
+     "end": 162.4,
+     "speaker": null,
+     "text": "Can we please get a card reader this year? I had so many people walk off because they only had their phone."
+    },
+    {
+     "idx": 28,
+     "start": 163.8,
+     "end": 168.0,
+     "speaker": null,
+     "text": "I mean, they take a cut, right? Like three percent?"
+    },
+    {
+     "idx": 29,
+     "start": 168.5,
+     "end": 177.5,
+     "speaker": null,
+     "text": "It's under three, I think. But it has to be tied to a bank account, and the account's in the library's name, so we'd have to ask them."
+    },
+    {
+     "idx": 30,
+     "start": 177.7,
+     "end": 187.0,
+     "speaker": null,
+     "text": "Okay, so that's a maybe. Raj, you see Mrs. Abernathy on Tuesdays, can you ask her? And we don't buy anything until she answers."
+    },
+    {
+     "idx": 31,
+     "start": 188.4,
+     "end": 189.4,
+     "speaker": null,
+     "text": "Yep, I'll ask."
+    },
+    {
+     "idx": 32,
+     "start": 190.2,
+     "end": 200.4,
+     "speaker": null,
+     "text": "Um, guys? I'm just looking at the hall calendar on my phone, and it says the ninth is taken. There's a, it says quinceañera, all day."
+    },
+    {
+     "idx": 33,
+     "start": 203.0,
+     "end": 205.3,
+     "speaker": null,
+     "text": "What? No. I called them in January."
+    },
+    {
+     "idx": 34,
+     "start": 206.7,
+     "end": 208.4,
+     "speaker": null,
+     "text": "Did you get a confirmation?"
+    },
+    {
+     "idx": 35,
+     "start": 208.7,
+     "end": 211.4,
+     "speaker": null,
+     "text": "I got... a very friendly phone call."
+    },
+    {
+     "idx": 36,
+     "start": 211.7,
+     "end": 212.4,
+     "speaker": null,
+     "text": "Oh no."
+    },
+    {
+     "idx": 37,
+     "start": 212.7,
+     "end": 216.6,
+     "speaker": null,
+     "text": "The sixteenth is open. All day, and the Friday night before."
+    },
+    {
+     "idx": 38,
+     "start": 216.9,
+     "end": 223.6,
+     "speaker": null,
+     "text": "Okay. Then we're the sixteenth. May sixteenth. Book it right now, please, while we're sitting here."
+    },
+    {
+     "idx": 39,
+     "start": 223.9,
+     "end": 228.8,
+     "speaker": null,
+     "text": "Doing it. Okay, it's, yep, it says confirmed. I'm forwarding everyone the email."
+    },
+    {
+     "idx": 40,
+     "start": 229.3,
+     "end": 231.9,
+     "speaker": null,
+     "text": "Well, at least it's not Mother's Day anymore."
+    },
+    {
+     "idx": 41,
+     "start": 233.3,
+     "end": 241.9,
+     "speaker": null,
+     "text": "Um, so if it's the sixteenth, I can't do food. That's my cousin's graduation. Sorry. I can still help Friday."
+    },
+    {
+     "idx": 42,
+     "start": 242.1,
+     "end": 244.8,
+     "speaker": null,
+     "text": "No, don't be sorry, Dev. Marguerite, any chance?"
+    },
+    {
+     "idx": 43,
+     "start": 247.4,
+     "end": 252.4,
+     "speaker": null,
+     "text": "I can take the food table. But I'm not making lemonade, I'm buying it."
+    },
+    {
+     "idx": 44,
+     "start": 253.8,
+     "end": 254.9,
+     "speaker": null,
+     "text": "Nobody will know."
+    },
+    {
+     "idx": 45,
+     "start": 255.7,
+     "end": 265.3,
+     "speaker": null,
+     "text": "So set up is Friday the fifteenth at five, and then Saturday, members get in at eight thirty and everybody else at nine thirty."
+    },
+    {
+     "idx": 46,
+     "start": 267.9,
+     "end": 269.6,
+     "speaker": null,
+     "text": "And we close at two?"
+    },
+    {
+     "idx": 47,
+     "start": 271.0,
+     "end": 275.1,
+     "speaker": null,
+     "text": "Two, yeah. And the last hour is fill a bag for five dollars."
+    },
+    {
+     "idx": 48,
+     "start": 277.7,
+     "end": 280.5,
+     "speaker": null,
+     "text": "That's the best hour. It's like a game show."
+    },
+    {
+     "idx": 49,
+     "start": 283.1,
+     "end": 285.4,
+     "speaker": null,
+     "text": "How many tables have we got?"
+    },
+    {
+     "idx": 50,
+     "start": 286.8,
+     "end": 291.8,
+     "speaker": null,
+     "text": "The hall has fourteen. Last year we used eighteen, so we're short four."
+    },
+    {
+     "idx": 51,
+     "start": 292.1,
+     "end": 295.4,
+     "speaker": null,
+     "text": "Our church has folding ones. I can bring four, easy."
+    },
+    {
+     "idx": 52,
+     "start": 296.8,
+     "end": 301.9,
+     "speaker": null,
+     "text": "What about a raffle? My sister's school made a killing on a raffle."
+    },
+    {
+     "idx": 53,
+     "start": 303.3,
+     "end": 306.7,
+     "speaker": null,
+     "text": "Don't you need a permit for a raffle?"
+    },
+    {
+     "idx": 54,
+     "start": 309.3,
+     "end": 313.2,
+     "speaker": null,
+     "text": "Do you? I don't know. Somebody should look into it."
+    },
+    {
+     "idx": 55,
+     "start": 313.4,
+     "end": 319.0,
+     "speaker": null,
+     "text": "Let's park it. If somebody finds out the rules, we'll talk about it at the next meeting."
+    },
+    {
+     "idx": 56,
+     "start": 319.2,
+     "end": 322.8,
+     "speaker": null,
+     "text": "And the leftovers, what happens to whatever doesn't sell?"
+    },
+    {
+     "idx": 57,
+     "start": 323.0,
+     "end": 330.2,
+     "speaker": null,
+     "text": "Last year it went to the thrift store, and they were kind of over it by the end."
+    },
+    {
+     "idx": 58,
+     "start": 331.0,
+     "end": 335.0,
+     "speaker": null,
+     "text": "There's that prison book program too, but they only take paperbacks."
+    },
+    {
+     "idx": 59,
+     "start": 335.2,
+     "end": 340.9,
+     "speaker": null,
+     "text": "Hmm. I don't think we have to solve that tonight. Everyone think about it."
+    },
+    {
+     "idx": 60,
+     "start": 341.4,
+     "end": 349.7,
+     "speaker": null,
+     "text": "And we need more people. Last year it was nine of us and I couldn't feel my feet. I'd like fifteen."
+    },
+    {
+     "idx": 61,
+     "start": 350.2,
+     "end": 352.5,
+     "speaker": null,
+     "text": "I'll post on the neighborhood page."
+    },
+    {
+     "idx": 62,
+     "start": 352.8,
+     "end": 357.8,
+     "speaker": null,
+     "text": "Okay, next meeting is April fourteenth, seven o'clock, here. Somebody else is bringing the muffins."
+    },
+    {
+     "idx": 63,
+     "start": 358.3,
+     "end": 360.1,
+     "speaker": null,
+     "text": "You mean buying the muffins."
+    },
+    {
+     "idx": 64,
+     "start": 360.4,
+     "end": 362.1,
+     "speaker": null,
+     "text": "Putting them on a plate."
+    }
+   ],
+   "notes": "book sale - goal 3000\nsorting day apr 25 at Raj's\nprices same as last yr\nfood table?\ncard reader - ask library\nraffle maybe",
+   "questions": [
+    {
+     "q": "what day is the sale",
+     "type": "answered",
+     "gold": [
+      38
+     ],
+     "also_ok": [
+      32,
+      37,
+      39
+     ],
+     "answer": "Saturday, May 16."
+    },
+    {
+     "q": "who's running the food table",
+     "type": "answered",
+     "gold": [
+      43
+     ],
+     "also_ok": [
+      41,
+      42
+     ],
+     "answer": "Marguerite, since Dev can't make the new date."
+    },
+    {
+     "q": "how much for a paperback",
+     "type": "answered",
+     "gold": [
+      20
+     ],
+     "also_ok": [],
+     "answer": "Two dollars."
+    },
+    {
+     "q": "when are we sorting the donated books and where",
+     "type": "answered",
+     "gold": [
+      14
+     ],
+     "also_ok": [
+      11,
+      15
+     ],
+     "answer": "Saturday April 25 at ten, at Raj's garage."
+    },
+    {
+     "q": "what kind of books are we not taking",
+     "type": "answered",
+     "gold": [
+      17
+     ],
+     "also_ok": [],
+     "answer": "Encyclopedias and textbooks older than ten years."
+    },
+    {
+     "q": "what time does it open to the public",
+     "type": "answered",
+     "gold": [
+      45
+     ],
+     "also_ok": [],
+     "answer": "Nine thirty (members at eight thirty)."
+    },
+    {
+     "q": "who's pricing the art books",
+     "type": "answered",
+     "gold": [
+      23,
+      24
+     ],
+     "also_ok": [],
+     "answer": "Hanh."
+    },
+    {
+     "q": "Why did the date change?",
+     "type": "answered",
+     "gold": [
+      32
+     ],
+     "also_ok": [
+      37,
+      38
+     ],
+     "answer": "The hall was already taken on May 9."
+    },
+    {
+     "q": "do we have enough tables",
+     "type": "answered",
+     "gold": [
+      50,
+      51
+     ],
+     "also_ok": [],
+     "answer": "The hall has 14 of 18 needed; four are coming from a church."
+    },
+    {
+     "q": "who is doing food",
+     "type": "answered",
+     "gold": [
+      25,
+      26
+     ],
+     "also_ok": [],
+     "until": 28,
+     "answer": "At that point: Dev."
+    },
+    {
+     "q": "are we doing a raffle",
+     "type": "undecided",
+     "gold": [
+      54,
+      55
+     ],
+     "also_ok": [
+      52,
+      53
+     ],
+     "answer": "Parked until someone finds out the rules."
+    },
+    {
+     "q": "can people pay by card",
+     "type": "undecided",
+     "gold": [
+      30
+     ],
+     "also_ok": [
+      27,
+      29,
+      31
+     ],
+     "answer": "Maybe; Raj will ask Mrs. Abernathy at the library first."
+    },
+    {
+     "q": "where do the unsold books go",
+     "type": "undecided",
+     "gold": [
+      59
+     ],
+     "also_ok": [
+      56,
+      57,
+      58
+     ],
+     "answer": "Not decided; thrift store and prison book program were mentioned."
+    },
+    {
+     "q": "how much does the hall cost to rent",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "is there parking at the hall",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "which author is coming to do a signing",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "who is keeping track of the money on the day",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    }
+   ],
+   "key_facts": [
+    {
+     "fact": "Sale is Saturday May 16 at the community hall, booked",
+     "segs": [
+      38,
+      39
+     ]
+    },
+    {
+     "fact": "Goal is $3,000, up from about $2,340",
+     "segs": [
+      4,
+      5
+     ]
+    },
+    {
+     "fact": "Sorting day April 25 at ten at Raj's garage",
+     "segs": [
+      14
+     ]
+    },
+    {
+     "fact": "No encyclopedias or textbooks over ten years old",
+     "segs": [
+      17
+     ]
+    },
+    {
+     "fact": "Hardcovers $3, paperbacks $2, kids' books $1",
+     "segs": [
+      20,
+      21
+     ]
+    },
+    {
+     "fact": "Hanh prices the art books separately",
+     "segs": [
+      23,
+      24
+     ]
+    },
+    {
+     "fact": "Marguerite runs the food table",
+     "segs": [
+      43
+     ]
+    },
+    {
+     "fact": "Card reader is a maybe; Raj asks the library",
+     "segs": [
+      30,
+      31
+     ]
+    },
+    {
+     "fact": "Set up Friday at five; members 8:30, public 9:30, close at two",
+     "segs": [
+      45,
+      47
+     ]
+    },
+    {
+     "fact": "Colette drafts the flyer by end of next week",
+     "segs": [
+      18,
+      19
+     ]
+    },
+    {
+     "fact": "Raffle parked and leftovers undecided",
+     "segs": [
+      55,
+      59
+     ]
+    },
+    {
+     "fact": "Next meeting April 14 at seven",
+     "segs": [
+      62
+     ]
+    }
+   ],
+   "corrections": [
+    {
+     "old_segs": [
+      7
+     ],
+     "new_segs": [
+      38
+     ],
+     "old": "sale on May 9",
+     "new": "sale on May 16"
+    },
+    {
+     "old_segs": [
+      25,
+      26
+     ],
+     "new_segs": [
+      43
+     ],
+     "old": "Dev runs the food table",
+     "new": "Marguerite runs the food table"
+    }
+   ]
+  },
+  {
+   "id": "footbridge-review",
+   "title": "Tanner Creek footbridge monthly review",
+   "kind": "project review",
+   "segments": [
+    {
+     "idx": 0,
+     "start": 2.6,
+     "end": 8.7,
+     "speaker": "Speaker 1",
+     "text": "Okay, let's do this. Monthly review on the Tanner Creek footbridge. Everybody got the packet?"
+    },
+    {
+     "idx": 1,
+     "start": 9.2,
+     "end": 14.6,
+     "speaker": "Speaker 3",
+     "text": "I've got it on my phone, so I've got a very small packet."
+    },
+    {
+     "idx": 2,
+     "start": 15.4,
+     "end": 18.4,
+     "speaker": "Speaker 4",
+     "text": "I can share my screen. Can you see it?"
+    },
+    {
+     "idx": 3,
+     "start": 19.8,
+     "end": 22.0,
+     "speaker": "Speaker 1",
+     "text": "We see your email, Kavita."
+    },
+    {
+     "idx": 4,
+     "start": 23.4,
+     "end": 24.9,
+     "speaker": "Speaker 4",
+     "text": "Oh, god. Okay. Now?"
+    },
+    {
+     "idx": 5,
+     "start": 25.1,
+     "end": 29.5,
+     "speaker": "Speaker 1",
+     "text": "There we go. Pete, you want to start with where you are?"
+    },
+    {
+     "idx": 6,
+     "start": 32.1,
+     "end": 42.2,
+     "speaker": "Speaker 3",
+     "text": "Yeah. So both abutments are poured, the east one's cured, west one's got about another week. Old bridge is completely out. We're about forty-five percent, I'd say."
+    },
+    {
+     "idx": 7,
+     "start": 43.0,
+     "end": 45.1,
+     "speaker": "Speaker 1",
+     "text": "And the plan had us at?"
+    },
+    {
+     "idx": 8,
+     "start": 45.6,
+     "end": 49.2,
+     "speaker": "Speaker 2",
+     "text": "Fifty-five by now. So we're about two weeks back."
+    },
+    {
+     "idx": 9,
+     "start": 50.0,
+     "end": 56.4,
+     "speaker": "Speaker 3",
+     "text": "That's all the high water. We lost nine working days in April, couldn't get the excavator down there."
+    },
+    {
+     "idx": 10,
+     "start": 56.9,
+     "end": 59.3,
+     "speaker": "Speaker 1",
+     "text": "Nobody's blaming you for the creek, Pete."
+    },
+    {
+     "idx": 11,
+     "start": 59.6,
+     "end": 60.9,
+     "speaker": "Speaker 3",
+     "text": "My wife is."
+    },
+    {
+     "idx": 12,
+     "start": 61.4,
+     "end": 66.1,
+     "speaker": "Speaker 1",
+     "text": "So we're still opening September eighteenth, though? That's what's on the website."
+    },
+    {
+     "idx": 13,
+     "start": 66.3,
+     "end": 71.1,
+     "speaker": "Speaker 3",
+     "text": "I think so, yeah, if the steel shows up on time."
+    },
+    {
+     "idx": 14,
+     "start": 71.6,
+     "end": 75.7,
+     "speaker": "Speaker 2",
+     "text": "The steel is the thing. Fabricator said the trusses ship July twentieth."
+    },
+    {
+     "idx": 15,
+     "start": 78.3,
+     "end": 81.7,
+     "speaker": "Speaker 1",
+     "text": "Okay. Let's keep an eye on that. Kavita, money."
+    },
+    {
+     "idx": 16,
+     "start": 82.5,
+     "end": 89.7,
+     "speaker": "Speaker 4",
+     "text": "Sure. So total budget is one point two million. Spent to date is five hundred and thirty thousand."
+    },
+    {
+     "idx": 17,
+     "start": 91.1,
+     "end": 95.1,
+     "speaker": "Speaker 4",
+     "text": "Contingency, we started with a hundred and we've got sixty-two left."
+    },
+    {
+     "idx": 18,
+     "start": 96.5,
+     "end": 99.0,
+     "speaker": "Speaker 1",
+     "text": "Sixty-two thousand. Okay, that's not bad."
+    },
+    {
+     "idx": 19,
+     "start": 100.4,
+     "end": 103.5,
+     "speaker": "Speaker 3",
+     "text": "Does that have the pump rental in it?"
+    },
+    {
+     "idx": 20,
+     "start": 104.3,
+     "end": 111.7,
+     "speaker": "Speaker 4",
+     "text": "Um. The pumps... hang on. No. No, that came in Friday, it's not in this version. That's fourteen."
+    },
+    {
+     "idx": 21,
+     "start": 113.1,
+     "end": 117.9,
+     "speaker": "Speaker 4",
+     "text": "So it's forty-eight left, not sixty-two. I'll fix the packet and resend it."
+    },
+    {
+     "idx": 22,
+     "start": 119.3,
+     "end": 122.1,
+     "speaker": "Speaker 1",
+     "text": "Forty-eight. Okay. That's a little less fun."
+    },
+    {
+     "idx": 23,
+     "start": 122.3,
+     "end": 127.1,
+     "speaker": "Speaker 2",
+     "text": "It's still a decent cushion for what's left, honestly. The risky part was the foundations."
+    },
+    {
+     "idx": 24,
+     "start": 127.3,
+     "end": 135.5,
+     "speaker": "Speaker 4",
+     "text": "And I've got two from the fabricator to approve, eighty-six thousand for the trusses and sixty-eight for the deck panels."
+    },
+    {
+     "idx": 25,
+     "start": 136.3,
+     "end": 140.0,
+     "speaker": "Speaker 1",
+     "text": "Those are separate, right? That's not a duplicate with a typo?"
+    },
+    {
+     "idx": 26,
+     "start": 141.4,
+     "end": 145.6,
+     "speaker": "Speaker 4",
+     "text": "No, separate. I checked, because I thought the same thing."
+    },
+    {
+     "idx": 27,
+     "start": 147.0,
+     "end": 148.7,
+     "speaker": "Speaker 1",
+     "text": "Okay, approved, both of them."
+    },
+    {
+     "idx": 28,
+     "start": 149.5,
+     "end": 151.5,
+     "speaker": "Speaker 2",
+     "text": "Can I do the design stuff?"
+    },
+    {
+     "idx": 29,
+     "start": 152.9,
+     "end": 153.6,
+     "speaker": "Speaker 1",
+     "text": "Go."
+    },
+    {
+     "idx": 30,
+     "start": 153.9,
+     "end": 162.5,
+     "speaker": "Speaker 2",
+     "text": "So, the walking surface. We specced timber, and the parks people have asked about, um, fiberglass grating, because it's less slippery."
+    },
+    {
+     "idx": 31,
+     "start": 163.0,
+     "end": 166.5,
+     "speaker": "Speaker 3",
+     "text": "It's also louder. Bikes on that stuff sound like a xylophone."
+    },
+    {
+     "idx": 32,
+     "start": 167.9,
+     "end": 174.9,
+     "speaker": "Speaker 2",
+     "text": "It's about nineteen thousand more up front, but less maintenance. I want to see samples before I recommend anything."
+    },
+    {
+     "idx": 33,
+     "start": 175.4,
+     "end": 179.6,
+     "speaker": "Speaker 1",
+     "text": "So no decision on that today. When do you have to know, Pete?"
+    },
+    {
+     "idx": 34,
+     "start": 179.8,
+     "end": 182.8,
+     "speaker": "Speaker 3",
+     "text": "End of June, or it holds up the order."
+    },
+    {
+     "idx": 35,
+     "start": 183.6,
+     "end": 187.3,
+     "speaker": "Speaker 2",
+     "text": "Railing height's settled, though. Fifty-four inches, because of the bikes."
+    },
+    {
+     "idx": 36,
+     "start": 188.7,
+     "end": 194.4,
+     "speaker": "Speaker 1",
+     "text": "Good. Permit. Where's the stream permit extension? Because the in-water window closes, what, June fifteenth?"
+    },
+    {
+     "idx": 37,
+     "start": 194.9,
+     "end": 200.5,
+     "speaker": "Speaker 2",
+     "text": "June fifteenth, yeah. I sent the application in, I haven't heard anything. I'll keep chasing them."
+    },
+    {
+     "idx": 38,
+     "start": 201.9,
+     "end": 211.4,
+     "speaker": "Speaker 1",
+     "text": "You know what, let me take that off you, I know the guy at the state, we coached Little League together. I'll call him tomorrow."
+    },
+    {
+     "idx": 39,
+     "start": 212.8,
+     "end": 214.3,
+     "speaker": "Speaker 2",
+     "text": "Please. It's all yours."
+    },
+    {
+     "idx": 40,
+     "start": 214.5,
+     "end": 223.1,
+     "speaker": "Speaker 3",
+     "text": "If we don't get the extension, I've gotta be out of the water by the fifteenth, and the west bank rock isn't done."
+    },
+    {
+     "idx": 41,
+     "start": 224.5,
+     "end": 227.0,
+     "speaker": "Speaker 1",
+     "text": "How long do you need for it?"
+    },
+    {
+     "idx": 42,
+     "start": 229.6,
+     "end": 231.3,
+     "speaker": "Speaker 3",
+     "text": "Six days. Dry days."
+    },
+    {
+     "idx": 43,
+     "start": 231.6,
+     "end": 234.9,
+     "speaker": "Speaker 1",
+     "text": "Okay. So prioritize that, start it Monday whatever happens."
+    },
+    {
+     "idx": 44,
+     "start": 235.4,
+     "end": 236.6,
+     "speaker": "Speaker 3",
+     "text": "You got it."
+    },
+    {
+     "idx": 45,
+     "start": 237.4,
+     "end": 241.5,
+     "speaker": "Speaker 1",
+     "text": "Neighbors. I've had, I think, eleven emails about the detour."
+    },
+    {
+     "idx": 46,
+     "start": 241.7,
+     "end": 248.3,
+     "speaker": "Speaker 2",
+     "text": "The sign at Colby Street points the wrong way. I walked it. It sends you into a guy's driveway."
+    },
+    {
+     "idx": 47,
+     "start": 248.6,
+     "end": 252.4,
+     "speaker": "Speaker 3",
+     "text": "Oh, that's... yeah. That'd be us. I'll get that turned around today."
+    },
+    {
+     "idx": 48,
+     "start": 252.9,
+     "end": 256.0,
+     "speaker": "Speaker 1",
+     "text": "Thank you. He's been very polite about it, considering."
+    },
+    {
+     "idx": 49,
+     "start": 258.6,
+     "end": 264.8,
+     "speaker": "Speaker 3",
+     "text": "Some of the neighbors asked if we'd do Saturdays, just to get it over with."
+    },
+    {
+     "idx": 50,
+     "start": 266.2,
+     "end": 267.9,
+     "speaker": "Speaker 2",
+     "text": "And others will hate it."
+    },
+    {
+     "idx": 51,
+     "start": 269.3,
+     "end": 276.1,
+     "speaker": "Speaker 1",
+     "text": "Yeah. I'd have to ask the council, there's a noise rule. I'm not saying yes or no. Let me find out."
+    },
+    {
+     "idx": 52,
+     "start": 277.5,
+     "end": 280.8,
+     "speaker": "Speaker 4",
+     "text": "Saturdays would be overtime, too, just so that's out there."
+    },
+    {
+     "idx": 53,
+     "start": 281.3,
+     "end": 282.6,
+     "speaker": "Speaker 1",
+     "text": "Right. Good point."
+    },
+    {
+     "idx": 54,
+     "start": 284.0,
+     "end": 287.7,
+     "speaker": "Speaker 2",
+     "text": "Sorry, I just got an email. It's the fabricator. Um."
+    },
+    {
+     "idx": 55,
+     "start": 288.5,
+     "end": 290.5,
+     "speaker": "Speaker 1",
+     "text": "That's not a happy um."
+    },
+    {
+     "idx": 56,
+     "start": 291.3,
+     "end": 295.7,
+     "speaker": "Speaker 2",
+     "text": "No. They've got a galvanizing backlog. The trusses are shipping August tenth now."
+    },
+    {
+     "idx": 57,
+     "start": 297.1,
+     "end": 299.1,
+     "speaker": "Speaker 3",
+     "text": "Well, there goes my summer."
+    },
+    {
+     "idx": 58,
+     "start": 299.4,
+     "end": 303.6,
+     "speaker": "Speaker 1",
+     "text": "So that's three weeks. Can you make any of that up, Pete?"
+    },
+    {
+     "idx": 59,
+     "start": 306.2,
+     "end": 310.0,
+     "speaker": "Speaker 3",
+     "text": "Not really. I can't set a deck on trusses I don't have."
+    },
+    {
+     "idx": 60,
+     "start": 310.5,
+     "end": 317.2,
+     "speaker": "Speaker 1",
+     "text": "Then September's gone. Let's call it October ninth for the opening, and I'd rather tell people once."
+    },
+    {
+     "idx": 61,
+     "start": 319.8,
+     "end": 321.4,
+     "speaker": "Speaker 2",
+     "text": "October ninth is realistic."
+    },
+    {
+     "idx": 62,
+     "start": 322.8,
+     "end": 324.7,
+     "speaker": "Speaker 1",
+     "text": "Kavita, does the grant care?"
+    },
+    {
+     "idx": 63,
+     "start": 325.5,
+     "end": 333.4,
+     "speaker": "Speaker 4",
+     "text": "The grant says we have to be finished by December thirty-first. So we're fine, but I wouldn't want to slip much more."
+    },
+    {
+     "idx": 64,
+     "start": 334.8,
+     "end": 339.0,
+     "speaker": "Speaker 1",
+     "text": "Okay. I'll write to the council and the neighbors with the new date."
+    },
+    {
+     "idx": 65,
+     "start": 340.4,
+     "end": 347.2,
+     "speaker": "Speaker 3",
+     "text": "Are we doing a ribbon cutting? My crew likes a ribbon cutting. There's usually a sandwich."
+    },
+    {
+     "idx": 66,
+     "start": 348.0,
+     "end": 352.7,
+     "speaker": "Speaker 1",
+     "text": "The mayor's office wants one. I don't know when, or who's paying for the sandwiches."
+    },
+    {
+     "idx": 67,
+     "start": 354.1,
+     "end": 354.8,
+     "speaker": "Speaker 4",
+     "text": "Not contingency."
+    },
+    {
+     "idx": 68,
+     "start": 356.2,
+     "end": 360.6,
+     "speaker": "Speaker 1",
+     "text": "Not contingency. Okay, next review is June eleventh, same time. Thanks, everybody."
+    }
+   ],
+   "notes": "tanner creek - 45% done, 2 wks behind\ncontingency??\n2 fabricator invoices approved\ndeck surface timber vs fiberglass\npermit extension\ndetour sign wrong way",
+   "questions": [
+    {
+     "q": "when does the bridge open",
+     "type": "answered",
+     "gold": [
+      60
+     ],
+     "also_ok": [
+      56,
+      59,
+      61
+     ],
+     "answer": "October 9."
+    },
+    {
+     "q": "how much contingency is left",
+     "type": "answered",
+     "gold": [
+      21
+     ],
+     "also_ok": [
+      20,
+      22
+     ],
+     "answer": "$48,000."
+    },
+    {
+     "q": "when do the trusses ship",
+     "type": "answered",
+     "gold": [
+      56
+     ],
+     "also_ok": [],
+     "answer": "August 10."
+    },
+    {
+     "q": "who's following up with the state on the permit",
+     "type": "answered",
+     "gold": [
+      38
+     ],
+     "also_ok": [
+      36,
+      39
+     ],
+     "answer": "Speaker 1 (the project lead), who will call tomorrow."
+    },
+    {
+     "q": "why are we two weeks behind",
+     "type": "answered",
+     "gold": [
+      9
+     ],
+     "also_ok": [
+      8
+     ],
+     "answer": "High water cost nine working days in April."
+    },
+    {
+     "q": "deck panel invoice amount",
+     "type": "answered",
+     "gold": [
+      24
+     ],
+     "also_ok": [
+      26,
+      27
+     ],
+     "answer": "$68,000 (the trusses are a separate $86,000)."
+    },
+    {
+     "q": "How tall are the railings going to be?",
+     "type": "answered",
+     "gold": [
+      35
+     ],
+     "also_ok": [],
+     "answer": "54 inches."
+    },
+    {
+     "q": "latest we can finish and keep the grant",
+     "type": "answered",
+     "gold": [
+      63
+     ],
+     "also_ok": [],
+     "answer": "December 31."
+    },
+    {
+     "q": "what does pete need to do",
+     "type": "answered",
+     "gold": [
+      43,
+      47
+     ],
+     "also_ok": [
+      40,
+      42
+     ],
+     "answer": "Start the west bank rock on Monday and fix the detour sign today."
+    },
+    {
+     "q": "whats left in contingency",
+     "type": "answered",
+     "gold": [
+      17
+     ],
+     "also_ok": [
+      18
+     ],
+     "until": 18,
+     "answer": "At that point: $62,000."
+    },
+    {
+     "q": "timber or fiberglass?",
+     "type": "undecided",
+     "gold": [
+      32,
+      33
+     ],
+     "also_ok": [
+      30,
+      31,
+      34
+     ],
+     "until": 35,
+     "answer": "No decision; samples first, needed by end of June."
+    },
+    {
+     "q": "will the crew be working weekends",
+     "type": "undecided",
+     "gold": [
+      51
+     ],
+     "also_ok": [
+      49,
+      52
+     ],
+     "answer": "Not decided; the council has to be asked about the noise rule."
+    },
+    {
+     "q": "date of the ribbon cutting",
+     "type": "undecided",
+     "gold": [
+      66
+     ],
+     "also_ok": [],
+     "answer": "Not known; the mayor's office wants one."
+    },
+    {
+     "q": "did the permit extension come through",
+     "type": "undecided",
+     "gold": [
+      37
+     ],
+     "also_ok": [
+      36,
+      38,
+      40
+     ],
+     "answer": "Not yet; applied for, no reply."
+    },
+    {
+     "q": "any injuries on site",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "how much weight can the bridge hold",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "what are we doing about lighting",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not discussed."
+    },
+    {
+     "q": "who is the grant from",
+     "type": "absent",
+     "gold": [],
+     "also_ok": [],
+     "answer": "Not said; only its finish deadline was mentioned."
+    }
+   ],
+   "key_facts": [
+    {
+     "fact": "About 45 percent complete versus 55 planned, two weeks behind",
+     "segs": [
+      6,
+      8
+     ]
+    },
+    {
+     "fact": "Budget $1.2 million, $530,000 spent",
+     "segs": [
+      16
+     ]
+    },
+    {
+     "fact": "Contingency left is $48,000",
+     "segs": [
+      21
+     ]
+    },
+    {
+     "fact": "Two fabricator invoices approved: $86,000 and $68,000",
+     "segs": [
+      24,
+      27
+     ]
+    },
+    {
+     "fact": "Truss shipping slipped to August 10",
+     "segs": [
+      56
+     ]
+    },
+    {
+     "fact": "Opening moved to October 9",
+     "segs": [
+      60
+     ]
+    },
+    {
+     "fact": "Deck surface undecided, needed by end of June",
+     "segs": [
+      33,
+      34
+     ]
+    },
+    {
+     "fact": "Project lead takes over the stream permit; in-water window closes June 15",
+     "segs": [
+      36,
+      38
+     ]
+    },
+    {
+     "fact": "West bank rock work starts Monday",
+     "segs": [
+      43
+     ]
+    },
+    {
+     "fact": "Detour sign at Colby Street to be fixed today",
+     "segs": [
+      46,
+      47
+     ]
+    },
+    {
+     "fact": "Saturday work undecided, ask council",
+     "segs": [
+      51
+     ]
+    },
+    {
+     "fact": "Grant requires finishing by December 31",
+     "segs": [
+      63
+     ]
+    }
+   ],
+   "corrections": [
+    {
+     "old_segs": [
+      17
+     ],
+     "new_segs": [
+      21
+     ],
+     "old": "$62,000 contingency left",
+     "new": "$48,000 contingency left"
+    },
+    {
+     "old_segs": [
+      12
+     ],
+     "new_segs": [
+      60
+     ],
+     "old": "opening September 18",
+     "new": "opening October 9"
+    },
+    {
+     "old_segs": [
+      14
+     ],
+     "new_segs": [
+      56
+     ],
+     "old": "trusses ship July 20",
+     "new": "trusses ship August 10"
+    },
+    {
+     "old_segs": [
+      37
+     ],
+     "new_segs": [
+      38,
+      39
+     ],
+     "old": "Speaker 2 chases the permit",
+     "new": "Speaker 1 takes over the permit"
+    }
+   ]
+  }
+ ]
+}

@@ -244,6 +244,8 @@ body[data-view="home"] .side-panel .seg-tabs, body[data-view="home"] .ask-scope,
 .msg .copy { float: right; margin-left: 8px; font-size: 12px; padding: 1px 9px; }
 .msg.user .save-recipe { margin-left: 8px; background: none; border: 0; cursor: pointer; opacity: 0.6; padding: 0; }
 .msg.user .save-recipe:hover { opacity: 1; }
+.ask-model { margin: 0 14px 4px; }
+.msg .updated { margin: 0 0 4px; }
 .recipes { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px 16px; }
 .recipe-custom { display: inline-flex; align-items: stretch; }
 .recipe-custom .chip-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }

@@ -19,7 +19,7 @@ An open-source iPhone app that records conversations, transcribes them, and merg
 4. **Never lose audio.** Any change to the recorder needs the on-device checks in the "Verification" section of `docs/ARCHITECTURE.md`.
 5. **The user's notes are canonical.** Enhance must keep every line the user typed. `prompt-lab/postprocess.py` checks this deterministically, and the Swift port must too.
 6. **Keep the prompts in one place.** `prompt-lab/prompts/` and `prompt-lab/templates/` are the source of truth. The iOS app (`ios/scripts/sync-prompts.sh`) and the web demo (`web/tools/build_data.py`) ship generated copies; CI fails if they drift.
-7. **No third-party code on the page that handles API keys.** No CDNs, and the Content-Security-Policy stays tight. The one exception is the speech library in `web/vendor/`: pinned, downloaded and checksum-checked by `web/tools/vendor.py` when the site is deployed (it is not in git), served from this site, and imported only by `web/js/speech-worker.js`. That worker is given audio samples and nothing else: never keys, notes or transcripts.
+7. **No third-party code on the page that handles API keys.** No CDNs, and the Content-Security-Policy stays tight. The one exception is the speech library in `web/vendor/`: pinned, downloaded and checksum-checked by `web/tools/vendor.py` when the site is deployed (it is not in git), served from this site, and imported only by two workers. `web/js/speech-worker.js` is given audio samples and nothing else. `web/js/rank-worker.js` is given the question and transcript lines, never keys or notes, and must switch off its own network access before it receives any text.
 
 ## Commands
 ```bash

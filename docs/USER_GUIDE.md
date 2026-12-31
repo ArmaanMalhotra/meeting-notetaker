@@ -33,6 +33,8 @@ If your microphone seems silent, a yellow banner says so.
 ## 4. Ask
 The bar at the bottom answers from the note you're in. On the home page it answers from all your notes. The buttons above it are common questions, and **New shortcut** saves your own.
 
+Answers are quotes from the conversation, with the time they were said. Ask tells you when something was left open and when it found nothing. It can pick the wrong line, so read the quote. The first question also starts a one-time 31 MB download that makes it better at finding things. You can keep asking meanwhile.
+
 ## 5. Find things later
 - **Search** on the home page finds any word and shows the matching lines. You can also use `with:priya`, `in:lectures`, `after:2026-12-01`, `before:2027-01-01` or `"exact words"`. ⌘K jumps to it.
 - Put notes in folders from the row under the title. Click a selected folder on the home page to rename or remove it.

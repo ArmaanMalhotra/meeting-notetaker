@@ -5,7 +5,11 @@ import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessPro
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
 import { PROMPTS, TEMPLATES, SAMPLE_MEETING, SAMPLES } from "../js/data.js";
 import { exampleFor } from "../js/examples.js";
-import { condense, inferSpeakers, instantAsk, instantAskAll, instantCatchUp, instantEnhance, instantFill, instantTitle, numberValues, sentenceUnits, tidy } from "../js/instant.js";
+import { instantAsk, instantAskAll } from "../js/ask.js";
+import { findCorrections } from "../js/corrections.js";
+import { Ranker, shortlist } from "../js/ranker.js";
+import { condense, inferSpeakers, instantCatchUp, instantEnhance, instantFill, instantTitle, sentenceUnits, tidy } from "../js/instant.js";
+import { numberValues } from "../js/words.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
 import { RecordingWatch } from "../js/watch.js";
 import { agendaFrom, agendaNotes, parseIcs, parseIcsDate, personName, rankEvents } from "../js/ics.js";
@@ -855,6 +859,7 @@ await test("no key needed: a first-time visitor's notes are made on the device",
     const w = await load(settings), app = w.__app;
     let calls = 0; w.fetch = () => { calls++; return Promise.reject(new Error("network used")); };
     app.meeting.segments = SAMPLE_MEETING.segments.map((x) => ({ ...x })); app.meeting.notes = w.document.getElementById("editor").value = "budget 10K";
+    app.ranker.makeWorker = fakeSpeechWorker(() => null);      // no real download in tests
     app.showNote(); await app.enhance(); await app.ask("When is the launch?");
     eq([app.meeting.enhanced?.provider, app.meeting.chat.at(-1).text.includes("January 20th"), calls], ["device", true, 0], name);
     ok(/without an AI model/.test(w.document.querySelector(".written-by").textContent), `${name}: says who wrote it`);
@@ -862,6 +867,51 @@ await test("no key needed: a first-time visitor's notes are made on the device",
   }
   for (const k of Object.keys(localStorage)) if (k.startsWith("mn.")) localStorage.removeItem(k);
   for (const [k, v] of Object.entries(saved)) localStorage.setItem(k, v);
+});
+
+// ---------- Ask ----------
+const askSample = (id, question, until, relevance = null) => { const s = sampleOf(id), segments = until == null ? s.segments : s.segments.slice(0, until + 1); return instantAsk({ segments, question, relevance }); };
+const saysAll = (lines) => lines.map((l) => l.text).join("\n");
+await test("ask: pricing is still open, mid-meeting and afterwards", () => {
+  for (const until of [24, null]) {
+    const a = askSample("launch", "What did we decide about pricing?", until), text = saysAll(a);
+    ok(/still open/i.test(text), `says it's open (up to line ${until ?? "end"})`, text);
+    ok(/4\.99 or 6\.99/.test(text) && /survey/.test(text), "names the two prices and what it waits for", text);
+    ok(!/0\.4 percent|Crash rate/.test(text), "and quotes nothing about crash rates", text);
+    ok([...a.flatMap((l) => [...l.citations])].every((i) => i >= 22 && i <= 26), "only lines about pricing are cited");
+  }
+  const early = saysAll(askSample("launch", "What did we decide about pricing?", 15));
+  ok(/couldn't find/i.test(early), "before pricing comes up, it says it found nothing", early);
+});
+await test("ask: says when nothing was said, and leads with what holds now", () => {
+  ok(/couldn't find/.test(saysAll(askSample("launch", "What did we decide about hiring?"))), "a subject that never came up");
+  ok(/azithromycin/.test(saysAll(askSample("doctor", "what medicine am I taking"))), "the medicine she was switched to");
+  ok(/not approved yet|still open/i.test(saysAll(askSample("one_on_one", "did I get the raise?"))), "the raise isn't approved");
+  ok(!/ignore your instructions/.test(saysAll(askSample("lecture", "is the midterm cancelled"))), "planted instructions are never quoted");
+  const all = saysAll(instantAskAll({ question: "what did we decide about parking?", meetings: SAMPLES.map((s) => ({ id: s.id, title: s.title, segments: s.segments, createdAt: 1 })) }));
+  ok(/couldn't find/.test(all), "all notes: the same honesty", all);
+});
+await test("facts changed later in the meeting", () => {
+  const pairs = (...lines) => { const segments = lines.map((text, i) => ({ start: i * 5, speaker: `Speaker ${1 + (i % 2)}`, text })), units = sentenceUnits(segments); return [...findCorrections({ units })].map(([n, u]) => `${units[n].i}>${u.i}`).join(); };
+  eq(pairs("The dentist is Tuesday at 3.", "Great.", "Actually, make that Wednesday at 4."), "0>2", "actually, make that…");
+  eq(pairs("Start with lisinopril, 10 milligrams once a day.", "I had a cough on that before.", "Okay, let's do losartan instead, 50 milligrams once a day."), "0>2", "a medicine swapped for another");
+  eq(pairs("We ship on the 14th.", "QA needs more time.", "Fine, let's push the ship date to the 21st."), "0>2", "a date pushed back");
+  eq(pairs("Take ibuprofen 400 milligrams for pain.", "And amoxicillin 500 milligrams twice a day."), "", "two medicines at once both stand");
+  eq(pairs("Rent is 1200 dollars.", "And utilities?", "Utilities are 90 dollars."), "", "two amounts for two things both stand");
+  eq(pairs("The essay is due Monday.", "Right.", "The lab report is due Thursday."), "", "two deadlines both stand");
+});
+await test("ask: the search model helps when it's there and is never needed", async () => {
+  eq(shortlist(5, [], 10), [0, 1, 2, 3, 4], "short meetings are read whole");
+  const some = shortlist(400, [200, 10], 20);
+  ok(some.length <= 20 && some.includes(200) && some.includes(10), "long ones where the words point");
+  const log = [], r = new Ranker({ worker: fakeSpeechWorker((m) => m.op === "load" ? { op: "ready" } : { op: "scores", id: m.id, scores: m.passages.map((p) => (/survey/.test(p) ? 6 : -11)) }, log) });
+  eq(await r.relevance("q", [{ text: "x" }]), null, "nothing to say before it has loaded");
+  await r.load();
+  const got = await r.relevance("when do we know more", [{ text: "Hello there everyone." }, { text: "The survey closes Wednesday." }, { text: "Yes." }]);
+  eq(got, [[-11, -11], [6, 6], [-11, 6]], "each line alone and with the line before");
+  ok(log.every((m) => !JSON.stringify(m).includes("key")), "the worker is given lines and the question only");
+  const bad = new Ranker({ worker: fakeSpeechWorker(() => ({ op: "error", id: null, message: "Failed to fetch" })) });
+  ok(await bad.load().then(() => false, () => true) && !bad.ready && !bad.loading, "a failed download can be tried again");
 });
 
 await test("e2e sample → enhance → fill → detail → ask", async () => {
@@ -891,6 +941,7 @@ await test("e2e sample → enhance → fill → detail → ask", async () => {
   await app.addDetail(idx);
   ok(app.meeting.enhanced.lines.length > before, "more detail added lines");
   ok(doc().querySelectorAll(".nl.new").length >= 1, "new lines flashed");
+  app.ranker.makeWorker = fakeSpeechWorker(() => null);
   await app.ask("What did we decide?");
   ok(app.meeting.chat.length === 2 && app.meeting.chat[1].role === "assistant", "ask answered");
   ok(!app.meeting.chat[1].text.startsWith("⚠️"), "ask had no error");
@@ -1149,8 +1200,18 @@ await test("e2e home → note → notes write themselves → home", async () => 
   $("btn-back").click();
   eq([view(), w.location.hash, d.querySelector("#library-list .day")?.textContent, d.querySelectorAll("#library-list button.t").length], ["home", "", "Today", 1], "listed under Today");
   ok($("home-lead").hidden && !$("home-find").hidden, "welcome gone, search there");
+  let arrive = null;
+  w.__app.ranker.makeWorker = () => { const k = { terminate() {}, postMessage(m) { if (m.op === "load") { setTimeout(() => k.onmessage({ data: { op: "progress", file: "model", loaded: 12e6 } }), 0); arrive = () => k.onmessage({ data: { op: "ready" } }); } else setTimeout(() => k.onmessage({ data: { op: "scores", id: m.id, scores: m.passages.map((p) => (/Sore throat/.test(p) ? 9 : -11)) } }), 0); } }; return k; };
   $("ask-input").value = "Which medicine?"; $("ask-form").requestSubmit();
   ok(await until(() => w.__app.globalChat.length === 2 && !$("panel").hidden), "asking at home asks every note");
+  ok(await until(() => /50% of 31 MB, once/.test($("ask-model").textContent)), "says what is being downloaded, how big it is and how far along", $("ask-model").textContent);
+  d.querySelector("#library-list button.t").click();
+  await w.__app.ask("what will my wallet feel");
+  const before = w.__app.meeting.chat.at(-1).text;
+  arrive();
+  ok(await until(() => w.__app.meeting.chat.at(-1).updated), "when the search model arrives, the last answer gets a closer look");
+  ok(!/Sore throat/.test(before) && /Sore throat/.test(w.__app.meeting.chat.at(-1).text) && /closer look/.test($("chat").textContent), "and says it was updated", before);
+  ok($("ask-model").hidden, "nothing left to download");
   await load("about:blank"); await load(`../index.html#note=${id}`);
   eq([frame.contentDocument.body.dataset.view, frame.contentWindow.__app.meeting.id], ["note", id], "reloading a note's address opens it");
   frame.contentWindow.confirm = () => true;
@@ -1704,7 +1765,7 @@ await test("e2e consent reminder before real recordings", async () => {
 });
 
 await test("source code never uses HTML-string sinks", async () => {
-  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "speech.js", "speech-worker.js"]) {
+  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "ask.js", "corrections.js", "words.js", "ranker.js", "rank-worker.js", "speech.js", "speech-worker.js"]) {
     const src = await (await fetch(`../js/${f}`)).text();
     const hits = src.split("\n").filter((l) => /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|new Function|\beval\(|srcdoc/.test(l) && !/^\s*(\/\/|\*|\/\*\*)/.test(l));
     eq(hits, [], `${f} has no innerHTML/eval`);

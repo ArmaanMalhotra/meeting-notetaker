@@ -7,7 +7,9 @@ Static files: plain JavaScript modules, no build step, no server. `index.html` h
 | File | Does |
 |---|---|
 | `js/app.js` | The interface: views, editor, recording controls, search, sharing |
-| `js/instant.js` | Notes, Ask and catch-up with no key, by plain rules |
+| `js/instant.js`, `js/words.js`, `js/corrections.js` | Notes and catch-up with no key, by plain rules; spots facts that were changed later |
+| `js/ask.js`, `js/ask-weights.js` | Ask with no key: finds the lines that answer a question ([how well](../docs/ON_DEVICE.md)) |
+| `js/ranker.js`, `js/rank-worker.js` | The small search model that helps Ask |
 | `js/llm.js` | AI providers, for people who add a key |
 | `js/postprocess.js` | Keeps every line the user typed; checks AI lines against the transcript |
 | `js/transcribe.js` | Live recording and transcription |
@@ -27,15 +29,15 @@ Nothing to set up: the default works on your device. Add a key only if you want 
 | OpenRouter | Hundreds of models (Claude, GPT, Gemini, Llama…) with one key |
 | Groq, Together AI, Cerebras | Fast open models (Llama, Qwen, …) |
 | Other | Any OpenAI-compatible address: Ollama or LM Studio on your own computer (fully local, no key), Azure, Fireworks, Perplexity… For Ollama, start it with `OLLAMA_ORIGINS=*` so the browser may connect |
-| **On this device** (default) | No key, no download, works offline. Rules pick out and tidy what was said (`js/instant.js`). Quotes rather than rewrites, so it is less polished than an AI model |
+| **On this device** (default) | No key, works offline. Rules pick out and tidy what was said (`js/instant.js`). Quotes rather than rewrites, so it is less polished than an AI model |
 
 ## Privacy and security
 - The page is static files. Keys and notes stay in your browser and go **only** to the provider you pick. Nothing else on the page sends data anywhere, and the Content-Security-Policy blocks scripts from any other site. (Network requests are allowed to any `https://` address, or this computer, so that "Other" can reach any service you choose.)
 - Keys are kept for the current tab only, unless you tick "Remember keys on this device" (then they're stored in `localStorage`).
   - Anything stored by a `*.github.io` page is readable by other pages on the same `username.github.io` origin. Don't tick "remember" on a shared computer.
 - Chrome's built-in speech recognition sends audio to Google; Safari's goes to Apple. For no third party at all, use the iPhone app (on-device transcription).
-- No CDN scripts, and no third-party code on the page where you paste a key. The one bundled library ([web/vendor](vendor/README.md)) turns speech into text in a separate worker that is only ever given audio.
-- Speech models come from huggingface.co, once, after you agree. That request says which model, never anything about your recording. See [how on-device transcription works](../docs/ON_DEVICE.md).
+- No CDN scripts, and no third-party code on the page where you paste a key. The one bundled library ([web/vendor](vendor/README.md)) runs in two separate workers: one turns speech into text and is only given audio; the other helps Ask and is given the question and the transcript, with its network access switched off.
+- Models come from huggingface.co, once: speech models after you agree, the 31 MB one for Ask when you first ask something (Settings can turn it off). That request says which model, never anything about your notes. See [how on-device transcription works](../docs/ON_DEVICE.md).
 
 ## Develop
 ```bash

@@ -5,14 +5,15 @@
 // - OpenAI and OpenAI-compatible services (Gemini, Grok, Mistral, DeepSeek, OpenRouter, Groq, Together,
 //   Cerebras, or any custom URL): Chat Completions, streaming. These
 //   have no native citations, so transcript lines are numbered and the model cites them as {#12}.
-// - This device (default): no key, no network. See instant.js. Gets the task as data rather than a prompt.
+// - This device (default): no key, no network. See instant.js and ask.js. Gets the task as data rather than a prompt.
 // - Mock: deterministic and offline, for tests and screenshots (?mock in the URL).
 //
 // Raw fetch on purpose: the page is static and dependency-free, so no third-party code ever runs on a
 // page where people paste API keys.
 
 import { exampleFor } from "./examples.js";
-import { INSTANT_MODEL, instantAsk, instantAskAll, instantCatchUp, instantEnhance, instantFill, instantTitle } from "./instant.js";
+import { INSTANT_MODEL, instantCatchUp, instantEnhance, instantFill, instantTitle } from "./instant.js";
+import { instantAsk, instantAskAll } from "./ask.js";
 import { citationSegments, extractRefMarkers, formatTs, linesFromBlocks, tokens, userNoteLines } from "./postprocess.js";
 
 export const ANTHROPIC_VERSION = "2026-10-21";

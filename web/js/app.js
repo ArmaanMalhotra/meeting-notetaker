@@ -7,6 +7,8 @@ import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
 import { decodeTo16k, DECODE_LIMIT, transcribeFile } from "./upload.js";
 import { isDownloaded, speech, speechChoices, SPEECH_MODELS } from "./speech.js";
+import { instantAsk, likelyLines, needsSearch } from "./ask.js";
+import { ranker, RANK_MODEL } from "./ranker.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, shortText, slackText } from "./share.js";
@@ -1227,10 +1229,52 @@ function renderChat() {
   $("chat").replaceChildren(...chatList().map((m) => m.role === "user"
     ? h("div", { class: "msg user" }, m.label || m.text,
       m.label ? null : h("button", { class: "save-recipe", title: "Save this question as a recipe button", "aria-label": "Save as recipe", onclick: () => editRecipe(null, m.text) }, "☆"))
-    : h("div", { class: "msg assistant" },
+    : h("div", { class: "msg assistant" }, m.updated ? h("p", { class: "hint updated" }, "Updated after a closer look") : null,
       h("button", { class: "chip-btn copy", onclick: () => navigator.clipboard.writeText(m.text).then(() => toast("Copied.")) }, "Copy"),
       markdownBlock((m.lines || [{ text: m.text }]).map((l) => ({ text: l.text, citations: new Set(l.citations || []) }))))));
   $("chat").scrollTop = $("chat").scrollHeight;
+}
+
+// The small search model for Ask. Answers never wait for its download: until it's here, the words alone decide.
+let later = null;                                            // {id, question, text}: the last quick answer, to look at again
+const thrifty = () => navigator.connection?.saveData === true;
+/** Score the lines of these meetings against the question; null when the model isn't there (yet). */
+async function closerLook(question, meetings) {
+  if (!onDevice() || !ranker.ready || !needsSearch(question)) return null;
+  try {
+    const out = new Map(), share = Math.ceil(ranker.room / meetings.length);
+    for (const m of meetings) if (m.segments?.length) out.set(m.id, await ranker.relevance(question, m.segments, { hints: likelyLines(question, m), max: share }));
+    return out;
+  } catch { return null; }
+}
+function betterLater(m, question) {
+  later = { id: m.id, question, text: m.chat.at(-1).text };
+  if (settings.askModel !== false && !thrifty()) getAskModel();
+}
+function getAskModel() {
+  if (!ranker.possible || ranker.ready) return;
+  ranker.load(renderAskModel).then(async () => { if (!settings.askModelHere) { settings.askModelHere = true; store.saveSettings(settings); } renderAskModel(); await lookAgain(); }, () => { ranker.failed = true; renderAskModel(); });
+  ranker.failed = false; renderAskModel();
+}
+/** The model has arrived: go over the last quick answer again, and say so if it changed. */
+async function lookAgain() {
+  const l = later; later = null;
+  const same = () => l && l.id === meeting.id && meeting.chat.at(-1)?.text === l.text && !busy;
+  if (!same()) return;
+  const search = await closerLook(l.question, [meeting]);
+  if (!search || !same()) return;
+  const lines = instantAsk({ ...deviceTask("ask", { question: l.question, notes: userNotes(), relevance: search.get(meeting.id) }), segments: meeting.segments }).map((x) => ({ text: x.text, citations: [...x.citations] }));
+  if (lines.map((x) => x.text).join("\n") === l.text) return;
+  Object.assign(meeting.chat.at(-1), { lines, text: lines.map((x) => x.text).join("\n"), updated: true });
+  if (askScope === "meeting") renderChat();
+  save();
+}
+function renderAskModel() {
+  const el = $("ask-model"), loading = !!ranker.loading && !ranker.ready;
+  el.hidden = !(loading || ranker.failed || (later && !ranker.ready && ranker.possible));
+  if (el.hidden) return;
+  if (loading) el.replaceChildren(`Getting better at finding answers: ${Math.round(ranker.share * 100)}% of ${RANK_MODEL.download}, once. It stays on this device.`);
+  else el.replaceChildren(ranker.failed ? "The search model didn't download, so answers go by the words alone. " : "Answers go by the words alone. ", h("button", { class: "link", onclick: getAskModel }, ranker.failed ? "Try again" : `Get better answers (${RANK_MODEL.download}, once)`));
 }
 
 async function ask(question, label) {
@@ -1242,10 +1286,11 @@ async function ask(question, label) {
   const live = h("div", { class: "msg assistant streaming" });
   renderChat(); $("chat").append(live);
   setBusy("Answering…");
+  const asked = meeting, search = await closerLook(question, [meeting]);
   const history = meeting.chat.slice(-7, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${m.text}`).join("\n\n");
   const enhancedMd = meeting.enhanced ? toMarkdown(meeting.enhanced.lines, meeting.segments, { tagged: false, chips: false }) : "";
   try {
-    const res = await generate(aiConfig(), { system: PROMPTS.ask, segments: meeting.segments, effort: "medium", maxTokens: 12000, signal: currentAbort.signal, task: deviceTask("ask", { question, notes: userNotes() }),
+    const res = await generate(aiConfig(), { system: PROMPTS.ask, segments: meeting.segments, effort: "medium", maxTokens: 12000, signal: currentAbort.signal, task: deviceTask("ask", { question, notes: userNotes(), relevance: search?.get(asked.id) || null }),
       userText: [contextBlock(), `<user_notes>\n${escapeXml(userNotes().trim() || "(none)")}\n</user_notes>`,
         enhancedMd ? `<enhanced_notes>\n${escapeXml(enhancedMd)}\n</enhanced_notes>` : "",
         history ? `<conversation_so_far>\n${escapeXml(history)}\n</conversation_so_far>` : "",
@@ -1254,6 +1299,7 @@ async function ask(question, label) {
     const lines = res.lines.map((l) => ({ text: l.text, citations: [...l.citations] }));
     if (res.truncated) lines.push({ text: "_(Cut off — the AI hit its output limit.)_", citations: [] });
     meeting.chat.push({ role: "assistant", text: lines.map((l) => l.text).join("\n"), lines });
+    if (onDevice() && !search && needsSearch(question)) betterLater(asked, question);
   } catch (e) {
     meeting.chat.push({ role: "assistant", text: errorText(e) });
   } finally { setBusy(null); if (askScope === "meeting") renderChat(); save(); }
@@ -1297,10 +1343,12 @@ async function askAll(question, label, { only = null } = {}) {
   const live = h("div", { class: "msg assistant streaming" });
   renderChat(); $("chat").append(live);
   setBusy("Reading all your notes…");
+  const every = everyMeeting().filter((m) => !only || only(m)), withTalk = every.filter((m) => m.segments?.length).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const search = withTalk.length && withTalk.length <= 6 ? await closerLook(question, withTalk) : null;
   const history = globalChat.slice(-7, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${m.text}`).join("\n\n");
   const today = new Date();
   try {
-    const res = await generate(aiConfig(), { system: PROMPTS.askAll, segments: [], effort: "medium", maxTokens: 12000, signal: currentAbort.signal, task: { kind: "askAll", question, meetings: everyMeeting().filter((m) => !only || only(m)) },
+    const res = await generate(aiConfig(), { system: PROMPTS.askAll, segments: [], effort: "medium", maxTokens: 12000, signal: currentAbort.signal, task: { kind: "askAll", question, meetings: every, relevance: search },
       userText: [`<meetings count="${ctx.count}">\n${ctx.text}\n</meetings>`,
         `Today is ${today.toLocaleDateString("en-CA")} (${today.toLocaleDateString("en-US", { weekday: "long" })}).${ctx.skipped ? ` ${ctx.skipped} older meeting(s) didn't fit and were left out.` : ""}`,
         history ? `<conversation_so_far>\n${escapeXml(history)}\n</conversation_so_far>` : "",
@@ -1309,6 +1357,7 @@ async function askAll(question, label, { only = null } = {}) {
     const lines = res.lines.map((l) => ({ text: l.text, citations: [] }));
     if (res.truncated) lines.push({ text: "_(Cut off — the AI hit its output limit.)_", citations: [] });
     globalChat.push({ role: "assistant", text: lines.map((l) => l.text).join("\n"), lines });
+    if (onDevice() && !search && needsSearch(question) && settings.askModel !== false && !thrifty()) getAskModel();
   } catch (e) {
     globalChat.push({ role: "assistant", text: errorText(e) });
   } finally { setBusy(null); store.saveGlobalChat(globalChat); if (askScope === "all") renderChat(); }
@@ -1316,6 +1365,8 @@ async function askAll(question, label, { only = null } = {}) {
 
 for (const b of document.querySelectorAll("[data-scope]")) b.onclick = () => setAskScope(b.dataset.scope);
 
+// Downloaded on an earlier visit: have it ready by the time the question is typed.
+$("ask-input").addEventListener("focus", () => { if (onDevice() && settings.askModelHere && settings.askModel !== false) getAskModel(); });
 $("ask-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const q = $("ask-input").value.trim();
@@ -1643,6 +1694,7 @@ function openSettings(focus) {
   $("s-language").value = settings.language || ""; $("s-role").value = settings.role || ""; $("s-company").value = settings.company || "";
   $("s-remember").checked = !!settings.rememberKeys;
   $("s-consent").checked = !settings.consentSkip;
+  $("s-askmodel").checked = settings.askModel !== false;
   $("s-vocab").value = settings.vocabulary || "";
   syncProviderFields(true); syncEngineFields();
   $("s-check-result").textContent = "";
@@ -1731,6 +1783,7 @@ function applySettings() {
   settings.rememberKeys = $("s-remember").checked;
   if (settings.consentSkip && $("s-consent").checked) settings.consentSeen = false;
   settings.consentSkip = !$("s-consent").checked;
+  settings.askModel = $("s-askmodel").checked;
   settings.vocabulary = $("s-vocab").value.trim();
   settings.customBase = $("s-base").value.trim();
   if (needsKey(PROVIDERS[id])) draftKeys[id] = $("s-key").value.trim();
@@ -1853,4 +1906,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests

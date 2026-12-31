@@ -4,6 +4,9 @@ Plain-English list of what changed. Newest first.
 
 ## 2026-12-31
 
+- **Ask was rebuilt.** It could answer “What did we decide about pricing?” with a line about crash rates. It now looks for what the question is about, says when something is still open, leads with what holds now when a fact was changed later, warns when it isn't sure, and says so when nobody mentioned it. The first question downloads a small search model (31 MB, once, optional) that finds answers worded differently from the question. On 117 questions kept aside for testing, right answers went from 39% to 56% and wrong lines from 37% to 27%. It still gets things wrong: [how it was measured](docs/ON_DEVICE.md#ask).
+- Fixed: in a visit to the vet, the dog's name could be given to a speaker.
+- A check in Safari's engine at iPhone size now runs on every change.
 - **Skip to the notes.** An example no longer has to play to the end: one button takes you straight to its finished notes.
 - **A calmer app, built around the note.** The link now opens on a home page: one **New note** button, your notes by day, search, and a bar to ask about all of them. A note is a blank page with a single bar for Record, the transcript and Ask. Settings, sharing and tools stay out of the way until they're useful.
 - **Notes write themselves when you press Stop** (with an AI provider, it still waits for you to press the button, because that sends your transcript to them).

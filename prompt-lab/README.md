@@ -57,7 +57,7 @@ python eval/run_eval.py                    # every case × every notes variant, 
 python eval/run_eval.py --skip-judge       # automatic checks only
 python eval/fetch_qmsum.py --n 5           # add 5 real public meetings as extra cases
 ```
-Results go to `out/eval-…/results.md`. See [eval/RUBRIC.md](eval/RUBRIC.md) for what's scored and how to grow the case set to 30–50 meetings.
+Results go to `out/eval-…/results.md`. The no-key **Ask** has its own test: `node eval/ask_eval.mjs` (questions in `eval/ask_questions.json` and `eval/ask_sets/`). See [eval/RUBRIC.md](eval/RUBRIC.md) for what's scored and how to grow the case set to 30–50 meetings.
 
 **The loop:**
 1. Edit `prompts/enhance_system.md` or a template.

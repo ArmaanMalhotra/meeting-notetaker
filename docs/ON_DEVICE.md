@@ -2,9 +2,29 @@
 
 The web app needs no account and no API key. This page says how that works, what it costs you, and how well it does.
 
-## Notes, Ask and Catch me up
+## Notes and Catch me up
 
 `web/js/instant.js` organises your notes and the transcript with plain rules. There is no AI model and nothing to download. It finds the lines that matter (jobs, decisions, numbers, open questions), tidies them, and links each one to the moment it was said. It picks out what people said; it does not rewrite it. An AI provider writes smoother notes, and you can add one in Settings.
+
+## Ask
+
+Ask looks for the moment that answers your question and quotes it. It never writes an answer of its own, so it can pick the wrong line but it can't make one up. It says so when something was left open, when it isn't sure, and when it found nothing.
+
+It works right away by comparing words (`web/js/ask.js`). The first time you ask something, it also downloads a small language model (31 MB, once; you can turn this off in Settings). The model gives each line a score for how well it answers the question, which helps when you put things differently from the people in the room. If it changes the answer you were just given, the answer says it was updated.
+
+How often it gets it right:
+
+| | Right | Partly | Found nothing, though it was said | Wrong line |
+|---|---|---|---|---|
+| Before (31 December 2026) | 39% | 5% | 19% | 37% |
+| Now, words alone | 45% | 0% | 18% | 37% (25% without a warning) |
+| **Now, with the small model** | **56%** | 2% | 15% | 27% (21% without a warning) |
+
+These are 117 questions about 7 invented meetings that were kept aside until the end and not used to build it. A quarter of the questions are about things nobody said, and a fifth about things left undecided. "Without a warning" means the answer didn't say it might be wrong. On our own sample meetings it does much better (88% right), but it was built with those, so that number says little about yours. **So check the quote before you rely on it**, or add an AI key in Settings for harder questions.
+
+In a long meeting the model only reads the likeliest lines, to keep the wait to a few seconds. We haven't measured what that costs. The questions, the meetings and the scripts are in [prompt-lab/eval](../prompt-lab/eval), and the scores can be repeated with `ask_ranks.mjs` and `ask_eval.mjs`.
+
+The model is MiniLM-L6 trained for search on MS MARCO, by the Sentence Transformers team (Apache-2.0). We compared six models from 23 to 148 MB. The bigger ones weren't better at this.
 
 ## Turning recordings into text
 
@@ -28,6 +48,7 @@ We also tried Whisper small on the graphics chip: 7.1% word errors for a 410 MB 
 
 ### How it is kept safe
 - The speech library ([web/vendor](../web/vendor/README.md)) is served from this site, not a CDN. Each deploy downloads it from npm and refuses to publish if its checksum is not the one we pinned.
-- It runs in a separate worker that is given audio samples and nothing else. It never sees keys, notes or transcripts.
+- For recordings, it runs in a separate worker that is given audio samples and nothing else.
+- For Ask, it runs in another worker that is given your question and the transcript lines, never keys or notes. That worker switches off its own network access as soon as the model has loaded, before it is given any text.
 - Each model is pinned to an exact version.
 - Silence is cut out before the model sees it, because speech models tend to invent words when they hear nothing.
