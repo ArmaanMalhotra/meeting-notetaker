@@ -375,6 +375,16 @@ export class RecordingSession {
     step();
   }
 
+  /** Jump to the end of the example: everything still to be said arrives at once, then it ends as usual. */
+  finishSample() {
+    if (this.engine !== "sample" || !["recording", "paused"].includes(this.state)) return;
+    this._sampleGen = (this._sampleGen || 0) + 1;
+    const rest = (this.sample?.segments || []).slice(this._samplePos);
+    for (const s of rest) this._emit({ start: s.start, end: s.end, speaker: s.speaker, text: s.text });
+    this._samplePos += rest.length;
+    this.onInterim(""); this.onEnded?.();
+  }
+
   /** Recording time in transcript seconds (the sample plays faster than real time). */
   transcriptTime() { return this.engine === "sample" ? this.elapsed() * this.sampleSpeed : this.elapsed(); }
 }

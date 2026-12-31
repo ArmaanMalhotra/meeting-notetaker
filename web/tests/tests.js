@@ -984,6 +984,31 @@ await test("e2e live sample playback → stop → enhance", async () => {
   ok(await until(() => JSON.parse(localStorage.getItem("mn.meetings.v1") || "[]").length === 1), "meeting saved locally");
 });
 
+await test("e2e example: skip straight to the finished notes", async () => {
+  const frame = document.getElementById("app");
+  frame.src = "about:blank";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  for (const k of ["mn.settings.v1", "mn.meetings.v1", "mn.keys.v1"]) { localStorage.removeItem(k); sessionStorage.removeItem(k); }
+  frame.src = "../index.html";
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  const w = frame.contentWindow, $ = (id) => frame.contentDocument.getElementById(id);
+  const until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  await until(() => w.__app);
+  ok($("example-bar").hidden, "nothing to skip on the home page");
+  for (const [id, n, pause] of [["launch", 29, false], ["doctor", 16, true]]) {
+    if (w.__app.meeting.segments.length) $("btn-back").click();
+    $("btn-sample").click();
+    frame.contentDocument.querySelector(`#sample-menu [data-sample="${id}"]`).click();
+    ok(await until(() => !$("example-bar").hidden), "skip is offered while an example plays");
+    if (pause) $("btn-pause").click();
+    $("btn-skip").click();
+    ok(await until(() => w.__app.meeting.enhanced && !$("enhanced").hidden), "the finished notes open");
+    eq(w.__app.meeting.segments.length, n, "with the whole conversation, once");
+    ok($("example-bar").hidden && $("live").hidden, "and nothing is playing any more");
+    ok(w.__app.meeting.duration >= w.__app.meeting.segments.at(-1).start, "the note is as long as the meeting");
+  }
+});
+
 await test("e2e no key: an uploaded recording is transcribed on the device", async () => {
   const frame = document.getElementById("app");
   frame.src = "about:blank";

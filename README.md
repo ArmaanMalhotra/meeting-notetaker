@@ -14,7 +14,7 @@ It runs in your browser. No account, no install, no API key. Free and open sourc
 2. **Press Record**, or upload a recording you already have.
 3. **Press Stop.** The full notes write themselves. Your lines are all kept and stand out in dark text; lines from the conversation are grey, each with a time you can tap to check it.
 
-Not in a meeting? Choose **Watch an example** and it plays a made-up one.
+Not in a meeting? Choose **Watch an example** and it plays a made-up one, or press **Skip to the notes** to see the result at once.
 
 | Your notes, by day | On a phone |
 |---|---|

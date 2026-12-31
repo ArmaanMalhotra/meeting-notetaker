@@ -4,7 +4,7 @@ Open **https://armaanmalhotra.github.io/meeting-notetaker/** in Chrome, Edge or 
 Everything you save stays in this browser on this device.
 
 ## 1. Try it in one minute
-Press **Watch an example** and pick a made-up meeting. It plays at 5× speed with a few rough notes already typed. When it ends (or you press Stop), the full notes appear.
+Press **Watch an example** and pick a made-up meeting. It plays at 5× speed with a few rough notes already typed. When it ends, the full notes appear. In a hurry? **Skip to the notes** takes you straight there.
 
 ## 2. Take notes in a meeting
 1. **New note**, then type whatever you'd normally jot down.

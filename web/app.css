@@ -195,6 +195,8 @@ body[data-view="note"] .note { display: flex; }
 .timer { font-size: 14px; font-variant-numeric: tabular-nums; min-width: 34px; }
 .meter { width: 30px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 25%, transparent); overflow: hidden; display: inline-block; }
 .meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.08s; }
+.example-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; color: var(--muted); font-size: 13px; }
+.example-bar[hidden] { display: none; }
 .ticker { border: 0; background: none; color: var(--muted); font-size: 14px; max-width: min(520px, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; cursor: pointer; padding: 2px 8px; border-radius: 8px; unicode-bidi: plaintext; }
 .ticker:hover { color: var(--ink); }
 .panel-open .ticker { display: none; }

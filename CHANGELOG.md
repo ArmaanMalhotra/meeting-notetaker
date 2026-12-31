@@ -4,6 +4,7 @@ Plain-English list of what changed. Newest first.
 
 ## 2026-12-31
 
+- **Skip to the notes.** An example no longer has to play to the end: one button takes you straight to its finished notes.
 - **A calmer app, built around the note.** The link now opens on a home page: one **New note** button, your notes by day, search, and a bar to ask about all of them. A note is a blank page with a single bar for Record, the transcript and Ask. Settings, sharing and tools stay out of the way until they're useful.
 - **Notes write themselves when you press Stop** (with an AI provider, it still waits for you to press the button, because that sends your transcript to them).
 - While recording, the last words heard show above the bar. You can go home and come back without stopping.

@@ -215,6 +215,7 @@ function renderStatus() {
   $("btn-record").hidden = live || !note;
   $("record-label").textContent = talk ? "Continue" : "Record";
   for (const id of ["live", "btn-pause", "btn-stop"]) $(id).hidden = !live;
+  $("example-bar").hidden = !live || session.engine !== "sample" || !note;
   setIcon("btn-pause", paused ? "mic" : "pause", paused ? "Resume" : "Pause");
   $("btn-panel").hidden = !note;
   // The button to write (or refresh) the full notes only shows when there's something new to write from.
@@ -1750,7 +1751,6 @@ function playSample(sample = SAMPLE_MEETING) {
   currentSample = sample;
   if (atHome() || meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); }
   if (!meeting.notes.trim()) { editor.value = meeting.notes = sample.notes; renderBackdrop(); }
-  toast("A made-up meeting at 5× speed, with a few rough notes already typed. Add your own if you like.", false, 6500);
   startRecording("sample");
 }
 function closeSampleMenu() { $("sample-menu").hidden = true; $("btn-sample").setAttribute("aria-expanded", "false"); }
@@ -1771,6 +1771,7 @@ $("sample-menu").addEventListener("keydown", (e) => {
 document.addEventListener("click", (e) => { if (!$("sample-menu").hidden && !e.target.closest(".sample-wrap")) closeSampleMenu(); });
 $("btn-pause").onclick = () => { if (!session) return; if (session.state === "paused") session.resume(); else session.pause(); renderStatus(); };
 $("btn-stop").onclick = stopAndWrite;
+$("btn-skip").onclick = () => { session?.finishSample(); };
 $("btn-live").onclick = () => showNote();
 $("btn-panel").onclick = $("ticker").onclick = () => { if ($("panel").hidden) showSide("transcript"); else closePanel(); };
 $("btn-panel-close").onclick = closePanel;
