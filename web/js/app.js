@@ -16,7 +16,7 @@ import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, shortText, slackText } from "./share.js";
 import { dayOf, LINK_LIMIT, noteElements, notePage, packLink, shareable } from "./sharelink.js";
-import { briefMarkdown, peopleIndex, peopleInMeeting, personBrief } from "./people.js";
+import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief, personKey } from "./people.js";
 import { agendaNotes, parseIcs, rankEvents } from "./ics.js";
 import { folders, highlight, parseQuery, searchMeetings, storageUse } from "./search.js";
 import { parseVocab } from "./vocab.js";
@@ -261,7 +261,7 @@ function renderStatus() {
   $("note-tabs").hidden = !written; $("share-menu").hidden = !written; $("btn-rewrite").hidden = !written;
   const bar = canTellApart(); $("voices-bar").hidden = !bar;
   if (bar) $("voices-text").textContent = `More than one person talking? Their lines can be told apart by sound, on this device (${VOICE_MODELS.download} to download, once).`;
-  $("template-chip").hidden = !talk && !written; $("btn-ics").hidden = talk || written || live || meeting.calendar?.start != null;
+  $("template-chip").hidden = !talk && !written; if (talk || written || live) $("met-before").hidden = true; $("btn-ics").hidden = talk || written || live || meeting.calendar?.start != null;
   $("btn-catchup").hidden = !talk;
   for (const id of ["btn-fill", "btn-fixword"]) $(id).hidden = !talk;
   renderTicker();
@@ -605,12 +605,23 @@ function playAt(seconds, idx) {
   if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
 }
 
+const SPEEDS = [1, 1.25, 1.5, 2];
+function setSpeed(v) { const s = SPEEDS.includes(v) ? v : 1; audio.defaultPlaybackRate = audio.playbackRate = s; $("btn-speed").textContent = `${s}×`; $("btn-speed").setAttribute("aria-label", `Playback speed ${s}×`); }
+$("btn-speed").onclick = () => { settings.playSpeed = SPEEDS[(SPEEDS.indexOf(audio.playbackRate) + 1) % SPEEDS.length]; store.saveSettings(settings); setSpeed(settings.playSpeed); };
+/** While a recording plays, the line being said is marked, and kept in view if the transcript is open. */
+function followAlong(at) {
+  const s = meeting.segments.findLast((x) => x.start != null && x.start <= at + 0.3), el = s && $(`seg-${s.idx}`);
+  if (!el || el.classList.contains("hl")) return;
+  document.querySelectorAll(".seg.hl").forEach((x) => x.classList.remove("hl"));
+  el.classList.add("hl"); if (!$("panel").hidden && !$("body-transcript").hidden) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
 $("btn-play").onclick = () => (audio.paused ? audio.play() : audio.pause());
 audio.addEventListener("play", () => setIcon("btn-play", "pause", "Pause"));
 audio.addEventListener("pause", () => setIcon("btn-play", "play", "Play"));
 audio.addEventListener("loadedmetadata", updateSeekMax);
 audio.addEventListener("durationchange", updateSeekMax);
-audio.addEventListener("timeupdate", () => { $("seek").value = audio.currentTime; $("play-time").textContent = shortTs((audioParts[partIndex]?.offset || 0) + audio.currentTime); });
+audio.addEventListener("timeupdate", () => { $("seek").value = audio.currentTime; const at = (audioParts[partIndex]?.offset || 0) + audio.currentTime; $("play-time").textContent = shortTs(at); if (!audio.paused) followAlong(at); });
+setSpeed(settings.playSpeed);
 $("seek").addEventListener("input", (e) => { audio.currentTime = +e.target.value; });
 
 // ---------------- recording ----------------
@@ -940,7 +951,20 @@ function dayName(ms) {
   return d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
 }
 
+/** Before a meeting: for people you've met, when that was and what's still open. One tap opens the whole brief. */
+function renderMetBefore() {
+  const box = $("met-before"), names = (meeting.attendees || []).filter(isRealName).slice(0, 12);
+  const before = !session && !meeting.segments.length && !meeting.enhanced && names.length ? store.loadMeetings().filter((m) => m.id !== meeting.id && m.engine !== "sample") : [];
+  const known = before.length ? names.map((n) => personBrief(before, personKey(n))).filter((b) => b.last).sort((a, b) => b.last.date - a.last.date).slice(0, 3) : [];
+  box.hidden = !known.length;
+  box.replaceChildren(...known.map((b) => {
+    const open = b.theirActions.length + b.otherActions.length + b.questions.length;
+    return h("button", { onclick: () => { $("actions").hidden = true; renderPerson(b.key); $("people").hidden = false; } }, h("b", {}, b.name), ` · last met ${fmtDate(b.last.date)} in “${b.last.title}”${open ? ` · ${open} ${open === 1 ? "thing" : "things"} still open` : ""}`);
+  }));
+}
+
 function renderMeta() {
+  renderMetBefore();
   if (document.activeElement !== $("attendees")) $("attendees").value = (meeting.attendees || []).join(", ");
   const c = meeting.calendar;
   const place = c?.location && !/https?:\/\/|www\./i.test(c.location) ? ` · ${c.location}` : "";
@@ -2253,4 +2277,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { micWarning, voices, tellVoicesApart, get audioParts() { return audioParts; }, playSample: (id) => playSample(SAMPLES.find((x) => x.id === id)), get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { micWarning, followAlong, voices, tellVoicesApart, get audioParts() { return audioParts; }, playSample: (id) => playSample(SAMPLES.find((x) => x.id === id)), get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests

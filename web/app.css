@@ -241,6 +241,11 @@ body[data-view="home"] .side-panel .seg-tabs, body[data-view="home"] .ask-scope,
 .interim { padding: 4px 18px 8px; color: var(--muted); font-size: 14px; }
 .interim:empty { display: none; }
 .player { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-top: 1px solid var(--line); }
+.player .speed { min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+.met-before { margin: 4px 0 14px; display: grid; gap: 6px; }
+.met-before button { text-align: left; border: 0; background: var(--hover); color: var(--muted); font-size: 14px; line-height: 1.45; padding: 9px 12px; border-radius: var(--radius); cursor: pointer; }
+.met-before button:hover b { text-decoration: underline; }
+.met-before b { color: var(--ink); font-weight: 600; }
 .player input[type=range] { flex: 1; min-width: 0; accent-color: var(--ink); }
 .card { margin: 0 14px 10px; padding: 12px 14px; border-radius: 10px; background: var(--side); font-size: 14px; position: relative; }
 .card h4 { margin: 0 0 4px; font-size: 13px; }
@@ -416,7 +421,7 @@ body.dropping::after { content: "Drop the recording to turn it into notes"; posi
 @media print {
   @page { margin: 18mm; }
   body, body.panel-open { display: block; background: #fff !important; color: #000 !important; }
-  .sidebar, .banner, .side-panel, .home, .note-bar, .title-input, .meeting-meta, .dock, .drawer, .dialog, .toast, .popover, .actions, .flag, .written-by, .left-out, .more-examples { display: none !important; }
+  .sidebar, .banner, .side-panel, .home, .note-bar, .title-input, .meeting-meta, .dock, .drawer, .dialog, .toast, .popover, .actions, .flag, .written-by, .left-out, .more-examples, .met-before { display: none !important; }
   .page { width: auto; padding: 0; }
   .stage { padding: 0; }
   .print-title { display: block; font: 600 24px var(--serif); margin: 0 0 4px; }

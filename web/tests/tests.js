@@ -1997,6 +1997,23 @@ await test("telling voices apart in the app: asked for, undoable, and easy to pu
   const b = await openApp([plainNote("room2", { segments: segments.map((s) => ({ ...s, speaker: "Me" })), duration: 70 })]); await b.app.openMeeting("room2"); ok(b.$("voices-bar").hidden, "not offered when the lines already have names");
 });
 
+await test("before a meeting: who you've met, when, and what's still open", async () => {
+  const old = plainNote("old", { title: "Budget chat", attendees: ["Ann Lee"], createdAt: Date.now() - 6 * 864e5, enhanced: { lines: [{ kind: "heading", body: "## Action items", citations: [], flags: [] }, { kind: "ai", indent: "", bullet: true, body: "Ann Lee: send the numbers (by Friday)", citations: [], flags: [] }, { kind: "heading", body: "## Open questions", citations: [], flags: [] }, { kind: "ai", indent: "", bullet: true, body: "Who signs it off?", citations: [], flags: [] }], stats: { user_lines: 0, user_lines_preserved: 0, user_lines_restored: 0, ai_lines: 2 }, provider: "device", templateId: "general", createdAt: 1 } });
+  const a = await openApp([old]); a.$("btn-new").click(); ok(a.$("met-before").hidden, "nothing on an empty note");
+  a.type("attendees", "Ann Lee, Bo"); a.$("attendees").dispatchEvent(new a.w.Event("change"));
+  ok(!a.$("met-before").hidden && /^Ann Lee · last met .+ in “Budget chat” · 2 things still open$/.test(a.$("met-before").textContent), `says so for the one you know (${a.$("met-before").textContent})`);
+  a.$("met-before").querySelector("button").click(); ok(!a.$("people").hidden && /send the numbers/.test(a.$("people-body").textContent), "one tap opens the brief"); a.$("btn-people-close").click();
+  a.app.meeting.segments.push({ idx: 0, start: 0, end: 2, speaker: null, text: "Hello" }); a.app.showNote(); ok(a.$("met-before").hidden, "gone once the meeting is under way");
+});
+
+await test("playing a recording: speed is remembered, and the line being said is marked", async () => {
+  const a = await openApp([plainNote("p", { segments: [0, 5, 10].map((start, idx) => ({ idx, start, end: start + 4, speaker: null, text: `Line ${idx}` })), duration: 15 })]);
+  await a.app.openMeeting("p"); const sp = () => a.$("btn-speed").textContent; eq(sp(), "1×", "starts at normal speed");
+  const seen = [1, 2, 3, 4].map(() => { a.$("btn-speed").click(); return [sp(), a.$("audio").playbackRate]; }); eq(seen, [["1.25×", 1.25], ["1.5×", 1.5], ["2×", 2], ["1×", 1]], "each tap is faster, then back");
+  a.$("btn-speed").click(); const b = await openApp(); eq([b.$("btn-speed").textContent, b.$("audio").playbackRate], ["1.25×", 1.25], "remembered");
+  await b.app.openMeeting("p"); b.app.followAlong(5.5); eq(b.w.document.querySelector(".seg.hl")?.id, "seg-1", "the line at that moment"); b.app.followAlong(11); eq([...b.w.document.querySelectorAll(".seg.hl")].map((x) => x.id), ["seg-2"], "and only that one");
+});
+
 await test("N8: a silent microphone is mentioned once, in the banner", async () => {
   const a = await openApp([plainNote("mic")], "#note=mic");
   a.app.micWarning("Your microphone is silent."); const text = a.$("banner").textContent, toast = a.w.document.querySelector(".toast");
