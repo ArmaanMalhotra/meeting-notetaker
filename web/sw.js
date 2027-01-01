@@ -1,6 +1,6 @@
 // Offline support. Network first (so updates show up immediately), cached copy when offline.
 // Only this site's own files are cached. Requests to AI/transcription providers are never touched.
-const CACHE = "notetaker-v18";
+const CACHE = "notetaker-v19";
 // The speech library (web/vendor) is big and only changes with its version, so it is cached apart, on first use.
 const VENDOR = "notetaker-vendor-4.4.0";
 const SHELL = ["./", "index.html", "app.css", "icon.png", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png",

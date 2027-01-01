@@ -1,0 +1,7331 @@
+{
+ "meetings": [
+  {
+   "id": "h01",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 4.4,
+     "speaker": "Speaker 1",
+     "text": "Come in, come in. Sorry about the wait, we're a bit behind today."
+    },
+    {
+     "start": 4.8,
+     "end": 7.5,
+     "speaker": "Speaker 2",
+     "text": "That's all right. I had my crossword."
+    },
+    {
+     "start": 7.8,
+     "end": 11.6,
+     "speaker": "Speaker 1",
+     "text": "So, um, the shoulder, I see here. Left one?"
+    },
+    {
+     "start": 12.2,
+     "end": 14.4,
+     "speaker": "Speaker 2",
+     "text": "Right. It's the right one."
+    },
+    {
+     "start": 14.7,
+     "end": 19.1,
+     "speaker": "Speaker 1",
+     "text": "Right shoulder, okay. And how long's it been going on?"
+    },
+    {
+     "start": 19.7,
+     "end": 24.0,
+     "speaker": "Speaker 2",
+     "text": "Oh, since we did the hedge. So, what, end of September?"
+    },
+    {
+     "start": 24.3,
+     "end": 27.5,
+     "speaker": "Speaker 1",
+     "text": "And it's worse when you, what, lift it?"
+    },
+    {
+     "start": 27.8,
+     "end": 35.4,
+     "speaker": "Speaker 2",
+     "text": "Lifting's bad but it's the nights, to be honest. I can't lie on it. I end up in the armchair."
+    },
+    {
+     "start": 35.5,
+     "end": 40.8,
+     "speaker": "Speaker 1",
+     "text": "Mm. Can you put your arm out to the side for me. Keep going... and there?"
+    },
+    {
+     "start": 42.3,
+     "end": 43.5,
+     "speaker": "Speaker 2",
+     "text": "Ow. Yeah. There."
+    },
+    {
+     "start": 43.6,
+     "end": 54.2,
+     "speaker": "Speaker 1",
+     "text": "Okay, you can drop it. So I'm fairly confident that's the tendon, not the joint. It gets sort of pinched at the top there. Very common."
+    },
+    {
+     "start": 54.6,
+     "end": 58.0,
+     "speaker": "Speaker 2",
+     "text": "My brother had a frozen one. Is it that?"
+    },
+    {
+     "start": 58.3,
+     "end": 64.6,
+     "speaker": "Speaker 1",
+     "text": "No. With a frozen shoulder I couldn't move it for you either, and I can."
+    },
+    {
+     "start": 65.5,
+     "end": 66.8,
+     "speaker": "Speaker 2",
+     "text": "Well, that's something."
+    },
+    {
+     "start": 68.3,
+     "end": 76.7,
+     "speaker": "Speaker 1",
+     "text": "So what I'll do is I'll put you on naproxen, that'll calm it all down. Twice a day with food."
+    },
+    {
+     "start": 78.2,
+     "end": 79.5,
+     "speaker": "Speaker 2",
+     "text": "With food, okay."
+    },
+    {
+     "start": 79.6,
+     "end": 86.5,
+     "speaker": "Speaker 1",
+     "text": "And I'll refer you for physio, that's up at the hospital, the outpatients bit round the back."
+    },
+    {
+     "start": 88.0,
+     "end": 89.9,
+     "speaker": "Speaker 2",
+     "text": "Oh, parking's murder up there."
+    },
+    {
+     "start": 90.3,
+     "end": 98.1,
+     "speaker": "Speaker 1",
+     "text": "I know, I know. Anything else you're taking at the moment? I've got the blood pressure one, amlodipine."
+    },
+    {
+     "start": 98.7,
+     "end": 103.6,
+     "speaker": "Speaker 2",
+     "text": "That, and the one for my stomach. From when I had the ulcer."
+    },
+    {
+     "start": 103.8,
+     "end": 105.8,
+     "speaker": "Speaker 1",
+     "text": "When was the ulcer?"
+    },
+    {
+     "start": 105.9,
+     "end": 109.5,
+     "speaker": "Speaker 2",
+     "text": "Three years ago, about. I was in for four nights."
+    },
+    {
+     "start": 109.6,
+     "end": 125.9,
+     "speaker": "Speaker 1",
+     "text": "Ah. That's not on the front page here. Okay, then I don't want you anywhere near that. We'll go for the gel instead, the ibuprofen gel, you rub it on and hardly any of it gets to the stomach."
+    },
+    {
+     "start": 126.5,
+     "end": 133.5,
+     "speaker": "Speaker 2",
+     "text": "Does a gel do anything, though? I always thought that was a bit of a con."
+    },
+    {
+     "start": 133.6,
+     "end": 140.6,
+     "speaker": "Speaker 1",
+     "text": "For something this near the surface it does, yeah. Thin layer, three times a day, and wash your hands after."
+    },
+    {
+     "start": 141.2,
+     "end": 143.5,
+     "speaker": "Speaker 2",
+     "text": "And I can still have paracetamol?"
+    },
+    {
+     "start": 144.4,
+     "end": 148.9,
+     "speaker": "Speaker 1",
+     "text": "Paracetamol's fine. Up to eight in a day, no more."
+    },
+    {
+     "start": 150.4,
+     "end": 158.8,
+     "speaker": "Speaker 2",
+     "text": "I wouldn't have more than two anyway. Um, about the physio. My daughter had hers at the health centre, on Tanner Street, for her knee."
+    },
+    {
+     "start": 159.1,
+     "end": 166.0,
+     "speaker": "Speaker 1",
+     "text": "They do do shoulders there, um, let me see if they're taking... yeah, they are. Shorter list as well."
+    },
+    {
+     "start": 166.2,
+     "end": 168.9,
+     "speaker": "Speaker 2",
+     "text": "Only it's ten minutes' walk from me."
+    },
+    {
+     "start": 169.2,
+     "end": 175.1,
+     "speaker": "Speaker 1",
+     "text": "No, that makes sense. I'll send it to them then, so it'll be Tanner Street that rings you."
+    },
+    {
+     "start": 175.2,
+     "end": 176.6,
+     "speaker": "Speaker 2",
+     "text": "Tanner Street. Lovely."
+    },
+    {
+     "start": 177.2,
+     "end": 180.3,
+     "speaker": "Speaker 1",
+     "text": "It's about five weeks at the moment, the wait."
+    },
+    {
+     "start": 180.4,
+     "end": 184.8,
+     "speaker": "Speaker 2",
+     "text": "And if it doesn't work? All the exercises and that."
+    },
+    {
+     "start": 185.2,
+     "end": 192.8,
+     "speaker": "Speaker 1",
+     "text": "Then there's an injection we could talk about, a steroid one. I wouldn't decide that now, let's see how you get on first."
+    },
+    {
+     "start": 193.0,
+     "end": 195.6,
+     "speaker": "Speaker 2",
+     "text": "My brother said that was agony."
+    },
+    {
+     "start": 196.2,
+     "end": 202.7,
+     "speaker": "Speaker 1",
+     "text": "Some people do, some don't feel it. Let me do your blood pressure while you're here."
+    },
+    {
+     "start": 203.6,
+     "end": 204.8,
+     "speaker": "Speaker 2",
+     "text": "Go on then."
+    },
+    {
+     "start": 205.2,
+     "end": 210.0,
+     "speaker": "Speaker 1",
+     "text": "One thirty-eight over eighty-two. That's alright, that. It was one fifty-something in the spring."
+    },
+    {
+     "start": 210.9,
+     "end": 212.8,
+     "speaker": "Speaker 2",
+     "text": "I've cut the salt."
+    },
+    {
+     "start": 213.2,
+     "end": 218.1,
+     "speaker": "Speaker 1",
+     "text": "It shows. So stay on the same tablet, no change there."
+    },
+    {
+     "start": 218.7,
+     "end": 220.6,
+     "speaker": "Speaker 2",
+     "text": "And can I drive?"
+    },
+    {
+     "start": 222.1,
+     "end": 230.6,
+     "speaker": "Speaker 1",
+     "text": "If you can grab the wheel in a hurry, yes. If it makes you wince, leave it a few days."
+    },
+    {
+     "start": 232.1,
+     "end": 232.8,
+     "speaker": "Speaker 2",
+     "text": "Okay."
+    },
+    {
+     "start": 233.2,
+     "end": 244.6,
+     "speaker": "Speaker 1",
+     "text": "And if you get pins and needles down the arm, or the hand goes weak, don't wait for the physio, you ring us the same day."
+    },
+    {
+     "start": 244.9,
+     "end": 247.1,
+     "speaker": "Speaker 2",
+     "text": "Pins and needles, same day. Right."
+    },
+    {
+     "start": 247.5,
+     "end": 252.1,
+     "speaker": "Speaker 1",
+     "text": "Prescription'll go over to the chemist electronically, should be there by about four."
+    },
+    {
+     "start": 252.2,
+     "end": 253.7,
+     "speaker": "Speaker 2",
+     "text": "Ta very much."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "what did the doctor give me for the shoulder",
+     "type": "answered",
+     "gold": [
+      22,
+      24
+     ],
+     "also_ok": [
+      26
+     ]
+    },
+    {
+     "q": "where will I be doing physio",
+     "type": "answered",
+     "gold": [
+      30,
+      31
+     ],
+     "also_ok": [
+      32
+     ]
+    },
+    {
+     "q": "what symptoms mean I should phone straight away",
+     "type": "answered",
+     "gold": [
+      44,
+      45
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "am I having the steroid jab?",
+     "type": "undecided",
+     "gold": [
+      34
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when is my shoulder scan booked",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "how many physio sessions do I get",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h02",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 2.8,
+     "speaker": "Speaker 1",
+     "text": "Good afternoon, Larkfield Pharmacy, you're speaking with Dorota."
+    },
+    {
+     "start": 2.9,
+     "end": 13.5,
+     "speaker": "Speaker 2",
+     "text": "Hi, yeah, um, I've got a couple of things. I've got a bag here with two lots of antibiotics in it and I just, I want to be sure I don't mix them up."
+    },
+    {
+     "start": 15.0,
+     "end": 17.3,
+     "speaker": "Speaker 1",
+     "text": "Of course. Who are they for?"
+    },
+    {
+     "start": 17.7,
+     "end": 23.5,
+     "speaker": "Speaker 2",
+     "text": "So one's me and one's my little boy. Same name on the front, the medicine I mean. Amoxicillin."
+    },
+    {
+     "start": 23.8,
+     "end": 28.9,
+     "speaker": "Speaker 1",
+     "text": "Okay. Can I take the surname and the date of birth for you first?"
+    },
+    {
+     "start": 29.0,
+     "end": 31.4,
+     "speaker": "Speaker 2",
+     "text": "Brannock. Fourth of the seventh, eighty-nine."
+    },
+    {
+     "start": 31.8,
+     "end": 33.3,
+     "speaker": "Speaker 1",
+     "text": "And your son?"
+    },
+    {
+     "start": 34.2,
+     "end": 36.0,
+     "speaker": "Speaker 2",
+     "text": "Kit. Kit Brannock. He's six."
+    },
+    {
+     "start": 36.2,
+     "end": 42.0,
+     "speaker": "Speaker 1",
+     "text": "Thank you. Right, so yours are the capsules, five hundred milligrams, one three times a day."
+    },
+    {
+     "start": 42.2,
+     "end": 44.1,
+     "speaker": "Speaker 2",
+     "text": "The red and yellow ones."
+    },
+    {
+     "start": 44.2,
+     "end": 49.6,
+     "speaker": "Speaker 1",
+     "text": "That's them. And Kit's is the liquid, the one you keep in the fridge."
+    },
+    {
+     "start": 49.7,
+     "end": 54.6,
+     "speaker": "Speaker 2",
+     "text": "Yes. It says five mil? That's the bit I wasn't sure of."
+    },
+    {
+     "start": 56.1,
+     "end": 63.3,
+     "speaker": "Speaker 1",
+     "text": "Five mil for him, three times a day also. That's two hundred and fifty milligrams in each spoon."
+    },
+    {
+     "start": 63.5,
+     "end": 67.4,
+     "speaker": "Speaker 2",
+     "text": "Right, so he's on half of what I'm on."
+    },
+    {
+     "start": 67.7,
+     "end": 72.6,
+     "speaker": "Speaker 1",
+     "text": "Exactly half, yes. Use the syringe in the box and not a kitchen spoon."
+    },
+    {
+     "start": 73.5,
+     "end": 80.7,
+     "speaker": "Speaker 2",
+     "text": "Oh good, he likes the syringe. Um, how long do we, is it the whole bottle?"
+    },
+    {
+     "start": 80.8,
+     "end": 87.7,
+     "speaker": "Speaker 1",
+     "text": "You're both seven days. He will have some left in the bottle and you throw that, you don't keep it."
+    },
+    {
+     "start": 88.3,
+     "end": 89.9,
+     "speaker": "Speaker 2",
+     "text": "Just down the sink?"
+    },
+    {
+     "start": 90.5,
+     "end": 96.0,
+     "speaker": "Speaker 1",
+     "text": "No no, bring it back to us. We get rid of it here."
+    },
+    {
+     "start": 96.3,
+     "end": 104.9,
+     "speaker": "Speaker 2",
+     "text": "Okay. He had this last winter and that time it was ten days, I think that's why I was confused."
+    },
+    {
+     "start": 105.1,
+     "end": 108.5,
+     "speaker": "Speaker 1",
+     "text": "That was for the ear, probably. This time it's seven."
+    },
+    {
+     "start": 108.6,
+     "end": 115.8,
+     "speaker": "Speaker 2",
+     "text": "Yeah, it was his ear. What if he's sick after? Like if he brings it up."
+    },
+    {
+     "start": 115.9,
+     "end": 125.4,
+     "speaker": "Speaker 1",
+     "text": "If it's inside half an hour, give it again. If it's later than that, you leave it and do the next one at the normal time."
+    },
+    {
+     "start": 126.0,
+     "end": 132.8,
+     "speaker": "Speaker 2",
+     "text": "Half an hour. Hang on, let me write that... okay. And can he go to school?"
+    },
+    {
+     "start": 133.4,
+     "end": 140.5,
+     "speaker": "Speaker 1",
+     "text": "If there's no fever for a day, he can go. I would say see how he is tomorrow."
+    },
+    {
+     "start": 142.0,
+     "end": 148.4,
+     "speaker": "Speaker 2",
+     "text": "Alright. Oh, and the other thing, my inhaler. The blue one. It wasn't in the bag."
+    },
+    {
+     "start": 148.5,
+     "end": 154.7,
+     "speaker": "Speaker 1",
+     "text": "Let me look. Mm... no, the surgery has not sent it back to us. We asked on Monday."
+    },
+    {
+     "start": 154.8,
+     "end": 158.5,
+     "speaker": "Speaker 2",
+     "text": "I've only got, like, a few puffs left in this one."
+    },
+    {
+     "start": 160.0,
+     "end": 167.5,
+     "speaker": "Speaker 1",
+     "text": "I could do you an emergency supply, but there is a charge for that, it's twelve pounds."
+    },
+    {
+     "start": 167.7,
+     "end": 176.0,
+     "speaker": "Speaker 2",
+     "text": "Um. No, leave it, I've got an old one in the car I think. I'll wait for the proper prescription."
+    },
+    {
+     "start": 176.3,
+     "end": 182.0,
+     "speaker": "Speaker 1",
+     "text": "Okay, no problem. I will ring the surgery again myself this afternoon and chase them."
+    },
+    {
+     "start": 182.6,
+     "end": 184.6,
+     "speaker": "Speaker 2",
+     "text": "Would you? Thank you."
+    },
+    {
+     "start": 184.7,
+     "end": 190.6,
+     "speaker": "Speaker 1",
+     "text": "And you get a text when it's here. Is the mobile ending four one still right?"
+    },
+    {
+     "start": 190.9,
+     "end": 194.8,
+     "speaker": "Speaker 2",
+     "text": "Yeah, that's me. Do you do deliveries at all?"
+    },
+    {
+     "start": 195.1,
+     "end": 201.2,
+     "speaker": "Speaker 1",
+     "text": "We do, on Tuesdays and Fridays, but it has to be someone in to sign."
+    },
+    {
+     "start": 202.7,
+     "end": 206.3,
+     "speaker": "Speaker 2",
+     "text": "Oh, that's no good then, I'm at work. I'll come in."
+    },
+    {
+     "start": 207.8,
+     "end": 212.0,
+     "speaker": "Speaker 1",
+     "text": "We're open until half past six, and Saturdays we close at one."
+    },
+    {
+     "start": 212.1,
+     "end": 218.3,
+     "speaker": "Speaker 2",
+     "text": "Perfect. And I can have a glass of wine with these, can't I? Sorry, it's my friend's birthday."
+    },
+    {
+     "start": 218.6,
+     "end": 224.5,
+     "speaker": "Speaker 1",
+     "text": "With this one, a glass is fine. It's a different antibiotic people are thinking of."
+    },
+    {
+     "start": 226.0,
+     "end": 231.4,
+     "speaker": "Speaker 2",
+     "text": "Brilliant. And the probiotic stuff, the yoghurt things, should he be having those?"
+    },
+    {
+     "start": 232.0,
+     "end": 239.9,
+     "speaker": "Speaker 1",
+     "text": "Some people like it. The evidence is, hm, I couldn't tell you yes or no. It won't hurt him."
+    },
+    {
+     "start": 240.3,
+     "end": 244.8,
+     "speaker": "Speaker 2",
+     "text": "Might see what my mum says. Okay. I think that's it."
+    },
+    {
+     "start": 245.4,
+     "end": 252.0,
+     "speaker": "Speaker 1",
+     "text": "If there's a rash, for either of you, you stop and you call us, yes?"
+    },
+    {
+     "start": 253.5,
+     "end": 255.3,
+     "speaker": "Speaker 2",
+     "text": "Will do. Thanks, Dorota."
+    },
+    {
+     "start": 255.6,
+     "end": 258.3,
+     "speaker": "Speaker 1",
+     "text": "You're welcome. Hope he feels better."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "how much amoxicillin does Kit take",
+     "type": "answered",
+     "gold": [
+      12
+     ],
+     "also_ok": [
+      13,
+      14
+     ]
+    },
+    {
+     "q": "do we finish in 7 days or 10",
+     "type": "answered",
+     "gold": [
+      16,
+      20
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "who's chasing the GP about my inhaler",
+     "type": "person",
+     "gold": [
+      30
+     ],
+     "also_ok": [
+      26
+     ]
+    },
+    {
+     "q": "should I give Kit probiotics",
+     "type": "undecided",
+     "gold": [
+      40
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when is my next repeat prescription due",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what do I do with the leftover liquid",
+     "type": "answered",
+     "gold": [
+      18
+     ],
+     "also_ok": [
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h03",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 3.7,
+     "speaker": "Speaker 1",
+     "text": "Hello, hello, sit anywhere. The small chairs are, well, they're small."
+    },
+    {
+     "start": 4.3,
+     "end": 5.7,
+     "speaker": "Speaker 2",
+     "text": "I remember these."
+    },
+    {
+     "start": 6.0,
+     "end": 13.4,
+     "speaker": "Speaker 1",
+     "text": "So I'm Mrs. Tillery, I have Noor for everything except music and PE. And this is Mr. Abernathy-Cole, he looks after learning support."
+    },
+    {
+     "start": 14.9,
+     "end": 17.2,
+     "speaker": "Speaker 3",
+     "text": "Hi there. I'll mostly be listening."
+    },
+    {
+     "start": 17.5,
+     "end": 19.7,
+     "speaker": "Speaker 2",
+     "text": "Okay. Should I be worried?"
+    },
+    {
+     "start": 21.2,
+     "end": 29.2,
+     "speaker": "Speaker 1",
+     "text": "No! No. She's a delight. It's just the reading, really. She's, um, she's guessing from the first letter and then sort of sailing on."
+    },
+    {
+     "start": 29.4,
+     "end": 34.8,
+     "speaker": "Speaker 2",
+     "text": "She does that at home. She'll say \"horse\" and it's \"house\" and she doesn't even stop."
+    },
+    {
+     "start": 35.7,
+     "end": 43.6,
+     "speaker": "Speaker 1",
+     "text": "Right, exactly. So at the moment she's reading about a year behind where we'd like, and the maths is bang on. Above, actually."
+    },
+    {
+     "start": 43.8,
+     "end": 45.7,
+     "speaker": "Speaker 2",
+     "text": "The maths is her dad."
+    },
+    {
+     "start": 46.0,
+     "end": 52.3,
+     "speaker": "Speaker 3",
+     "text": "So what we'd suggest is a small group, it's four children, with me, Tuesdays and Thursdays straight after lunch."
+    },
+    {
+     "start": 52.9,
+     "end": 55.1,
+     "speaker": "Speaker 2",
+     "text": "And she'd miss what, for that?"
+    },
+    {
+     "start": 55.5,
+     "end": 61.5,
+     "speaker": "Speaker 3",
+     "text": "On a Tuesday and Thursday after lunch it's, what is it, Miss, is it art?"
+    },
+    {
+     "start": 62.1,
+     "end": 66.3,
+     "speaker": "Speaker 1",
+     "text": "It's art on Thursday, yeah. Topic on the Tuesday."
+    },
+    {
+     "start": 66.5,
+     "end": 72.1,
+     "speaker": "Speaker 2",
+     "text": "Oh. Oh, she'd hate to miss art. That's the one thing she talks about in the car."
+    },
+    {
+     "start": 72.5,
+     "end": 73.2,
+     "speaker": "Speaker 1",
+     "text": "Hm."
+    },
+    {
+     "start": 74.1,
+     "end": 78.8,
+     "speaker": "Speaker 3",
+     "text": "I mean, we don't want it to feel like a punishment."
+    },
+    {
+     "start": 79.0,
+     "end": 83.7,
+     "speaker": "Speaker 1",
+     "text": "What about first thing? They're only doing handwriting and the register."
+    },
+    {
+     "start": 83.8,
+     "end": 94.4,
+     "speaker": "Speaker 3",
+     "text": "I could do first thing. I've got the breakfast lot till quarter to nine, but then I'm free... yeah. Mondays and Wednesdays, ten to nine. She'd not miss anything that matters."
+    },
+    {
+     "start": 94.7,
+     "end": 98.1,
+     "speaker": "Speaker 2",
+     "text": "Mornings are good, she's better in the morning anyway."
+    },
+    {
+     "start": 98.3,
+     "end": 100.8,
+     "speaker": "Speaker 1",
+     "text": "She is, she's shattered by two."
+    },
+    {
+     "start": 101.1,
+     "end": 106.1,
+     "speaker": "Speaker 3",
+     "text": "Then we'd look at it again at half term, see if it's made a dent."
+    },
+    {
+     "start": 107.6,
+     "end": 111.6,
+     "speaker": "Speaker 2",
+     "text": "Do you think it's, you know. Dyslexia? Because my sister has it."
+    },
+    {
+     "start": 111.9,
+     "end": 127.7,
+     "speaker": "Speaker 3",
+     "text": "It's a fair question. I wouldn't want to say either way yet. There's a screening thing we can do, but whether we do it this year or wait till she's in Year 4, I honestly don't know, I need to have a chat with the educational psychologist."
+    },
+    {
+     "start": 128.0,
+     "end": 130.6,
+     "speaker": "Speaker 2",
+     "text": "Okay. But it's on the radar."
+    },
+    {
+     "start": 130.9,
+     "end": 133.0,
+     "speaker": "Speaker 3",
+     "text": "It's on the radar, yes."
+    },
+    {
+     "start": 133.3,
+     "end": 136.3,
+     "speaker": "Speaker 1",
+     "text": "And her eyes, has she had them tested?"
+    },
+    {
+     "start": 137.8,
+     "end": 141.9,
+     "speaker": "Speaker 2",
+     "text": "In August. They said they're fine, she doesn't need glasses."
+    },
+    {
+     "start": 142.1,
+     "end": 150.8,
+     "speaker": "Speaker 1",
+     "text": "Good, so we can rule that out. At home, um, ten minutes a night, and you read a page, she reads a page."
+    },
+    {
+     "start": 151.1,
+     "end": 156.0,
+     "speaker": "Speaker 2",
+     "text": "Ten minutes. We've been doing like half an hour and it ends in tears."
+    },
+    {
+     "start": 156.9,
+     "end": 163.5,
+     "speaker": "Speaker 1",
+     "text": "Oh gosh, no, don't do half an hour. Ten and then stop, even if it's the middle of a sentence."
+    },
+    {
+     "start": 164.4,
+     "end": 165.6,
+     "speaker": "Speaker 2",
+     "text": "She'll be thrilled."
+    },
+    {
+     "start": 167.1,
+     "end": 178.7,
+     "speaker": "Speaker 1",
+     "text": "And which books. We had talked about moving her down a colour, to the orange ones, but I don't think so, I think she'd notice. I'd leave her on turquoise."
+    },
+    {
+     "start": 179.1,
+     "end": 182.2,
+     "speaker": "Speaker 2",
+     "text": "No, she'd definitely notice. Keep her where she is."
+    },
+    {
+     "start": 182.8,
+     "end": 191.8,
+     "speaker": "Speaker 3",
+     "text": "If you've any questions about the group, just ring the office and ask for me, I'm the one who'll be keeping you posted."
+    },
+    {
+     "start": 192.1,
+     "end": 195.6,
+     "speaker": "Speaker 2",
+     "text": "Is email alright? I can't really ring from work."
+    },
+    {
+     "start": 195.9,
+     "end": 197.7,
+     "speaker": "Speaker 3",
+     "text": "Email's fine, course it is."
+    },
+    {
+     "start": 198.6,
+     "end": 209.8,
+     "speaker": "Speaker 1",
+     "text": "Although, aren't you on the residential and then the, the course? It might be easier if it's me that keeps Mum updated, I see her at the gate every day anyhow."
+    },
+    {
+     "start": 210.0,
+     "end": 217.9,
+     "speaker": "Speaker 3",
+     "text": "Oh, that's true, I'm in and out all month. Yeah, you do it. I'll just feed it to you."
+    },
+    {
+     "start": 218.8,
+     "end": 222.1,
+     "speaker": "Speaker 2",
+     "text": "So I go to you, Mrs. Tillery, with everything."
+    },
+    {
+     "start": 222.2,
+     "end": 226.1,
+     "speaker": "Speaker 1",
+     "text": "Please do. Is there anything else, is she happy? At home?"
+    },
+    {
+     "start": 226.7,
+     "end": 230.4,
+     "speaker": "Speaker 2",
+     "text": "Mostly. She's not sleeping brilliantly since the baby."
+    },
+    {
+     "start": 231.3,
+     "end": 233.8,
+     "speaker": "Speaker 1",
+     "text": "Ah, yes, how old's the baby now?"
+    },
+    {
+     "start": 234.0,
+     "end": 235.7,
+     "speaker": "Speaker 2",
+     "text": "Eleven weeks. Never again."
+    },
+    {
+     "start": 237.2,
+     "end": 246.1,
+     "speaker": "Speaker 1",
+     "text": "Well, that'd do it. I'll keep an eye on her. She can have a little lie-down in the book corner if she needs it, nobody minds."
+    },
+    {
+     "start": 246.2,
+     "end": 247.2,
+     "speaker": "Speaker 2",
+     "text": "That's kind."
+    },
+    {
+     "start": 247.4,
+     "end": 255.1,
+     "speaker": "Speaker 3",
+     "text": "You'll get a letter home about the group, there's a slip to sign, and we can't start until we've got that back."
+    },
+    {
+     "start": 255.2,
+     "end": 257.1,
+     "speaker": "Speaker 2",
+     "text": "When's that, this week?"
+    },
+    {
+     "start": 257.4,
+     "end": 260.0,
+     "speaker": "Speaker 3",
+     "text": "It'll be in her bag Friday."
+    },
+    {
+     "start": 260.3,
+     "end": 265.4,
+     "speaker": "Speaker 1",
+     "text": "And the trip! Sorry. The farm trip. We're still short of two parents."
+    },
+    {
+     "start": 265.7,
+     "end": 272.8,
+     "speaker": "Speaker 2",
+     "text": "Um, I'd have to see if my mum can have the baby. Can I tell you next week?"
+    },
+    {
+     "start": 273.7,
+     "end": 274.8,
+     "speaker": "Speaker 1",
+     "text": "Of course."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "when are Noor's extra reading sessions",
+     "type": "answered",
+     "gold": [
+      17
+     ],
+     "also_ok": [
+      18
+     ]
+    },
+    {
+     "q": "which teacher should I contact for updates",
+     "type": "person",
+     "gold": [
+      36,
+      37,
+      38
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how long should we practise reading at home each night",
+     "type": "answered",
+     "gold": [
+      27,
+      28,
+      29
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "are they testing her for dyslexia",
+     "type": "undecided",
+     "gold": [
+      22
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what needs to happen before she can join the group",
+     "type": "answered",
+     "gold": [
+      45
+     ],
+     "also_ok": [
+      47
+     ]
+    },
+    {
+     "q": "what time does the school play start",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h04",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 2.2,
+     "speaker": "Speaker 1",
+     "text": "Mind the dog, he's all noise."
+    },
+    {
+     "start": 3.7,
+     "end": 11.9,
+     "speaker": "Speaker 2",
+     "text": "He's alright. So I've had a look up there, and I've got some photos on the phone if you want to see."
+    },
+    {
+     "start": 12.8,
+     "end": 14.1,
+     "speaker": "Speaker 1",
+     "text": "Is it bad?"
+    },
+    {
+     "start": 15.6,
+     "end": 21.8,
+     "speaker": "Speaker 2",
+     "text": "It's not great. This bit here, see, that's daylight. That's the back slope. The front's tired but it's holding."
+    },
+    {
+     "start": 22.4,
+     "end": 23.4,
+     "speaker": "Speaker 1",
+     "text": "Oh god."
+    },
+    {
+     "start": 23.8,
+     "end": 26.9,
+     "speaker": "Speaker 3",
+     "text": "I told you. I said that in the spring."
+    },
+    {
+     "start": 27.8,
+     "end": 29.6,
+     "speaker": "Speaker 1",
+     "text": "Yes, thank you, Len."
+    },
+    {
+     "start": 30.5,
+     "end": 37.7,
+     "speaker": "Speaker 2",
+     "text": "So you've two ways of going. Patch the back, or strip the lot and do it properly."
+    },
+    {
+     "start": 38.1,
+     "end": 39.7,
+     "speaker": "Speaker 3",
+     "text": "What's the patch cost?"
+    },
+    {
+     "start": 40.3,
+     "end": 47.8,
+     "speaker": "Speaker 2",
+     "text": "Patch is about two thousand four hundred. But I'd be back in three years, I'm telling you now."
+    },
+    {
+     "start": 48.1,
+     "end": 51.8,
+     "speaker": "Speaker 1",
+     "text": "No, we're not doing that twice. We'll do the whole thing."
+    },
+    {
+     "start": 52.1,
+     "end": 53.4,
+     "speaker": "Speaker 3",
+     "text": "Whole thing, yeah."
+    },
+    {
+     "start": 53.7,
+     "end": 57.9,
+     "speaker": "Speaker 2",
+     "text": "Okay. So then it's what you put on it."
+    },
+    {
+     "start": 58.5,
+     "end": 62.8,
+     "speaker": "Speaker 3",
+     "text": "Slate. It was slate when it was built and it's staying slate."
+    },
+    {
+     "start": 63.0,
+     "end": 65.1,
+     "speaker": "Speaker 1",
+     "text": "We did say slate, yeah."
+    },
+    {
+     "start": 65.4,
+     "end": 73.2,
+     "speaker": "Speaker 2",
+     "text": "Lovely job, slate. I'll price it as that. And then the scaffold, that's two sides, front and back."
+    },
+    {
+     "start": 74.7,
+     "end": 77.4,
+     "speaker": "Speaker 3",
+     "text": "Two sides. How long's that up for?"
+    },
+    {
+     "start": 77.6,
+     "end": 84.1,
+     "speaker": "Speaker 2",
+     "text": "Five weeks I book it for. Front and back only, so you'll still get down the side with your bins."
+    },
+    {
+     "start": 85.6,
+     "end": 88.2,
+     "speaker": "Speaker 1",
+     "text": "And how soon could you actually start?"
+    },
+    {
+     "start": 88.3,
+     "end": 93.5,
+     "speaker": "Speaker 2",
+     "text": "I've got a job in Penmere finishing, so, I'd say Monday the seventh of April."
+    },
+    {
+     "start": 93.8,
+     "end": 97.7,
+     "speaker": "Speaker 1",
+     "text": "Seventh of April. Okay, that's before my sister comes."
+    },
+    {
+     "start": 98.0,
+     "end": 99.5,
+     "speaker": "Speaker 2",
+     "text": "Weather permitting, always."
+    },
+    {
+     "start": 99.7,
+     "end": 101.5,
+     "speaker": "Speaker 3",
+     "text": "So what's the damage?"
+    },
+    {
+     "start": 101.8,
+     "end": 108.3,
+     "speaker": "Speaker 2",
+     "text": "So on the slate, with the labour and the felt and the battens, you're at twenty-three thousand eight hundred."
+    },
+    {
+     "start": 109.2,
+     "end": 109.9,
+     "speaker": "Speaker 1",
+     "text": "Twenty-three."
+    },
+    {
+     "start": 110.8,
+     "end": 117.1,
+     "speaker": "Speaker 2",
+     "text": "It's the material. If you went with a concrete tile you'd be at sixteen and a half. All in."
+    },
+    {
+     "start": 117.7,
+     "end": 123.9,
+     "speaker": "Speaker 1",
+     "text": "It's seven grand, Len. Nobody looks at the roof. That's the bathroom, that is."
+    },
+    {
+     "start": 124.5,
+     "end": 126.1,
+     "speaker": "Speaker 3",
+     "text": "Would they look cheap?"
+    },
+    {
+     "start": 126.4,
+     "end": 134.1,
+     "speaker": "Speaker 2",
+     "text": "They do a decent one now, a flat grey. Number nineteen's got it, have a look when you go past."
+    },
+    {
+     "start": 134.2,
+     "end": 137.8,
+     "speaker": "Speaker 3",
+     "text": "Is that what that is? I thought that was slate."
+    },
+    {
+     "start": 137.9,
+     "end": 139.8,
+     "speaker": "Speaker 2",
+     "text": "Well, there you go."
+    },
+    {
+     "start": 140.7,
+     "end": 145.0,
+     "speaker": "Speaker 3",
+     "text": "Go on then. The concrete. I can't argue with seven grand."
+    },
+    {
+     "start": 145.3,
+     "end": 149.7,
+     "speaker": "Speaker 1",
+     "text": "Thank you. Right, put us down for those, the grey ones."
+    },
+    {
+     "start": 151.2,
+     "end": 157.7,
+     "speaker": "Speaker 2",
+     "text": "Grey, flat. Good. Let me just, um, can I see out the side there? Is that a conservatory?"
+    },
+    {
+     "start": 158.1,
+     "end": 161.1,
+     "speaker": "Speaker 1",
+     "text": "It's a lean-to. It's where the dog sleeps."
+    },
+    {
+     "start": 161.3,
+     "end": 170.1,
+     "speaker": "Speaker 2",
+     "text": "Right, 'cause I can't have tiles coming down on glass. I'll need scaffold on that side as well, so that's three sides now, not two."
+    },
+    {
+     "start": 170.3,
+     "end": 171.6,
+     "speaker": "Speaker 3",
+     "text": "Is that extra?"
+    },
+    {
+     "start": 171.9,
+     "end": 176.2,
+     "speaker": "Speaker 2",
+     "text": "I'll swallow that, it's in the sixteen and a half."
+    },
+    {
+     "start": 176.8,
+     "end": 178.7,
+     "speaker": "Speaker 1",
+     "text": "What about the bins then?"
+    },
+    {
+     "start": 178.8,
+     "end": 185.2,
+     "speaker": "Speaker 2",
+     "text": "You'll have to bring them through the house while it's up, sorry. Or leave them out front."
+    },
+    {
+     "start": 185.6,
+     "end": 189.7,
+     "speaker": "Speaker 3",
+     "text": "And the chimney? You said something about the chimney."
+    },
+    {
+     "start": 190.0,
+     "end": 201.6,
+     "speaker": "Speaker 2",
+     "text": "The pointing's gone. I can't tell you if it needs taking down to the roofline till I'm up there with the slates off. Could be fine. Let's leave that open."
+    },
+    {
+     "start": 201.7,
+     "end": 205.8,
+     "speaker": "Speaker 1",
+     "text": "And what would that be, if it's not fine?"
+    },
+    {
+     "start": 207.3,
+     "end": 211.9,
+     "speaker": "Speaker 2",
+     "text": "I don't want to put a number on it, I'd be making it up."
+    },
+    {
+     "start": 212.2,
+     "end": 215.8,
+     "speaker": "Speaker 1",
+     "text": "And what do you need from us up front?"
+    },
+    {
+     "start": 216.7,
+     "end": 222.7,
+     "speaker": "Speaker 2",
+     "text": "Ten percent when you sign, then half when the scaffold's up, rest when you're happy."
+    },
+    {
+     "start": 222.8,
+     "end": 223.9,
+     "speaker": "Speaker 3",
+     "text": "And guarantee?"
+    },
+    {
+     "start": 224.1,
+     "end": 230.4,
+     "speaker": "Speaker 2",
+     "text": "Fifteen years on the work. The tiles have their own, that's from the maker."
+    },
+    {
+     "start": 230.6,
+     "end": 233.9,
+     "speaker": "Speaker 1",
+     "text": "Who does the council bit? Do we need permission?"
+    },
+    {
+     "start": 234.3,
+     "end": 242.5,
+     "speaker": "Speaker 2",
+     "text": "Not for like for like, no. Building control needs telling, and my wife does all that, Sandra, she does the paperwork."
+    },
+    {
+     "start": 242.9,
+     "end": 252.9,
+     "speaker": "Speaker 2",
+     "text": "Oh, hang on. Sorry. I told you wrong before, with the start. The seventh I'm still in Penmere, they've added a garage. It's the twenty-eighth I can do you."
+    },
+    {
+     "start": 253.0,
+     "end": 253.9,
+     "speaker": "Speaker 1",
+     "text": "Of April?"
+    },
+    {
+     "start": 254.5,
+     "end": 256.8,
+     "speaker": "Speaker 2",
+     "text": "Of April, yeah. Monday the twenty-eighth."
+    },
+    {
+     "start": 257.1,
+     "end": 258.8,
+     "speaker": "Speaker 1",
+     "text": "That's when Maureen's here."
+    },
+    {
+     "start": 259.1,
+     "end": 261.1,
+     "speaker": "Speaker 3",
+     "text": "She can hold the ladder."
+    },
+    {
+     "start": 262.0,
+     "end": 267.5,
+     "speaker": "Speaker 2",
+     "text": "I'll get the quote over by email tonight, or tomorrow, one of the two."
+    },
+    {
+     "start": 267.8,
+     "end": 270.9,
+     "speaker": "Speaker 1",
+     "text": "Lovely. Do you want a tea before you go?"
+    },
+    {
+     "start": 271.8,
+     "end": 273.7,
+     "speaker": "Speaker 2",
+     "text": "I won't say no."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "what material did we settle on for the roof",
+     "type": "answered",
+     "gold": [
+      31,
+      32,
+      33
+     ],
+     "also_ok": [
+      25
+     ]
+    },
+    {
+     "q": "when do the roofers begin",
+     "type": "answered",
+     "gold": [
+      50,
+      52
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "total price for the roof we chose",
+     "type": "answered",
+     "gold": [
+      25,
+      37
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "does the chimney have to come down",
+     "type": "undecided",
+     "gold": [
+      41
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how do the payments work",
+     "type": "answered",
+     "gold": [
+      45
+     ],
+     "also_ok": [
+      44
+     ]
+    },
+    {
+     "q": "how many men will be working on the roof",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h05",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 3.5,
+     "speaker": "Speaker 1",
+     "text": "Is it recording? I think it's recording. Okay."
+    },
+    {
+     "start": 4.4,
+     "end": 5.3,
+     "speaker": "Speaker 2",
+     "text": "Where's Yusra?"
+    },
+    {
+     "start": 5.5,
+     "end": 14.1,
+     "speaker": "Speaker 1",
+     "text": "She's coming, she's at the printers. So, um, the presentation's the nineteenth and the report's due the same day, which is rude."
+    },
+    {
+     "start": 14.7,
+     "end": 16.8,
+     "speaker": "Speaker 3",
+     "text": "Same day at noon, yeah. Online."
+    },
+    {
+     "start": 16.9,
+     "end": 21.0,
+     "speaker": "Speaker 1",
+     "text": "Okay so let's just divvy it up. Has everyone read the brief?"
+    },
+    {
+     "start": 21.3,
+     "end": 24.6,
+     "speaker": "Speaker 2",
+     "text": "I've read, like, most of the brief."
+    },
+    {
+     "start": 26.1,
+     "end": 29.9,
+     "speaker": "Speaker 1",
+     "text": "So topic, we said the allotments. The waiting lists for allotments."
+    },
+    {
+     "start": 31.4,
+     "end": 41.5,
+     "speaker": "Speaker 3",
+     "text": "Yeah, and how they're different in different parts of the city. I've already got the data off the council for that, six years of it."
+    },
+    {
+     "start": 42.1,
+     "end": 46.6,
+     "speaker": "Speaker 1",
+     "text": "Perfect. And method, are we doing interviews or the survey?"
+    },
+    {
+     "start": 46.8,
+     "end": 49.7,
+     "speaker": "Speaker 2",
+     "text": "I vote survey, interviews take forever."
+    },
+    {
+     "start": 49.9,
+     "end": 56.1,
+     "speaker": "Speaker 3",
+     "text": "But she said, in the lecture, she said surveys with like twenty people are worthless."
+    },
+    {
+     "start": 57.0,
+     "end": 61.9,
+     "speaker": "Speaker 1",
+     "text": "Okay, park that. We'll ask Dr. Fenn on Thursday and do whatever she says."
+    },
+    {
+     "start": 62.0,
+     "end": 67.2,
+     "speaker": "Speaker 3",
+     "text": "For the talk, I think Mateusz opens, you're good at the, like, the chatty bit."
+    },
+    {
+     "start": 67.5,
+     "end": 71.3,
+     "speaker": "Speaker 2",
+     "text": "Sure, I'll open. I'll do a joke about marrows."
+    },
+    {
+     "start": 71.6,
+     "end": 74.3,
+     "speaker": "Speaker 1",
+     "text": "Do not do a joke about marrows."
+    },
+    {
+     "start": 75.8,
+     "end": 79.9,
+     "speaker": "Speaker 3",
+     "text": "Then Annika does the numbers, and Yusra and me do findings."
+    },
+    {
+     "start": 80.2,
+     "end": 82.8,
+     "speaker": "Speaker 1",
+     "text": "I'm okay with numbers. Numbers is fine."
+    },
+    {
+     "start": 83.1,
+     "end": 85.9,
+     "speaker": "Speaker 2",
+     "text": "And the report's what, three thousand words?"
+    },
+    {
+     "start": 86.1,
+     "end": 89.4,
+     "speaker": "Speaker 1",
+     "text": "Three thousand, so seven fifty each, that's not bad actually."
+    },
+    {
+     "start": 90.3,
+     "end": 91.2,
+     "speaker": "Speaker 3",
+     "text": "That's nothing."
+    },
+    {
+     "start": 92.7,
+     "end": 97.3,
+     "speaker": "Speaker 4",
+     "text": "Hi, sorry, sorry, the queue was insane. What did I miss?"
+    },
+    {
+     "start": 97.4,
+     "end": 101.0,
+     "speaker": "Speaker 1",
+     "text": "We're splitting stuff up. You're on findings with Ingrid."
+    },
+    {
+     "start": 102.5,
+     "end": 106.0,
+     "speaker": "Speaker 4",
+     "text": "Cool. Did you see she changed the brief?"
+    },
+    {
+     "start": 106.9,
+     "end": 107.6,
+     "speaker": "Speaker 1",
+     "text": "Who?"
+    },
+    {
+     "start": 109.1,
+     "end": 118.1,
+     "speaker": "Speaker 4",
+     "text": "Dr. Fenn, there was an announcement, like, last night. It's two thousand now for groups of four, she said the last ones were all waffle."
+    },
+    {
+     "start": 119.0,
+     "end": 123.2,
+     "speaker": "Speaker 3",
+     "text": "Oh yeah, here it is. \"Maximum two thousand, including captions.\""
+    },
+    {
+     "start": 124.7,
+     "end": 127.4,
+     "speaker": "Speaker 1",
+     "text": "Okay so five hundred each. Even better."
+    },
+    {
+     "start": 128.3,
+     "end": 131.5,
+     "speaker": "Speaker 4",
+     "text": "And is the bibliography in that or out?"
+    },
+    {
+     "start": 132.4,
+     "end": 134.7,
+     "speaker": "Speaker 3",
+     "text": "Doesn't say. It only says captions."
+    },
+    {
+     "start": 135.1,
+     "end": 138.6,
+     "speaker": "Speaker 4",
+     "text": "Hm. I'll assume out. No, I'll... can someone ask?"
+    },
+    {
+     "start": 138.7,
+     "end": 141.4,
+     "speaker": "Speaker 1",
+     "text": "Put it on the list for Thursday."
+    },
+    {
+     "start": 141.5,
+     "end": 144.8,
+     "speaker": "Speaker 2",
+     "text": "When are we meeting again? To put it together."
+    },
+    {
+     "start": 145.1,
+     "end": 146.8,
+     "speaker": "Speaker 1",
+     "text": "Sunday? Library, two o'clock?"
+    },
+    {
+     "start": 147.7,
+     "end": 149.6,
+     "speaker": "Speaker 3",
+     "text": "Sunday two works for me."
+    },
+    {
+     "start": 149.7,
+     "end": 154.3,
+     "speaker": "Speaker 4",
+     "text": "I'm at my cousin's thing on Sunday, it's all day, it's a christening."
+    },
+    {
+     "start": 154.6,
+     "end": 156.2,
+     "speaker": "Speaker 1",
+     "text": "Oh. Monday then?"
+    },
+    {
+     "start": 156.5,
+     "end": 158.5,
+     "speaker": "Speaker 2",
+     "text": "I've got a shift Monday."
+    },
+    {
+     "start": 159.4,
+     "end": 161.5,
+     "speaker": "Speaker 4",
+     "text": "Monday evening? When do you finish?"
+    },
+    {
+     "start": 162.1,
+     "end": 166.0,
+     "speaker": "Speaker 2",
+     "text": "Six. I could be there for like half past."
+    },
+    {
+     "start": 166.4,
+     "end": 169.8,
+     "speaker": "Speaker 1",
+     "text": "Right, half six Monday, same place. Everybody good? Sunday's off."
+    },
+    {
+     "start": 170.4,
+     "end": 171.1,
+     "speaker": "Speaker 3",
+     "text": "Works."
+    },
+    {
+     "start": 171.5,
+     "end": 174.6,
+     "speaker": "Speaker 4",
+     "text": "Monday half six, putting it in my phone."
+    },
+    {
+     "start": 174.9,
+     "end": 177.9,
+     "speaker": "Speaker 1",
+     "text": "And bring actual text, not bullet points. Mateusz."
+    },
+    {
+     "start": 178.3,
+     "end": 180.6,
+     "speaker": "Speaker 2",
+     "text": "Why is it always me?"
+    },
+    {
+     "start": 181.2,
+     "end": 184.3,
+     "speaker": "Speaker 3",
+     "text": "Who's doing the slides? Like the design of it."
+    },
+    {
+     "start": 184.7,
+     "end": 190.9,
+     "speaker": "Speaker 4",
+     "text": "I can do them, I've got that template from last year, the green one."
+    },
+    {
+     "start": 191.3,
+     "end": 195.0,
+     "speaker": "Speaker 1",
+     "text": "The green one's nice. Okay, so Yusra slides."
+    },
+    {
+     "start": 196.5,
+     "end": 200.8,
+     "speaker": "Speaker 2",
+     "text": "Um, actually, can I say something? About me going first."
+    },
+    {
+     "start": 201.1,
+     "end": 202.0,
+     "speaker": "Speaker 1",
+     "text": "Go on."
+    },
+    {
+     "start": 202.1,
+     "end": 210.3,
+     "speaker": "Speaker 2",
+     "text": "It's just, I've got my wisdom teeth out on the sixteenth. So I might look like a hamster. And I don't know how well I'll talk."
+    },
+    {
+     "start": 210.5,
+     "end": 211.6,
+     "speaker": "Speaker 3",
+     "text": "Oh no."
+    },
+    {
+     "start": 213.1,
+     "end": 219.9,
+     "speaker": "Speaker 2",
+     "text": "I can do questions at the end or something, if I can talk. But first is a bit..."
+    },
+    {
+     "start": 220.5,
+     "end": 226.8,
+     "speaker": "Speaker 4",
+     "text": "I'll kick it off then, I don't mind. I've got the intro half written in my head anyway."
+    },
+    {
+     "start": 227.1,
+     "end": 233.1,
+     "speaker": "Speaker 1",
+     "text": "You're a star. So Yusra starts, then me with the numbers, then the two of you on findings."
+    },
+    {
+     "start": 233.7,
+     "end": 236.3,
+     "speaker": "Speaker 3",
+     "text": "We should time it as well."
+    },
+    {
+     "start": 236.7,
+     "end": 238.3,
+     "speaker": "Speaker 1",
+     "text": "Yeah, we'll time it."
+    },
+    {
+     "start": 238.6,
+     "end": 244.0,
+     "speaker": "Speaker 2",
+     "text": "Will there be, do we get marked separately or all the same?"
+    },
+    {
+     "start": 244.3,
+     "end": 247.4,
+     "speaker": "Speaker 1",
+     "text": "All the same, one mark. Unless somebody complains."
+    },
+    {
+     "start": 247.7,
+     "end": 251.1,
+     "speaker": "Speaker 4",
+     "text": "I need a coffee. Does anyone need a coffee?"
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "who is giving the introduction in the talk",
+     "type": "person",
+     "gold": [
+      52,
+      53
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "word limit for the report?",
+     "type": "answered",
+     "gold": [
+      24,
+      25
+     ],
+     "also_ok": [
+      26
+     ]
+    },
+    {
+     "q": "are we doing interviews or a survey",
+     "type": "undecided",
+     "gold": [
+      11
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when do we meet to put it all together",
+     "type": "answered",
+     "gold": [
+      39,
+      41
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "who's designing the slides",
+     "type": "person",
+     "gold": [
+      45,
+      46
+     ],
+     "also_ok": [
+      44
+     ]
+    },
+    {
+     "q": "how long does the presentation have to be",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h06",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 5.0,
+     "speaker": "Speaker 1",
+     "text": "Right, it's ten past, shall we just start? Folasade's going to be late."
+    },
+    {
+     "start": 5.2,
+     "end": 8.9,
+     "speaker": "Speaker 2",
+     "text": "Apologies from Gordon as well. He's got his knee."
+    },
+    {
+     "start": 9.2,
+     "end": 12.5,
+     "speaker": "Speaker 1",
+     "text": "Poor Gordon. Okay, um, first thing's the hall."
+    },
+    {
+     "start": 13.1,
+     "end": 20.4,
+     "speaker": "Speaker 3",
+     "text": "So I spoke to the school, they're fine with us having the big hall again, same rate as last year."
+    },
+    {
+     "start": 21.9,
+     "end": 22.6,
+     "speaker": "Speaker 1",
+     "text": "Good."
+    },
+    {
+     "start": 23.0,
+     "end": 28.6,
+     "speaker": "Speaker 3",
+     "text": "And it's Tuesdays, eight till ten, for the seniors. That's what I've put on the website."
+    },
+    {
+     "start": 28.7,
+     "end": 34.7,
+     "speaker": "Speaker 2",
+     "text": "Eight's late for the ones with kids, but, you know. It is what it is."
+    },
+    {
+     "start": 35.1,
+     "end": 36.2,
+     "speaker": "Speaker 1",
+     "text": "And juniors?"
+    },
+    {
+     "start": 36.4,
+     "end": 39.5,
+     "speaker": "Speaker 3",
+     "text": "Juniors are Saturday, ten o'clock, no change there."
+    },
+    {
+     "start": 40.4,
+     "end": 41.9,
+     "speaker": "Speaker 1",
+     "text": "Okay, membership. Birgit."
+    },
+    {
+     "start": 42.0,
+     "end": 51.5,
+     "speaker": "Speaker 2",
+     "text": "So we finished the year with sixty-one paid up, which is down from seventy. And we're about four hundred quid short, basically."
+    },
+    {
+     "start": 52.4,
+     "end": 53.1,
+     "speaker": "Speaker 1",
+     "text": "Ouch."
+    },
+    {
+     "start": 53.2,
+     "end": 56.1,
+     "speaker": "Speaker 2",
+     "text": "It's the balls. We bought all those balls."
+    },
+    {
+     "start": 56.4,
+     "end": 58.3,
+     "speaker": "Speaker 4",
+     "text": "Hello, sorry, sorry. Parking."
+    },
+    {
+     "start": 58.7,
+     "end": 62.0,
+     "speaker": "Speaker 1",
+     "text": "You're fine, sit down. We're on money."
+    },
+    {
+     "start": 62.3,
+     "end": 69.0,
+     "speaker": "Speaker 2",
+     "text": "So what I've put down for next season is a hundred and thirty for adults, and juniors stay on sixty."
+    },
+    {
+     "start": 69.3,
+     "end": 73.8,
+     "speaker": "Speaker 3",
+     "text": "Juniors stay at sixty, good, I'd have fought you on that."
+    },
+    {
+     "start": 74.1,
+     "end": 77.3,
+     "speaker": "Speaker 1",
+     "text": "It was, what, a hundred and ten this year?"
+    },
+    {
+     "start": 77.6,
+     "end": 81.2,
+     "speaker": "Speaker 2",
+     "text": "A hundred and ten, yeah. And ninety-five before that."
+    },
+    {
+     "start": 81.6,
+     "end": 87.2,
+     "speaker": "Speaker 4",
+     "text": "Can people pay in bits? Some of mine can't find that in September."
+    },
+    {
+     "start": 87.5,
+     "end": 90.3,
+     "speaker": "Speaker 2",
+     "text": "Yeah, three goes. September, November, January."
+    },
+    {
+     "start": 90.7,
+     "end": 95.9,
+     "speaker": "Speaker 4",
+     "text": "Great. What about a raffle, to plug the hole? My sister-in-law's rowing club made a fortune."
+    },
+    {
+     "start": 96.2,
+     "end": 99.3,
+     "speaker": "Speaker 1",
+     "text": "Who's going to sell the tickets though?"
+    },
+    {
+     "start": 99.6,
+     "end": 100.3,
+     "speaker": "Speaker 4",
+     "text": "Hm."
+    },
+    {
+     "start": 100.6,
+     "end": 107.7,
+     "speaker": "Speaker 3",
+     "text": "We did it in the... was it the year of the flood? We made thirty-eight pounds."
+    },
+    {
+     "start": 107.8,
+     "end": 110.3,
+     "speaker": "Speaker 1",
+     "text": "Yeah, no. No raffle, sorry."
+    },
+    {
+     "start": 110.6,
+     "end": 112.4,
+     "speaker": "Speaker 4",
+     "text": "Fine, fine. Just an idea."
+    },
+    {
+     "start": 113.3,
+     "end": 115.8,
+     "speaker": "Speaker 1",
+     "text": "Nets. Are we replacing the net?"
+    },
+    {
+     "start": 115.9,
+     "end": 128.4,
+     "speaker": "Speaker 3",
+     "text": "The school caretaker thinks he can mend it. If he can't it's about two hundred for a new one. I'll know when he's had a look, so, can't say yet."
+    },
+    {
+     "start": 129.0,
+     "end": 131.3,
+     "speaker": "Speaker 2",
+     "text": "Please let him mend it."
+    },
+    {
+     "start": 131.7,
+     "end": 133.5,
+     "speaker": "Speaker 3",
+     "text": "I've bought him biscuits."
+    },
+    {
+     "start": 133.8,
+     "end": 138.9,
+     "speaker": "Speaker 1",
+     "text": "Tournament, the one in Halden Bridge. Are we sending two teams or one?"
+    },
+    {
+     "start": 139.0,
+     "end": 148.0,
+     "speaker": "Speaker 4",
+     "text": "Depends who's back from uni. I've got nine definite. I'd need twelve for two teams really. Let me ask around before we say."
+    },
+    {
+     "start": 148.3,
+     "end": 150.9,
+     "speaker": "Speaker 1",
+     "text": "When do they need to know?"
+    },
+    {
+     "start": 151.3,
+     "end": 153.2,
+     "speaker": "Speaker 4",
+     "text": "Entries close on the thirtieth."
+    },
+    {
+     "start": 153.5,
+     "end": 158.6,
+     "speaker": "Speaker 1",
+     "text": "Okay. Oh, the school, Ravi, didn't they email you about the, the dance people?"
+    },
+    {
+     "start": 159.0,
+     "end": 166.2,
+     "speaker": "Speaker 3",
+     "text": "Oh God, yes. I forgot to say. So there's a dance class that wants the hall on the Tuesday from half nine."
+    },
+    {
+     "start": 166.6,
+     "end": 168.2,
+     "speaker": "Speaker 2",
+     "text": "Can they do that?"
+    },
+    {
+     "start": 168.3,
+     "end": 171.0,
+     "speaker": "Speaker 3",
+     "text": "Well, they're paying more than we are."
+    },
+    {
+     "start": 171.3,
+     "end": 174.2,
+     "speaker": "Speaker 4",
+     "text": "So we get an hour and a half?"
+    },
+    {
+     "start": 174.4,
+     "end": 185.8,
+     "speaker": "Speaker 3",
+     "text": "No, we just slide it forward. Half seven to half nine, still Tuesday. I said yes, I hope that's okay, I had to tell her on the phone."
+    },
+    {
+     "start": 186.1,
+     "end": 188.6,
+     "speaker": "Speaker 2",
+     "text": "Oh, that's better! That's better for everybody."
+    },
+    {
+     "start": 188.8,
+     "end": 193.4,
+     "speaker": "Speaker 4",
+     "text": "Except me, I don't finish till seven. But I'll live."
+    },
+    {
+     "start": 193.8,
+     "end": 197.8,
+     "speaker": "Speaker 1",
+     "text": "Half seven then. You'll have to change the website, Ravi."
+    },
+    {
+     "start": 198.1,
+     "end": 199.6,
+     "speaker": "Speaker 3",
+     "text": "I'll do it tonight."
+    },
+    {
+     "start": 199.8,
+     "end": 210.2,
+     "speaker": "Speaker 2",
+     "text": "Um, while we're... sorry, can I go back? I gave you the wrong figure for the subs. I was looking at the draft from before we had the county fee."
+    },
+    {
+     "start": 210.4,
+     "end": 211.3,
+     "speaker": "Speaker 1",
+     "text": "Go on."
+    },
+    {
+     "start": 212.2,
+     "end": 222.9,
+     "speaker": "Speaker 2",
+     "text": "Adults is a hundred and forty, not a hundred and thirty. The county put theirs up by a tenner and I'd not got that in."
+    },
+    {
+     "start": 223.2,
+     "end": 223.9,
+     "speaker": "Speaker 4",
+     "text": "Each?"
+    },
+    {
+     "start": 224.0,
+     "end": 225.6,
+     "speaker": "Speaker 2",
+     "text": "Each, yeah. Per adult."
+    },
+    {
+     "start": 227.1,
+     "end": 233.8,
+     "speaker": "Speaker 1",
+     "text": "A hundred and forty. Well, it is what it is. Is everyone okay with that?"
+    },
+    {
+     "start": 234.1,
+     "end": 234.8,
+     "speaker": "Speaker 3",
+     "text": "Yep."
+    },
+    {
+     "start": 235.2,
+     "end": 235.9,
+     "speaker": "Speaker 4",
+     "text": "Reluctantly."
+    },
+    {
+     "start": 236.8,
+     "end": 241.8,
+     "speaker": "Speaker 1",
+     "text": "Passed. And who's doing the first aid course, somebody has to, Gordon's has run out."
+    },
+    {
+     "start": 242.1,
+     "end": 247.6,
+     "speaker": "Speaker 4",
+     "text": "I'll do it. I did it for work ages ago so it's just a refresher."
+    },
+    {
+     "start": 248.2,
+     "end": 250.3,
+     "speaker": "Speaker 1",
+     "text": "Brilliant. Any other business? No? Pub."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "what time is senior practice",
+     "type": "answered",
+     "gold": [
+      40,
+      43
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what will adults pay next season",
+     "type": "answered",
+     "gold": [
+      47,
+      50
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "who volunteered for first aid training",
+     "type": "person",
+     "gold": [
+      54
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how many teams are going to the Halden Bridge tournament",
+     "type": "undecided",
+     "gold": [
+      32
+     ],
+     "also_ok": [
+      34
+     ]
+    },
+    {
+     "q": "did we agree to run a raffle",
+     "type": "answered",
+     "gold": [
+      25
+     ],
+     "also_ok": [
+      22,
+      23,
+      24
+     ]
+    },
+    {
+     "q": "who won player of the year",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h07",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 4.6,
+     "speaker": "Speaker 1",
+     "text": "Hi, is that Mr. Castellane? It's Joss from Remindly, we said eleven."
+    },
+    {
+     "start": 6.1,
+     "end": 12.0,
+     "speaker": "Speaker 2",
+     "text": "Yes, hello, sorry, I've just got a patient out the door. Give me one second. Okay. Go."
+    },
+    {
+     "start": 12.9,
+     "end": 18.2,
+     "speaker": "Speaker 1",
+     "text": "No problem at all. So I've got you down as, um, three practices, is that right?"
+    },
+    {
+     "start": 18.6,
+     "end": 24.3,
+     "speaker": "Speaker 2",
+     "text": "Three, yes. Two in town and a small one out at Wexcombe, that's only open two days."
+    },
+    {
+     "start": 24.7,
+     "end": 27.9,
+     "speaker": "Speaker 1",
+     "text": "Lovely. And what made you get in touch?"
+    },
+    {
+     "start": 28.8,
+     "end": 38.7,
+     "speaker": "Speaker 2",
+     "text": "People not turning up. It's, I worked it out, it's about fourteen a week across the three. That's a dentist sitting there drinking coffee."
+    },
+    {
+     "start": 38.8,
+     "end": 44.6,
+     "speaker": "Speaker 1",
+     "text": "Yeah, we hear that a lot. And what are you doing for reminders now?"
+    },
+    {
+     "start": 46.1,
+     "end": 51.2,
+     "speaker": "Speaker 2",
+     "text": "The girls ring people. The day before. When they've time, which is never."
+    },
+    {
+     "start": 51.6,
+     "end": 61.8,
+     "speaker": "Speaker 1",
+     "text": "Right. So what we do is a text a week ahead and then again two days before, and the patient can just reply to move it."
+    },
+    {
+     "start": 62.4,
+     "end": 67.0,
+     "speaker": "Speaker 2",
+     "text": "And it goes in our diary? We use, what's it called, ToothLedger."
+    },
+    {
+     "start": 68.5,
+     "end": 73.7,
+     "speaker": "Speaker 1",
+     "text": "We do link up with ToothLedger, yeah. It writes straight back into it."
+    },
+    {
+     "start": 73.9,
+     "end": 77.9,
+     "speaker": "Speaker 2",
+     "text": "Because the last people said that and it did not."
+    },
+    {
+     "start": 78.0,
+     "end": 80.5,
+     "speaker": "Speaker 1",
+     "text": "Who was that, can I ask?"
+    },
+    {
+     "start": 80.6,
+     "end": 87.7,
+     "speaker": "Speaker 2",
+     "text": "I'd rather not say. We had them for eight months, we paid them ninety a month and it was useless."
+    },
+    {
+     "start": 89.2,
+     "end": 95.8,
+     "speaker": "Speaker 1",
+     "text": "Okay. Well, ours is a hundred and twenty a month for each practice. That's everything, texts included."
+    },
+    {
+     "start": 96.0,
+     "end": 96.7,
+     "speaker": "Speaker 2",
+     "text": "Each."
+    },
+    {
+     "start": 97.0,
+     "end": 101.5,
+     "speaker": "Speaker 1",
+     "text": "Each, yeah. So three sixty for the three of you."
+    },
+    {
+     "start": 101.9,
+     "end": 104.6,
+     "speaker": "Speaker 2",
+     "text": "Mm. That's a lot more than ninety."
+    },
+    {
+     "start": 105.0,
+     "end": 110.2,
+     "speaker": "Speaker 1",
+     "text": "It is, but if it gets you even two or three of those fourteen back..."
+    },
+    {
+     "start": 110.5,
+     "end": 117.2,
+     "speaker": "Speaker 2",
+     "text": "No, I can do the sums. What about Wexcombe, it's two days, can I not have that at half price?"
+    },
+    {
+     "start": 118.7,
+     "end": 127.8,
+     "speaker": "Speaker 1",
+     "text": "I did wonder if you'd ask that. I can't, I'm afraid. I asked my manager about something similar last month and it's a flat rate per site."
+    },
+    {
+     "start": 128.4,
+     "end": 131.3,
+     "speaker": "Speaker 2",
+     "text": "So it stays at three hundred and sixty."
+    },
+    {
+     "start": 132.2,
+     "end": 142.2,
+     "speaker": "Speaker 1",
+     "text": "It stays at three sixty, yeah. What I can do is the setup, that's normally two hundred and fifty, I can take that off."
+    },
+    {
+     "start": 142.5,
+     "end": 145.0,
+     "speaker": "Speaker 2",
+     "text": "Take it off as in zero?"
+    },
+    {
+     "start": 145.3,
+     "end": 146.0,
+     "speaker": "Speaker 1",
+     "text": "Zero."
+    },
+    {
+     "start": 146.9,
+     "end": 148.4,
+     "speaker": "Speaker 2",
+     "text": "Okay, that's something."
+    },
+    {
+     "start": 148.8,
+     "end": 155.9,
+     "speaker": "Speaker 1",
+     "text": "And most clinics see missed appointments drop by, it's between thirty and forty-five percent, in the first three months."
+    },
+    {
+     "start": 156.0,
+     "end": 159.6,
+     "speaker": "Speaker 2",
+     "text": "Thirty to forty-five. I'd be happy with thirty."
+    },
+    {
+     "start": 159.9,
+     "end": 165.9,
+     "speaker": "Speaker 1",
+     "text": "And how long are you, are you the person who decides, or is there a partner?"
+    },
+    {
+     "start": 166.5,
+     "end": 170.3,
+     "speaker": "Speaker 2",
+     "text": "Me and my wife. She's the practice manager so, really, her."
+    },
+    {
+     "start": 171.2,
+     "end": 174.5,
+     "speaker": "Speaker 1",
+     "text": "Would it help if I showed it to her?"
+    },
+    {
+     "start": 175.4,
+     "end": 179.6,
+     "speaker": "Speaker 2",
+     "text": "It would. She's very, um, she asks a lot of questions."
+    },
+    {
+     "start": 179.9,
+     "end": 184.5,
+     "speaker": "Speaker 1",
+     "text": "I love that. Would Thursday work, half twelve? When you're at lunch?"
+    },
+    {
+     "start": 184.6,
+     "end": 187.2,
+     "speaker": "Speaker 2",
+     "text": "She does the banking on Thursday. Wednesday?"
+    },
+    {
+     "start": 187.4,
+     "end": 189.9,
+     "speaker": "Speaker 1",
+     "text": "I can do Wednesday half twelve, yeah."
+    },
+    {
+     "start": 191.4,
+     "end": 195.7,
+     "speaker": "Speaker 2",
+     "text": "Wednesday, half twelve. I'll make sure there's sandwiches, or she won't come."
+    },
+    {
+     "start": 195.9,
+     "end": 200.2,
+     "speaker": "Speaker 1",
+     "text": "What about contracts, are you tied in to anyone now?"
+    },
+    {
+     "start": 201.1,
+     "end": 202.4,
+     "speaker": "Speaker 2",
+     "text": "No, we're free."
+    },
+    {
+     "start": 202.6,
+     "end": 208.2,
+     "speaker": "Speaker 1",
+     "text": "Okay good. Ours is twelve months and then it's rolling, thirty days' notice."
+    },
+    {
+     "start": 209.1,
+     "end": 211.1,
+     "speaker": "Speaker 2",
+     "text": "Twelve. Can I do six?"
+    },
+    {
+     "start": 212.6,
+     "end": 220.8,
+     "speaker": "Speaker 1",
+     "text": "Um. I don't know. It's been done. I'd have to ask, I don't want to promise you. Let me come back to you on that."
+    },
+    {
+     "start": 221.7,
+     "end": 223.9,
+     "speaker": "Speaker 2",
+     "text": "Ask. I got burnt last time."
+    },
+    {
+     "start": 224.3,
+     "end": 232.1,
+     "speaker": "Speaker 1",
+     "text": "I will. And data, all the patient numbers stay in the UK, I always say that because people ask."
+    },
+    {
+     "start": 233.6,
+     "end": 237.9,
+     "speaker": "Speaker 2",
+     "text": "She will ask. Send me something in writing about that."
+    },
+    {
+     "start": 238.0,
+     "end": 241.9,
+     "speaker": "Speaker 1",
+     "text": "I'll send you the data sheet today, and a link for Wednesday."
+    },
+    {
+     "start": 243.4,
+     "end": 250.1,
+     "speaker": "Speaker 2",
+     "text": "And does it do other languages? We've a lot of Portuguese patients at the one on Quay Road."
+    },
+    {
+     "start": 251.0,
+     "end": 257.0,
+     "speaker": "Speaker 1",
+     "text": "It does Portuguese, Polish and, I want to say Romanian. You set it per patient."
+    },
+    {
+     "start": 257.1,
+     "end": 260.4,
+     "speaker": "Speaker 2",
+     "text": "Oh, that's good. That's actually very good."
+    },
+    {
+     "start": 261.0,
+     "end": 262.7,
+     "speaker": "Speaker 1",
+     "text": "Great. So, Wednesday then."
+    },
+    {
+     "start": 263.3,
+     "end": 267.5,
+     "speaker": "Speaker 2",
+     "text": "Wednesday. Thank you, Joss. I've got a root canal."
+    },
+    {
+     "start": 269.0,
+     "end": 269.7,
+     "speaker": "Speaker 1",
+     "text": "Enjoy!"
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "what would it cost us per month for all three clinics",
+     "type": "answered",
+     "gold": [
+      16,
+      21,
+      22
+     ],
+     "also_ok": [
+      14
+     ]
+    },
+    {
+     "q": "when is the demo with my wife",
+     "type": "answered",
+     "gold": [
+      34,
+      35
+     ],
+     "also_ok": [
+      48
+     ]
+    },
+    {
+     "q": "can we get a six month contract instead of a year",
+     "type": "undecided",
+     "gold": [
+      40
+     ],
+     "also_ok": [
+      38
+     ]
+    },
+    {
+     "q": "does it work with our booking system",
+     "type": "answered",
+     "gold": [
+      10
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "which languages can the reminders go out in",
+     "type": "answered",
+     "gold": [
+      46
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how long will it take to get set up",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h08",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 4.8,
+     "speaker": "Speaker 1",
+     "text": "Okay, so, we've got half an hour. Bram first and then Leontyne, yeah?"
+    },
+    {
+     "start": 6.3,
+     "end": 10.8,
+     "speaker": "Speaker 2",
+     "text": "Yep. I've got to drop off at twenty to, just so you know."
+    },
+    {
+     "start": 12.3,
+     "end": 15.2,
+     "speaker": "Speaker 1",
+     "text": "Sure. So, Bram. Who wants to go?"
+    },
+    {
+     "start": 15.4,
+     "end": 27.1,
+     "speaker": "Speaker 2",
+     "text": "I'll go. I liked him. I thought he was, um, he was very honest about what he didn't know. The case study was a bit thin though."
+    },
+    {
+     "start": 27.7,
+     "end": 28.8,
+     "speaker": "Speaker 3",
+     "text": "Thin how?"
+    },
+    {
+     "start": 29.0,
+     "end": 36.8,
+     "speaker": "Speaker 2",
+     "text": "Like, he went straight to the solution. He never asked who the users were. I had to sort of drag it out of him."
+    },
+    {
+     "start": 36.9,
+     "end": 40.6,
+     "speaker": "Speaker 3",
+     "text": "Huh, because with me he did ask. He asked loads."
+    },
+    {
+     "start": 41.2,
+     "end": 45.3,
+     "speaker": "Speaker 1",
+     "text": "Maybe he'd learnt by then, you were after her."
+    },
+    {
+     "start": 46.8,
+     "end": 48.4,
+     "speaker": "Speaker 3",
+     "text": "Could be. Yeah."
+    },
+    {
+     "start": 49.9,
+     "end": 56.4,
+     "speaker": "Speaker 1",
+     "text": "He's got four years, and that's at one place. Leontyne's got nine but it's all over."
+    },
+    {
+     "start": 57.9,
+     "end": 60.3,
+     "speaker": "Speaker 2",
+     "text": "I don't mind all over."
+    },
+    {
+     "start": 60.9,
+     "end": 64.4,
+     "speaker": "Speaker 1",
+     "text": "And money, he said forty-six. She's asking for fifty-four."
+    },
+    {
+     "start": 64.5,
+     "end": 67.2,
+     "speaker": "Speaker 3",
+     "text": "And we've got, what's the band?"
+    },
+    {
+     "start": 67.6,
+     "end": 72.7,
+     "speaker": "Speaker 1",
+     "text": "The band tops out at fifty-five. So we can do either, just about."
+    },
+    {
+     "start": 74.2,
+     "end": 75.1,
+     "speaker": "Speaker 2",
+     "text": "Notice periods?"
+    },
+    {
+     "start": 75.4,
+     "end": 77.8,
+     "speaker": "Speaker 1",
+     "text": "He's a month, she's three."
+    },
+    {
+     "start": 78.4,
+     "end": 81.6,
+     "speaker": "Speaker 3",
+     "text": "Three months. Ouch. That takes us to what, June?"
+    },
+    {
+     "start": 81.8,
+     "end": 82.8,
+     "speaker": "Speaker 1",
+     "text": "June-ish, yeah."
+    },
+    {
+     "start": 83.7,
+     "end": 92.2,
+     "speaker": "Speaker 2",
+     "text": "Okay I've said my bit on Bram, he's a yes from me but a soft yes. On Leontyne I'm a strong yes."
+    },
+    {
+     "start": 92.6,
+     "end": 100.4,
+     "speaker": "Speaker 3",
+     "text": "Same. I thought she was brilliant. She took the pricing page apart in about four minutes, and she was right."
+    },
+    {
+     "start": 101.9,
+     "end": 107.8,
+     "speaker": "Speaker 1",
+     "text": "She was right about the button. That's been bugging me for a year."
+    },
+    {
+     "start": 109.3,
+     "end": 115.4,
+     "speaker": "Speaker 2",
+     "text": "I've got to, sorry, I've got to run. If it's between them, I'm Leontyne. Bye."
+    },
+    {
+     "start": 116.0,
+     "end": 117.5,
+     "speaker": "Speaker 1",
+     "text": "Bye. Thanks, Saoirse."
+    },
+    {
+     "start": 118.4,
+     "end": 120.6,
+     "speaker": "Speaker 3",
+     "text": "So are we just saying Leontyne?"
+    },
+    {
+     "start": 121.5,
+     "end": 127.4,
+     "speaker": "Speaker 1",
+     "text": "Well, I want to talk about the three months. We've got nobody on checkout until then."
+    },
+    {
+     "start": 127.7,
+     "end": 131.6,
+     "speaker": "Speaker 3",
+     "text": "Could we get a freelancer in? Just to cover."
+    },
+    {
+     "start": 133.1,
+     "end": 144.0,
+     "speaker": "Speaker 1",
+     "text": "I thought about it. But honestly by the time you've explained the thing to them they're gone. And there's no budget line for it. No, I don't want a freelancer."
+    },
+    {
+     "start": 144.3,
+     "end": 148.3,
+     "speaker": "Speaker 3",
+     "text": "Okay, no freelancer. Then Ines and I just carry checkout between us."
+    },
+    {
+     "start": 148.6,
+     "end": 149.7,
+     "speaker": "Speaker 1",
+     "text": "Can you?"
+    },
+    {
+     "start": 150.6,
+     "end": 154.8,
+     "speaker": "Speaker 3",
+     "text": "If you move the newsletter off my plate, yes."
+    },
+    {
+     "start": 155.0,
+     "end": 157.0,
+     "speaker": "Speaker 1",
+     "text": "I can take the newsletter."
+    },
+    {
+     "start": 157.6,
+     "end": 160.7,
+     "speaker": "Speaker 3",
+     "text": "Deal. What about the references, did she give any?"
+    },
+    {
+     "start": 161.6,
+     "end": 166.6,
+     "speaker": "Speaker 1",
+     "text": "She's given two. One's her current boss, which is brave. I'll ring them both tomorrow."
+    },
+    {
+     "start": 168.1,
+     "end": 172.4,
+     "speaker": "Speaker 3",
+     "text": "And what did you make of the, um, the thing about managing people?"
+    },
+    {
+     "start": 172.7,
+     "end": 179.1,
+     "speaker": "Speaker 1",
+     "text": "Yeah. So she's managed two people, at the agency. Two juniors. And this job's got one report at the start."
+    },
+    {
+     "start": 179.4,
+     "end": 181.2,
+     "speaker": "Speaker 3",
+     "text": "One, that's Callum, right?"
+    },
+    {
+     "start": 182.7,
+     "end": 183.7,
+     "speaker": "Speaker 1",
+     "text": "Just Callum."
+    },
+    {
+     "start": 184.0,
+     "end": 186.3,
+     "speaker": "Speaker 3",
+     "text": "He'll be fine with her."
+    },
+    {
+     "start": 187.2,
+     "end": 192.5,
+     "speaker": "Speaker 1",
+     "text": "There was one thing. She asked about working from Lisbon for part of the year."
+    },
+    {
+     "start": 194.0,
+     "end": 196.4,
+     "speaker": "Speaker 3",
+     "text": "How much of the year?"
+    },
+    {
+     "start": 196.7,
+     "end": 200.9,
+     "speaker": "Speaker 1",
+     "text": "She said six to eight weeks, in the summer."
+    },
+    {
+     "start": 201.0,
+     "end": 202.6,
+     "speaker": "Speaker 3",
+     "text": "Is that even allowed?"
+    },
+    {
+     "start": 204.1,
+     "end": 216.2,
+     "speaker": "Speaker 1",
+     "text": "I've no idea. There's a tax thing after a certain number of days. I need to ask Petronella in HR, so I didn't say yes and I didn't say no."
+    },
+    {
+     "start": 216.5,
+     "end": 219.7,
+     "speaker": "Speaker 3",
+     "text": "Would it be a dealbreaker for her?"
+    },
+    {
+     "start": 221.2,
+     "end": 227.5,
+     "speaker": "Speaker 1",
+     "text": "She said it was a \"nice to have\". I don't know what that means."
+    },
+    {
+     "start": 227.9,
+     "end": 229.9,
+     "speaker": "Speaker 3",
+     "text": "It means it's a dealbreaker."
+    },
+    {
+     "start": 230.2,
+     "end": 234.7,
+     "speaker": "Speaker 1",
+     "text": "Ha. Probably. Okay, so, we offer to Leontyne, assuming the references are fine."
+    },
+    {
+     "start": 235.3,
+     "end": 237.5,
+     "speaker": "Speaker 3",
+     "text": "Offer to Leontyne, yeah. And Bram?"
+    },
+    {
+     "start": 237.6,
+     "end": 247.9,
+     "speaker": "Speaker 1",
+     "text": "I don't want to lose him. I'll tell him we've gone with someone with more experience but there's maybe something in the autumn."
+    },
+    {
+     "start": 248.1,
+     "end": 249.1,
+     "speaker": "Speaker 3",
+     "text": "Is there?"
+    },
+    {
+     "start": 250.0,
+     "end": 254.8,
+     "speaker": "Speaker 1",
+     "text": "If the Dutch thing comes off. So, maybe. I can't say more than that."
+    },
+    {
+     "start": 254.9,
+     "end": 259.8,
+     "speaker": "Speaker 3",
+     "text": "Okay. Last time we left people hanging for five weeks, so can we not."
+    },
+    {
+     "start": 259.9,
+     "end": 262.9,
+     "speaker": "Speaker 1",
+     "text": "No, I'll tell him by Friday. I promise."
+    },
+    {
+     "start": 263.2,
+     "end": 264.3,
+     "speaker": "Speaker 3",
+     "text": "Good. Lunch?"
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "who are we hiring",
+     "type": "answered",
+     "gold": [
+      46,
+      47
+     ],
+     "also_ok": [
+      19
+     ]
+    },
+    {
+     "q": "who is calling her referees",
+     "type": "person",
+     "gold": [
+      32
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how will checkout be covered until she starts",
+     "type": "answered",
+     "gold": [
+      27
+     ],
+     "also_ok": [
+      28,
+      29
+     ]
+    },
+    {
+     "q": "can she work from Portugal in the summer",
+     "type": "undecided",
+     "gold": [
+      42
+     ],
+     "also_ok": [
+      41
+     ]
+    },
+    {
+     "q": "what did the candidates score on the coding test",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what's the max salary for the role",
+     "type": "answered",
+     "gold": [
+      13
+     ],
+     "also_ok": [
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h09",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 6.5,
+     "speaker": "Speaker 1",
+     "text": "Morning all. Is Wim on? I can see his icon but I can't hear him."
+    },
+    {
+     "start": 6.9,
+     "end": 8.4,
+     "speaker": "Speaker 2",
+     "text": "I'm here. Headset."
+    },
+    {
+     "start": 8.5,
+     "end": 11.7,
+     "speaker": "Speaker 1",
+     "text": "Cool. Um, let's go round. Hanneke, you start."
+    },
+    {
+     "start": 12.3,
+     "end": 20.7,
+     "speaker": "Speaker 3",
+     "text": "Yeah so, yesterday I finished the invoice export, it's in review, it's been in review since, like, Friday, so if anybody has five minutes, please."
+    },
+    {
+     "start": 21.1,
+     "end": 22.7,
+     "speaker": "Speaker 2",
+     "text": "I'll look after this."
+    },
+    {
+     "start": 23.0,
+     "end": 27.7,
+     "speaker": "Speaker 3",
+     "text": "Thank you. Today I'm on the currency rounding thing. No blockers."
+    },
+    {
+     "start": 28.0,
+     "end": 29.0,
+     "speaker": "Speaker 1",
+     "text": "Nice. Wim?"
+    },
+    {
+     "start": 29.1,
+     "end": 39.5,
+     "speaker": "Speaker 2",
+     "text": "So I've been chasing that duplicate emails bug. People are getting the receipt twice. I can reproduce it now, it's when the queue restarts in the middle."
+    },
+    {
+     "start": 39.9,
+     "end": 44.1,
+     "speaker": "Speaker 1",
+     "text": "Ah. So is it ours or is it the mail provider?"
+    },
+    {
+     "start": 45.0,
+     "end": 51.8,
+     "speaker": "Speaker 2",
+     "text": "It's ours. We don't mark it as sent until after, so if it dies in between, it sends again."
+    },
+    {
+     "start": 52.2,
+     "end": 53.8,
+     "speaker": "Speaker 4",
+     "text": "Oh, that's a classic."
+    },
+    {
+     "start": 55.3,
+     "end": 60.1,
+     "speaker": "Speaker 2",
+     "text": "Yeah. I'll take the fix, I've got it all in my head."
+    },
+    {
+     "start": 61.0,
+     "end": 62.1,
+     "speaker": "Speaker 1",
+     "text": "How long?"
+    },
+    {
+     "start": 62.4,
+     "end": 65.2,
+     "speaker": "Speaker 2",
+     "text": "Day? Day and a half with tests."
+    },
+    {
+     "start": 65.4,
+     "end": 71.7,
+     "speaker": "Speaker 1",
+     "text": "Okay because that wants to be in the release, and that's going out Wednesday."
+    },
+    {
+     "start": 72.1,
+     "end": 75.7,
+     "speaker": "Speaker 4",
+     "text": "Wednesday afternoon, I've booked the window for three."
+    },
+    {
+     "start": 76.0,
+     "end": 77.8,
+     "speaker": "Speaker 1",
+     "text": "Right. Odalys, what about you?"
+    },
+    {
+     "start": 77.9,
+     "end": 87.9,
+     "speaker": "Speaker 4",
+     "text": "So I'm getting the new search ready. The plan is we turn it on for twenty percent of customers when the release goes, then watch it for a couple days."
+    },
+    {
+     "start": 88.8,
+     "end": 91.1,
+     "speaker": "Speaker 3",
+     "text": "Twenty feels like a lot."
+    },
+    {
+     "start": 92.6,
+     "end": 97.1,
+     "speaker": "Speaker 4",
+     "text": "It's twenty percent, it's not that many people, the small accounts mostly."
+    },
+    {
+     "start": 97.2,
+     "end": 99.3,
+     "speaker": "Speaker 1",
+     "text": "And if it goes wrong?"
+    },
+    {
+     "start": 100.2,
+     "end": 105.4,
+     "speaker": "Speaker 4",
+     "text": "There's a flag, I can switch it off in like ten seconds. No redeploy."
+    },
+    {
+     "start": 105.8,
+     "end": 107.9,
+     "speaker": "Speaker 1",
+     "text": "Good. What's the speed like?"
+    },
+    {
+     "start": 108.3,
+     "end": 114.8,
+     "speaker": "Speaker 4",
+     "text": "On staging it's about a hundred and eighty milliseconds, the old one was six hundred, so."
+    },
+    {
+     "start": 115.1,
+     "end": 116.2,
+     "speaker": "Speaker 2",
+     "text": "Oh wow."
+    },
+    {
+     "start": 116.5,
+     "end": 124.9,
+     "speaker": "Speaker 1",
+     "text": "Lovely. Um, other stuff. Security people want us to do the password policy. I haven't got a date, and I don't know who yet."
+    },
+    {
+     "start": 125.0,
+     "end": 128.6,
+     "speaker": "Speaker 3",
+     "text": "Is that the one with the twelve characters?"
+    },
+    {
+     "start": 130.1,
+     "end": 136.7,
+     "speaker": "Speaker 1",
+     "text": "That's the one. We'll figure it out in planning, I just want it on people's radar."
+    },
+    {
+     "start": 137.1,
+     "end": 145.5,
+     "speaker": "Speaker 2",
+     "text": "Sorry, can I, um. I just got a message. I'm on call for the Antwerp thing from today, they've swapped me in because Joachim's ill."
+    },
+    {
+     "start": 146.4,
+     "end": 148.4,
+     "speaker": "Speaker 1",
+     "text": "From today? All day?"
+    },
+    {
+     "start": 149.9,
+     "end": 153.9,
+     "speaker": "Speaker 2",
+     "text": "From today till Friday. So I won't get near the emails fix."
+    },
+    {
+     "start": 154.2,
+     "end": 156.5,
+     "speaker": "Speaker 1",
+     "text": "Oh, brilliant. Okay. Who's got space?"
+    },
+    {
+     "start": 156.8,
+     "end": 161.7,
+     "speaker": "Speaker 3",
+     "text": "I can have it. The rounding can wait, nobody's shouting about it."
+    },
+    {
+     "start": 161.9,
+     "end": 168.2,
+     "speaker": "Speaker 2",
+     "text": "I'll send you my notes, Hanneke, it's honestly nearly there, you just need the lock."
+    },
+    {
+     "start": 168.8,
+     "end": 171.1,
+     "speaker": "Speaker 1",
+     "text": "Thanks. So that's with Hanneke now."
+    },
+    {
+     "start": 171.2,
+     "end": 175.9,
+     "speaker": "Speaker 3",
+     "text": "But then I won't be done by Wednesday lunchtime. Not with tests."
+    },
+    {
+     "start": 176.8,
+     "end": 180.5,
+     "speaker": "Speaker 1",
+     "text": "No. No, I wouldn't want you rushing it either."
+    },
+    {
+     "start": 181.1,
+     "end": 186.9,
+     "speaker": "Speaker 4",
+     "text": "I can move the window. Thursday's free, same time. I'd rather that than ship without it."
+    },
+    {
+     "start": 187.2,
+     "end": 189.1,
+     "speaker": "Speaker 1",
+     "text": "Is Thursday okay with support?"
+    },
+    {
+     "start": 190.0,
+     "end": 193.8,
+     "speaker": "Speaker 4",
+     "text": "They don't care as long as it isn't a Friday."
+    },
+    {
+     "start": 194.0,
+     "end": 198.3,
+     "speaker": "Speaker 1",
+     "text": "Then Thursday it is. I'll tell the customer success lot."
+    },
+    {
+     "start": 199.2,
+     "end": 202.7,
+     "speaker": "Speaker 3",
+     "text": "And my export, that still goes in the same one?"
+    },
+    {
+     "start": 204.2,
+     "end": 205.8,
+     "speaker": "Speaker 1",
+     "text": "Yep, if it's reviewed."
+    },
+    {
+     "start": 206.1,
+     "end": 211.2,
+     "speaker": "Speaker 4",
+     "text": "Oh, correction from me, by the way, I've just looked at my own ticket."
+    },
+    {
+     "start": 211.5,
+     "end": 212.2,
+     "speaker": "Speaker 1",
+     "text": "Mm?"
+    },
+    {
+     "start": 213.1,
+     "end": 220.5,
+     "speaker": "Speaker 4",
+     "text": "I said twenty percent for search. It's five. Twenty is the second step, the week after. We start at five."
+    },
+    {
+     "start": 220.8,
+     "end": 223.1,
+     "speaker": "Speaker 3",
+     "text": "That makes me feel much better."
+    },
+    {
+     "start": 224.0,
+     "end": 227.9,
+     "speaker": "Speaker 1",
+     "text": "Okay, five percent first. Write that down somewhere big."
+    },
+    {
+     "start": 228.0,
+     "end": 232.5,
+     "speaker": "Speaker 2",
+     "text": "And are we keeping the old search running at the same time, after?"
+    },
+    {
+     "start": 232.6,
+     "end": 241.5,
+     "speaker": "Speaker 4",
+     "text": "For a bit. I don't know how long. It costs us money every day it's up, but, yeah, we've not picked a date to kill it."
+    },
+    {
+     "start": 241.9,
+     "end": 248.8,
+     "speaker": "Speaker 1",
+     "text": "Let's see some numbers first. Anything else? Retro's at four today, don't forget, and it's Hanneke's turn to run it."
+    },
+    {
+     "start": 249.1,
+     "end": 251.6,
+     "speaker": "Speaker 3",
+     "text": "It is? Fine. I'll bring questions."
+    },
+    {
+     "start": 252.0,
+     "end": 253.4,
+     "speaker": "Speaker 1",
+     "text": "Okay. Thanks, everyone."
+    },
+    {
+     "start": 254.0,
+     "end": 254.7,
+     "speaker": "Speaker 2",
+     "text": "Ciao."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "who's working on the double receipts problem",
+     "type": "person",
+     "gold": [
+      32,
+      33,
+      34
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when does the release ship",
+     "type": "answered",
+     "gold": [
+      37,
+      40
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "why do customers get the same email twice",
+     "type": "answered",
+     "gold": [
+      7,
+      9
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when are we shutting down the old search",
+     "type": "undecided",
+     "gold": [
+      49
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how do we roll back the search if it breaks",
+     "type": "answered",
+     "gold": [
+      21
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how many support tickets came in about search",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h10",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 3.6,
+     "speaker": "Speaker 1",
+     "text": "Hiya, it's only me. Is now still good?"
+    },
+    {
+     "start": 4.2,
+     "end": 6.3,
+     "speaker": "Speaker 2",
+     "text": "Yeah, come through. Shoes are fine."
+    },
+    {
+     "start": 6.9,
+     "end": 15.9,
+     "speaker": "Speaker 1",
+     "text": "Ta. So I'll just do a quick look round and then we'll have a chat about the, the new agreement."
+    },
+    {
+     "start": 16.2,
+     "end": 19.9,
+     "speaker": "Speaker 2",
+     "text": "Okay. Well, you can start with that, look."
+    },
+    {
+     "start": 20.1,
+     "end": 22.9,
+     "speaker": "Speaker 1",
+     "text": "Oh. That's not new, is it?"
+    },
+    {
+     "start": 23.8,
+     "end": 31.1,
+     "speaker": "Speaker 2",
+     "text": "It was the size of a plate in October. I've cleaned it twice with the spray and it comes back."
+    },
+    {
+     "start": 31.5,
+     "end": 35.6,
+     "speaker": "Speaker 1",
+     "text": "Mm. And do you have the fan on when you shower?"
+    },
+    {
+     "start": 35.9,
+     "end": 40.1,
+     "speaker": "Speaker 2",
+     "text": "The fan's been dead since we moved in. I did email."
+    },
+    {
+     "start": 40.3,
+     "end": 46.5,
+     "speaker": "Speaker 1",
+     "text": "Did you? I don't, I don't remember that one. I'm not saying you didn't."
+    },
+    {
+     "start": 46.9,
+     "end": 49.1,
+     "speaker": "Speaker 2",
+     "text": "I've got it on my phone."
+    },
+    {
+     "start": 50.0,
+     "end": 56.9,
+     "speaker": "Speaker 1",
+     "text": "No, no, I believe you. I'll get an electrician for the fan, I've a chap, Winston. He'll ring you."
+    },
+    {
+     "start": 57.2,
+     "end": 58.2,
+     "speaker": "Speaker 2",
+     "text": "When, though?"
+    },
+    {
+     "start": 58.6,
+     "end": 63.3,
+     "speaker": "Speaker 1",
+     "text": "This week. I'll say this week. If you've not heard by Friday, kick me."
+    },
+    {
+     "start": 64.2,
+     "end": 65.7,
+     "speaker": "Speaker 2",
+     "text": "And the wall itself?"
+    },
+    {
+     "start": 66.0,
+     "end": 78.5,
+     "speaker": "Speaker 1",
+     "text": "That I don't know. If it's just the fan then it'll dry out and I'll paint it. If it's coming through from outside that's a whole different thing. I want to see it once the fan's going before I say."
+    },
+    {
+     "start": 78.7,
+     "end": 82.2,
+     "speaker": "Speaker 2",
+     "text": "Right. It's just it's next to the baby's room."
+    },
+    {
+     "start": 82.4,
+     "end": 84.6,
+     "speaker": "Speaker 1",
+     "text": "Yeah, no, I get it."
+    },
+    {
+     "start": 85.5,
+     "end": 89.2,
+     "speaker": "Speaker 2",
+     "text": "Is the boiler getting its service? The sticker says last February."
+    },
+    {
+     "start": 89.5,
+     "end": 96.0,
+     "speaker": "Speaker 1",
+     "text": "That's booked, it's the eleventh. Between eight and one, they won't be any more exact than that."
+    },
+    {
+     "start": 96.6,
+     "end": 98.9,
+     "speaker": "Speaker 2",
+     "text": "I'll be in, I'm home Tuesdays."
+    },
+    {
+     "start": 99.2,
+     "end": 101.5,
+     "speaker": "Speaker 1",
+     "text": "Great. Okay, so, um. The rent."
+    },
+    {
+     "start": 101.8,
+     "end": 103.3,
+     "speaker": "Speaker 2",
+     "text": "Here we go."
+    },
+    {
+     "start": 104.8,
+     "end": 114.6,
+     "speaker": "Speaker 1",
+     "text": "I know. So you're on eight-forty, and it's been that for two years, and I've got to put it up. So it's going to be nine-twenty from March."
+    },
+    {
+     "start": 116.1,
+     "end": 117.8,
+     "speaker": "Speaker 2",
+     "text": "Nine-twenty? That's eighty quid."
+    },
+    {
+     "start": 118.7,
+     "end": 124.6,
+     "speaker": "Speaker 1",
+     "text": "Eighty a month, yeah. It's still under what next door's getting. They're on a thousand and fifty."
+    },
+    {
+     "start": 124.7,
+     "end": 128.3,
+     "speaker": "Speaker 2",
+     "text": "Next door's got a garden. And no mould."
+    },
+    {
+     "start": 129.2,
+     "end": 130.4,
+     "speaker": "Speaker 1",
+     "text": "That's fair."
+    },
+    {
+     "start": 130.7,
+     "end": 140.1,
+     "speaker": "Speaker 2",
+     "text": "I'm not being funny, but we've been here two years and we've never been late once. And you'd have it empty for a month if we went."
+    },
+    {
+     "start": 140.5,
+     "end": 142.6,
+     "speaker": "Speaker 1",
+     "text": "You wouldn't go, would you?"
+    },
+    {
+     "start": 142.9,
+     "end": 150.2,
+     "speaker": "Speaker 2",
+     "text": "I don't want to. But at eighty more I'd have to look. I'd be stupid not to."
+    },
+    {
+     "start": 150.5,
+     "end": 153.0,
+     "speaker": "Speaker 1",
+     "text": "Hm. Okay. What could you live with?"
+    },
+    {
+     "start": 153.9,
+     "end": 155.6,
+     "speaker": "Speaker 2",
+     "text": "I don't know. Forty?"
+    },
+    {
+     "start": 157.1,
+     "end": 161.0,
+     "speaker": "Speaker 1",
+     "text": "Forty doesn't cover my mortgage going up, I'll be honest with you."
+    },
+    {
+     "start": 161.1,
+     "end": 162.5,
+     "speaker": "Speaker 2",
+     "text": "Well, you asked."
+    },
+    {
+     "start": 162.8,
+     "end": 169.8,
+     "speaker": "Speaker 1",
+     "text": "Meet me at sixty. Nine hundred dead, from March, and I won't touch it again for two years."
+    },
+    {
+     "start": 171.3,
+     "end": 173.4,
+     "speaker": "Speaker 2",
+     "text": "In writing? The two years bit?"
+    },
+    {
+     "start": 174.0,
+     "end": 177.1,
+     "speaker": "Speaker 1",
+     "text": "In writing, yeah, I'll put it in the agreement."
+    },
+    {
+     "start": 178.6,
+     "end": 181.9,
+     "speaker": "Speaker 2",
+     "text": "Okay. Nine hundred. I can do nine hundred."
+    },
+    {
+     "start": 182.3,
+     "end": 185.8,
+     "speaker": "Speaker 1",
+     "text": "Good. Thank you. I hate doing this, you know."
+    },
+    {
+     "start": 186.7,
+     "end": 193.1,
+     "speaker": "Speaker 2",
+     "text": "And are we alright to get a cat? My partner asked me to ask."
+    },
+    {
+     "start": 193.7,
+     "end": 200.0,
+     "speaker": "Speaker 1",
+     "text": "Oh. Um. My wife's the one with opinions on that, the carpets. Leave it with me."
+    },
+    {
+     "start": 200.9,
+     "end": 203.8,
+     "speaker": "Speaker 2",
+     "text": "It'd be an old one. From the rescue."
+    },
+    {
+     "start": 204.0,
+     "end": 207.3,
+     "speaker": "Speaker 1",
+     "text": "I'll ask her. I'm not saying no."
+    },
+    {
+     "start": 207.6,
+     "end": 211.6,
+     "speaker": "Speaker 2",
+     "text": "What about the deposit, does that go up as well?"
+    },
+    {
+     "start": 212.5,
+     "end": 220.0,
+     "speaker": "Speaker 1",
+     "text": "No, leave that, it stays at what you paid. It's nine-fifty in the scheme, it can sit there."
+    },
+    {
+     "start": 220.4,
+     "end": 221.3,
+     "speaker": "Speaker 2",
+     "text": "Okay, good."
+    },
+    {
+     "start": 222.2,
+     "end": 228.5,
+     "speaker": "Speaker 1",
+     "text": "I'll drop the new agreement round on the weekend and you can sign it in your own time."
+    },
+    {
+     "start": 228.8,
+     "end": 232.7,
+     "speaker": "Speaker 2",
+     "text": "And bins. The people upstairs keep putting nappies in our recycling."
+    },
+    {
+     "start": 232.8,
+     "end": 235.9,
+     "speaker": "Speaker 1",
+     "text": "Oh for heaven's sake. I'll have a word."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "what will we be paying in rent from March",
+     "type": "answered",
+     "gold": [
+      34,
+      37
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when is the boiler man coming",
+     "type": "answered",
+     "gold": [
+      18
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "are we allowed a cat",
+     "type": "undecided",
+     "gold": [
+      40
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "who's going to repair the bathroom fan",
+     "type": "person",
+     "gold": [
+      10
+     ],
+     "also_ok": [
+      12
+     ]
+    },
+    {
+     "q": "is the landlord replacing the carpets",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "how much notice do we have to give to move out",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h11",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 5.1,
+     "speaker": "Speaker 1",
+     "text": "Thank you all for coming out in this. I think we're quorate, aren't we, Benedikt?"
+    },
+    {
+     "start": 6.6,
+     "end": 8.5,
+     "speaker": "Speaker 2",
+     "text": "Five of seven, yes."
+    },
+    {
+     "start": 9.1,
+     "end": 17.1,
+     "speaker": "Speaker 1",
+     "text": "Lovely. Minutes of the last one, any problems? No? Good. So, numbers for the food bank first, then the money."
+    },
+    {
+     "start": 17.2,
+     "end": 24.9,
+     "speaker": "Speaker 3",
+     "text": "So November was a hundred and forty-two families. That's the most we've ever had. October was one eighteen."
+    },
+    {
+     "start": 25.0,
+     "end": 25.7,
+     "speaker": "Speaker 4",
+     "text": "Goodness."
+    },
+    {
+     "start": 27.2,
+     "end": 32.1,
+     "speaker": "Speaker 3",
+     "text": "And it's different people. It's people in work. We had a teaching assistant."
+    },
+    {
+     "start": 32.7,
+     "end": 35.7,
+     "speaker": "Speaker 1",
+     "text": "I know. I know. And how's the stock?"
+    },
+    {
+     "start": 36.0,
+     "end": 41.7,
+     "speaker": "Speaker 3",
+     "text": "Tins are fine. We're desperate for nappies and, um, cooking oil. People don't think of oil."
+    },
+    {
+     "start": 42.3,
+     "end": 45.3,
+     "speaker": "Speaker 5",
+     "text": "I can put that in the parish newsletter."
+    },
+    {
+     "start": 45.5,
+     "end": 47.1,
+     "speaker": "Speaker 3",
+     "text": "Would you? Please."
+    },
+    {
+     "start": 48.6,
+     "end": 50.2,
+     "speaker": "Speaker 1",
+     "text": "Okay, Benedikt, money."
+    },
+    {
+     "start": 51.1,
+     "end": 56.6,
+     "speaker": "Speaker 2",
+     "text": "So the good news is the Harrowgate Trust said yes, and it's eighteen thousand, over the year."
+    },
+    {
+     "start": 57.5,
+     "end": 58.9,
+     "speaker": "Speaker 4",
+     "text": "Oh well done!"
+    },
+    {
+     "start": 59.0,
+     "end": 61.5,
+     "speaker": "Speaker 1",
+     "text": "That was all Ottoline, she wrote it."
+    },
+    {
+     "start": 62.4,
+     "end": 64.8,
+     "speaker": "Speaker 4",
+     "text": "I just filled in the boxes."
+    },
+    {
+     "start": 65.4,
+     "end": 71.7,
+     "speaker": "Speaker 2",
+     "text": "No, it's very good. Eighteen thousand is more than they gave to anyone else round here."
+    },
+    {
+     "start": 72.0,
+     "end": 75.1,
+     "speaker": "Speaker 5",
+     "text": "So does that mean we can do the coordinator?"
+    },
+    {
+     "start": 76.0,
+     "end": 81.9,
+     "speaker": "Speaker 1",
+     "text": "That's what I wanted to ask. Because Maud can't keep doing forty hours a week for nothing."
+    },
+    {
+     "start": 82.2,
+     "end": 84.9,
+     "speaker": "Speaker 3",
+     "text": "I can, but I'd rather not."
+    },
+    {
+     "start": 85.2,
+     "end": 92.1,
+     "speaker": "Speaker 2",
+     "text": "On eighteen, with what we've got in the bank, we could pay someone two days a week. For a year."
+    },
+    {
+     "start": 92.2,
+     "end": 103.4,
+     "speaker": "Speaker 1",
+     "text": "I'd like us to do it. Can I see hands? ... Okay, that's everyone. So we'll recruit a coordinator, part time, and get the advert out before Christmas."
+    },
+    {
+     "start": 103.6,
+     "end": 108.6,
+     "speaker": "Speaker 5",
+     "text": "I'll draft the advert, I've done a few of those at work."
+    },
+    {
+     "start": 108.9,
+     "end": 110.2,
+     "speaker": "Speaker 1",
+     "text": "Thank you, Cormac."
+    },
+    {
+     "start": 110.3,
+     "end": 111.5,
+     "speaker": "Speaker 4",
+     "text": "Now, the van."
+    },
+    {
+     "start": 112.4,
+     "end": 115.7,
+     "speaker": "Speaker 3",
+     "text": "Don't talk to me about the van."
+    },
+    {
+     "start": 116.3,
+     "end": 131.4,
+     "speaker": "Speaker 4",
+     "text": "It failed on two things. The brakes are done, that was three hundred and ten, and the other thing's the, um, the corrosion. The garage said it might go through next year or it might not."
+    },
+    {
+     "start": 131.7,
+     "end": 134.8,
+     "speaker": "Speaker 1",
+     "text": "Should we be looking at another one?"
+    },
+    {
+     "start": 134.9,
+     "end": 142.9,
+     "speaker": "Speaker 4",
+     "text": "I honestly don't know. Somebody from the rotary club said they might have one they're getting rid of. I'd wait and hear what he says."
+    },
+    {
+     "start": 143.5,
+     "end": 145.1,
+     "speaker": "Speaker 5",
+     "text": "Can we lease one?"
+    },
+    {
+     "start": 145.3,
+     "end": 150.6,
+     "speaker": "Speaker 2",
+     "text": "We looked at that two years ago, it was four hundred a month. No."
+    },
+    {
+     "start": 151.0,
+     "end": 152.1,
+     "speaker": "Speaker 5",
+     "text": "Right, no."
+    },
+    {
+     "start": 152.4,
+     "end": 155.4,
+     "speaker": "Speaker 1",
+     "text": "The Christmas hampers. How many are we doing?"
+    },
+    {
+     "start": 156.0,
+     "end": 162.5,
+     "speaker": "Speaker 3",
+     "text": "A hundred and sixty. Packing's on the twentieth, in the church hall, from nine, and I need bodies."
+    },
+    {
+     "start": 162.9,
+     "end": 165.5,
+     "speaker": "Speaker 4",
+     "text": "I'll bring my two. They're tall."
+    },
+    {
+     "start": 165.9,
+     "end": 170.3,
+     "speaker": "Speaker 2",
+     "text": "Um. Madam chair. I'm very sorry. I've just opened the actual letter."
+    },
+    {
+     "start": 171.8,
+     "end": 172.8,
+     "speaker": "Speaker 1",
+     "text": "What's wrong?"
+    },
+    {
+     "start": 173.2,
+     "end": 184.2,
+     "speaker": "Speaker 2",
+     "text": "It isn't eighteen. I misread it, I had the email from my head. Eighteen is what we asked for, they've given us eleven and a half."
+    },
+    {
+     "start": 185.7,
+     "end": 186.7,
+     "speaker": "Speaker 4",
+     "text": "Oh no."
+    },
+    {
+     "start": 186.9,
+     "end": 191.2,
+     "speaker": "Speaker 2",
+     "text": "Eleven thousand five hundred. It's here, in the second paragraph. I do apologise."
+    },
+    {
+     "start": 191.3,
+     "end": 194.5,
+     "speaker": "Speaker 1",
+     "text": "Okay. Well, it's still eleven thousand we didn't have."
+    },
+    {
+     "start": 194.6,
+     "end": 196.4,
+     "speaker": "Speaker 5",
+     "text": "But does that cover someone?"
+    },
+    {
+     "start": 196.7,
+     "end": 203.7,
+     "speaker": "Speaker 2",
+     "text": "No. Not for a year. You'd get to about July and then you'd have to let them go."
+    },
+    {
+     "start": 204.1,
+     "end": 209.2,
+     "speaker": "Speaker 3",
+     "text": "That's worse than not having anybody, that is. You can't do that to a person."
+    },
+    {
+     "start": 209.6,
+     "end": 216.0,
+     "speaker": "Speaker 1",
+     "text": "No, I agree. Then we don't hire. Not now. We'll come back to it if the spring appeal does well."
+    },
+    {
+     "start": 216.9,
+     "end": 219.4,
+     "speaker": "Speaker 5",
+     "text": "So I'll leave the advert."
+    },
+    {
+     "start": 219.8,
+     "end": 222.3,
+     "speaker": "Speaker 1",
+     "text": "Leave the advert, yes. Sorry, Maud."
+    },
+    {
+     "start": 223.2,
+     "end": 228.2,
+     "speaker": "Speaker 3",
+     "text": "I'll survive. But could somebody take the Wednesday off me at least? The deliveries."
+    },
+    {
+     "start": 228.5,
+     "end": 233.1,
+     "speaker": "Speaker 4",
+     "text": "I can do Wednesdays. I'm retired, what else am I doing."
+    },
+    {
+     "start": 233.4,
+     "end": 234.3,
+     "speaker": "Speaker 3",
+     "text": "Bless you."
+    },
+    {
+     "start": 235.8,
+     "end": 239.1,
+     "speaker": "Speaker 1",
+     "text": "Right. Date of the next one. Twelfth of January?"
+    },
+    {
+     "start": 239.4,
+     "end": 240.7,
+     "speaker": "Speaker 2",
+     "text": "Twelfth is fine."
+    },
+    {
+     "start": 241.1,
+     "end": 242.5,
+     "speaker": "Speaker 5",
+     "text": "Fine for me."
+    },
+    {
+     "start": 242.7,
+     "end": 248.6,
+     "speaker": "Speaker 1",
+     "text": "And can whoever has the key to the side door please put it back."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "how much money did the trust actually give us",
+     "type": "answered",
+     "gold": [
+      36,
+      38,
+      39
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "are we hiring a coordinator",
+     "type": "answered",
+     "gold": [
+      43
+     ],
+     "also_ok": [
+      44,
+      45
+     ]
+    },
+    {
+     "q": "who's taking over the Wednesday deliveries",
+     "type": "person",
+     "gold": [
+      47
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "do we need to replace the van",
+     "type": "undecided",
+     "gold": [
+      27
+     ],
+     "also_ok": [
+      25
+     ]
+    },
+    {
+     "q": "when are we packing the hampers",
+     "type": "answered",
+     "gold": [
+      32
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how much did the spring appeal raise last year",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h12",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 8.0,
+     "speaker": "Speaker 1",
+     "text": "Okay, so, is it just the three of you? That's fine. Grab a, yeah. So what's on your minds?"
+    },
+    {
+     "start": 8.9,
+     "end": 12.9,
+     "speaker": "Speaker 2",
+     "text": "Um, I don't get confidence intervals. Like at all."
+    },
+    {
+     "start": 13.3,
+     "end": 20.1,
+     "speaker": "Speaker 1",
+     "text": "Okay. Good. Nobody does, people just don't say it. What do you think it means, if I say ninety-five percent?"
+    },
+    {
+     "start": 21.6,
+     "end": 24.8,
+     "speaker": "Speaker 2",
+     "text": "That there's a ninety-five percent chance it's in there?"
+    },
+    {
+     "start": 25.1,
+     "end": 46.0,
+     "speaker": "Speaker 1",
+     "text": "That's what everybody says, and it's so close, but no. The true value isn't moving around. It's sitting there, it's fixed, it's the interval that moves. So if you ran the whole study again a hundred times, you'd get a hundred different intervals, and about ninety-five of them would catch it."
+    },
+    {
+     "start": 46.6,
+     "end": 49.5,
+     "speaker": "Speaker 3",
+     "text": "So for the one you actually have..."
+    },
+    {
+     "start": 51.0,
+     "end": 59.0,
+     "speaker": "Speaker 1",
+     "text": "For the one you have, it either caught it or it didn't. And you don't know. Which is annoying."
+    },
+    {
+     "start": 59.2,
+     "end": 60.4,
+     "speaker": "Speaker 2",
+     "text": "That's so unsatisfying."
+    },
+    {
+     "start": 60.6,
+     "end": 68.7,
+     "speaker": "Speaker 1",
+     "text": "It is. Think of it as, um, a net, not a fish. Okay? You're ninety-five percent sure about your net."
+    },
+    {
+     "start": 69.1,
+     "end": 77.6,
+     "speaker": "Speaker 4",
+     "text": "Can I ask about the problem set? Question four. I get a standard error of point six and she gets one point two."
+    },
+    {
+     "start": 77.7,
+     "end": 80.3,
+     "speaker": "Speaker 3",
+     "text": "Yeah, we've been arguing about it."
+    },
+    {
+     "start": 80.7,
+     "end": 85.1,
+     "speaker": "Speaker 1",
+     "text": "Ha. Okay, show me. So how many people in the sample?"
+    },
+    {
+     "start": 85.4,
+     "end": 88.2,
+     "speaker": "Speaker 4",
+     "text": "Twenty-five. And the standard deviation's three."
+    },
+    {
+     "start": 89.7,
+     "end": 97.0,
+     "speaker": "Speaker 1",
+     "text": "Right, so it's three over the square root of twenty-five. Root of twenty-five is five, three over five is point six."
+    },
+    {
+     "start": 97.9,
+     "end": 98.6,
+     "speaker": "Speaker 4",
+     "text": "Yes!"
+    },
+    {
+     "start": 98.7,
+     "end": 104.2,
+     "speaker": "Speaker 3",
+     "text": "Oh, I did the, I halved the... I know what I did. Never mind."
+    },
+    {
+     "start": 104.4,
+     "end": 111.7,
+     "speaker": "Speaker 1",
+     "text": "You probably had the margin of error, that's roughly two of them, one point two. You did the next question by accident."
+    },
+    {
+     "start": 112.3,
+     "end": 115.1,
+     "speaker": "Speaker 3",
+     "text": "Oh. So I'm not wrong, I'm early."
+    },
+    {
+     "start": 116.6,
+     "end": 118.5,
+     "speaker": "Speaker 1",
+     "text": "You're early. I like that."
+    },
+    {
+     "start": 118.8,
+     "end": 125.0,
+     "speaker": "Speaker 2",
+     "text": "And when do you divide by n minus one? Because sometimes it's n and sometimes it's n minus one."
+    },
+    {
+     "start": 125.1,
+     "end": 137.4,
+     "speaker": "Speaker 1",
+     "text": "So if it's a sample and you're guessing at the population, n minus one. If you've literally got everybody, n. In this course, you've basically never got everybody, so, n minus one."
+    },
+    {
+     "start": 137.8,
+     "end": 141.1,
+     "speaker": "Speaker 4",
+     "text": "And thirty? Somebody said you need thirty."
+    },
+    {
+     "start": 141.4,
+     "end": 152.4,
+     "speaker": "Speaker 1",
+     "text": "Yeah, thirty is folklore. It's an okay rule if the thing's roughly symmetrical. If it's very lopsided, like incomes, you might want a hundred, two hundred. There isn't a magic number."
+    },
+    {
+     "start": 152.5,
+     "end": 154.7,
+     "speaker": "Speaker 3",
+     "text": "Is that on the midterm?"
+    },
+    {
+     "start": 155.1,
+     "end": 161.6,
+     "speaker": "Speaker 1",
+     "text": "The midterm is chapters three to seven. So, yes, that, and the intervals. No regression."
+    },
+    {
+     "start": 163.1,
+     "end": 165.3,
+     "speaker": "Speaker 2",
+     "text": "No regression. Oh, thank God."
+    },
+    {
+     "start": 165.5,
+     "end": 168.9,
+     "speaker": "Speaker 1",
+     "text": "Regression's in the final, so don't thank him too hard."
+    },
+    {
+     "start": 169.0,
+     "end": 171.2,
+     "speaker": "Speaker 4",
+     "text": "How long is it, the midterm?"
+    },
+    {
+     "start": 171.8,
+     "end": 179.0,
+     "speaker": "Speaker 1",
+     "text": "Seventy-five minutes. Last year's was fifty and people were in tears so I've made it longer, same number of questions."
+    },
+    {
+     "start": 179.3,
+     "end": 181.3,
+     "speaker": "Speaker 3",
+     "text": "And can we bring notes?"
+    },
+    {
+     "start": 181.6,
+     "end": 185.8,
+     "speaker": "Speaker 1",
+     "text": "One page, both sides, handwritten. Not typed. I do check."
+    },
+    {
+     "start": 186.0,
+     "end": 193.3,
+     "speaker": "Speaker 2",
+     "text": "Is there any chance, um, the problem set, it's due tomorrow and I've got two other things. Could we have until Monday?"
+    },
+    {
+     "start": 194.2,
+     "end": 206.6,
+     "speaker": "Speaker 1",
+     "text": "I'm going to say no, sorry. I've got the answers going up on Saturday morning, so if I give you Monday I'd be marking my own homework. But hand in what you've got, there's credit for half an answer."
+    },
+    {
+     "start": 206.8,
+     "end": 208.4,
+     "speaker": "Speaker 2",
+     "text": "Okay. Tomorrow at five."
+    },
+    {
+     "start": 208.8,
+     "end": 211.5,
+     "speaker": "Speaker 1",
+     "text": "Tomorrow at five, same as it says."
+    },
+    {
+     "start": 212.4,
+     "end": 214.7,
+     "speaker": "Speaker 4",
+     "text": "Will you curve it? The midterm."
+    },
+    {
+     "start": 215.6,
+     "end": 222.8,
+     "speaker": "Speaker 1",
+     "text": "I don't know yet. I'd have to see how it goes. Some years I do, some years I don't need to."
+    },
+    {
+     "start": 223.7,
+     "end": 225.3,
+     "speaker": "Speaker 3",
+     "text": "What's the average usually?"
+    },
+    {
+     "start": 226.2,
+     "end": 229.3,
+     "speaker": "Speaker 1",
+     "text": "It's been anywhere from sixty-one to seventy-four."
+    },
+    {
+     "start": 229.7,
+     "end": 230.9,
+     "speaker": "Speaker 3",
+     "text": "Cool cool cool."
+    },
+    {
+     "start": 231.1,
+     "end": 233.9,
+     "speaker": "Speaker 2",
+     "text": "Can I ask a really stupid one?"
+    },
+    {
+     "start": 234.2,
+     "end": 234.9,
+     "speaker": "Speaker 1",
+     "text": "Please."
+    },
+    {
+     "start": 235.2,
+     "end": 240.7,
+     "speaker": "Speaker 2",
+     "text": "What's a p-value for? Like if you've got the interval. Isn't it the same thing?"
+    },
+    {
+     "start": 240.8,
+     "end": 256.8,
+     "speaker": "Speaker 1",
+     "text": "It's nearly the same information, yeah. If zero's outside your ninety-five percent interval then your p-value is under point oh five. But the interval tells you how big the thing is as well, and the p-value doesn't. If I had to pick one I'd take the interval every time."
+    },
+    {
+     "start": 257.2,
+     "end": 260.0,
+     "speaker": "Speaker 2",
+     "text": "Huh. Okay. That's actually, that makes sense."
+    },
+    {
+     "start": 260.4,
+     "end": 269.2,
+     "speaker": "Speaker 1",
+     "text": "See, not stupid. Um, I've got a faculty meeting in two minutes. My teaching assistant does a review session too, Bogdan, that's Wednesday evening, go to that."
+    },
+    {
+     "start": 270.1,
+     "end": 271.0,
+     "speaker": "Speaker 4",
+     "text": "What room?"
+    },
+    {
+     "start": 272.5,
+     "end": 276.8,
+     "speaker": "Speaker 1",
+     "text": "It'll be on the course page. I don't remember, I'm sorry."
+    },
+    {
+     "start": 277.0,
+     "end": 278.0,
+     "speaker": "Speaker 3",
+     "text": "Thank you!"
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "what chapters are on the midterm",
+     "type": "answered",
+     "gold": [
+      24
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what can we bring into the exam",
+     "type": "answered",
+     "gold": [
+      30
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "did we get an extension on the problem set",
+     "type": "answered",
+     "gold": [
+      32
+     ],
+     "also_ok": [
+      33,
+      34
+     ]
+    },
+    {
+     "q": "will the midterm be curved",
+     "type": "undecided",
+     "gold": [
+      36
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how much is the midterm worth towards our grade",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what date is the final exam",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h13",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 10.4,
+     "speaker": "Speaker 1",
+     "text": "Okay so this is the last time I see you both before the, before the final numbers, so I've just got a list and we'll run down it."
+    },
+    {
+     "start": 10.6,
+     "end": 13.0,
+     "speaker": "Speaker 2",
+     "text": "We've got a list too."
+    },
+    {
+     "start": 14.5,
+     "end": 17.3,
+     "speaker": "Speaker 3",
+     "text": "He's got a list. I've got a headache."
+    },
+    {
+     "start": 18.2,
+     "end": 21.3,
+     "speaker": "Speaker 1",
+     "text": "Ha. So, guests. What are we at?"
+    },
+    {
+     "start": 21.4,
+     "end": 24.4,
+     "speaker": "Speaker 2",
+     "text": "A hundred and ten for the meal."
+    },
+    {
+     "start": 24.6,
+     "end": 27.9,
+     "speaker": "Speaker 1",
+     "text": "Hundred and ten, lovely, that's eleven tables of ten."
+    },
+    {
+     "start": 28.3,
+     "end": 33.5,
+     "speaker": "Speaker 1",
+     "text": "And the ceremony, I've got you down for two o'clock in the orangery."
+    },
+    {
+     "start": 34.4,
+     "end": 37.0,
+     "speaker": "Speaker 2",
+     "text": "Two o'clock, yep. It's on the invitations."
+    },
+    {
+     "start": 38.5,
+     "end": 47.4,
+     "speaker": "Speaker 1",
+     "text": "Then drinks on the lawn, or in the bar if it's raining. And then you sit down at about five."
+    },
+    {
+     "start": 48.3,
+     "end": 51.4,
+     "speaker": "Speaker 3",
+     "text": "That's a long time to be drinking."
+    },
+    {
+     "start": 51.5,
+     "end": 57.6,
+     "speaker": "Speaker 1",
+     "text": "It always is. I'd do something to eat with it. We do little, um, little Yorkshire puddings."
+    },
+    {
+     "start": 59.1,
+     "end": 60.4,
+     "speaker": "Speaker 3",
+     "text": "Oh, yes please."
+    },
+    {
+     "start": 60.5,
+     "end": 69.4,
+     "speaker": "Speaker 2",
+     "text": "And then the band comes at, what, seven? They want an hour to set up. They're five people, there's a saxophone."
+    },
+    {
+     "start": 69.7,
+     "end": 74.1,
+     "speaker": "Speaker 1",
+     "text": "That's fine, they can come in the side. We need their insurance certificate."
+    },
+    {
+     "start": 75.6,
+     "end": 77.9,
+     "speaker": "Speaker 2",
+     "text": "I'll get it off them."
+    },
+    {
+     "start": 79.4,
+     "end": 81.6,
+     "speaker": "Speaker 3",
+     "text": "How much was the band again?"
+    },
+    {
+     "start": 82.5,
+     "end": 84.0,
+     "speaker": "Speaker 2",
+     "text": "Um. Nineteen hundred."
+    },
+    {
+     "start": 84.9,
+     "end": 86.1,
+     "speaker": "Speaker 3",
+     "text": "Nineteen hundred pounds."
+    },
+    {
+     "start": 87.0,
+     "end": 88.3,
+     "speaker": "Speaker 2",
+     "text": "With the saxophone."
+    },
+    {
+     "start": 88.9,
+     "end": 94.1,
+     "speaker": "Speaker 3",
+     "text": "And my cousin Zelda's boyfriend does DJing and he'd do it for two-fifty."
+    },
+    {
+     "start": 95.6,
+     "end": 97.5,
+     "speaker": "Speaker 2",
+     "text": "He does house music, love."
+    },
+    {
+     "start": 97.8,
+     "end": 105.0,
+     "speaker": "Speaker 3",
+     "text": "He does whatever you ask him. He did Jan's fortieth, you danced for three hours. You were on the floor."
+    },
+    {
+     "start": 105.9,
+     "end": 107.8,
+     "speaker": "Speaker 2",
+     "text": "That's, okay, that's true."
+    },
+    {
+     "start": 108.0,
+     "end": 111.4,
+     "speaker": "Speaker 2",
+     "text": "We haven't paid them anything yet, have we?"
+    },
+    {
+     "start": 111.6,
+     "end": 113.8,
+     "speaker": "Speaker 3",
+     "text": "No. That's what I'm saying."
+    },
+    {
+     "start": 114.4,
+     "end": 117.8,
+     "speaker": "Speaker 2",
+     "text": "Alright. Alright, Zelda's boyfriend. But I'm writing the playlist."
+    },
+    {
+     "start": 118.1,
+     "end": 126.0,
+     "speaker": "Speaker 3",
+     "text": "You can write the whole thing. I'll text her now before you change your mind, and you tell the band."
+    },
+    {
+     "start": 126.9,
+     "end": 132.9,
+     "speaker": "Speaker 1",
+     "text": "So it's just the decks, that's easier for me to be honest. He'll need one socket."
+    },
+    {
+     "start": 133.2,
+     "end": 138.3,
+     "speaker": "Speaker 2",
+     "text": "Food. So we had the lamb and the, the tart thing for the vegetarians."
+    },
+    {
+     "start": 138.4,
+     "end": 144.7,
+     "speaker": "Speaker 1",
+     "text": "Lamb, and the squash tart. And I've got five down who can't have gluten."
+    },
+    {
+     "start": 145.0,
+     "end": 148.7,
+     "speaker": "Speaker 3",
+     "text": "Five, yeah. My aunt's just found out she's one of them."
+    },
+    {
+     "start": 149.3,
+     "end": 150.8,
+     "speaker": "Speaker 1",
+     "text": "Poor thing. Okay."
+    },
+    {
+     "start": 151.1,
+     "end": 154.2,
+     "speaker": "Speaker 2",
+     "text": "And the cake, my nan's doing that."
+    },
+    {
+     "start": 154.5,
+     "end": 158.0,
+     "speaker": "Speaker 1",
+     "text": "Is she delivering it or do we collect?"
+    },
+    {
+     "start": 158.4,
+     "end": 162.8,
+     "speaker": "Speaker 3",
+     "text": "She doesn't drive. My dad'll bring it up on the Friday."
+    },
+    {
+     "start": 164.3,
+     "end": 167.7,
+     "speaker": "Speaker 1",
+     "text": "Fab. I'll make space in the cold room. Flowers?"
+    },
+    {
+     "start": 168.0,
+     "end": 181.0,
+     "speaker": "Speaker 3",
+     "text": "Still going round in circles. It's either the dried ones, which I can keep, or the peonies, which I love but they cost a bomb. I'll tell you by the end of the month."
+    },
+    {
+     "start": 181.6,
+     "end": 184.5,
+     "speaker": "Speaker 1",
+     "text": "No rush. Well, a bit of a rush."
+    },
+    {
+     "start": 184.7,
+     "end": 189.4,
+     "speaker": "Speaker 2",
+     "text": "Oh, we should say about the numbers, shouldn't we. My uncle's lot."
+    },
+    {
+     "start": 189.6,
+     "end": 191.1,
+     "speaker": "Speaker 3",
+     "text": "Oh God, yeah."
+    },
+    {
+     "start": 191.7,
+     "end": 192.7,
+     "speaker": "Speaker 1",
+     "text": "Go on."
+    },
+    {
+     "start": 192.8,
+     "end": 199.8,
+     "speaker": "Speaker 2",
+     "text": "They've all pulled out. There's a, there's a family thing. It's all sixteen of them, the whole coach."
+    },
+    {
+     "start": 200.7,
+     "end": 202.2,
+     "speaker": "Speaker 1",
+     "text": "Oh, I'm sorry."
+    },
+    {
+     "start": 202.5,
+     "end": 205.2,
+     "speaker": "Speaker 1",
+     "text": "So that brings you down to ninety-four."
+    },
+    {
+     "start": 205.5,
+     "end": 208.4,
+     "speaker": "Speaker 2",
+     "text": "Ninety-four, yeah. Unless you count the baby."
+    },
+    {
+     "start": 208.7,
+     "end": 216.2,
+     "speaker": "Speaker 1",
+     "text": "I don't count babies. So I'll take a table out, and a bit, and spread you round."
+    },
+    {
+     "start": 216.3,
+     "end": 218.1,
+     "speaker": "Speaker 3",
+     "text": "Is it cheaper then?"
+    },
+    {
+     "start": 218.7,
+     "end": 221.8,
+     "speaker": "Speaker 1",
+     "text": "It's per head, so yes. Sixty-eight a head."
+    },
+    {
+     "start": 222.1,
+     "end": 230.6,
+     "speaker": "Speaker 1",
+     "text": "Now, I do have one thing from our side and you're going to hate me. The registrar rang yesterday."
+    },
+    {
+     "start": 231.5,
+     "end": 242.7,
+     "speaker": "Speaker 1",
+     "text": "She can't do two. She's got another one across town. So forget two o'clock, please, it's half past three now for the ceremony, and I've had that confirmed by her office."
+    },
+    {
+     "start": 243.0,
+     "end": 244.9,
+     "speaker": "Speaker 2",
+     "text": "But the invitations say two."
+    },
+    {
+     "start": 245.8,
+     "end": 250.8,
+     "speaker": "Speaker 1",
+     "text": "I know. I know, and I'm sorry. You'll need to let everybody know."
+    },
+    {
+     "start": 251.7,
+     "end": 257.5,
+     "speaker": "Speaker 3",
+     "text": "Half three. Actually that's less standing about drinking, isn't it? If we still eat at five."
+    },
+    {
+     "start": 257.7,
+     "end": 260.8,
+     "speaker": "Speaker 1",
+     "text": "We still eat at five, yeah, nothing else moves."
+    },
+    {
+     "start": 261.4,
+     "end": 264.1,
+     "speaker": "Speaker 2",
+     "text": "I'll do a message to everybody tonight."
+    },
+    {
+     "start": 264.4,
+     "end": 269.8,
+     "speaker": "Speaker 1",
+     "text": "And balance is due four weeks before, that's the, um, the ninth of May."
+    },
+    {
+     "start": 269.9,
+     "end": 272.2,
+     "speaker": "Speaker 2",
+     "text": "Ninth of May. Got it."
+    },
+    {
+     "start": 272.3,
+     "end": 275.1,
+     "speaker": "Speaker 1",
+     "text": "Brilliant. You're very easy, you two."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "what time do we actually get married",
+     "type": "answered",
+     "gold": [
+      49,
+      52
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "final headcount for the venue",
+     "type": "answered",
+     "gold": [
+      43,
+      44
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "who or what is doing the music in the evening",
+     "type": "answered",
+     "gold": [
+      25
+     ],
+     "also_ok": [
+      26,
+      27
+     ]
+    },
+    {
+     "q": "which flowers are we having",
+     "type": "undecided",
+     "gold": [
+      36
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what time does the bar close",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "how much was the photographer",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h14",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 3.2,
+     "speaker": "Speaker 1",
+     "text": "Can everyone see the sheet? Somebody say yes."
+    },
+    {
+     "start": 3.3,
+     "end": 5.2,
+     "speaker": "Speaker 2",
+     "text": "Yes. It's tiny, but yes."
+    },
+    {
+     "start": 6.1,
+     "end": 13.8,
+     "speaker": "Speaker 1",
+     "text": "I'll zoom. So this is the library service, all four branches, up to the end of September. Halfway through the year."
+    },
+    {
+     "start": 14.1,
+     "end": 16.0,
+     "speaker": "Speaker 3",
+     "text": "Are we in trouble?"
+    },
+    {
+     "start": 16.3,
+     "end": 27.1,
+     "speaker": "Speaker 1",
+     "text": "We're a bit in trouble. We're twenty-six thousand over, on a budget of one point one million, so, you know, two and a bit percent."
+    },
+    {
+     "start": 27.3,
+     "end": 28.8,
+     "speaker": "Speaker 2",
+     "text": "Where's it coming from?"
+    },
+    {
+     "start": 29.0,
+     "end": 38.3,
+     "speaker": "Speaker 1",
+     "text": "Nearly all of it's heating. Look at row nineteen. We budgeted eighty-five, and we'll land at about a hundred and eight if the winter's normal."
+    },
+    {
+     "start": 39.8,
+     "end": 43.4,
+     "speaker": "Speaker 3",
+     "text": "That's Ashgrove, isn't it. That building's a sieve."
+    },
+    {
+     "start": 43.5,
+     "end": 45.0,
+     "speaker": "Speaker 1",
+     "text": "It's mostly Ashgrove."
+    },
+    {
+     "start": 45.3,
+     "end": 46.4,
+     "speaker": "Speaker 2",
+     "text": "And staffing?"
+    },
+    {
+     "start": 47.9,
+     "end": 51.9,
+     "speaker": "Speaker 1",
+     "text": "Staffing's under, by nine thousand. That's because of the vacancy."
+    },
+    {
+     "start": 52.2,
+     "end": 53.5,
+     "speaker": "Speaker 2",
+     "text": "The children's librarian."
+    },
+    {
+     "start": 54.1,
+     "end": 57.0,
+     "speaker": "Speaker 1",
+     "text": "Yeah. That's been empty since June."
+    },
+    {
+     "start": 57.3,
+     "end": 61.4,
+     "speaker": "Speaker 3",
+     "text": "We need to fill that. I've got mums asking me every week."
+    },
+    {
+     "start": 62.9,
+     "end": 69.4,
+     "speaker": "Speaker 2",
+     "text": "It's going out on the fifth. I've got sign-off, it's going out at the same grade."
+    },
+    {
+     "start": 70.3,
+     "end": 71.0,
+     "speaker": "Speaker 3",
+     "text": "Finally."
+    },
+    {
+     "start": 71.9,
+     "end": 77.2,
+     "speaker": "Speaker 1",
+     "text": "So that under-spend goes away, basically, once there's someone in it. Just so nobody gets excited."
+    },
+    {
+     "start": 77.8,
+     "end": 81.6,
+     "speaker": "Speaker 2",
+     "text": "And books? We spent how much on books last year?"
+    },
+    {
+     "start": 82.2,
+     "end": 88.0,
+     "speaker": "Speaker 1",
+     "text": "Last year was seventy-two. This year's the same, seventy-two, and we've spent thirty-nine of it."
+    },
+    {
+     "start": 88.2,
+     "end": 90.3,
+     "speaker": "Speaker 3",
+     "text": "The e-books are eating that."
+    },
+    {
+     "start": 90.6,
+     "end": 96.3,
+     "speaker": "Speaker 1",
+     "text": "They are. It used to be a tenth of it and now it's a third."
+    },
+    {
+     "start": 97.8,
+     "end": 101.7,
+     "speaker": "Speaker 2",
+     "text": "What do people want to do about the gap? The twenty-six."
+    },
+    {
+     "start": 102.1,
+     "end": 106.4,
+     "speaker": "Speaker 3",
+     "text": "We could close Ashgrove on Mondays. It's dead on a Monday."
+    },
+    {
+     "start": 107.3,
+     "end": 109.2,
+     "speaker": "Speaker 2",
+     "text": "How much would that save?"
+    },
+    {
+     "start": 109.5,
+     "end": 113.0,
+     "speaker": "Speaker 1",
+     "text": "Hm, about seven thousand over the winter. Six, seven."
+    },
+    {
+     "start": 114.5,
+     "end": 126.8,
+     "speaker": "Speaker 2",
+     "text": "I don't think I can sell that to the councillors. We told them in the spring no cuts to hours, I stood up and said it. No. We keep Mondays."
+    },
+    {
+     "start": 127.1,
+     "end": 129.9,
+     "speaker": "Speaker 3",
+     "text": "Okay. It was only a thought. Mondays stay."
+    },
+    {
+     "start": 130.5,
+     "end": 136.1,
+     "speaker": "Speaker 1",
+     "text": "What about the room hire? We charge fifteen an hour and the community centre charges twenty-two."
+    },
+    {
+     "start": 137.0,
+     "end": 138.5,
+     "speaker": "Speaker 2",
+     "text": "Who uses it?"
+    },
+    {
+     "start": 140.0,
+     "end": 144.2,
+     "speaker": "Speaker 3",
+     "text": "The knitters, the Spanish class, and, um, a man who does chess."
+    },
+    {
+     "start": 144.3,
+     "end": 146.5,
+     "speaker": "Speaker 2",
+     "text": "Could we go to eighteen?"
+    },
+    {
+     "start": 146.8,
+     "end": 148.2,
+     "speaker": "Speaker 3",
+     "text": "The knitters'll riot."
+    },
+    {
+     "start": 148.5,
+     "end": 157.7,
+     "speaker": "Speaker 2",
+     "text": "I'd want to know what it brings in before I'd touch it. Let's not decide today. Casimir, can you pull the bookings?"
+    },
+    {
+     "start": 158.1,
+     "end": 162.5,
+     "speaker": "Speaker 1",
+     "text": "I'll pull the bookings, yeah. I'll have it for the next one."
+    },
+    {
+     "start": 162.8,
+     "end": 165.5,
+     "speaker": "Speaker 2",
+     "text": "And the self-service machines. Are they paid for?"
+    },
+    {
+     "start": 166.1,
+     "end": 172.8,
+     "speaker": "Speaker 1",
+     "text": "Paid for, done, that was forty-one thousand and it was capital so it's not in here at all."
+    },
+    {
+     "start": 173.1,
+     "end": 176.5,
+     "speaker": "Speaker 3",
+     "text": "They're good, actually. People like them. Except when it shouts."
+    },
+    {
+     "start": 177.4,
+     "end": 178.8,
+     "speaker": "Speaker 1",
+     "text": "It does shout."
+    },
+    {
+     "start": 179.4,
+     "end": 186.0,
+     "speaker": "Speaker 2",
+     "text": "So what do I say to finance? They want a line from me by Thursday."
+    },
+    {
+     "start": 186.2,
+     "end": 196.4,
+     "speaker": "Speaker 1",
+     "text": "I'd say we're over because of heating, we've got a plan for about half of it, and we'd like to ask for the rest out of the energy reserve."
+    },
+    {
+     "start": 197.3,
+     "end": 199.4,
+     "speaker": "Speaker 2",
+     "text": "What's the plan for half?"
+    },
+    {
+     "start": 200.0,
+     "end": 207.0,
+     "speaker": "Speaker 1",
+     "text": "Turn Ashgrove down two degrees, and hold the furniture until April. That's nine and about four. So thirteen."
+    },
+    {
+     "start": 207.4,
+     "end": 210.9,
+     "speaker": "Speaker 3",
+     "text": "Hold the furniture. I've got a chair with three legs."
+    },
+    {
+     "start": 211.2,
+     "end": 212.6,
+     "speaker": "Speaker 2",
+     "text": "Buy one chair."
+    },
+    {
+     "start": 212.9,
+     "end": 213.9,
+     "speaker": "Speaker 3",
+     "text": "Thank you."
+    },
+    {
+     "start": 214.3,
+     "end": 217.3,
+     "speaker": "Speaker 2",
+     "text": "And is the reserve ours to ask for?"
+    },
+    {
+     "start": 217.4,
+     "end": 223.3,
+     "speaker": "Speaker 1",
+     "text": "It's the council's. It's two hundred thousand between everyone, so there'll be a queue."
+    },
+    {
+     "start": 223.4,
+     "end": 228.2,
+     "speaker": "Speaker 2",
+     "text": "Right. I'll go and be charming. Anything else on here that should scare me?"
+    },
+    {
+     "start": 228.8,
+     "end": 231.1,
+     "speaker": "Speaker 1",
+     "text": "Row thirty-one, but that's a typo."
+    },
+    {
+     "start": 231.2,
+     "end": 233.0,
+     "speaker": "Speaker 2",
+     "text": "Good. Okay. Thanks, both."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "how far over budget are the libraries",
+     "type": "answered",
+     "gold": [
+      4
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what's causing the overspend",
+     "type": "answered",
+     "gold": [
+      6,
+      39
+     ],
+     "also_ok": [
+      4,
+      8
+     ]
+    },
+    {
+     "q": "is Ashgrove going to shut on Mondays",
+     "type": "answered",
+     "gold": [
+      25,
+      26
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "are we putting up the room hire price",
+     "type": "undecided",
+     "gold": [
+      32
+     ],
+     "also_ok": [
+      33
+     ]
+    },
+    {
+     "q": "how many visitors did the branches have",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what's the budget for next year",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h15",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 8.0,
+     "speaker": "Speaker 1",
+     "text": "Thanks for holding. This is Anselm, I'm one of the supervisors. I understand you've been passed around a bit."
+    },
+    {
+     "start": 8.6,
+     "end": 13.0,
+     "speaker": "Speaker 2",
+     "text": "You could say that. You're the fourth person. The fourth."
+    },
+    {
+     "start": 13.2,
+     "end": 20.6,
+     "speaker": "Speaker 1",
+     "text": "I'm sorry. I've got the notes here but I'd rather hear it from you, if you can face it."
+    },
+    {
+     "start": 21.2,
+     "end": 37.7,
+     "speaker": "Speaker 2",
+     "text": "Right. I bought a fridge freezer. It came on the, it was a Monday, the third. It didn't get cold. I rang, a girl told me to leave it a day. I left it a day. Everything in it went off."
+    },
+    {
+     "start": 38.1,
+     "end": 40.0,
+     "speaker": "Speaker 1",
+     "text": "Okay. And since then?"
+    },
+    {
+     "start": 41.5,
+     "end": 50.7,
+     "speaker": "Speaker 2",
+     "text": "Since then I've had an engineer who didn't come, and then one who did come and said it was dead. The compressor. And he told me it'd never worked."
+    },
+    {
+     "start": 52.2,
+     "end": 55.3,
+     "speaker": "Speaker 1",
+     "text": "So it was faulty when it arrived."
+    },
+    {
+     "start": 56.8,
+     "end": 64.1,
+     "speaker": "Speaker 2",
+     "text": "That's what he said. I've been living out of a cool box for twelve days. I've a teenager."
+    },
+    {
+     "start": 64.3,
+     "end": 72.8,
+     "speaker": "Speaker 1",
+     "text": "No, that's not good enough. I can see the engineer's report here and it says the same. So let me tell you what I can do."
+    },
+    {
+     "start": 73.1,
+     "end": 74.2,
+     "speaker": "Speaker 2",
+     "text": "Go on."
+    },
+    {
+     "start": 74.3,
+     "end": 81.7,
+     "speaker": "Speaker 1",
+     "text": "I can get you a new one, same model, and the earliest van I've got for your postcode is Thursday."
+    },
+    {
+     "start": 82.6,
+     "end": 84.1,
+     "speaker": "Speaker 2",
+     "text": "Thursday. Morning or afternoon?"
+    },
+    {
+     "start": 84.2,
+     "end": 87.9,
+     "speaker": "Speaker 1",
+     "text": "They text you the night before with a two-hour slot."
+    },
+    {
+     "start": 88.5,
+     "end": 90.1,
+     "speaker": "Speaker 2",
+     "text": "I've heard that before."
+    },
+    {
+     "start": 90.7,
+     "end": 96.7,
+     "speaker": "Speaker 1",
+     "text": "I know. And they'll take the dead one away at the same time, no charge for that."
+    },
+    {
+     "start": 96.9,
+     "end": 98.9,
+     "speaker": "Speaker 2",
+     "text": "I should think not."
+    },
+    {
+     "start": 99.5,
+     "end": 108.7,
+     "speaker": "Speaker 1",
+     "text": "And for the food and the, all the messing about, I can put a hundred and twenty pounds back on your card."
+    },
+    {
+     "start": 109.0,
+     "end": 114.5,
+     "speaker": "Speaker 2",
+     "text": "A hundred and twenty. There was a whole salmon in there. It was for my mother's birthday."
+    },
+    {
+     "start": 114.8,
+     "end": 120.1,
+     "speaker": "Speaker 1",
+     "text": "Do you have any receipts? I don't need them, it's just it helps me argue."
+    },
+    {
+     "start": 120.5,
+     "end": 127.1,
+     "speaker": "Speaker 2",
+     "text": "I've the one from the big shop, that was ninety-four. The salmon was separate, that was from the fishmonger."
+    },
+    {
+     "start": 127.2,
+     "end": 134.7,
+     "speaker": "Speaker 1",
+     "text": "Okay. Can I pop you on hold for one minute? I promise it'll be me who comes back."
+    },
+    {
+     "start": 136.2,
+     "end": 137.1,
+     "speaker": "Speaker 2",
+     "text": "One minute."
+    },
+    {
+     "start": 137.4,
+     "end": 145.2,
+     "speaker": "Speaker 1",
+     "text": "Hello? Still me. So, two things. I've talked to the manager, and I have to correct what I told you."
+    },
+    {
+     "start": 145.6,
+     "end": 147.3,
+     "speaker": "Speaker 2",
+     "text": "Oh, here we go."
+    },
+    {
+     "start": 148.8,
+     "end": 163.0,
+     "speaker": "Speaker 1",
+     "text": "No, it's good. The hundred and twenty is wrong, that's only for a late delivery. For a dead on arrival it's two hundred. So it's two hundred pounds going back to you."
+    },
+    {
+     "start": 164.5,
+     "end": 166.3,
+     "speaker": "Speaker 2",
+     "text": "Oh. Right. Well, thank you."
+    },
+    {
+     "start": 166.4,
+     "end": 170.1,
+     "speaker": "Speaker 1",
+     "text": "It takes three to five working days to show up."
+    },
+    {
+     "start": 170.2,
+     "end": 173.9,
+     "speaker": "Speaker 2",
+     "text": "And the other thing? You said two things."
+    },
+    {
+     "start": 174.2,
+     "end": 180.2,
+     "speaker": "Speaker 1",
+     "text": "The warranty. It'll start again from when the new one's delivered, so you don't lose the time."
+    },
+    {
+     "start": 180.5,
+     "end": 182.9,
+     "speaker": "Speaker 2",
+     "text": "So that's two years from then."
+    },
+    {
+     "start": 183.2,
+     "end": 185.6,
+     "speaker": "Speaker 1",
+     "text": "Two years from then, yeah."
+    },
+    {
+     "start": 185.8,
+     "end": 195.5,
+     "speaker": "Speaker 2",
+     "text": "Okay. Now, Thursday, I'm just looking at, no. I'm at the hospital with my mum on Thursday, all day. There's nobody here."
+    },
+    {
+     "start": 196.1,
+     "end": 198.4,
+     "speaker": "Speaker 1",
+     "text": "Is there a neighbour who could..."
+    },
+    {
+     "start": 198.5,
+     "end": 203.2,
+     "speaker": "Speaker 2",
+     "text": "I'm not having a neighbour sign for it after all this."
+    },
+    {
+     "start": 204.7,
+     "end": 209.3,
+     "speaker": "Speaker 1",
+     "text": "No. Fair. Um, let me see. Friday's full. There is a Saturday van."
+    },
+    {
+     "start": 210.8,
+     "end": 211.8,
+     "speaker": "Speaker 2",
+     "text": "What time?"
+    },
+    {
+     "start": 212.7,
+     "end": 216.2,
+     "speaker": "Speaker 1",
+     "text": "It'd be before noon, they only do mornings."
+    },
+    {
+     "start": 216.5,
+     "end": 220.5,
+     "speaker": "Speaker 2",
+     "text": "Saturday morning I can do. Put me on that."
+    },
+    {
+     "start": 221.1,
+     "end": 225.0,
+     "speaker": "Speaker 1",
+     "text": "Done, you're on it. I've just moved you across."
+    },
+    {
+     "start": 225.9,
+     "end": 228.0,
+     "speaker": "Speaker 2",
+     "text": "And if it doesn't come?"
+    },
+    {
+     "start": 228.1,
+     "end": 238.7,
+     "speaker": "Speaker 1",
+     "text": "Then you ring me, not the main line. I'll give you my direct number, it's in the email I'm sending now. I'm in on Saturday."
+    },
+    {
+     "start": 239.3,
+     "end": 242.0,
+     "speaker": "Speaker 2",
+     "text": "You're actually there on a Saturday?"
+    },
+    {
+     "start": 242.3,
+     "end": 243.6,
+     "speaker": "Speaker 1",
+     "text": "For my sins."
+    },
+    {
+     "start": 243.9,
+     "end": 252.6,
+     "speaker": "Speaker 2",
+     "text": "What about the stairs? The first lot said they don't do stairs and I had to get my son to help."
+    },
+    {
+     "start": 252.7,
+     "end": 259.0,
+     "speaker": "Speaker 1",
+     "text": "I've put it on the order, two-man team, first floor. They will carry it up."
+    },
+    {
+     "start": 260.5,
+     "end": 265.6,
+     "speaker": "Speaker 2",
+     "text": "And I want somebody to write to me about why it took four people."
+    },
+    {
+     "start": 265.8,
+     "end": 273.5,
+     "speaker": "Speaker 1",
+     "text": "That goes to our complaints team, it's Perpetua who'll write to you. She has to do it inside fourteen days."
+    },
+    {
+     "start": 273.7,
+     "end": 275.6,
+     "speaker": "Speaker 2",
+     "text": "Perpetua. I'm writing that down."
+    },
+    {
+     "start": 275.8,
+     "end": 278.6,
+     "speaker": "Speaker 1",
+     "text": "Is there anything else I can do?"
+    },
+    {
+     "start": 279.0,
+     "end": 281.6,
+     "speaker": "Speaker 2",
+     "text": "No. You've been, you've been alright, actually."
+    },
+    {
+     "start": 281.9,
+     "end": 283.5,
+     "speaker": "Speaker 1",
+     "text": "I'll take that."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "what day is the new fridge coming",
+     "type": "answered",
+     "gold": [
+      37
+     ],
+     "also_ok": [
+      34,
+      36,
+      38
+     ]
+    },
+    {
+     "q": "how much money am I getting back",
+     "type": "answered",
+     "gold": [
+      24
+     ],
+     "also_ok": [
+      26
+     ]
+    },
+    {
+     "q": "who is going to write to me about my complaint",
+     "type": "person",
+     "gold": [
+      46
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "will they bring it upstairs",
+     "type": "answered",
+     "gold": [
+      44
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what was my order number",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "what did I pay for the fridge originally",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h16",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 2.9,
+     "speaker": "Speaker 1",
+     "text": "So who've we got here? Is this Pickle?"
+    },
+    {
+     "start": 3.3,
+     "end": 9.3,
+     "speaker": "Speaker 2",
+     "text": "That's Pickle, and this one's Mrs. Beeton, she's just here because they scream if you split them up."
+    },
+    {
+     "start": 9.6,
+     "end": 16.8,
+     "speaker": "Speaker 1",
+     "text": "Ha. Fair enough. I'll have a look at them both, then. So Pickle's the one with the thyroid."
+    },
+    {
+     "start": 17.0,
+     "end": 22.4,
+     "speaker": "Speaker 2",
+     "text": "Yes. She's eating like a horse and she's just bones. Feel her."
+    },
+    {
+     "start": 23.0,
+     "end": 29.9,
+     "speaker": "Speaker 1",
+     "text": "Mm, yeah. Three point one kilos. She was three point six in the summer, so that's quite a drop."
+    },
+    {
+     "start": 30.0,
+     "end": 32.3,
+     "speaker": "Speaker 2",
+     "text": "Is it the tablets not working?"
+    },
+    {
+     "start": 32.9,
+     "end": 43.0,
+     "speaker": "Speaker 1",
+     "text": "The bloods say she's still too high, yeah. So they're working, just not enough. At the moment she's having one in the morning?"
+    },
+    {
+     "start": 43.4,
+     "end": 46.5,
+     "speaker": "Speaker 2",
+     "text": "One in the morning, in a bit of cheese."
+    },
+    {
+     "start": 46.9,
+     "end": 52.6,
+     "speaker": "Speaker 1",
+     "text": "Okay, so let's go to one morning and one evening. So double, basically."
+    },
+    {
+     "start": 53.0,
+     "end": 55.1,
+     "speaker": "Speaker 2",
+     "text": "Right. Two a day. More cheese."
+    },
+    {
+     "start": 55.5,
+     "end": 60.7,
+     "speaker": "Speaker 1",
+     "text": "And Mrs. Beeton's on the, the joint one. How's she on the stairs?"
+    },
+    {
+     "start": 60.8,
+     "end": 65.4,
+     "speaker": "Speaker 2",
+     "text": "Better! She's going up again. I give her the half tablet like you said."
+    },
+    {
+     "start": 66.3,
+     "end": 72.8,
+     "speaker": "Speaker 1",
+     "text": "Good, then she stays on a half, once a day. Don't fiddle with it if it's working."
+    },
+    {
+     "start": 74.3,
+     "end": 79.2,
+     "speaker": "Speaker 2",
+     "text": "And do I need to brush her, she's got a sort of a mat here."
+    },
+    {
+     "start": 79.6,
+     "end": 85.3,
+     "speaker": "Speaker 1",
+     "text": "I can clip that off now while she's being good. Hold her head. There we go."
+    },
+    {
+     "start": 86.8,
+     "end": 88.5,
+     "speaker": "Speaker 2",
+     "text": "Oh, she hates you."
+    },
+    {
+     "start": 88.8,
+     "end": 98.0,
+     "speaker": "Speaker 1",
+     "text": "They all do. Um, Pickle's heart, let me have a listen... okay. Hm. That's quite fast, and there's a little bit of an extra sound in there."
+    },
+    {
+     "start": 98.9,
+     "end": 100.1,
+     "speaker": "Speaker 2",
+     "text": "Is that bad?"
+    },
+    {
+     "start": 101.0,
+     "end": 111.6,
+     "speaker": "Speaker 1",
+     "text": "It can just be the thyroid. But it makes me want to go a bit gentler than I said. Instead of the whole extra tablet, just give her a half in the evening."
+    },
+    {
+     "start": 111.7,
+     "end": 116.0,
+     "speaker": "Speaker 2",
+     "text": "So one in the morning still, and then a half at night."
+    },
+    {
+     "start": 116.1,
+     "end": 123.2,
+     "speaker": "Speaker 1",
+     "text": "That's it. One and a half in the day altogether. And if that's not touching it we can go up later."
+    },
+    {
+     "start": 123.5,
+     "end": 126.6,
+     "speaker": "Speaker 2",
+     "text": "Okay. Can I cut them with a knife?"
+    },
+    {
+     "start": 128.1,
+     "end": 134.5,
+     "speaker": "Speaker 1",
+     "text": "Wear gloves, don't handle the insides. Or I can sell you a pill cutter for four pounds."
+    },
+    {
+     "start": 134.9,
+     "end": 136.4,
+     "speaker": "Speaker 2",
+     "text": "Go on then."
+    },
+    {
+     "start": 136.6,
+     "end": 142.4,
+     "speaker": "Speaker 1",
+     "text": "And I want her bloods again in three weeks. Just a nurse appointment, you don't need me."
+    },
+    {
+     "start": 142.6,
+     "end": 150.2,
+     "speaker": "Speaker 2",
+     "text": "And is there not a, somebody at work said there's an operation. Or an injection that fixes it."
+    },
+    {
+     "start": 151.1,
+     "end": 169.3,
+     "speaker": "Speaker 1",
+     "text": "There is, the radioactive iodine. It's good, it's basically a cure, but it's a long way to travel and they have to stay in. With her heart like that I can't tell you yet if she'd be a candidate. Let's get the next bloods and then talk about it."
+    },
+    {
+     "start": 169.7,
+     "end": 172.0,
+     "speaker": "Speaker 2",
+     "text": "How long do they stay in?"
+    },
+    {
+     "start": 173.5,
+     "end": 179.5,
+     "speaker": "Speaker 1",
+     "text": "It used to be a month. Now it's more like five to ten days."
+    },
+    {
+     "start": 179.9,
+     "end": 185.2,
+     "speaker": "Speaker 2",
+     "text": "Oh, she'd never forgive me. Alright. And their jabs, are they due?"
+    },
+    {
+     "start": 185.5,
+     "end": 193.0,
+     "speaker": "Speaker 1",
+     "text": "Mrs. Beeton's are due now, I'll do it in a second. Pickle I'd rather leave until she's put some weight on."
+    },
+    {
+     "start": 193.6,
+     "end": 195.4,
+     "speaker": "Speaker 2",
+     "text": "Okay. Poor old Pickle."
+    },
+    {
+     "start": 195.7,
+     "end": 200.0,
+     "speaker": "Speaker 1",
+     "text": "She's doing alright. She's fourteen, she's allowed to be a bit creaky."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "how many tablets should Pickle have each day now",
+     "type": "answered",
+     "gold": [
+      18,
+      19,
+      20
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "when does Pickle need another blood test",
+     "type": "answered",
+     "gold": [
+      24
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "is the dose for Mrs. Beeton changing",
+     "type": "answered",
+     "gold": [
+      12
+     ],
+     "also_ok": [
+      11
+     ]
+    },
+    {
+     "q": "can Pickle have the radioactive treatment",
+     "type": "undecided",
+     "gold": [
+      26
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "which food did the vet recommend",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "how much was the consultation",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h17",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 3.7,
+     "speaker": "Speaker 1",
+     "text": "Okay. Is that everybody? I think Radomir's stuck on the bridge."
+    },
+    {
+     "start": 4.6,
+     "end": 7.1,
+     "speaker": "Speaker 2",
+     "text": "He's always stuck on the bridge."
+    },
+    {
+     "start": 8.6,
+     "end": 16.6,
+     "speaker": "Speaker 1",
+     "text": "So, this is the \"Threads\" exhibition, the weaving one. Ten weeks out. Um, I thought we'd just walk through it, literally, like, from the door."
+    },
+    {
+     "start": 17.5,
+     "end": 21.5,
+     "speaker": "Speaker 3",
+     "text": "Can I say first that the panels are late."
+    },
+    {
+     "start": 21.8,
+     "end": 22.7,
+     "speaker": "Speaker 1",
+     "text": "How late?"
+    },
+    {
+     "start": 23.0,
+     "end": 31.4,
+     "speaker": "Speaker 3",
+     "text": "The text's done, it's the translation. The Welsh's coming back next Friday and then they need eight days to print."
+    },
+    {
+     "start": 31.7,
+     "end": 37.5,
+     "speaker": "Speaker 1",
+     "text": "Okay. That's, it's tight but it's okay, because we open on the fourteenth of March."
+    },
+    {
+     "start": 37.6,
+     "end": 42.2,
+     "speaker": "Speaker 2",
+     "text": "Fourteenth of March, and the press thing's the night before."
+    },
+    {
+     "start": 42.5,
+     "end": 46.7,
+     "speaker": "Speaker 1",
+     "text": "So, door. You come in, and there's the big photograph."
+    },
+    {
+     "start": 46.9,
+     "end": 51.6,
+     "speaker": "Speaker 2",
+     "text": "The mill girls. It's five metres wide. It's gorgeous, it's being printed on cloth."
+    },
+    {
+     "start": 53.1,
+     "end": 55.7,
+     "speaker": "Speaker 1",
+     "text": "And then the loom goes where?"
+    },
+    {
+     "start": 55.9,
+     "end": 60.3,
+     "speaker": "Speaker 2",
+     "text": "Room two, in the middle. So you get it from all sides."
+    },
+    {
+     "start": 60.6,
+     "end": 64.9,
+     "speaker": "Speaker 3",
+     "text": "In room two, yeah, I've done the lighting plan around that."
+    },
+    {
+     "start": 65.2,
+     "end": 67.5,
+     "speaker": "Speaker 1",
+     "text": "And can people touch it?"
+    },
+    {
+     "start": 67.9,
+     "end": 76.8,
+     "speaker": "Speaker 2",
+     "text": "No. God, no. It's from 1860. But we've got the small one that Mrs. Gethin built for us, and the kids can have a go on that."
+    },
+    {
+     "start": 77.4,
+     "end": 83.1,
+     "speaker": "Speaker 1",
+     "text": "Lovely. And who's going to stand there and show them? We can't just leave it."
+    },
+    {
+     "start": 83.4,
+     "end": 84.1,
+     "speaker": "Speaker 2",
+     "text": "Volunteers?"
+    },
+    {
+     "start": 85.0,
+     "end": 87.9,
+     "speaker": "Speaker 4",
+     "text": "Hi. I'm here. The bridge was up."
+    },
+    {
+     "start": 88.3,
+     "end": 90.8,
+     "speaker": "Speaker 1",
+     "text": "Hi, Radomir. We're on the loom."
+    },
+    {
+     "start": 91.1,
+     "end": 95.4,
+     "speaker": "Speaker 4",
+     "text": "Oh, good, because I've been wanting to talk to you about the loom."
+    },
+    {
+     "start": 96.3,
+     "end": 97.6,
+     "speaker": "Speaker 2",
+     "text": "That sounds bad."
+    },
+    {
+     "start": 97.9,
+     "end": 109.2,
+     "speaker": "Speaker 4",
+     "text": "The floor in room two's only rated for, what is it, three hundred and fifty kilos a square metre. And that thing's nearly a ton, on four little feet."
+    },
+    {
+     "start": 109.5,
+     "end": 110.6,
+     "speaker": "Speaker 2",
+     "text": "You're joking."
+    },
+    {
+     "start": 110.9,
+     "end": 116.8,
+     "speaker": "Speaker 4",
+     "text": "I'm not. I got the structural people to look at it on Tuesday. They went a bit pale."
+    },
+    {
+     "start": 117.0,
+     "end": 121.0,
+     "speaker": "Speaker 3",
+     "text": "Can we spread it? Like a big board under it?"
+    },
+    {
+     "start": 122.5,
+     "end": 128.8,
+     "speaker": "Speaker 4",
+     "text": "They said they'd want steel, and then you've got a step, and then you've got wheelchairs."
+    },
+    {
+     "start": 130.3,
+     "end": 132.9,
+     "speaker": "Speaker 1",
+     "text": "Where's it not going to fall through?"
+    },
+    {
+     "start": 133.0,
+     "end": 136.4,
+     "speaker": "Speaker 4",
+     "text": "The entrance hall. That's solid, that's on the ground."
+    },
+    {
+     "start": 136.8,
+     "end": 139.8,
+     "speaker": "Speaker 2",
+     "text": "But the photograph's in the entrance hall."
+    },
+    {
+     "start": 140.1,
+     "end": 142.9,
+     "speaker": "Speaker 4",
+     "text": "So it'll be in front of the photograph."
+    },
+    {
+     "start": 143.2,
+     "end": 149.9,
+     "speaker": "Speaker 2",
+     "text": "Huh. Actually... the girls behind it and then the machine in front. Oh, that's better. That's much better."
+    },
+    {
+     "start": 150.2,
+     "end": 154.5,
+     "speaker": "Speaker 1",
+     "text": "Right, well, that's that then, it's the first thing you see. Entrance hall."
+    },
+    {
+     "start": 154.8,
+     "end": 159.9,
+     "speaker": "Speaker 3",
+     "text": "I'll redo the lights. I'll cry, and then I'll redo the lights."
+    },
+    {
+     "start": 160.8,
+     "end": 162.0,
+     "speaker": "Speaker 1",
+     "text": "Thank you. Sorry."
+    },
+    {
+     "start": 162.6,
+     "end": 168.8,
+     "speaker": "Speaker 4",
+     "text": "And the movers are bringing it on the second, so nobody else book the lift that day."
+    },
+    {
+     "start": 169.0,
+     "end": 172.3,
+     "speaker": "Speaker 1",
+     "text": "What goes in the hole, in room two?"
+    },
+    {
+     "start": 172.5,
+     "end": 178.7,
+     "speaker": "Speaker 2",
+     "text": "Could be the quilts. Could be the film. I want to sit with it for a bit."
+    },
+    {
+     "start": 178.9,
+     "end": 182.6,
+     "speaker": "Speaker 1",
+     "text": "Okay, well, let me know. Insurance, did the lender come back?"
+    },
+    {
+     "start": 183.0,
+     "end": 191.7,
+     "speaker": "Speaker 4",
+     "text": "Yes. They want it covered for sixty thousand and they want a guard during opening hours, not at night, just the day."
+    },
+    {
+     "start": 192.6,
+     "end": 194.7,
+     "speaker": "Speaker 1",
+     "text": "Do we have a guard?"
+    },
+    {
+     "start": 195.0,
+     "end": 196.5,
+     "speaker": "Speaker 4",
+     "text": "We have Glyn."
+    },
+    {
+     "start": 198.0,
+     "end": 198.9,
+     "speaker": "Speaker 1",
+     "text": "Glyn's seventy-one."
+    },
+    {
+     "start": 199.3,
+     "end": 200.5,
+     "speaker": "Speaker 4",
+     "text": "He's very committed."
+    },
+    {
+     "start": 202.0,
+     "end": 207.1,
+     "speaker": "Speaker 2",
+     "text": "And the tickets, we'd said four pounds, hadn't we? Somebody suggested free on Sundays."
+    },
+    {
+     "start": 207.5,
+     "end": 215.8,
+     "speaker": "Speaker 1",
+     "text": "They did, and I asked upstairs and they won't have it, not with the roof to pay for. So it's four pounds all week."
+    },
+    {
+     "start": 216.2,
+     "end": 217.2,
+     "speaker": "Speaker 2",
+     "text": "Okay. Shame."
+    },
+    {
+     "start": 218.7,
+     "end": 221.9,
+     "speaker": "Speaker 1",
+     "text": "Um, the other thing from upstairs. The mayor."
+    },
+    {
+     "start": 222.1,
+     "end": 224.0,
+     "speaker": "Speaker 3",
+     "text": "What about the mayor?"
+    },
+    {
+     "start": 224.3,
+     "end": 229.7,
+     "speaker": "Speaker 1",
+     "text": "She wants to open it herself, and she's in Brittany until the eighteenth, the twinning thing."
+    },
+    {
+     "start": 231.2,
+     "end": 233.5,
+     "speaker": "Speaker 2",
+     "text": "So we do it without her."
+    },
+    {
+     "start": 233.6,
+     "end": 241.5,
+     "speaker": "Speaker 1",
+     "text": "We don't, she's half the money. I've looked at the Saturday after, and it's clear, nobody else has got the building."
+    },
+    {
+     "start": 241.8,
+     "end": 242.8,
+     "speaker": "Speaker 4",
+     "text": "The twenty-first?"
+    },
+    {
+     "start": 243.7,
+     "end": 250.5,
+     "speaker": "Speaker 1",
+     "text": "The twenty-first, yeah. So that's the day we open, and it gives Wren another week for her panels."
+    },
+    {
+     "start": 251.1,
+     "end": 253.7,
+     "speaker": "Speaker 3",
+     "text": "Oh, I love the mayor. Twenty-first. Fantastic."
+    },
+    {
+     "start": 254.0,
+     "end": 256.9,
+     "speaker": "Speaker 2",
+     "text": "And then the press night's the twentieth."
+    },
+    {
+     "start": 257.2,
+     "end": 260.1,
+     "speaker": "Speaker 1",
+     "text": "Yes, the night before, same as it was."
+    },
+    {
+     "start": 260.4,
+     "end": 264.7,
+     "speaker": "Speaker 4",
+     "text": "Who's sorting the shop? They asked me and I didn't know."
+    },
+    {
+     "start": 266.2,
+     "end": 271.4,
+     "speaker": "Speaker 1",
+     "text": "Ffion's doing the shop, she's ordered tea towels. A lot of tea towels."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "where are we putting the loom",
+     "type": "answered",
+     "gold": [
+      31
+     ],
+     "also_ok": [
+      27,
+      29,
+      32
+     ]
+    },
+    {
+     "q": "when does the exhibition open to the public",
+     "type": "answered",
+     "gold": [
+      52,
+      53
+     ],
+     "also_ok": [
+      54
+     ]
+    },
+    {
+     "q": "who is looking after the gift shop",
+     "type": "person",
+     "gold": [
+      57
+     ],
+     "also_ok": [
+      56
+     ]
+    },
+    {
+     "q": "what's going in room two now",
+     "type": "undecided",
+     "gold": [
+      36
+     ],
+     "also_ok": [
+      37
+     ]
+    },
+    {
+     "q": "how much will entry cost",
+     "type": "answered",
+     "gold": [
+      44
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how many visitors do we expect",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h18",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 2.2,
+     "speaker": "Speaker 1",
+     "text": "Levels are okay? Say something, Tunde."
+    },
+    {
+     "start": 2.6,
+     "end": 3.3,
+     "speaker": "Speaker 2",
+     "text": "Something."
+    },
+    {
+     "start": 3.4,
+     "end": 8.1,
+     "speaker": "Speaker 1",
+     "text": "Hilarious. Okay. So season three, episode one. Can we lock it today, please."
+    },
+    {
+     "start": 9.0,
+     "end": 17.0,
+     "speaker": "Speaker 3",
+     "text": "We've got the lighthouse keeper cut and it's forty-five minutes. Which is what we said, forty-five for every episode this time."
+    },
+    {
+     "start": 17.6,
+     "end": 24.1,
+     "speaker": "Speaker 2",
+     "text": "Yeah, forty-five. I thought that was good, people said the last ones were too short."
+    },
+    {
+     "start": 25.0,
+     "end": 26.2,
+     "speaker": "Speaker 1",
+     "text": "Did they? Who?"
+    },
+    {
+     "start": 26.5,
+     "end": 27.5,
+     "speaker": "Speaker 2",
+     "text": "My mum."
+    },
+    {
+     "start": 27.8,
+     "end": 28.5,
+     "speaker": "Speaker 1",
+     "text": "Right."
+    },
+    {
+     "start": 29.1,
+     "end": 35.0,
+     "speaker": "Speaker 3",
+     "text": "The tape's lovely though. When he talks about the fog. I didn't want to cut any of that."
+    },
+    {
+     "start": 35.6,
+     "end": 39.3,
+     "speaker": "Speaker 1",
+     "text": "No, the fog stays. The bit about the council can go."
+    },
+    {
+     "start": 39.6,
+     "end": 40.3,
+     "speaker": "Speaker 3",
+     "text": "Agreed."
+    },
+    {
+     "start": 40.7,
+     "end": 45.1,
+     "speaker": "Speaker 1",
+     "text": "And then episode two's the woman with the bees, that's recorded?"
+    },
+    {
+     "start": 46.6,
+     "end": 50.7,
+     "speaker": "Speaker 2",
+     "text": "Recorded, not edited. I've got about three hours of bees."
+    },
+    {
+     "start": 52.2,
+     "end": 56.1,
+     "speaker": "Speaker 3",
+     "text": "And what are we doing for music? Same as last time?"
+    },
+    {
+     "start": 56.5,
+     "end": 68.0,
+     "speaker": "Speaker 2",
+     "text": "I've asked my flatmate, she's done two little sketches, one's sort of accordion-y, and the other one's more, um, synth. I like both. I can't choose."
+    },
+    {
+     "start": 68.3,
+     "end": 72.4,
+     "speaker": "Speaker 1",
+     "text": "Play them to me later. I'm not deciding off a description."
+    },
+    {
+     "start": 72.6,
+     "end": 77.6,
+     "speaker": "Speaker 3",
+     "text": "Put them both in the folder and we'll listen on our own."
+    },
+    {
+     "start": 78.2,
+     "end": 85.1,
+     "speaker": "Speaker 1",
+     "text": "Okay. When do we put it out? We said the first Monday in February, and then every week."
+    },
+    {
+     "start": 85.3,
+     "end": 87.8,
+     "speaker": "Speaker 3",
+     "text": "Every week, yeah, eight weeks, eight episodes."
+    },
+    {
+     "start": 88.1,
+     "end": 90.4,
+     "speaker": "Speaker 2",
+     "text": "Is anyone else worried about that?"
+    },
+    {
+     "start": 91.0,
+     "end": 92.2,
+     "speaker": "Speaker 1",
+     "text": "About what?"
+    },
+    {
+     "start": 92.5,
+     "end": 98.1,
+     "speaker": "Speaker 2",
+     "text": "It took us nineteen days to do this one. And I've got a job."
+    },
+    {
+     "start": 98.2,
+     "end": 104.5,
+     "speaker": "Speaker 3",
+     "text": "He's right, you know. We'll be up till four every Sunday like last year. I'm not doing that again."
+    },
+    {
+     "start": 105.1,
+     "end": 109.4,
+     "speaker": "Speaker 1",
+     "text": "So what do you want to do, push it all back?"
+    },
+    {
+     "start": 109.7,
+     "end": 113.5,
+     "speaker": "Speaker 2",
+     "text": "No, keep the start. Just don't do them so close together."
+    },
+    {
+     "start": 113.6,
+     "end": 118.3,
+     "speaker": "Speaker 3",
+     "text": "Every two weeks. It's still eight, it just runs till May."
+    },
+    {
+     "start": 119.8,
+     "end": 125.6,
+     "speaker": "Speaker 1",
+     "text": "Hm. Yeah, okay. I can sell that to the sponsor, it's longer for them. Fortnightly."
+    },
+    {
+     "start": 126.2,
+     "end": 127.8,
+     "speaker": "Speaker 2",
+     "text": "Oh, thank God."
+    },
+    {
+     "start": 128.7,
+     "end": 134.9,
+     "speaker": "Speaker 1",
+     "text": "Speaking of. The sponsor's the tea people again, they've gone up to four hundred an episode."
+    },
+    {
+     "start": 136.4,
+     "end": 137.4,
+     "speaker": "Speaker 3",
+     "text": "From what?"
+    },
+    {
+     "start": 137.6,
+     "end": 139.6,
+     "speaker": "Speaker 1",
+     "text": "It was two-fifty last season."
+    },
+    {
+     "start": 139.8,
+     "end": 140.8,
+     "speaker": "Speaker 2",
+     "text": "Get in."
+    },
+    {
+     "start": 141.4,
+     "end": 149.6,
+     "speaker": "Speaker 1",
+     "text": "But, and this is the bit, I've been reading the contract again. We can't do forty-five. I'm taking that back, sorry, I know I agreed it."
+    },
+    {
+     "start": 151.1,
+     "end": 152.2,
+     "speaker": "Speaker 3",
+     "text": "What? Why?"
+    },
+    {
+     "start": 152.4,
+     "end": 159.5,
+     "speaker": "Speaker 1",
+     "text": "They've got thirty-five in there as a maximum, with the adverts. So thirty-five minutes an episode, that's it."
+    },
+    {
+     "start": 159.8,
+     "end": 162.3,
+     "speaker": "Speaker 3",
+     "text": "So I've got to lose ten minutes."
+    },
+    {
+     "start": 162.7,
+     "end": 165.1,
+     "speaker": "Speaker 1",
+     "text": "You've got to lose ten minutes."
+    },
+    {
+     "start": 165.4,
+     "end": 167.0,
+     "speaker": "Speaker 2",
+     "text": "The fog's two minutes."
+    },
+    {
+     "start": 167.6,
+     "end": 168.8,
+     "speaker": "Speaker 3",
+     "text": "Don't you dare."
+    },
+    {
+     "start": 169.0,
+     "end": 176.0,
+     "speaker": "Speaker 1",
+     "text": "Could we do a longer version for the people who pay us? On the members' thing?"
+    },
+    {
+     "start": 176.4,
+     "end": 180.9,
+     "speaker": "Speaker 2",
+     "text": "I don't want two edits of everything. That's twice the work."
+    },
+    {
+     "start": 181.1,
+     "end": 184.7,
+     "speaker": "Speaker 1",
+     "text": "Yeah. No, you're right, forget I said it. One version."
+    },
+    {
+     "start": 185.0,
+     "end": 188.5,
+     "speaker": "Speaker 3",
+     "text": "I can get it to thirty-five by Thursday."
+    },
+    {
+     "start": 189.4,
+     "end": 192.4,
+     "speaker": "Speaker 1",
+     "text": "Cool. And artwork, Tunde, is that you?"
+    },
+    {
+     "start": 192.5,
+     "end": 197.6,
+     "speaker": "Speaker 2",
+     "text": "No, Marguerite's doing it. She's done the lighthouse one, it's in the chat."
+    },
+    {
+     "start": 198.2,
+     "end": 200.9,
+     "speaker": "Speaker 1",
+     "text": "Oh, that's nice. That's really nice."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "how long should each episode be",
+     "type": "answered",
+     "gold": [
+      34
+     ],
+     "also_ok": [
+      42
+     ]
+    },
+    {
+     "q": "how often are we releasing episodes",
+     "type": "answered",
+     "gold": [
+      25,
+      26
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "which theme music did we pick",
+     "type": "undecided",
+     "gold": [
+      14,
+      15
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what's the sponsor paying us per episode",
+     "type": "answered",
+     "gold": [
+      28
+     ],
+     "also_ok": [
+      30
+     ]
+    },
+    {
+     "q": "how many downloads did last season get",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "who is the guest in episode three",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h19",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 3.7,
+     "speaker": "Speaker 1",
+     "text": "Right, listen up, two minutes. Where's Ignacio? Is he smoking?"
+    },
+    {
+     "start": 4.3,
+     "end": 7.4,
+     "speaker": "Speaker 2",
+     "text": "He's on the phone to the fish."
+    },
+    {
+     "start": 8.3,
+     "end": 15.3,
+     "speaker": "Speaker 1",
+     "text": "Okay, he can catch up. So tonight, it's sixty-four booked, and there's a table of fourteen at eight."
+    },
+    {
+     "start": 15.6,
+     "end": 17.3,
+     "speaker": "Speaker 3",
+     "text": "Fourteen? In the window?"
+    },
+    {
+     "start": 17.4,
+     "end": 25.3,
+     "speaker": "Speaker 1",
+     "text": "In the back, along the wall. Pushed together. It's a retirement, so there'll be speeches, don't clear while somebody's talking."
+    },
+    {
+     "start": 26.8,
+     "end": 30.4,
+     "speaker": "Speaker 4",
+     "text": "Do they have a set menu or are they ordering?"
+    },
+    {
+     "start": 30.7,
+     "end": 40.4,
+     "speaker": "Speaker 1",
+     "text": "Set menu. It's the soup or the beetroot, then the hake or the short rib, then the lemon thing. They've already picked. It's on the board."
+    },
+    {
+     "start": 40.7,
+     "end": 42.1,
+     "speaker": "Speaker 2",
+     "text": "How many hake?"
+    },
+    {
+     "start": 43.6,
+     "end": 45.1,
+     "speaker": "Speaker 1",
+     "text": "Nine hake, five rib."
+    },
+    {
+     "start": 45.2,
+     "end": 47.9,
+     "speaker": "Speaker 2",
+     "text": "Nine. Okay. That's most of my hake."
+    },
+    {
+     "start": 48.1,
+     "end": 50.6,
+     "speaker": "Speaker 1",
+     "text": "That's why he's on the phone."
+    },
+    {
+     "start": 51.0,
+     "end": 51.7,
+     "speaker": "Speaker 3",
+     "text": "Allergies?"
+    },
+    {
+     "start": 51.8,
+     "end": 62.1,
+     "speaker": "Speaker 1",
+     "text": "One nut, seat three, a lady called Hyacinth. And table six at half seven, that's a shellfish, a little boy. So two different tables, two different things. Please write it on the ticket."
+    },
+    {
+     "start": 63.0,
+     "end": 67.2,
+     "speaker": "Speaker 4",
+     "text": "Nut is at the big table, shellfish is on six."
+    },
+    {
+     "start": 67.3,
+     "end": 68.2,
+     "speaker": "Speaker 1",
+     "text": "Yes. Good."
+    },
+    {
+     "start": 68.6,
+     "end": 73.5,
+     "speaker": "Speaker 5",
+     "text": "Okay, I'm here. He can bring ten more, at six o'clock."
+    },
+    {
+     "start": 73.9,
+     "end": 74.9,
+     "speaker": "Speaker 2",
+     "text": "Ten hake?"
+    },
+    {
+     "start": 75.2,
+     "end": 77.4,
+     "speaker": "Speaker 5",
+     "text": "Ten portions. And he says sorry."
+    },
+    {
+     "start": 78.3,
+     "end": 85.1,
+     "speaker": "Speaker 1",
+     "text": "Good. Um, last night. We had eleven minutes on starters at one point. It's normally six or seven. What happened?"
+    },
+    {
+     "start": 85.4,
+     "end": 90.6,
+     "speaker": "Speaker 2",
+     "text": "The fryer went off. It tripped. I've moved it to the other plug."
+    },
+    {
+     "start": 90.7,
+     "end": 93.5,
+     "speaker": "Speaker 1",
+     "text": "Is it going to do it again?"
+    },
+    {
+     "start": 93.9,
+     "end": 101.9,
+     "speaker": "Speaker 2",
+     "text": "No idea. If it trips tonight I'm calling the man, if it doesn't, I don't know, maybe it was just the plug."
+    },
+    {
+     "start": 102.0,
+     "end": 106.0,
+     "speaker": "Speaker 3",
+     "text": "Could we take the squid off? Then nobody needs the fryer."
+    },
+    {
+     "start": 106.1,
+     "end": 109.8,
+     "speaker": "Speaker 1",
+     "text": "No, people come for the squid. It stays on."
+    },
+    {
+     "start": 110.1,
+     "end": 110.8,
+     "speaker": "Speaker 3",
+     "text": "Okay."
+    },
+    {
+     "start": 110.9,
+     "end": 115.1,
+     "speaker": "Speaker 4",
+     "text": "What about the wine with the, for the party?"
+    },
+    {
+     "start": 115.5,
+     "end": 128.4,
+     "speaker": "Speaker 1",
+     "text": "They've got six bottles on order, three and three, and after that they pay as they go. Ask the man in charge, he's called Mr. Petrossian, don't ask the whole table."
+    },
+    {
+     "start": 128.8,
+     "end": 131.8,
+     "speaker": "Speaker 4",
+     "text": "And corkage, because somebody always brings a bottle."
+    },
+    {
+     "start": 133.3,
+     "end": 137.1,
+     "speaker": "Speaker 1",
+     "text": "If they bring champagne for the speech, it's twelve a bottle."
+    },
+    {
+     "start": 137.7,
+     "end": 139.6,
+     "speaker": "Speaker 4",
+     "text": "Was it not ten?"
+    },
+    {
+     "start": 139.8,
+     "end": 142.5,
+     "speaker": "Speaker 1",
+     "text": "It was ten in the summer. It's twelve."
+    },
+    {
+     "start": 144.0,
+     "end": 146.0,
+     "speaker": "Speaker 3",
+     "text": "Who's on the big table?"
+    },
+    {
+     "start": 146.3,
+     "end": 152.2,
+     "speaker": "Speaker 1",
+     "text": "Delphine, you're on it, with Oluchi running for you. Nobody else goes near it unless she asks."
+    },
+    {
+     "start": 152.3,
+     "end": 155.2,
+     "speaker": "Speaker 3",
+     "text": "Oh, great. No, it's fine. I like speeches."
+    },
+    {
+     "start": 155.3,
+     "end": 163.6,
+     "speaker": "Speaker 1",
+     "text": "And Teddy's on his own on the front section, so if you've got a hand, give him a hand."
+    },
+    {
+     "start": 164.5,
+     "end": 166.4,
+     "speaker": "Speaker 5",
+     "text": "Do we eat before?"
+    },
+    {
+     "start": 166.5,
+     "end": 168.7,
+     "speaker": "Speaker 1",
+     "text": "Half past four, it's pasta."
+    },
+    {
+     "start": 169.6,
+     "end": 170.9,
+     "speaker": "Speaker 2",
+     "text": "It's good pasta."
+    },
+    {
+     "start": 171.8,
+     "end": 184.4,
+     "speaker": "Speaker 1",
+     "text": "Oh, and Sunday. I've had two people ask me for Sunday off and I can only give it to one of you. I haven't made my mind up, so don't both look at me like that."
+    },
+    {
+     "start": 185.0,
+     "end": 187.3,
+     "speaker": "Speaker 4",
+     "text": "It's my sister's baby shower."
+    },
+    {
+     "start": 187.7,
+     "end": 189.4,
+     "speaker": "Speaker 5",
+     "text": "It's my actual birthday."
+    },
+    {
+     "start": 190.0,
+     "end": 193.2,
+     "speaker": "Speaker 1",
+     "text": "I'll tell you tomorrow. Okay, go, go. Phones away."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "where is the party of fourteen sitting",
+     "type": "answered",
+     "gold": [
+      4
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "who's waiting on the large group",
+     "type": "person",
+     "gold": [
+      32
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what do we charge if guests bring their own bottle",
+     "type": "answered",
+     "gold": [
+      28,
+      30
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "which tables have allergies",
+     "type": "answered",
+     "gold": [
+      12,
+      13
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what time does the kitchen close tonight",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "how much is the set menu per head",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  },
+  {
+   "id": "h20",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 5.0,
+     "speaker": "Speaker 1",
+     "text": "Can you hear me? I've got you on the speaker, I'm doing the ironing."
+    },
+    {
+     "start": 5.1,
+     "end": 11.0,
+     "speaker": "Speaker 2",
+     "text": "We can hear you. Rafe, mute yourself when you're not talking, there's a dog."
+    },
+    {
+     "start": 12.5,
+     "end": 15.0,
+     "speaker": "Speaker 2",
+     "text": "Okay. So, Mum. How was she?"
+    },
+    {
+     "start": 15.6,
+     "end": 25.2,
+     "speaker": "Speaker 1",
+     "text": "She's alright. She's cross. She's got the big boot on and she can't get up the stairs with it, so she's sleeping on the settee."
+    },
+    {
+     "start": 25.6,
+     "end": 27.7,
+     "speaker": "Speaker 3",
+     "text": "How long's the boot on for?"
+    },
+    {
+     "start": 28.1,
+     "end": 31.9,
+     "speaker": "Speaker 1",
+     "text": "Six weeks, the consultant said. And then they'll look again."
+    },
+    {
+     "start": 32.3,
+     "end": 35.3,
+     "speaker": "Speaker 2",
+     "text": "And she's on her own at night."
+    },
+    {
+     "start": 35.5,
+     "end": 45.9,
+     "speaker": "Speaker 1",
+     "text": "She's on her own at night, and she got up Tuesday to go to the loo and she fell against the door. She didn't tell me, Mrs. Ostrowska next door told me."
+    },
+    {
+     "start": 46.3,
+     "end": 48.7,
+     "speaker": "Speaker 3",
+     "text": "Oh, for God's sake, Mum."
+    },
+    {
+     "start": 48.9,
+     "end": 62.7,
+     "speaker": "Speaker 2",
+     "text": "Right. Well, that's what I wanted to say. She comes to me. I've got the downstairs room, it's got its own toilet. We'll fetch her on Sunday and she stays till the boot's off."
+    },
+    {
+     "start": 63.0,
+     "end": 64.8,
+     "speaker": "Speaker 1",
+     "text": "Does she want to?"
+    },
+    {
+     "start": 65.1,
+     "end": 70.4,
+     "speaker": "Speaker 2",
+     "text": "She doesn't want to, no, but it's not really, um. It's sense."
+    },
+    {
+     "start": 71.0,
+     "end": 75.5,
+     "speaker": "Speaker 3",
+     "text": "I think that's right. Go to Judith's, be looked after, done."
+    },
+    {
+     "start": 75.9,
+     "end": 78.1,
+     "speaker": "Speaker 1",
+     "text": "I'm only saying, she'll say no."
+    },
+    {
+     "start": 78.4,
+     "end": 80.7,
+     "speaker": "Speaker 2",
+     "text": "I've got the bed made up."
+    },
+    {
+     "start": 80.9,
+     "end": 85.7,
+     "speaker": "Speaker 3",
+     "text": "I can do the driving, if it's Sunday. I've got the big car."
+    },
+    {
+     "start": 85.8,
+     "end": 87.1,
+     "speaker": "Speaker 2",
+     "text": "Lovely, thank you."
+    },
+    {
+     "start": 87.4,
+     "end": 93.3,
+     "speaker": "Speaker 1",
+     "text": "And what about her tablets? Because there's the heart ones and now there's the painkillers as well."
+    },
+    {
+     "start": 93.9,
+     "end": 96.9,
+     "speaker": "Speaker 2",
+     "text": "Are they in one of those boxes?"
+    },
+    {
+     "start": 97.2,
+     "end": 106.5,
+     "speaker": "Speaker 1",
+     "text": "They are now. I did it. The heart one's two in the morning, and the painkiller's one, up to four times. She's only taking it at night really."
+    },
+    {
+     "start": 106.8,
+     "end": 111.2,
+     "speaker": "Speaker 2",
+     "text": "Okay. Money. She's been paying the gardener for doing nothing."
+    },
+    {
+     "start": 111.6,
+     "end": 114.3,
+     "speaker": "Speaker 1",
+     "text": "Leave the gardener, he talks to her."
+    },
+    {
+     "start": 115.2,
+     "end": 116.8,
+     "speaker": "Speaker 3",
+     "text": "How much is it?"
+    },
+    {
+     "start": 118.3,
+     "end": 122.4,
+     "speaker": "Speaker 1",
+     "text": "Twenty-five a fortnight. It's been the same for years. Leave him be."
+    },
+    {
+     "start": 122.8,
+     "end": 124.4,
+     "speaker": "Speaker 2",
+     "text": "Fine, fine, he stays."
+    },
+    {
+     "start": 125.0,
+     "end": 127.6,
+     "speaker": "Speaker 3",
+     "text": "And Dad's car? It's just sitting there."
+    },
+    {
+     "start": 127.9,
+     "end": 129.5,
+     "speaker": "Speaker 2",
+     "text": "We should sell it."
+    },
+    {
+     "start": 129.9,
+     "end": 134.1,
+     "speaker": "Speaker 1",
+     "text": "She's not ready. I asked her at Easter and she cried."
+    },
+    {
+     "start": 134.7,
+     "end": 142.5,
+     "speaker": "Speaker 3",
+     "text": "Okay, well, we can't tax it forever. I don't know. Shall we leave it till after Christmas and see how she is?"
+    },
+    {
+     "start": 143.1,
+     "end": 145.6,
+     "speaker": "Speaker 2",
+     "text": "Yeah, let's not decide that now."
+    },
+    {
+     "start": 146.5,
+     "end": 151.7,
+     "speaker": "Speaker 1",
+     "text": "Hang on, she's ringing me. She's ringing on the other one. One sec."
+    },
+    {
+     "start": 152.3,
+     "end": 158.7,
+     "speaker": "Speaker 1",
+     "text": "... Okay. I'm back. So she knows, because Mrs. Ostrowska's told her I've been asking about suitcases."
+    },
+    {
+     "start": 158.9,
+     "end": 160.0,
+     "speaker": "Speaker 2",
+     "text": "Oh no."
+    },
+    {
+     "start": 160.4,
+     "end": 168.1,
+     "speaker": "Speaker 1",
+     "text": "And she says, and I'm quoting, if anyone puts her in a car she'll get out at the lights."
+    },
+    {
+     "start": 169.6,
+     "end": 171.3,
+     "speaker": "Speaker 3",
+     "text": "She would, as well."
+    },
+    {
+     "start": 172.2,
+     "end": 176.0,
+     "speaker": "Speaker 2",
+     "text": "So what do we do? She can't be on her own."
+    },
+    {
+     "start": 176.9,
+     "end": 183.8,
+     "speaker": "Speaker 1",
+     "text": "She said she'd have someone in. She said that herself, I didn't even push. To sleep over."
+    },
+    {
+     "start": 184.2,
+     "end": 187.5,
+     "speaker": "Speaker 2",
+     "text": "She said that? She'd have a stranger in the house?"
+    },
+    {
+     "start": 189.0,
+     "end": 196.9,
+     "speaker": "Speaker 1",
+     "text": "It was her idea. There's a woman from the church, Blessing, who does it properly, she's done it for the Whitlocks."
+    },
+    {
+     "start": 197.3,
+     "end": 204.1,
+     "speaker": "Speaker 3",
+     "text": "Well then. If she's going to fight us the whole way, that's better, isn't it?"
+    },
+    {
+     "start": 204.5,
+     "end": 213.9,
+     "speaker": "Speaker 2",
+     "text": "I suppose. Yeah. Alright, I'll strip the bed again. She stays put and we get this Blessing in for the nights."
+    },
+    {
+     "start": 214.2,
+     "end": 218.4,
+     "speaker": "Speaker 1",
+     "text": "I think she'll be much happier in her own house, Jude, honestly."
+    },
+    {
+     "start": 218.6,
+     "end": 221.8,
+     "speaker": "Speaker 3",
+     "text": "What's that going to be, every night? Seven nights?"
+    },
+    {
+     "start": 222.2,
+     "end": 225.7,
+     "speaker": "Speaker 1",
+     "text": "Every night, I'd think, yes, while she's got the boot."
+    },
+    {
+     "start": 225.9,
+     "end": 228.1,
+     "speaker": "Speaker 2",
+     "text": "And what does she charge?"
+    },
+    {
+     "start": 229.0,
+     "end": 230.4,
+     "speaker": "Speaker 1",
+     "text": "Ninety a night."
+    },
+    {
+     "start": 231.0,
+     "end": 235.6,
+     "speaker": "Speaker 3",
+     "text": "That's, hang on, that's six hundred and thirty a week."
+    },
+    {
+     "start": 237.1,
+     "end": 240.5,
+     "speaker": "Speaker 2",
+     "text": "Mum's got the attendance money, that'll do some of it."
+    },
+    {
+     "start": 240.6,
+     "end": 241.8,
+     "speaker": "Speaker 3",
+     "text": "Some of it."
+    },
+    {
+     "start": 241.9,
+     "end": 249.6,
+     "speaker": "Speaker 1",
+     "text": "I could do a couple. I don't mind. I've done it this week already, and the settee's comfy."
+    },
+    {
+     "start": 250.2,
+     "end": 252.1,
+     "speaker": "Speaker 2",
+     "text": "You've got your back."
+    },
+    {
+     "start": 253.6,
+     "end": 258.5,
+     "speaker": "Speaker 1",
+     "text": "My back's fine. I'll take Friday and Saturday, I'm not at work the next day."
+    },
+    {
+     "start": 258.9,
+     "end": 263.9,
+     "speaker": "Speaker 3",
+     "text": "So five, then, we only need her Sunday to Thursday. That's four-fifty."
+    },
+    {
+     "start": 264.5,
+     "end": 266.7,
+     "speaker": "Speaker 2",
+     "text": "Five nights. Okay. That's much better."
+    },
+    {
+     "start": 267.6,
+     "end": 273.3,
+     "speaker": "Speaker 1",
+     "text": "I'll go round and see her tomorrow, Blessing, and ask when she can start."
+    },
+    {
+     "start": 274.2,
+     "end": 280.1,
+     "speaker": "Speaker 3",
+     "text": "And I'll pay the first two weeks, because I'm no use for anything else."
+    },
+    {
+     "start": 281.0,
+     "end": 283.8,
+     "speaker": "Speaker 2",
+     "text": "And let's all talk on Wednesday. Same time?"
+    },
+    {
+     "start": 284.1,
+     "end": 287.3,
+     "speaker": "Speaker 1",
+     "text": "Same time. I'll have done the ironing by then."
+    }
+   ],
+   "notes": "",
+   "questions": [
+    {
+     "q": "where is Mum going to stay while her foot heals",
+     "type": "answered",
+     "gold": [
+      40,
+      41
+     ],
+     "also_ok": [
+      36
+     ]
+    },
+    {
+     "q": "how many nights a week do we need the carer for",
+     "type": "answered",
+     "gold": [
+      52,
+      53
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how much does the night carer charge",
+     "type": "answered",
+     "gold": [
+      45
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "what are we doing about Dad's car",
+     "type": "undecided",
+     "gold": [
+      28,
+      29
+     ],
+     "also_ok": []
+    },
+    {
+     "q": "how did Mum hurt her foot",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    },
+    {
+     "q": "which hospital did Mum go to",
+     "type": "absent",
+     "gold": [],
+     "also_ok": []
+    }
+   ]
+  }
+ ]
+}

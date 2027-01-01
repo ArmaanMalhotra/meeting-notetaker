@@ -4,6 +4,7 @@ Plain-English list of what changed. Newest first.
 
 ## 2027-01-01
 
+- **Ask shows fewer wrong lines.** It now says "I couldn't find that" unless a line is clearly the answer. On 120 new questions, wrong lines fell from 35% to 17% with the small search model and from 38% to 21% without it. The cost: it also misses more that was said. [All the numbers](docs/ON_DEVICE.md#ask), and a bigger model we tested and left out.
 - **Notes leave less out, and say what they left.** Open questions get their own heading even when the template has none, and corrections ("the 14th, not the 7th") and figures written as words count for more. If a line with a number, a date or something left open still isn't in the notes, the page says how many and shows them.
 - **Invites from another time zone show the right time**, including ones from Outlook. A zone that isn't recognised is named beside the time.
 - **Watch an example plays one straight away.** The others are offered at the end.

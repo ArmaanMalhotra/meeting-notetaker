@@ -14,9 +14,25 @@ The web app needs no account and no API key. This page says how that works, what
 | Changes noticed, in the 18 conversations used to build it | 7 of 11 |
 | Lines wrongly crossed out, in all 36 | 0 |
 
+We measured it again on 20 more new conversations: 2 of 30 changes noticed, and nothing wrongly crossed out.
+
 So a line that isn't crossed out may still be out of date. For medicines we don't rely on this: if another dose or medicine comes up later, the notes show that line as well. **Always check a dose against what you were given in writing.**
 
-On 7 longer invented meetings, the notes contained 48% of the facts someone else had listed as important, and no number that wasn't said at the moment the line points to. The scripts are `notes_eval.mjs` and `changes_eval.mjs` in [prompt-lab/eval](../prompt-lab/eval).
+On 7 longer invented meetings, the notes contained 53% of the facts someone else had listed as important, and no number that wasn't said at the moment the line points to. If a line with a number, a date or an open question didn't make it into the notes, the page says so and shows it. The scripts are `notes_eval.mjs` and `changes_eval.mjs` in [prompt-lab/eval](../prompt-lab/eval).
+
+### A language model we tried and left out
+
+We hoped an optional download of about 500 MB would notice more of those changes. Qwen3.5-0.8B (Apache-2.0, so free to use and link to) ran in the browser on the graphics chip. It proposed what had changed, and our rules checked each proposal against the transcript before marking anything.
+
+The bar was set before the final test: notice at least 10 of 30 changes, with at least 80% of its marks right, and at most 1 of 6 conversations without a change marked.
+
+| On 20 new conversations | Changes noticed | Marks that were wrong |
+|---|---|---|
+| Rules alone (what the app does) | 2 of 30 | 0 of 5 |
+| Model alone | 3 of 30 | 12 of 15 |
+| Both together | 4 of 30 | 12 of 19 |
+
+It also marked something in 3 of the 6 conversations where nothing changed. On the conversations we had developed it with, it looked good (14 of 24, and 1 of 18 marks wrong), which is why we keep fresh ones aside. Crossing out something that still holds is worse than missing a change, so **it isn't in the app**. For Ask it added almost nothing over the stricter rule below. We also tried SmolLM2-1.7B (1.1 GB) and a 249 MB model trained to spot contradictions; neither was usable for this.
 
 ## Ask
 
@@ -24,15 +40,18 @@ Ask looks for the moment that answers your question and quotes it. It never writ
 
 It works right away by comparing words (`web/js/ask.js`). After your first answer it asks, once, whether it may also download a small language model (31 MB). Nothing is downloaded unless you say yes, and you can change your mind in Settings. The model gives each line a score for how well it answers the question, which helps when you put things differently from the people in the room. If it changes the answer you were just given, the answer says it was updated.
 
-How often it gets it right:
+**It would rather say "I couldn't find that" than show you the wrong line.** A line has to be clearly likelier than "nobody said" before it is given as an answer. We made this stricter on 1 January 2027. Here is what that did:
 
 | | Right | Partly | Found nothing, though it was said | Wrong line |
 |---|---|---|---|---|
-| Before (31 December 2026) | 39% | 5% | 19% | 37% |
-| Now, words alone | 45% | 0% | 18% | 37% (25% without a warning) |
-| **Now, with the small model** | **56%** | 2% | 15% | 27% (21% without a warning) |
+| Words alone, before | 36% | 1% | 25% | 38% (29% without a warning) |
+| Words alone, now | 34% | 1% | 44% | 21% (13% without a warning) |
+| With the small model, before | 38% | 5% | 23% | 35% (27% without a warning) |
+| **With the small model, now** | **43%** | 2% | 39% | 17% (15% without a warning) |
 
-These are 117 questions about 7 invented meetings that were kept aside until the end and not used to build it. A quarter of the questions are about things nobody said, and a fifth about things left undecided. "Without a warning" means the answer didn't say it might be wrong. On our own sample meetings it does much better (88% right), but it was built with those, so that number says little about yours. **So check the quote before you rely on it**, or add an AI key in Settings for harder questions.
+These are 120 questions about 20 invented meetings, written by an AI helper that hadn't seen how Ask works, and kept aside until the end. The rule for keeping the change was fixed before they were opened. A quarter of the questions are about things nobody said, where "I couldn't find that" is the right answer, and that is where most of the gain is. For questions that do have an answer in the meeting, the model finds 28% (35% before) and misses about half. **So "I couldn't find that" doesn't mean it wasn't said:** try other words, or search the transcript. And check the quote before you rely on it, or add an AI key in Settings for harder questions.
+
+"Without a warning" means the answer didn't say it might be wrong. An earlier set of 117 questions about 7 meetings gives better numbers (54% right and 19% wrong lines with the model), so expect this to vary a lot between meetings. On our own sample meetings it does far better still, but it was built with those, so that says little about yours.
 
 In a long meeting the model only reads the likeliest lines, to keep the wait to a few seconds. We haven't measured what that costs. The questions, the meetings and the scripts are in [prompt-lab/eval](../prompt-lab/eval), and the scores can be repeated with `ask_ranks.mjs` and `ask_eval.mjs`.
 

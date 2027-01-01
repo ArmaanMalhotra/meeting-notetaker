@@ -132,6 +132,9 @@ export const WORD_FEATURES = 26, WORD_NONE = 8;                // the rest need 
 
 // The weights (ask-weights.js) are fitted on development meetings, once without the ranking model and once with it.
 const SURE = 1;                                                // closer to "nobody said" than this, and the answer says it may be wrong
+// How much likelier than "nobody said" a line must be before it's given as the answer. Higher means fewer wrong lines, and more
+// "I couldn't find that". Chosen on the development meetings, then checked once on 20 new ones (docs/ON_DEVICE.md).
+const CARE = { words: 1.5, model: 2 };
 const dot = (w, x) => w.reduce((n, v, k) => n + v * x[k], 0);
 
 function askedBefore(question, ctx) {
@@ -151,14 +154,14 @@ export const needsSearch = (question) => !WANTS.some(([re]) => re.test(question.
 
 /** The lines that answer the question, best first, or none. */
 export function findAnswer(question, ctx, { relevance = null } = {}) {
-  const f = features(question, ctx, relevance), w = relevance ? WEIGHTS.model : WEIGHTS.words;
+  const f = features(question, ctx, relevance), w = relevance ? WEIGHTS.model : WEIGHTS.words, least = w.bias + (relevance ? CARE.model : CARE.words);
   const scored = f.rows.map((row, i) => ({ i, s: row ? dot(w.line, row) : -99 })).sort((a, b) => b.s - a.s), nothing = dot(w.none, f.none);
   // "When should I come back?" is all common words: look for the same question in the meeting and take its answer.
   const twin = f.focus.length ? null : askedBefore(question, ctx);
   if (twin != null) return { kind: "found", hits: [twin], sure: true, score: 2 };
   const best = scored[0];
-  if (!best || best.s < nothing + w.bias) return { kind: "none", hits: [], score: 0, unsaid: f.unsaid };
-  const hits = scored.filter((x) => x === best || (x.s > best.s - w.also && x.s > nothing + w.bias && f.rows[x.i][0] >= 0.5 * f.rows[best.i][0])).slice(0, 2).map((x) => x.i);
+  if (!best || best.s < nothing + least) return { kind: "none", hits: [], score: 0, unsaid: f.unsaid, near: !!best && best.s > nothing + w.bias };
+  const hits = scored.filter((x) => x === best || (x.s > best.s - w.also && x.s > nothing + least && f.rows[x.i][0] >= 0.5 * f.rows[best.i][0])).slice(0, 2).map((x) => x.i);
   const lines = (i) => f.lines[i] || [];
   const opens = (i) => lines(i).some((u) => !u.q && OPEN.test(u.raw)), firm = hits.some((i) => lines(i).some(isFirm));
   let kind = "found";
@@ -184,7 +187,7 @@ export function findAnswer(question, ctx, { relevance = null } = {}) {
   // Asked for a date or an amount, and none of these lines has one.
   if (kind === "found" && f.expect && !hits.some((i) => lines(i).some((u) => said(u) && f.expect(u)))) kind = "aside";
   const was = [...ctx.replaced].filter(([n, u]) => hits.includes(u.i) && ctx.units[n].i !== u.i).map(([n]) => ctx.units[n]).at(-1);
-  return { kind, hits: [...new Set(hits)], was, sure: best.s - nothing - w.bias > SURE, score: best.s - nothing };
+  return { kind, hits: [...new Set(hits)], was, sure: best.s - nothing - least > SURE, score: best.s - nothing };
 }
 
 // ---------- wording ----------
@@ -214,7 +217,7 @@ function wording(r, ctx, question) {
 const typed = (question, st) => rawWords(question).find((w) => stem(w) === st) || st;
 function nothing(question, r, where) {
   const words = [...new Set((r.unsaid || []).map((w) => typed(question, w)))].slice(0, 2);
-  return line(`I couldn't find that in ${where}.${words.length ? ` ${words.map((w) => `“${w}”`).join(" and ")} ${words.length > 1 ? "don't" : "doesn't"} come up in the transcript.` : ""}`);
+  return line(`I couldn't find that in ${where}.${words.length ? ` ${words.map((w) => `“${w}”`).join(" and ")} ${words.length > 1 ? "don't" : "doesn't"} come up in the transcript.` : r.near ? " It may have been said in other words, so try asking it differently." : ""}`);
 }
 
 /** Answer from one meeting. */

@@ -908,6 +908,7 @@ await test("instant Ask", () => {
   ok(/Priya: draft the press email/.test(q("List the action items, grouped by owner. Mark anything with an unclear owner.")), "action items recipe");
   ok(/^Subject: Follow-up[\s\S]*Next steps/.test(q("Write a short follow-up email to the attendees: thanks, decisions, action items with owners and dates.")), "email recipe");
   ok(/couldn't find/.test(q("What's the capital of Peru?")), "says so when it isn't there");
+  ok(/couldn't find.*other words/.test(q("will they grow to 200 seats", sampleOf("customer").segments)) && !/other words/.test(q("What's the capital of Peru?")), "a doubtful line isn't given as the answer, and it says to ask differently");
   const D = sampleOf("doctor").segments;
   ok(/48 hours/.test(q("When should I come back?", D)) && /25 dollars/.test(q("How much is it?", D)) && /milligrams/.test(q("What medicine am I taking?", D)), "everyday questions with no distinctive words");
   ok(/Thursday, the 21st/.test(q("When is the midterm?", sampleOf("lecture").segments)), "the date comes along from the next sentence");
