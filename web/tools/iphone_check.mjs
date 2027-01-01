@@ -1,4 +1,4 @@
-// Walks through the app in WebKit (Safari's engine) at iPhone size: example → finished notes → Ask → reload.
+// Walks through the app in WebKit (Safari's engine) at iPhone size: example → finished notes → Ask → reload → typing → delete and undo.
 // CI runs it on every push. By hand: npm i --no-save playwright && npx playwright install webkit && node web/tools/iphone_check.mjs [chromium]
 import fs from "node:fs";
 import http from "node:http";
@@ -40,6 +40,18 @@ try {
   await page.waitForTimeout(800); await page.reload();
   await page.locator("#enhanced").getByText("January 20th").first().waitFor();
   check(true, "the note is still there after a reload");
+  const line = page.locator("#enhanced .nl-text", { hasText: "survey closes" }).first(), close = page.locator("#btn-panel-close");
+  if (await close.isVisible()) await close.tap();
+  await line.scrollIntoViewIfNeeded(); await line.tap();
+  await page.evaluate(() => getSelection().collapse(document.activeElement.firstChild, document.activeElement.textContent.length));
+  await page.keyboard.type(" at noon"); await page.keyboard.press("Enter"); await page.keyboard.type("Ask who sends it");
+  await shot("typing"); await page.evaluate(() => document.activeElement.blur());
+  const now = await page.evaluate(() => window.__app.meeting.enhanced.lines.filter((l) => l.edited).map((l) => l.body));
+  check(/at noon$/.test(now[0]) && now[1] === "Ask who sends it", `typing in the full notes changes a line and adds one (${now.join(" / ")})`); await fits("typing");
+  await page.locator('summary[aria-label="More"]').tap(); await page.locator("#btn-delete").tap();
+  await page.locator("#toast button").tap();
+  await page.locator("#library-list button.t").first().waitFor();
+  check(true, "a deleted note comes back with Undo");
   check(!errors.length, `no errors in the console${errors.length ? `: ${errors.join(" | ")}` : ""}`);
 } catch (e) { check(false, e.message.split("\n").slice(0, 4).join(" ")); }
 await browser.close(); server.close();
