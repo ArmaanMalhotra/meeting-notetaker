@@ -1,5 +1,6 @@
 // Browser tests for the web demo. Run: python3 web/tools/run_tests.py  (headless Chrome), or open
 // http://localhost:8123/web/tests/ while serving the repo root.
+import { cutLines, holdCuts, lineKey, ownWords, silence, silenceParts, soundSpans } from "../js/cut.js";
 import { answerAsk, carryOver, dropLines, markSources, outgoing } from "../js/typed.js";
 import { asMeeting, notePage, packLink, shareable, unpackLink } from "../js/sharelink.js";
 import { citationSegments, resolvedDates, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, transcriptText, unsupportedDetails, userNoteLines } from "../js/postprocess.js";
@@ -20,7 +21,8 @@ import { agendaFrom, agendaNotes, parseIcs, parseIcsDate, personName, rankEvents
 import { folders, highlight, parseQuery, searchMeetings, snippet, storageUse } from "../js/search.js";
 import { deepgramKeyterms, MAX_TERMS, parseVocab, transcriptionPrompt } from "../js/vocab.js";
 import { labelLines, VoiceEngine, VOICE_MODELS, whoWhen } from "../js/voices.js";
-import { backupStatus, loadAudio, saveAudio } from "../js/store.js";
+import { mergeMeetings, repairMeeting } from "../js/keep.js";
+import { backupStatus, forgetInDamaged, loadAudio, saveAudio } from "../js/store.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
 import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, shortText, slackText, speakers } from "../js/share.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, owners, parseItem, resolveDue } from "../js/actions.js";
@@ -2084,6 +2086,69 @@ await test("R2, R6: dates, a cancelled advert, a changed time and an open questi
   const half = [{ idx: 0, start: 0, end: 9, speaker: null, text: "I will send the logo to Ann. The fair is on March 14th." }]; eq(leftOut(half, [{ kind: "ai", body: "Send the logo to Ann", citations: [0] }]), [0], "a date beside a sentence that is in the notes still counts as missing"); eq(leftOut(half, [{ kind: "ai", body: "Send the logo to Ann", citations: [0] }, { kind: "ai", body: "The fair is on March 14th", citations: [0] }]), [], "until it's there");
 });
 
+// A meeting where Dana says something private at 10–20 s, and every place it ends up in.
+const SECRET = /surgery|hospital|kidney/i;
+const secretNote = (over = {}) => plainNote("secret", {
+  title: "Spring fair", notes: "venue?\nDana off in May\n- Dana has kidney surgery", aiLines: ["- Dana has kidney surgery"], duration: 30, engine: "browser", attendees: ["Dana"],
+  segments: [["We need to book the venue for the fair.", "Ann"], ["I will book the venue by Friday.", "Dana"], ["Please keep this quiet, I am having kidney surgery in May.", "Dana"], ["I will send you the hospital letter tomorrow.", "Dana"], ["Of course. The fair budget is 300 dollars.", "Ann"], ["Good, we agreed to keep the fair budget at 300 dollars.", "Dana"]].map(([text, speaker], idx) => ({ idx, start: idx * 5, end: idx * 5 + 4.5, speaker, text })),
+  enhanced: { lines: [tl("heading", "## Topics"), tl("noted", "venue?", { citations: [0] }), tl("ai", "Dana is having kidney surgery in May", { citations: [2] }), tl("ai", "The fair budget is $300", { citations: [4] }), tl("ai", "Dana's operation needs cover", { flags: ["uncited"] }), tl("heading", "### Kidney surgery"), tl("ai", "Cover while Dana is away", { citations: [3, 4] }), tl("heading", "## Action items"), tl("ai", "Dana: book the venue (by Friday)", { citations: [1] }), tl("ai", "Dana: send the hospital letter (by tomorrow)", { citations: [3] })], stats: { user_lines: 1, user_lines_preserved: 1, user_lines_restored: 0, ai_lines: 6 }, provider: "device", templateId: "general", createdAt: 1, from: "x" },
+  enhancedPrev: [{ lines: [tl("heading", "## Notes"), tl("ai", "Kidney surgery in May", { citations: [2] }), tl("ai", "Budget $300", { citations: [4] })], stats: { user_lines: 0, user_lines_preserved: 0, user_lines_restored: 0, ai_lines: 2 }, provider: "device", templateId: "general", createdAt: 0 }],
+  chat: [{ role: "user", text: "why is she away" }, { role: "assistant", text: "“I am having kidney surgery in May.”", lines: [{ text: "“I am having kidney surgery in May.”", citations: [2] }] }, { role: "user", text: "what is the budget" }, { role: "assistant", text: "“The fair budget is 300 dollars.”", lines: [{ text: "“The fair budget is 300 dollars.”", citations: [4] }] }, { role: "user", text: "sum it up" }, { role: "assistant", text: "She'll need cover while she recovers.", lines: [{ text: "She'll need cover while she recovers.", citations: [] }] }], ...over });
+const CUT = new Set([2, 3]);
+
+await test("deleting part of a transcript: the words leave every place they reached", async () => {
+  const before = secretNote(), frozen = JSON.stringify(before), { meeting: m, count } = cutLines(before, CUT); eq(JSON.stringify(before), frozen, "the note given isn't touched, so Undo has it");
+  ok(!SECRET.test(JSON.stringify(m)) && !/operation|recovers|off quiet/.test(JSON.stringify(m)), `nothing of it is left anywhere (${JSON.stringify(m).match(/.{40}(?:surgery|hospital|kidney|operation|recovers).{20}/i)?.[0] || ""})`);
+  eq(m.segments.map((s) => s.idx), [0, 1, 2, 3], "transcript: the other lines, counted again"); eq(m.segments[2].start, 20, "their times stay");
+  eq(m.enhanced.lines.map((l) => [l.body, l.citations.join()]), [["## Topics", ""], ["venue?", "0"], ["The fair budget is $300", "2"], ["## Action items", ""], ["Dana: book the venue (by Friday)", "1"]], "full notes: what came from it is gone, the rest points at the right lines");
+  eq(m.enhancedPrev[0].lines.map((l) => l.body), ["## Notes", "Budget $300"], "earlier versions too"); eq(m.chat.map((c) => c.text), ["what is the budget", "“The fair budget is 300 dollars.”"], "answers: only those that don't use it, and can show it"); eq(m.chat[1].lines[0].citations, [2], "pointing right");
+  eq(extractActions(m).map((a) => a.text), ["book the venue"], "action items"); eq(m.notes, "venue?\nDana off in May", "a line the app filled in goes, their own words stay"); eq([count.lines >= 4, count.answers, count.actions], [true, 2, 1], "and it can say how much goes");
+  ok(m.cuts[0].lines.join() === "10|14.5,15|19.5" && !SECRET.test(JSON.stringify(m.cuts)), "the record of it holds times only");
+  const own = ownWords(before, CUT); eq(own, [{ text: "Dana off in May", where: "notes", on: false }], "their own words that may be about it are shown, not ticked"); ok(!/off in May/.test(JSON.stringify(cutLines(before, CUT, own).meeting)), "and go when ticked");
+  const fixed = secretNote(); fixed.enhanced.lines[2] = tl("noted", "Dana is in hospital in May", { edited: true, citations: [2] }); ok(ownWords(fixed, CUT).some((x) => x.where === "page" && x.on), "a line they only corrected is ticked"); ok(!SECRET.test(JSON.stringify(cutLines(fixed, CUT).meeting)), "so it goes");
+  ok(!SECRET.test(cutLines(secretNote({ title: "Kidney surgery", titleMade: true }), CUT).meeting.title), "a title made from it"); ok(ownWords(secretNote({ title: "Dana's surgery" }), CUT)[0].where === "title", "a title they typed is asked about");
+  eq(cutLines(secretNote({ unfinished: { offset: 0, from: 5 } }), CUT).meeting.unfinished.from, 3, "a half-finished transcript carries on from the right line");
+  eq(cutLines(secretNote(), new Set([0, 1, 2, 3, 4, 5])).meeting.segments.length, 0, "all of it can go");
+});
+
+await test("deleting part of a transcript: an old tab or an old backup doesn't bring it back", async () => {
+  const old = secretNote(), cut = cutLines(old, CUT).meeting, tab = structuredClone(old); tab.segments[0].text = "We need to book the big venue."; tab.notes += "\nmore"; tab.chat = [...tab.chat, { role: "user", text: "and the hospital?" }];
+  for (const [mine, theirs, what] of [[tab, cut, "the other tab saves"], [cut, tab, "this tab saves"]]) { const m = mergeMeetings(old, structuredClone(mine), structuredClone(theirs)); ok(!/kidney surgery in May\.|hospital letter/i.test(JSON.stringify(m.segments)) && m.segments.length === 4 && !/I am having kidney|hospital letter/i.test(JSON.stringify([m.enhanced, m.enhancedPrev])), `${what}: still gone`); ok(m.notes.includes("more"), "and what was typed is kept"); }
+  ok(!SECRET.test(JSON.stringify(holdCuts({ ...old, updatedAt: 9 }, cut.cuts).segments)), "a newer copy from a backup loses it too"); eq(repairMeeting({ ...cut, cuts: "x" }).meeting.cuts, [], "a damaged record is mended");
+  localStorage.setItem("mn.meetings.damaged", `${JSON.stringify([old, { id: "other", notes: "keep me" }])}\n{"broken": "I am having kidney surgery in May.", "x": "keep this"\n`); const was = forgetInDamaged("secret", ["I am having kidney surgery in May."]), now = localStorage.getItem("mn.meetings.damaged");
+  ok(!SECRET.test(now) && /keep me/.test(now) && /keep this/.test(now), "the copy set aside from a damaged store, which goes into backups"); ok(SECRET.test(was), "Undo has it"); localStorage.removeItem("mn.meetings.damaged");
+});
+
+const loud = (blob) => blob.arrayBuffer().then((b) => { const v = new Int16Array(b.slice(44)), out = []; for (let i = 0; i < v.length; i += 8000) out.push(v.subarray(i, i + 8000).some((x) => x !== 0) ? 1 : 0); return out.join(""); });      // one digit per half second
+await test("deleting part of a transcript: its sound becomes silence", async () => {
+  const segs = secretNote().segments; eq(soundSpans(segs, CUT), [[9, 20.5]], "from the end of the line before to the start of the next, and a little more");
+  eq(soundSpans(segs, new Set([0])), [[0, 5.5]], "the first line: from the very start"); eq(soundSpans(segs, new Set([5]))[0][1], Infinity, "the last line: to the very end");
+  const split = [0, 3, 6, 9].map((start) => ({ start, end: start + 3, text: "a b c" })); eq(soundSpans(split, new Set([1])), [[1, 8]], "sentences split by guesswork: two seconds either side"); eq(soundSpans([...segs].reverse(), new Set([3])).length, 1, "lines out of order are fine"); eq(soundSpans(segs, new Set([1, 4])).length, 2, "two separate lines");
+  const tone = (s) => new Float32Array(s * 16000).fill(0.5), wav = encodeWav(tone(10), 16000); let decoded = 0; const decode = async () => { decoded++; return { samples: tone(10), rate: 16000 }; };
+  const own = await silence(wav, [[2, 4]], decode); eq([decoded, own.size, await loud(own)], [0, wav.size, "11110000111111111111"], "its own files: overwritten in place"); eq(await loud(wav), "1".repeat(20), "the old one isn't touched");
+  const other = await silence(new Blob(["webm"]), [[2, 4], [9, Infinity]], decode); eq([decoded, await loud(other)], [1, "111100001111111111" + "00"], "any other format: read, and written again");
+  const parts = await silenceParts([{ offset: 20, blob: wav }, { offset: 0, blob: wav }, { offset: 10, blob: wav }], [[8, 12]], decode); eq([parts.map((p) => p.offset), await loud(parts[0].blob), await loud(parts[1].blob), parts[2].blob === wav], [[0, 10, 20], "1".repeat(16) + "0000", "0000" + "1".repeat(16), true], "a recording in several parts");
+});
+
+const squeeze = !location.search.includes("fast");
+if (!squeeze) skipped.push("deleting part of a transcript, in the app (no IndexedDB in this browser)"); else await test("deleting part of a transcript, in the app: warned, undone, then final", async () => {
+  const saved = () => JSON.stringify({ ...localStorage }), a = await openApp([secretNote()]); localStorage.setItem("mn.allchat.v1", JSON.stringify([{ role: "user", text: "who is away" }, { role: "assistant", text: "Dana, for kidney surgery", lines: [{ text: "Dana, for kidney surgery", citations: [] }] }]));
+  const b = await openApp(); localStorage.setItem("mn.settings.v1", localStorage.getItem("mn.settings.v1") || "{}");
+  await saveAudio("secret", [{ offset: 0, blob: encodeWav(new Float32Array(30 * 8000).fill(0.5), 8000) }]); await b.app.openMeeting("secret"); ok(await b.until(() => b.app.audioParts.length === 1), "with its recording");
+  const go = async (...picks) => { b.$("btn-cut").click(); ok(!b.$("cut-bar").hidden && b.$("cut-go").disabled, "picking starts"); for (const i of picks) b.$(`seg-${i}`).click(); b.$("cut-go").click(); ok(b.$("cut-dialog").open, "it asks first"); };
+  await go(2, 3); ok(/kidney surgery/.test(b.$("cut-quote").textContent) && /sound/.test(b.$("cut-what").textContent) && /backups you already made/.test(b.$("cut-copies").textContent) && /undo it for 30 seconds/.test(b.$("cut-warning").textContent), "it shows what goes, what it can't reach, and for how long it can be undone"); ok(/Dana off in May/.test(b.$("cut-own").textContent), "and their own words that may be about it");
+  b.$("cut-close").click(); ok(SECRET.test(saved()), "Keep it: nothing happens");
+  b.$("cut-go").click(); b.$("cut-yes").click(); ok(await b.until(() => !b.$("cut-dialog").open, 15000), "deleted");
+  ok(!SECRET.test(saved()), `nothing of it in storage (${saved().match(/.{60}(?:surgery|hospital|kidney).{20}/i)?.[0] || ""})`); ok(!SECRET.test(b.w.document.body.textContent), `nor on the page (${b.w.document.body.textContent.match(/.{60}(?:surgery|hospital|kidney).{20}/i)?.[0] || ""})`);
+  let sound = await loadAudio("secret"); eq(await loud(sound[0].blob), "1".repeat(18) + "0".repeat(23) + "1".repeat(19), "the sound of it is silence, the rest is there"); ok(await b.until(() => b.app.audioParts[0]?.blob.size === sound[0].blob.size), "and the player has the new one"); ok(/Part deleted/.test(b.$("transcript").textContent), "the transcript shows where");
+  let file = null; b.w.URL.createObjectURL = (x) => { file = x; return "about:blank#x"; }; b.w.HTMLAnchorElement.prototype.click = () => {}; b.$("btn-export").click(); ok(file && !SECRET.test(await file.text()), "a backup made now doesn't have it");
+  b.type("editor", `${b.$("editor").value}\ntyped since`); [...b.$("banner").querySelectorAll("button")].find((x) => /Undo/.test(x.textContent)).click(); ok(await b.until(() => /surgery/.test(b.$("transcript").textContent)), "Undo brings it back");
+  ok(/typed since/.test(b.app.meeting.notes) && b.app.meeting.segments.length === 6 && b.app.meeting.chat.length === 6 && !b.app.meeting.cuts && /kidney/.test(localStorage.getItem("mn.allchat.v1")), `all of it, and what was typed meanwhile (${[b.app.meeting.segments.length, b.app.meeting.chat.length, JSON.stringify(b.app.meeting.cuts), b.app.meeting.notes, localStorage.getItem("mn.allchat.v1")].join("; ")})`); sound = await loadAudio("secret"); eq(new Int16Array((await sound[0].blob.arrayBuffer()).slice(44)).every((x) => x !== 0), true, "with the sound");
+  await go(3, 2); b.$("cut-yes").click(); ok(await b.until(() => !b.$("cut-dialog").open, 15000), "deleted again, picked from the bottom up"); b.app.finishCut(true); eq(b.app.undoCut, null, "after the time is up there is nothing to undo with"); ok(b.$("banner").hidden && !SECRET.test(saved()) && !SECRET.test(JSON.stringify(b.app.meeting)), "and it's gone");
+  await saveAudio("secret", [{ offset: 0, blob: new Blob(["not sound"]) }]); await go(0); b.$("cut-yes").click(); ok(await b.until(() => /couldn't be cut out/.test(b.$("cut-warning").textContent), 15000), "a recording it can't cut: it says so"); eq(b.app.meeting.segments.length, 4, "and has deleted nothing"); ok(/whole recording/.test(b.$("cut-yes").textContent), "it offers to delete all of the sound"); b.$("cut-yes").click(); ok(await b.until(() => !b.$("cut-dialog").open, 15000) && !(await loadAudio("secret")) && b.app.meeting.segments.length === 3, "which does");
+  b.app.finishCut(); localStorage.removeItem("mn.allchat.v1");
+});
+
 await test("N8: a silent microphone is mentioned once, in the banner", async () => {
   const a = await openApp([plainNote("mic")], "#note=mic");
   a.app.micWarning("Your microphone is silent."); const text = a.$("banner").textContent, toast = a.w.document.querySelector(".toast");
@@ -2182,7 +2247,6 @@ const sharedNote = { title: "Café plan <b>x</b>", createdAt: new Date(2026, 11,
   notes: "secret rough note", chat: [{ role: "user", text: "secret question" }],
   enhanced: { lines: [{ kind: "heading", indent: "", bullet: false, body: "## Plan", citations: [] }, { kind: "noted", indent: "", bullet: true, body: "date?", citations: [] }, { kind: "ai", indent: "  ", bullet: true, body: "**Ana** is fine with the 4th", citations: [0, 9] }] } };
 // Compressing takes real time, which Chrome's virtual clock doesn't wait for, so the fast run uses the uncompressed links old browsers make.
-const squeeze = !location.search.includes("fast");
 if (!squeeze) window.CompressionStream = undefined;
 const pack = async (value, kind = squeeze ? "1" : "0") => { const bytes = new TextEncoder().encode(typeof value === "string" ? value : JSON.stringify(value)); const out = kind === "1" ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()) : bytes; let s = ""; for (const b of out) s += String.fromCharCode(b); return `${kind}.${btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`; };
 

@@ -5,8 +5,8 @@ import { instantTitle } from "./instant.js";
 import { TEMPLATES } from "./data.js";
 import { numberValues, terms } from "./words.js";
 
-const plain = (s) => (s || "").replace(/^#+\s*/, "").replace(/\s+/g, " ").trim().toLowerCase();
-const OURS = new Set([...TEMPLATES.flatMap((t) => t.sections.map((s) => s.title)), "Topics", "Decisions", "Action items", "Open questions", "Also discussed", "From your notes", "About these notes"].map(plain));
+export const plain = (s) => (s || "").replace(/^#+\s*/, "").replace(/\s+/g, " ").trim().toLowerCase();
+export const OURS = new Set([...TEMPLATES.flatMap((t) => t.sections.map((s) => s.title)), "Topics", "Decisions", "Action items", "Open questions", "Also discussed", "From your notes", "About these notes"].map(plain));
 const hashes = (l) => (l.body.match(/^#+/) || ["##"])[0];
 const depth = (l) => (l.indent || "").replace(/\t/g, "  ").length;
 
@@ -53,14 +53,14 @@ export function markSources(lines, notes) {
 }
 
 /** Words that are in `text` and nowhere in `elsewhere`. */
-const onlyIn = (text, elsewhere) => {
+export const onlyIn = (text, elsewhere) => {
   const have = new Set(terms(elsewhere)), said = new Set(numberValues(elsewhere)), known = (w) => /\d/.test(w) && numberValues(w).length > 0 && numberValues(w).every((n) => said.has(n));   // "10K" was said as "ten thousand"
   return new Set(terms(text).filter((w) => !have.has(w) && !known(w)));
 };
-const mentions = (text, words) => terms(text).some((w) => words.has(w));
+export const mentions = (text, words) => terms(text).some((w) => words.has(w));
 const said = (m) => `${transcriptText(m.segments || [])}\n${(m.attendees || []).join(" ")}`;
 /** Was this title worked out by the app? Older notes don't say, but the same working gives the same title. */
-const ownTitle = (m, notes) => !!m.titleMade || (!!m.title && m.title === instantTitle({ segments: m.segments || [], notes }));
+export const ownTitle = (m, notes) => !!m.titleMade || (!!m.title && m.title === instantTitle({ segments: m.segments || [], notes }));
 
 /**
  * A line deleted from or changed in My notes changes the same way in the full notes, and in their earlier versions.

@@ -63,6 +63,8 @@ body[data-view="home"] #btn-library { background: var(--hover); color: var(--ink
 /* middle column */
 .stage { display: flex; flex-direction: column; min-width: 0; padding-bottom: 110px; min-height: 100vh; min-height: 100dvh; }
 .banner { margin: 12px auto 0; width: min(720px, calc(100% - 32px)); padding: 10px 14px; border-radius: var(--radius); background: var(--blue-soft); font-size: 14px; display: flex; gap: 10px; align-items: center; }
+.banner.cut > span { flex: 1; }
+.banner.cut > .btn { flex: none; }
 .banner.warn { background: var(--warn-soft); }
 .banner.error { background: var(--err-soft); }
 
@@ -240,6 +242,16 @@ body[data-view="home"] .side-panel .seg-tabs, body[data-view="home"] .ask-scope,
 .seg-input { width: 100%; font-size: 16px; border: 1px solid var(--blue); border-radius: 8px; padding: 4px 6px; background: var(--panel); resize: vertical; margin-top: 2px; }
 .interim { padding: 4px 18px 8px; color: var(--muted); font-size: 14px; }
 .interim:empty { display: none; }
+.cut-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0 10px 8px; padding: 9px 12px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 14px; }
+.cut-bar[hidden] { display: none; }
+.transcript.picking .seg { cursor: pointer; } .transcript.picking .seg-edit { visibility: hidden; }
+.transcript.picking .seg * { pointer-events: none; }
+.seg.cutting, .seg.cutting:hover { background: color-mix(in srgb, var(--err) 14%, transparent); }
+.seg-cut { margin: 6px 18px; color: var(--muted); font-size: 12px; text-align: center; }
+.seg-drop { display: block; margin: 6px 0 2px; }
+.btn.danger { color: var(--err); border-color: currentColor; } .btn.danger:disabled { opacity: 0.5; }
+.cut-quote { max-height: 24vh; overflow-y: auto; margin: 8px 0 12px; padding: 10px 14px; border-left: 3px solid var(--err); background: var(--side); border-radius: 4px; font-size: 14px; } .cut-quote p { margin: 3px 0; }
+.cut-own { border: 0; padding: 0; margin: 0 0 12px; } .cut-own legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: 14px; } .cut-own div { max-height: 20vh; overflow-y: auto; } .cut-own label { margin: 4px 0; font-size: 14px; }
 .player { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-top: 1px solid var(--line); }
 .player .speed { min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
 .met-before { margin: 4px 0 14px; display: grid; gap: 6px; }
@@ -406,6 +418,9 @@ body.dropping::after { content: "Drop the recording to turn it into notes"; posi
   .nl:hover .actions, .nl:focus-within .actions { display: none; }
   .nl.sel .actions { display: inline-flex; position: static; margin-left: 6px; }
   .dock, .panel-open .dock { left: 0; right: 0; padding-left: 10px; padding-right: 10px; }
+  .note-bar:has(details[open]) { z-index: 13; }            /* its menu opens over the transcript */
+  .banner.cut { flex-wrap: wrap; justify-content: flex-end; }
+  .banner.cut > span { flex: 1 0 100%; }
   .side-panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 74vh; height: 74dvh; z-index: 11; border: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding-bottom: 74px; box-shadow: 0 -8px 40px rgba(30, 26, 20, 0.18); }
   .panel-open .dock { background: none; }
   .panel-open .dock-top { display: none; }

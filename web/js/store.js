@@ -27,6 +27,19 @@ function setAside(raw) {
 /** What was set aside, for the backup file. */
 export function damagedText() { try { return localStorage.getItem(DAMAGED) || ""; } catch { return ""; } }
 
+/** Part of a note was deleted for good: its old text leaves the copy that was set aside too. Returns what was there before, for Undo. */
+export function forgetInDamaged(id, texts) {
+  const before = damagedText(); if (!before) return before;
+  const after = before.split("\n").filter(Boolean).map((raw) => {
+    try { const list = JSON.parse(raw); if (Array.isArray(list)) { const rest = list.filter((m) => m?.id !== id); return rest.length ? JSON.stringify(rest) : ""; } } catch { /* not readable: take the words out of it */ }
+    return texts.filter((t) => t.trim().length > 1).sort((a, b) => b.length - a.length).reduce((s, t) => s.split(JSON.stringify(t).slice(1, -1)).join("[deleted]").split(t).join("[deleted]"), raw);
+  }).filter(Boolean);
+  asideAlready = null;
+  putDamaged(after.length ? `${after.join("\n")}\n` : "");
+  return before;
+}
+export function putDamaged(text) { try { if (text) localStorage.setItem(DAMAGED, text); else localStorage.removeItem(DAMAGED); } catch { /* no room */ } }
+
 export function saveMeetings(list) {
   try { localStorage.setItem(MEETINGS, JSON.stringify(list)); return true; }
   catch { return false; } // quota: caller shows a warning
@@ -111,7 +124,7 @@ export function loadRecipes() {
 export function saveRecipes(list) { try { localStorage.setItem(RECIPES, JSON.stringify(list)); return true; } catch { return false; } }
 
 // Chat for "Ask → All meetings" (not tied to one meeting).
-const GLOBAL_CHAT = "mn.allchat.v1";
+export const GLOBAL_CHAT = "mn.allchat.v1";
 export function loadGlobalChat() { try { const c = JSON.parse(localStorage.getItem(GLOBAL_CHAT) || "[]"); return Array.isArray(c) ? c.filter((x) => x && typeof x.text === "string") : []; } catch { return []; } }
 export function saveGlobalChat(chat) { try { localStorage.setItem(GLOBAL_CHAT, JSON.stringify(chat.slice(-40))); } catch { /* quota: chat is optional */ } }
 

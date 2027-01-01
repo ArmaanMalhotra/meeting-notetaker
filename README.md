@@ -40,7 +40,7 @@ It has been tested in desktop Chrome and in simulated phones, not yet on a real 
 
 ## Where your data goes
 
-There is no server and no tracking. Notes stay in your browser, and clearing its data deletes them, so back them up in Settings.
+There is no server and no tracking. Notes stay in your browser, and clearing its data deletes them, so back them up in Settings. You can delete part of a meeting, with its sound, if something shouldn't be kept.
 
 | | By default | If you choose to |
 |---|---|---|

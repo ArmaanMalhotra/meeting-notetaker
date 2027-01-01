@@ -109,6 +109,7 @@
       <div class="menu-list" role="menu">
         <button role="menuitem" id="btn-fill" title="Put your cursor on a heading or line in My notes first">Fill this section from the conversation <kbd>⌘J</kbd></button>
         <button role="menuitem" id="btn-fixword" title="Replace a misheard word or name everywhere in this note">Fix a misheard word</button>
+        <button role="menuitem" id="btn-cut" title="Something private was said? Take it out of the transcript, the recording and the notes">Delete part of the transcript…</button>
         <button role="menuitem" id="btn-upload-here" title="Voice memo, Zoom, phone call">Add a recording from a file</button>
         <label class="menu-row" id="template-chip" title="How the full notes are laid out">Layout <select id="template" aria-label="Layout of the full notes"></select></label>
         <button role="menuitem" id="btn-rewrite" hidden>Write the full notes again</button>
@@ -188,6 +189,7 @@
   <div class="side-body" id="body-transcript">
     <div id="transcript-empty" class="empty small"><p>What's said appears here while you record.</p></div>
     <div id="voices-bar" class="voices-bar" hidden><span id="voices-text"></span> <button class="link" id="btn-voices">Label who's talking</button></div>
+    <div id="cut-bar" class="cut-bar" role="status" hidden><span id="cut-text"></span><span class="spacer"></span><button class="btn" id="cut-cancel">Cancel</button> <button class="btn danger" id="cut-go" disabled>Delete…</button></div>
     <div id="transcript" class="transcript" aria-live="polite"></div>
     <div id="interim" class="interim"></div>
     <audio id="audio" preload="metadata" hidden></audio>
@@ -340,6 +342,18 @@
     <p id="model-why"></p>
     <div id="model-choices"></div>
     <div class="dialog-actions"><button type="button" class="btn" id="model-cancel">Cancel</button> <button type="submit" class="btn primary">Download and start</button></div>
+  </form>
+</dialog>
+
+<dialog id="cut-dialog" class="dialog narrow">
+  <form class="dialog-body" id="cut-form">
+    <h2 id="cut-heading">Delete this part?</h2>
+    <div class="cut-quote" id="cut-quote"></div>
+    <p id="cut-what"></p>
+    <fieldset class="cut-own" id="cut-own" hidden><legend>These are your words, so they stay unless ticked:</legend><div id="cut-own-list"></div></fieldset>
+    <p class="hint" id="cut-copies"></p>
+    <p class="share-warning" id="cut-warning"></p>
+    <div class="dialog-actions"><button type="button" class="btn" id="cut-close">Keep it</button> <button type="submit" class="btn danger" id="cut-yes">Delete</button></div>
   </form>
 </dialog>
 

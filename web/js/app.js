@@ -4,7 +4,7 @@ import { PROMPTS, SAMPLE_MEETING, SAMPLES, TEMPLATES } from "./data.js";
 import { generate, guessProvider, listModels, LLMError, PROVIDERS } from "./llm.js";
 import { describeDetail, formatTs, reconcile, shortTs, toMarkdown, transcriptText, unsupportedDetails } from "./postprocess.js";
 import * as store from "./store.js";
-import { repairMeeting } from "./keep.js";
+import { mergeLines, repairMeeting } from "./keep.js";
 import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
 import { decodeTo16k, DECODE_LIMIT, transcribeFile } from "./upload.js";
@@ -15,6 +15,7 @@ import { ranker, RANK_MODEL } from "./ranker.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, shortText, slackText } from "./share.js";
+import { cutLines, holdCuts, ownWords, silenceParts, soundSpans } from "./cut.js";
 import { answerAsk, carryOver, markSources, outgoing } from "./typed.js";
 import { dayOf, LINK_LIMIT, noteElements, notePage, packLink, shareable } from "./sharelink.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief, personKey } from "./people.js";
@@ -126,9 +127,11 @@ function showChanges() {
   renderStatus();
 }
 window.addEventListener("storage", (e) => {
+  if (e.key === store.GLOBAL_CHAT) { globalChat = store.loadGlobalChat(); if (askScope === "all") renderChat(); return; }
   if (e.key !== store.MEETINGS && e.key !== null) return;
   const stored = store.loadMeetings().find((m) => m.id === meeting.id);
-  if (stored) { if (store.catchUpWith(meeting, stored)) showChanges(); }
+  const cuts = JSON.stringify(meeting.cuts || []);
+  if (stored) { if (store.catchUpWith(meeting, stored)) showChanges(); if (JSON.stringify(meeting.cuts || []) !== cuts) { forgetMade(); loadMeetingAudio(); } }
   else if (store.forgotten(meeting.id) && !savePending && !session && !busy) { switchTo(newMeeting()); if (!atHome()) showHome(); toast("That note was deleted in another tab."); }
   if (atHome()) renderLibrary();
   scheduleActionsCount();
@@ -264,7 +267,8 @@ function renderStatus() {
   if (bar) $("voices-text").textContent = `More than one person talking? Their lines can be told apart by sound, on this device (${VOICE_MODELS.download} to download, once).`;
   $("template-chip").hidden = !talk && !written; if (talk || written || live) $("met-before").hidden = true; $("btn-ics").hidden = talk || written || live || meeting.calendar?.start != null;
   $("btn-catchup").hidden = !talk;
-  for (const id of ["btn-fill", "btn-fixword"]) $(id).hidden = !talk;
+  for (const id of ["btn-fill", "btn-fixword", "btn-cut"]) $(id).hidden = !talk || (id === "btn-cut" && (live || !!busy));
+  if (cutting && (live || busy || !note)) stopPicking();
   renderTicker();
 }
 
@@ -420,6 +424,7 @@ function whoPicker(s) {
 const canTellApart = () => !session && !busy && !isPhone() && typeof Worker !== "undefined" && audioParts.length > 0 && !meeting.voices && meeting.segments.length >= 8 && (meeting.duration || 0) >= 60 && !meeting.segments.some((s) => s.speaker);
 async function tellVoicesApart() {
   if (!notBusy() || !canTellApart()) return;
+  finishCut();
   const m = meeting; setBusy("Telling voices apart…");
   const signal = currentAbort.signal;
   try {
@@ -463,7 +468,7 @@ function editSegment(s) {
     const v = box.value.replace(/\s+/g, " ").trim();
     if (keep && v !== s.text.trim()) {
       // Lines can't be deleted: AI-note citations point at lines by position, so removing one would shift them.
-      if (!v) toast("A line can't be empty, so the original was kept.");
+      if (!v) toast("The line was kept. To take it out with its sound:", false, 8000, { label: "Delete this line…", run: () => startPicking(s.idx) });
       else { s.text = v; s.edited = true; save(); }
     }
     renderTranscript();
@@ -477,6 +482,130 @@ function editSegment(s) {
   el.querySelector(".seg-text").replaceWith(box);
   el.querySelector(".seg-edit")?.remove();
   box.focus(); box.setSelectionRange(box.value.length, box.value.length);
+}
+
+// ---------------- delete part of the transcript, with its sound ----------------
+
+const UNDO_SECONDS = 30;
+let cutting = null;                                          // {from, to}: the lines picked, while picking
+let undoCut = null;                                          // what Undo needs, in this page's memory only, for a short time
+
+const picked = () => { if (cutting?.from == null) return []; const [a, b] = [cutting.from, cutting.to].sort((x, y) => x - y); return meeting.segments.slice(a, b + 1).map((s) => s.idx); };
+function startPicking(idx = null) {
+  $("more-menu").open = false;
+  if (editBlocked() || !meeting.segments.length) return;
+  cutting = { from: idx, to: idx }; showSide("transcript"); $("transcript").classList.add("picking"); showPicked();
+  const el = idx != null ? $(`seg-${idx}`) : document.querySelector(".seg"); el?.focus(); el?.scrollIntoView({ block: "nearest" });
+}
+function stopPicking() { cutting = null; $("cut-bar").hidden = true; $("transcript").classList.remove("picking"); document.querySelectorAll(".seg").forEach((el) => { el.classList.remove("cutting"); for (const a of ["tabindex", "role", "aria-pressed"]) el.removeAttribute(a); }); }
+function showPicked() {
+  const on = new Set(picked()), n = on.size;
+  for (const s of meeting.segments) { const el = $(`seg-${s.idx}`); if (!el) continue; el.classList.toggle("cutting", on.has(s.idx)); el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-pressed", String(on.has(s.idx))); }
+  $("cut-bar").hidden = false; $("cut-go").disabled = !n;
+  $("cut-go").textContent = n ? `Delete ${n === 1 ? "1 line" : `${n} lines`}…` : "Delete…";
+  $("cut-text").textContent = !n ? "Tap the first line to delete." : n === 1 ? "Tap the last line too, if there's more." : "Tap a line to start again.";
+}
+function pick(el) {
+  const i = Number(el.id.slice(4));
+  cutting = cutting.from == null || cutting.from !== cutting.to ? { from: i, to: i } : { from: cutting.from, to: i };
+  showPicked();
+}
+$("transcript").addEventListener("click", (e) => { const el = cutting && e.target.closest(".seg"); if (!cutting) return; e.stopPropagation(); e.preventDefault(); if (el) pick(el); }, true);
+$("transcript").addEventListener("keydown", (e) => { if (cutting && (e.key === "Enter" || e.key === " ") && e.target.matches(".seg")) { e.preventDefault(); e.stopPropagation(); pick(e.target); } });
+$("btn-cut").onclick = () => startPicking();
+$("cut-cancel").onclick = stopPicking;
+
+/** Say exactly what goes, what can't be reached, and let them choose about their own words. */
+$("cut-go").onclick = () => {
+  const ids = picked(); if (!ids.length || editBlocked()) return;
+  flushSave();
+  const gone = new Set(ids), m = meeting, lines = ids.map((i) => m.segments[i]), own = ownWords(m, gone), chosen = () => own.filter((_, k) => $(`cut-own-${k}`).checked), sound = audioParts.length > 0;
+  const say = () => {
+    const { count } = cutLines(m, gone, chosen()), also = [count.lines && `${count.lines} ${count.lines === 1 ? "line" : "lines"} of the full notes`, count.actions && `${count.actions} ${count.actions === 1 ? "to-do" : "to-dos"}`, count.answers && `${count.answers} ${count.answers === 1 ? "answer" : "answers"} in Ask`, globalChat.length && "the answers in “All notes” (they don't say where each came from)", (m.enhancedPrev || []).length && "the same things in earlier versions of the notes"].filter(Boolean);
+    $("cut-what").textContent = `${sound ? "The words and their sound are deleted, with up to a few seconds on either side, because line times aren't exact. The rest of the recording is saved again at speech quality." : "These words are deleted."}${also.length ? ` Also deleted: ${also.length > 1 ? `${also.slice(0, -1).join(", ")} and ${also.at(-1)}` : also[0]}.` : ""}`;
+  };
+  $("cut-heading").textContent = ids.length === 1 ? "Delete this line?" : `Delete these ${ids.length} lines?`;
+  $("cut-quote").replaceChildren(...lines.map((s) => h("p", {}, h("span", { class: "ts" }, `${shortTs(s.start)} `), s.speaker ? h("b", {}, `${s.speaker}: `) : null, s.text)));
+  $("cut-own").hidden = !own.length;
+  $("cut-own-list").replaceChildren(...own.map((x, k) => h("label", { class: "check" }, h("input", { type: "checkbox", id: `cut-own-${k}`, checked: x.on, onchange: say }), h("span", {}, `${x.where === "title" ? "The title: " : ""}“${x.text}”`))));
+  const outside = [/^upload/.test(m.engine || "") && "the file you uploaded", "backups you already made", "anything you already shared or copied", (["browser", "deepgram", "openai"].includes(m.engine) || /^upload:(?:deepgram|openai)/.test(m.engine || "") || (m.enhanced && !["device", "mock", "shared"].includes(m.enhanced.provider))) && "what a speech or AI service was sent"].filter(Boolean);
+  $("cut-copies").textContent = `This can't reach ${outside.slice(0, -1).join(", ")} or ${outside.at(-1)}.`;
+  $("cut-warning").textContent = `You can undo it for ${UNDO_SECONDS} seconds, as long as this page stays open. After that it can't be brought back.`;
+  $("cut-yes").textContent = "Delete"; let mode = "";
+  say();
+  $("cut-form").onsubmit = async (e) => {
+    e.preventDefault(); if (busy || $("cut-yes").disabled) return;
+    $("cut-yes").disabled = $("cut-close").disabled = true; $("cut-yes").textContent = "Deleting…";
+    const problem = await deletePart(gone, chosen(), mode);
+    $("cut-yes").disabled = $("cut-close").disabled = false; $("cut-yes").textContent = "Delete";
+    if (!problem) { $("cut-dialog").close(); return; }
+    $("cut-warning").textContent = problem.text; if (problem.offer) { mode = problem.offer; $("cut-yes").textContent = mode === "words" ? "Delete the words only" : "Delete it with the whole recording"; }
+  };
+  $("cut-dialog").showModal();
+};
+$("cut-close").onclick = () => $("cut-dialog").close();
+$("cut-dialog").addEventListener("cancel", (e) => { if ($("cut-yes").disabled) e.preventDefault(); });
+$("cut-dialog").addEventListener("close", () => { for (const id of ["cut-quote", "cut-own-list"]) $(id).replaceChildren(); });
+
+/** Things this page still holds that were made from a note: undo steps, copies for sharing, the catch-up card. */
+function forgetMade() { past.length = ahead.length = 0; typing = null; later = null; lastShort = lastIcs = ""; lastMailto = null; sharing = null; $("catchup").hidden = true; $("catchup").replaceChildren(); $("popover").replaceChildren(); hidePopover(); $("ticker").textContent = ""; }
+
+/** `mode`: "recording" deletes all of the sound, "words" none. The sound goes first. If that can't be done nothing is deleted, and the problem comes back as {text, offer}. */
+async function deletePart(gone, own, mode = "") {
+  const m = meeting, id = m.id, spans = soundSpans(m.segments, gone), noSound = mode === "recording"; let old = null;
+  finishCut(); audio.pause(); setBusy("Deleting…");
+  try {
+    let stored;
+    try { stored = await store.loadAudio(id); } catch { if (mode !== "words") return { text: "This browser's storage didn't answer, so the sound can't be deleted right now. Nothing was changed. Close this and try again, or delete only the words; a recording of them may then still be kept here.", offer: "words" }; }
+    const parts = !stored ? [] : stored instanceof Blob ? [{ offset: 0, blob: stored }] : stored;
+    if (parts.length) {
+      try {
+        if (!noSound) for (const p of parts) if (p.blob.type !== "audio/wav") tooBig(p.blob);
+        const fresh = noSound ? [] : await silenceParts(parts, spans);
+        old = await Promise.all(parts.map(async (p) => ({ ...p, blob: p.blob.size > 300e6 ? p.blob : new Blob([await p.blob.arrayBuffer()], { type: p.blob.type }) })));
+        if (fresh.length) await store.saveAudio(id, fresh); else await store.deleteAudio(id);
+      } catch { return noSound ? { text: "This browser's storage didn't answer, so the recording couldn't be deleted. Nothing was changed. Try again." } : { text: "The sound of this part couldn't be cut out of the recording (it may be too long, or this browser is short of space). Nothing was deleted yet. You can delete these lines together with the whole recording.", offer: "recording" }; }
+    }
+    const before = structuredClone(m), fresh = m.enhanced?.from === madeFrom(), { meeting: next, texts } = cutLines(m, gone, own), chat = globalChat;
+    for (const k of Object.keys(m)) if (!(k in next)) delete m[k];
+    Object.assign(m, next); if (fresh && m.enhanced) m.enhanced.from = madeFrom(); savePending = null;      // they're up to date: no need to offer writing them again
+    const saved = store.saveOpen(m);
+    if (!saved.ok) toast("Browser storage is full, so this couldn't be saved. Delete an old note and try again.", true, 9000);
+    globalChat = []; store.saveGlobalChat(globalChat);
+    const damaged = store.forgetInDamaged(id, texts);
+    forgetMade();
+    undoCut = { id, before, after: structuredClone(m), parts: old, chat, damaged, timer: setTimeout(() => finishCut(true), UNDO_SECONDS * 1000) };
+    stopPicking(); loadAfterCut();
+    const from = Math.max(0, spans[0][0] - 2), n = gone.size;
+    banner([h("span", {}, `${n === 1 ? "1 line" : `${n} lines`} deleted${old ? (noSound ? ", with the whole recording" : ", with the sound") : mode === "words" ? ". A recording of it may still be kept here" : ""}. You have ${UNDO_SECONDS} seconds to undo it.`), old && !noSound ? h("button", { class: "btn", onclick: () => playAt(from) }, "Listen") : null, h("button", { class: "btn primary", onclick: undoLastCut }, "Undo")].filter(Boolean), "cut");
+    return null;
+  } catch (e) { return { text: errorText(e) }; }
+  finally { setBusy(null); }
+}
+function loadAfterCut() { setTitle(meeting.title); editor.value = meeting.notes; renderBackdrop(); renderMeta(); renderTranscript(); renderEnhanced(); renderChat(); if (!meeting.enhanced) showTab("mine"); loadMeetingAudio(); renderLibrary(); scheduleActionsCount(); renderStatus(); }
+
+/** From here on it can't be brought back: nothing of it is left, in storage or in this page. */
+function finishCut(say = false) {
+  if (!undoCut) return;
+  clearTimeout(undoCut.timer); undoCut = null;
+  if ($("banner").classList.contains("cut")) banner(null);
+  if (say) toast("That part is gone for good.");
+}
+window.addEventListener("pagehide", () => finishCut());
+
+async function undoLastCut() {
+  const u = undoCut; if (!u) return;
+  if (busy) { toast("One moment, still working."); return; }
+  clearTimeout(u.timer); undoCut = null; banner(null); flushSave();
+  const now = store.loadMeetings().find((x) => x.id === u.id); if (!now) { toast("That note is gone, so there's nothing to put back.", true); return; }
+  if (u.parts) try { await store.saveAudio(u.id, u.parts); } catch { undoCut = u; u.timer = setTimeout(() => finishCut(true), UNDO_SECONDS * 1000); toast("The sound couldn't be put back. Try Undo again.", true); banner([h("span", {}, "Part of the transcript is deleted."), h("button", { class: "btn primary", onclick: undoLastCut }, "Undo")], "cut"); return; }
+  // What they typed or changed since then stays.
+  const back = { ...u.before, notes: mergeLines(u.after.notes, u.before.notes, now.notes) }, same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  for (const k of ["title", "attendees", "folder", "calendar"]) if (!same(now[k], u.after[k])) back[k] = now[k];
+  store.patchMeeting(u.id, (x) => { for (const k of Object.keys(x)) delete x[k]; Object.assign(x, back); });
+  store.putDamaged(u.damaged); globalChat = [...u.chat, ...globalChat]; store.saveGlobalChat(globalChat);
+  if (meeting.id === u.id) { const saved = store.loadMeetings().find((x) => x.id === u.id); store.opened(saved); for (const k of Object.keys(meeting)) delete meeting[k]; Object.assign(meeting, newMeeting(), saved); forgetMade(); loadAfterCut(); } else renderLibrary();
+  toast("Everything is back.");
 }
 
 /** Whole-word, case-insensitive pattern (also for accented / non-Latin words; \b only knows ASCII). */
@@ -539,7 +668,11 @@ function appendSegmentEl(s) {
 }
 
 function renderTranscript() {
-  $("transcript").replaceChildren(...meeting.segments.map(segmentEl));
+  const cuts = (meeting.cuts || []).map((c) => Math.min(...c.lines.map((k) => parseFloat(k)))).sort((a, b) => a - b), rows = [];
+  const mark = () => { cuts.shift(); if (rows.at(-1)?.className !== "seg-cut") rows.push(h("div", { class: "seg-cut" }, "Part deleted")); };
+  for (const s of meeting.segments) { while (cuts.length && cuts[0] <= s.start) mark(); rows.push(segmentEl(s)); }
+  while (cuts.length) mark();
+  $("transcript").replaceChildren(...rows); if (cutting) showPicked();
   $("transcript-empty").hidden = meeting.segments.length > 0;
   $("interim").textContent = "";
 }
@@ -641,6 +774,7 @@ const canRecordCalls = () => !!navigator.mediaDevices?.getDisplayMedia && !!navi
 
 async function startRecording(engine = settings.engine, { call = false } = {}) {
   if (session || !notBusy()) return;   // e.g. an upload is still transcribing into this meeting
+  finishCut(); stopPicking();
   engine = engineFor(engine, call);
   const key = engine === "sample" ? "" : sttKey();
   if (ENGINES[engine].needsKey && !key) { toast(`Add your ${engine === "deepgram" ? "Deepgram" : "OpenAI"} key in Settings first.`, true); openSettings("engine"); return; }
@@ -798,6 +932,7 @@ async function doStopRecording() {
 async function retryOnDevice() {
   const u = meeting.unfinished, part = audioParts.find((p) => p.offset === u?.offset);
   if (!part || session || !notBusy()) return;
+  finishCut();
   const model = await pickSpeechModel("Your recording can be turned into text here on this device. It is never uploaded. That needs a speech model, which is downloaded once and then works offline.");
   if (!model || session || !notBusy()) return;
   const had = meeting.segments.slice(u.from);
@@ -1748,6 +1883,7 @@ async function askAll(question, label, { only = null } = {}) {
   const ctx = allMeetingsContext(300000, only);
   if (!ctx.count) { toast("No notes yet. Make one first, then ask about it."); return; }
   showSide("ask");
+  globalChat = store.loadGlobalChat();                        // another tab may have cleared it
   globalChat.push({ role: "user", text: question, label });
   const live = h("div", { class: "msg assistant streaming" });
   renderChat(); $("chat").append(live);
@@ -1792,6 +1928,7 @@ const marked = (text, terms) => highlight(text, terms).map((r) => (r.hit ? h("ma
 function deleteFromLibrary(m) {
   if (m.id === meeting.id && (session || busy)) { toast("Stop the recording first."); return false; }
   if (m.id === meeting.id && savePending === meeting) flushSave();      // so Undo brings back the last words typed too
+  if (undoCut?.id === m.id) finishCut();
   const putBack = store.deleteMeeting(m.id);
   if (m.id === meeting.id) { if (savePending === meeting) savePending = null; switchTo(newMeeting()); }
   renderLibrary(); scheduleActionsCount();
@@ -1950,7 +2087,7 @@ function importMeetings(data) {
     const cur = have.get(m.id);
     if (cur && (cur.updatedAt || 0) >= (m.updatedAt || 0)) continue;
     if (m.id === meeting.id) continue;   // never overwrite the open meeting underneath the user
-    have.set(m.id, { ...newMeeting(), ...m }); n.added++; if (mended) n.repaired++;
+    have.set(m.id, holdCuts({ ...newMeeting(), ...m }, [...(cur?.cuts || []), ...(m.cuts || [])])); n.added++; if (mended) n.repaired++;
   }
   if (n.added && !store.saveMeetings([...have.values()].sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)))) throw new Error("browser storage is full");
   return n;
@@ -2195,7 +2332,7 @@ $("s-forget").addEventListener("click", () => { store.forgetKeys(); keys = {}; d
 $("s-wipe").addEventListener("click", () => {
   if (session || busy) { toast("Stop the recording / AI first."); return; }
   if (!confirm("Delete all meetings saved in this browser? This can't be undone.")) return;
-  for (const m of store.loadMeetings()) store.deleteMeeting(m.id);
+  finishCut(); for (const m of store.loadMeetings()) store.deleteMeeting(m.id);
   globalChat = []; store.saveGlobalChat(globalChat);
   savePending = null; switchTo(newMeeting()); renderChat(); toast("All meetings deleted.");
 });
@@ -2318,4 +2455,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { micWarning, followAlong, voices, tellVoicesApart, get audioParts() { return audioParts; }, playSample: (id) => playSample(SAMPLES.find((x) => x.id === id)), get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { finishCut, startPicking, get undoCut() { return undoCut; }, micWarning, followAlong, voices, tellVoicesApart, get audioParts() { return audioParts; }, playSample: (id) => playSample(SAMPLES.find((x) => x.id === id)), get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests

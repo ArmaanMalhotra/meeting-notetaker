@@ -2,6 +2,8 @@
 //   repairMeeting: a note with a damaged field (from a hand-edited backup, say) is mended, so it opens like any other.
 //   mergeMeetings: the same note changed in two tabs is put together, so neither tab writes an old copy over the other.
 
+import { holdCuts } from "./cut.js";
+
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const YEAR_9999 = 253402300799000;
 
@@ -24,6 +26,7 @@ export function repairMeeting(raw, now = Date.now()) {
   const goodTurn = (c) => isObject(c) && (c.role === "user" || c.role === "assistant") && text(c.text) && (c.lines === undefined || (Array.isArray(c.lines) && c.lines.every((l) => isObject(l) && text(l.text))));
   fix("chat", (v) => Array.isArray(v) && v.every(goodTurn), Array.isArray(raw.chat) ? raw.chat.filter(goodTurn) : []);
   if (raw.calendar !== undefined) fix("calendar", (c) => c === null || (isObject(c) && time(c.start) && (c.end == null || time(c.end))), isObject(raw.calendar) && time(raw.calendar.start) ? { ...raw.calendar, end: null } : undefined);
+  if (raw.cuts !== undefined) fix("cuts", (v) => Array.isArray(v) && v.every((c) => isObject(c) && Array.isArray(c.lines) && c.lines.every(text)), (Array.isArray(raw.cuts) ? raw.cuts : []).filter((c) => isObject(c) && Array.isArray(c.lines)).map((c) => ({ ...c, lines: c.lines.filter(text) })));
   fix("unfinished", (u) => u === null || (isObject(u) && Number.isFinite(u.offset) && Number.isFinite(u.from)), undefined);
 
   // The transcript. Lines that can't be read are left out, and the written notes keep pointing at the right ones.
@@ -88,7 +91,8 @@ export function mergeMeetings(base, mine, theirs, versions = 3) {
     else if (key === "segments") { if ((theirs.segments || []).length > (mine.segments || []).length) out.segments = theirs.segments; }
     else if (key === "chat") { const have = new Set((mine.chat || []).map((c) => JSON.stringify(c))); out.chat = [...(mine.chat || []), ...(theirs.chat || []).filter((c) => !have.has(JSON.stringify(c)))]; }
     else if (key === "enhanced") { if (!mine.enhanced) out.enhanced = theirs.enhanced; else if (theirs.enhanced) out.enhancedPrev = [theirs.enhanced, ...(out.enhancedPrev || [])].slice(0, versions); }
+    else if (key === "cuts") out.cuts = [...(mine.cuts || []), ...(theirs.cuts || []).filter((c) => !(mine.cuts || []).some((x) => same(x, c)))];
     else if (key === "duration") out.duration = Math.max(mine.duration || 0, theirs.duration || 0);
   }
-  return out;
+  return holdCuts(out);                                       // what was deleted in either place stays deleted
 }
