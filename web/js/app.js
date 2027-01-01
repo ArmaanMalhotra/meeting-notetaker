@@ -16,7 +16,7 @@ import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, shortText, slackText } from "./share.js";
 import { cutLines, holdCuts, ownWords, silenceParts, soundSpans } from "./cut.js";
-import { answerAsk, carryOver, markSources, outgoing } from "./typed.js";
+import { answerAsk, dropAnswers, forgetTyped, fromMark, goneLines, markSources, outgoing, repeats, toStore } from "./typed.js";
 import { dayOf, LINK_LIMIT, noteElements, notePage, packLink, shareable } from "./sharelink.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief, personKey } from "./people.js";
 import { agendaNotes, parseIcs, rankEvents } from "./ics.js";
@@ -107,11 +107,25 @@ function flushSave() {
   // A note nobody has put anything in isn't saved. One that was saved before is, even when it's empty now: taking text out counts.
   const something = m.notes.trim() || m.segments.length || m.enhanced || m.calendar || (m.title?.trim() && !m.autoTitle) || m.attendees?.length;
   if (!something && !store.isSaved(m.id)) return;
-  const saved = store.saveOpen(m);
+  const saved = store.saveOpen(m, asStored);
   if (saved.changed && m === meeting) showChanges();
   if (!saved.ok) toast("Browser storage is full. Back up your notes in Settings, then delete old ones.", true);
   else if (!warnedFull && storageUse().fraction >= 0.85) { warnedFull = true; toast("Browser storage is almost full. Settings has a backup button; then delete old notes.", true); }
   renderLibrary(); scheduleActionsCount();
+}
+
+// Lines that were in My notes since the note was opened or last settled. One that isn't there any more must not stay anywhere.
+let noted = new Set(), elsewhere = "";
+const keepLines = (m) => { for (const l of m.notes.split("\n")) if (l.trim()) noted.add(l); };
+function asStored(m) {
+  if (m !== meeting) return toStore(m, [], userNotes(m));
+  keepLines(m); const gone = goneLines(noted, m.notes);
+  if (gone.length && gone.join("\n") !== elsewhere) {
+    elsewhere = gone.join("\n"); store.forgetLinesInDamaged(m.id, gone);
+    const hit = repeats(gone, [transcriptText(m.segments), m.attendees?.join(" "), m.notes].join("\n")), left = dropAnswers(globalChat, hit);
+    if (left.length !== globalChat.length) { globalChat = left; store.saveGlobalChat(globalChat); if (askScope === "all") renderChat(); }
+  }
+  return toStore(m, noted, userNotes(m));
 }
 
 /** Another tab changed this note: show its changes here, without moving the cursor or the page. */
@@ -168,6 +182,7 @@ function showHome({ push = true } = {}) {
   closePanel(); $("people").hidden = true; $("actions").hidden = true;
   if (askScope !== "all") setAskScope("all");
   renderLibrary(); renderStatus(); scrollTo(0, 0);
+  leaveExample();
 }
 
 /** Follow the address: a note we have, or home. */
@@ -239,7 +254,7 @@ function showSide(name) {
 }
 
 /** What the full notes were made from, to tell whether they're out of date. */
-const madeFrom = () => `${meeting.segments.length}|${userNotes().trim()}`;
+const madeFrom = () => fromMark(meeting.segments.length, userNotes());
 
 function renderStatus() {
   const note = !atHome(), live = !!session && (session.state === "recording" || session.state === "paused"), paused = session?.state === "paused";
@@ -315,6 +330,7 @@ editor.addEventListener("input", () => {
   meeting.aiLines = meeting.aiLines.filter((l) => present.has(l.trim()));
   renderBackdrop(); save(); renderStatus();
 });
+editor.addEventListener("blur", () => { if (document.activeElement !== editor) settleTyped(); });      // done typing, not just another window in front
 editor.addEventListener("scroll", () => { backdrop.scrollTop = editor.scrollTop; });
 editor.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") { e.preventDefault(); fillAtCursor(); }
@@ -334,9 +350,9 @@ editor.addEventListener("keydown", (e) => {
 });
 
 /** The user's notes without unedited AI-inserted lines (those aren't theirs). */
-function userNotes() {
-  const ai = new Set(meeting.aiLines.map((l) => l.trim()));
-  return meeting.notes.split("\n").filter((l) => !ai.has(l.trim()) || !l.trim()).join("\n");
+function userNotes(m = meeting) {
+  const ai = new Set(m.aiLines.map((l) => l.trim()));
+  return m.notes.split("\n").filter((l) => !ai.has(l.trim()) || !l.trim()).join("\n");
 }
 
 /** ⌘J: fill the heading (or expand the line) at the cursor from the transcript. */
@@ -518,7 +534,7 @@ $("cut-cancel").onclick = stopPicking;
 /** Say exactly what goes, what can't be reached, and let them choose about their own words. */
 $("cut-go").onclick = () => {
   const ids = picked(); if (!ids.length || editBlocked()) return;
-  flushSave();
+  settleTyped({ ask: false }); flushSave();
   const gone = new Set(ids), m = meeting, lines = ids.map((i) => m.segments[i]), own = ownWords(m, gone), chosen = () => own.filter((_, k) => $(`cut-own-${k}`).checked), sound = audioParts.length > 0;
   const say = () => {
     const { count } = cutLines(m, gone, chosen()), also = [count.lines && `${count.lines} ${count.lines === 1 ? "line" : "lines"} of the full notes`, count.actions && `${count.actions} ${count.actions === 1 ? "to-do" : "to-dos"}`, count.answers && `${count.answers} ${count.answers === 1 ? "answer" : "answers"} in Ask`, globalChat.length && "the answers in “All notes” (they don't say where each came from)", (m.enhancedPrev || []).length && "the same things in earlier versions of the notes"].filter(Boolean);
@@ -569,7 +585,7 @@ async function deletePart(gone, own, mode = "") {
     const before = structuredClone(m), fresh = m.enhanced?.from === madeFrom(), { meeting: next, texts } = cutLines(m, gone, own), chat = globalChat;
     for (const k of Object.keys(m)) if (!(k in next)) delete m[k];
     Object.assign(m, next); if (fresh && m.enhanced) m.enhanced.from = madeFrom(); savePending = null;      // they're up to date: no need to offer writing them again
-    const saved = store.saveOpen(m);
+    const saved = store.saveOpen(m, asStored);
     if (!saved.ok) toast("Browser storage is full, so this couldn't be saved. Delete an old note and try again.", true, 9000);
     globalChat = []; store.saveGlobalChat(globalChat);
     const damaged = store.forgetInDamaged(id, texts);
@@ -1315,13 +1331,15 @@ function unsupportedTitle(body) {
 
 /** What was deleted from or changed in My notes goes from the full notes too. Where that line was also changed in the full notes, it asks. */
 function settleTyped({ ask = true } = {}) {
-  if (!meeting.enhanced || busy || session) return;
-  keepTyping();
-  const before = JSON.stringify(meeting.enhanced.lines), r = carryOver(meeting, userNotes());
-  if (r.removed.length || r.changed || JSON.stringify(meeting.enhanced.lines) !== before) {
+  if (busy || session) return;
+  if (meeting.enhanced) keepTyping();
+  keepLines(meeting);
+  const all = () => JSON.stringify([meeting.enhanced?.lines, meeting.enhancedPrev, meeting.chat, meeting.title]), before = all(), r = forgetTyped(meeting, noted, userNotes());
+  if (all() !== before) {
     for (const list of [past, ahead]) for (let i = list.length - 1; i >= 0; i--) if (list[i].id === meeting.id) list.splice(i, 1);      // ⌘Z would bring it back
-    save(); flushSave(); setTitle(meeting.title); renderEnhanced(); scheduleActionsCount();
-  }
+    save(); flushSave(); setTitle(meeting.title); renderEnhanced(); renderChat(); scheduleActionsCount();
+  } else if (savePending === meeting) flushSave();
+  noted = new Set(); keepLines(meeting); elsewhere = "";
   if (r.removed.length) toast(r.removed.length === 1 ? `“${r.removed[0].slice(0, 60)}” is out of the full notes too.` : `${r.removed.length} lines you deleted are out of the full notes too.`);
   if (ask && r.ask.length) {
     const n = r.ask.length, m = meeting, answer = (out) => { banner(null); if (m !== meeting) return; answerAsk(m, r.ask, out); save(); flushSave(); renderEnhanced(); scheduleActionsCount(); };
@@ -1636,7 +1654,7 @@ function setPrintHeader() {
   document.body.classList.toggle("print-full", !!meeting.enhanced);
   $("print-notes").replaceChildren(...(meeting.enhanced ? noteElements({ lines: m.enhanced.lines.map((l) => ({ ...l, body: l.body || "", indent: (l.indent || "").length, cites: (l.citations || []).filter((i) => m.segments[i]).slice(0, 4) })), segments: m.segments.map((x) => ({ start: x.start })) }, document, { transcript: false }) : []));
   $("print-title").textContent = (meeting.enhanced ? m.title : meeting.title) || "Meeting notes";
-  $("print-meta").textContent = `${new Date(meeting.createdAt).toLocaleString([], { dateStyle: "long", timeStyle: "short" })}${meeting.duration ? ` · ${Math.max(1, Math.round(meeting.duration / 60))} min` : ""}`;
+  $("print-meta").textContent = `${new Date(meeting.createdAt).toLocaleString([], { dateStyle: "long", ...(meeting.shared ? {} : { timeStyle: "short" }) })}${meeting.duration ? ` · ${Math.max(1, Math.round(meeting.duration / 60))} min` : ""}`;
 }
 window.addEventListener("beforeprint", setPrintHeader);   // ⌘P too, not just the menu
 window.addEventListener("afterprint", () => { const n = meeting.enhanced && !sendTyped ? countTyped() : 0; $("print-notes").replaceChildren(); if (n) toast(`The printed page leaves out ${typedLines(n)}. To print them too, tick “Include” at the top of the Share menu.`, false, 7000); });
@@ -1992,7 +2010,7 @@ function renderLibrary() {
       h("span", { class: "doc" }, icon("note")),
       h("div", { class: "grow" },
         h("button", { class: "t", type: "button", onclick: (e) => { e.stopPropagation(); openHit(m, null); } }, marked(m.title || "New note", terms)),
-        h("div", { class: "meta" }, [byDay ? time : `${label}, ${time}`, mins && `${mins} min`, m.attendees?.length && m.attendees.slice(0, 3).join(", "), m.folder && libraryFolder == null && m.folder].filter(Boolean).join(" · ")),
+        h("div", { class: "meta" }, [m.engine === "sample" && "Example", m.shared ? (byDay ? "Sent to you" : label) : byDay ? time : `${label}, ${time}`, mins && `${mins} min`, m.attendees?.length && m.attendees.slice(0, 3).join(", "), m.folder && libraryFolder == null && m.folder].filter(Boolean).join(" · ")),
         ...snippets.map((sn) => h("button", { type: "button", class: "snip", title: sn.start != null ? `Open at ${shortTs(sn.start)}` : "Open",
           onclick: (e) => { e.stopPropagation(); openHit(m, sn); } },
           h("span", { class: "from" }, `${FIELD_NAME[sn.field] || "Note"} `), ...marked(sn.text, terms), sn.start != null ? h("span", { class: "ts" }, ` ${shortTs(sn.start)}`) : null))),
@@ -2024,7 +2042,7 @@ async function openMeeting(id) {
 function loadIntoUI() {
   setTitle(meeting.title);
   renderMeta();
-  editor.value = meeting.notes; renderBackdrop();
+  editor.value = meeting.notes; renderBackdrop(); noted = new Set(); elsewhere = "";
   renderTranscript(); renderEnhanced(); renderChat(); autoTemplate();
   $("catchup").hidden = true; setSendTyped(false); if ($("banner").classList.contains("typed")) banner(null);
   settleTyped({ ask: false });                              // a line deleted just before the page was closed
@@ -2070,7 +2088,7 @@ $("import-input").addEventListener("change", async (e) => {
   try {
     const r = importMeetings(JSON.parse(await f.text())), some = (k) => `${k} ${k === 1 ? "note" : "notes"}`;
     renderLibrary();
-    toast([r.added ? `Restored ${some(r.added)}.` : "Nothing new in that backup.", r.repaired && `${some(r.repaired)} had a damaged part, which was mended or left out.`, r.unreadable && `${some(r.unreadable)} couldn't be read.`].filter(Boolean).join(" "), false, r.repaired || r.unreadable ? 9000 : undefined);
+    toast([r.left ? `This backup is too big for this browser's storage. ${r.added ? `The newest ${r.added} of ${r.added + r.left} notes are back. The others are still in the file.` : "None of it fits. Delete some old notes and try again."}` : r.added ? `Restored ${some(r.added)}.` : "Nothing new in that backup.", r.repaired && `${some(r.repaired)} had a damaged part, which was mended or left out.`, r.unreadable && `${some(r.unreadable)} couldn't be read.`].filter(Boolean).join(" "), !!r.left, r.left ? 15000 : r.repaired || r.unreadable ? 9000 : undefined);
   } catch (err) { toast(`That doesn't look like a Meeting Notetaker backup (${err.message}).`, true); }
 });
 
@@ -2079,17 +2097,27 @@ function importMeetings(data) {
   const incoming = Array.isArray(data) ? data : data?.meetings;
   if (!Array.isArray(incoming)) throw new Error("no meetings list");
   if (Array.isArray(data?.recipes)) importRecipes(data.recipes);
-  const have = new Map(store.loadMeetings().map((m) => [m.id, m]));
-  const n = { added: 0, repaired: 0, unreadable: 0 };
+  const have = new Map(store.loadMeetings().map((m) => [m.id, m])), fresh = [];
+  const n = { added: 0, repaired: 0, unreadable: 0 }, age = (m) => m.updatedAt || m.createdAt || 0;
   for (const raw of incoming) {
     const { meeting: m, mended } = repairMeeting(raw);
     if (!m) { n.unreadable++; continue; }
     const cur = have.get(m.id);
     if (cur && (cur.updatedAt || 0) >= (m.updatedAt || 0)) continue;
     if (m.id === meeting.id) continue;   // never overwrite the open meeting underneath the user
-    have.set(m.id, holdCuts({ ...newMeeting(), ...m }, [...(cur?.cuts || []), ...(m.cuts || [])])); n.added++; if (mended) n.repaired++;
+    fresh.push({ m: holdCuts({ ...newMeeting(), ...m }, [...(cur?.cuts || []), ...(m.cuts || [])]), mended });
   }
-  if (n.added && !store.saveMeetings([...have.values()].sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)))) throw new Error("browser storage is full");
+  // Newest first. If they don't all fit, as many as do, with some room left to go on taking notes.
+  fresh.sort((a, b) => age(b.m) - age(a.m));
+  const before = [...have.values()], put = (k) => { const all = new Map(have); for (const { m } of fresh.slice(0, k)) all.set(m.id, m); return store.saveMeetings([...all.values()].sort((a, b) => age(b) - age(a))); };
+  let fits = fresh.length;
+  if (fits && !put(fits)) {
+    let low = 0, high = fits - 1;
+    while (low < high) { const mid = Math.ceil((low + high) / 2); if (put(mid) && store.hasRoom()) low = mid; else high = mid - 1; }
+    fits = low; if (!fits) store.saveMeetings(before); else put(fits);
+    n.left = fresh.length - fits;
+  }
+  n.added = fits; n.repaired = fresh.slice(0, fits).filter((x) => x.mended).length;
   return n;
 }
 
@@ -2365,9 +2393,31 @@ function applySettings() {
 
 $("btn-record").onclick = () => startRecording();
 let currentSample = SAMPLE_MEETING;
+/** An example they have put nothing of their own in. Only these are ever cleared away. */
+function untouchedExample(m) {
+  const s = m.engine === "sample" && SAMPLES.find((x) => x.title === m.title);
+  return !!s && m.notes === s.notes && !m.enhanced?.edited && !m.chat?.length && !m.attendees?.length && !m.folder && !m.calendar && !Object.keys(m.actionsDone || {}).length && !m.cuts && !m.segments.some((x) => x.edited);
+}
+const leftEarly = (m) => untouchedExample(m) && !m.enhanced && m.segments.length < SAMPLES.find((x) => x.title === m.title).segments.length;
+/** Take examples off the list: unfinished ones, and the last copy of one that is played again. */
+function clearExamples(which) {
+  const all = store.loadMeetings(), stay = all.filter((m) => !which(m));
+  if (stay.length === all.length) return;
+  store.saveMeetings(stay); if (savePending && which(savePending)) savePending = null;
+  if (!stay.some((m) => m.id === meeting.id) && which(meeting)) switchTo(newMeeting());
+  scheduleActionsCount();
+}
+/** Going back while one plays ends it, and it leaves no half a note behind. */
+async function leaveExample() {
+  const m = meeting; if (session?.engine !== "sample" || !untouchedExample(m)) return;
+  await stopRecording(); flushSave();
+  if (leftEarly(m)) { clearExamples((x) => x.id === m.id); if (atHome()) { renderLibrary(); renderStatus(); } }
+}
+window.addEventListener("pagehide", () => { if (session?.engine === "sample" && leftEarly(meeting)) { const id = meeting.id; savePending = null; store.saveMeetings(store.loadMeetings().filter((m) => m.id !== id)); } });
 function playSample(sample = SAMPLE_MEETING) {
   if (session || !notBusy()) return;
   currentSample = sample;
+  flushSave(); clearExamples((m) => leftEarly(m) || (untouchedExample(m) && m.title === sample.title));
   if (atHome() || meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); }
   if (!meeting.notes.trim()) { editor.value = meeting.notes = sample.notes; renderBackdrop(); }
   startRecording("sample");
@@ -2401,7 +2451,7 @@ document.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.
 window.addEventListener("resize", sizeTitle);
 for (const t of document.querySelectorAll("[data-tab]")) t.onclick = () => { if (t.dataset.tab === "enhanced") settleTyped(); showTab(t.dataset.tab); };
 for (const t of document.querySelectorAll("[data-side]")) t.onclick = () => showSide(t.dataset.side);
-window.addEventListener("beforeunload", (e) => { flushSave(); if (session) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", (e) => { flushSave(); if (session && session.engine !== "sample") { e.preventDefault(); e.returnValue = ""; } });
 document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.isComposing) return;
@@ -2420,6 +2470,8 @@ if ("serviceWorker" in navigator && location.protocol !== "file:" && !params.has
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
+store.cleanOld();
+clearExamples((m) => leftEarly(m) && Date.now() - (m.updatedAt || 0) > 120000);      // not one playing in another tab right now
 fillTemplates(); renderRecipes(); loadIntoUI(); route(); setupBanner(); updateActionsCount();
 
 // Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions · ?demo=people · ?demo=sample-doctor (or -lecture, -customer, -one_on_one)

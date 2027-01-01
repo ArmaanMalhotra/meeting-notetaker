@@ -3,6 +3,7 @@
 // Whoever opens a link gets content a stranger could have written, so reading one is strict: it is size-capped,
 // checked field by field, and only ever shown as plain text.
 import { shortTs } from "./postprocess.js";
+import { mark } from "./words.js";
 
 /** Longer links get cut off or refused by some chat and mail apps, so longer notes are shared as a file. */
 export const LINK_LIMIT = 8000;
@@ -73,11 +74,20 @@ export async function unpackLink(packed) {
 export function asMeeting(note, now = Date.now()) {
   const [y, mo, day] = note.date.split("-").map(Number), segs = note.segments.map((s, idx) => ({ idx, start: s.start, speaker: s.speaker || null, text: s.text }));
   return {
-    id: crypto.randomUUID(), title: note.title, createdAt: new Date(y, mo - 1, day, 12).getTime() || now, updatedAt: now, duration: note.minutes * 60, notes: "", aiLines: [], segments: segs, chat: [], engine: "", shared: true,
+    id: crypto.randomUUID(), title: note.title, createdAt: new Date(y, mo - 1, day, 12).getTime() || now, updatedAt: now, duration: note.minutes * 60, notes: "", aiLines: [], segments: segs, chat: [], engine: "", shared: true, sharedAs: linkMark(note),
     enhanced: { lines: note.lines.map((l) => ({ kind: l.kind, indent: " ".repeat(l.indent), bullet: l.bullet, body: l.body, citations: l.cites, flags: [] })), edited: true, provider: "shared", model: "", templateId: "", createdAt: now,
       stats: { user_lines: 0, user_lines_preserved: 0, user_lines_restored: 0, ai_lines: note.lines.filter((l) => l.kind === "ai").length } },
   };
 }
+
+const body = (title, lines) => JSON.stringify([title, lines.map((l) => [l.kind, l.body])]);
+/** A note saved from the same link before, if it's still here. What was in the link is compared, as it may have been changed since. */
+export function alreadySaved(note, meetings) {
+  const as = body(note.title, note.lines), day = asMeeting(note).createdAt;
+  return meetings.find((m) => m.shared && (m.sharedAs ? m.sharedAs === linkMark(note) : m.createdAt === day && body(m.title, m.enhanced?.lines || []) === as)) || null;
+}
+/** A short mark of what a link holds (not its words). */
+export const linkMark = (note) => mark(JSON.stringify(note));
 
 // ---------- showing one ----------
 

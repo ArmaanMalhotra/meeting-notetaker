@@ -15,6 +15,8 @@ export const stem = (w0) => {
 };
 export const rawWords = (t) => (t || "").toLowerCase().replace(/’/g, "'").match(/[\p{L}\p{N}][\p{L}\p{N}'%.-]*[\p{L}\p{N}%]|[\p{L}\p{N}]/gu) || [];
 export const isContent = (w) => !STOP.has(w) && (w.length > 1 || /\d/.test(w));
+/** A short mark of a text: tells whether it changed, and holds none of its words. */
+export function mark(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (const c of s) { const k = c.codePointAt(0); a = Math.imul(a ^ k, 2654435761); b = Math.imul(b ^ k, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 /** Stemmed content words, in order. */
 export const terms = (t) => rawWords(t).filter(isContent).map(stem);
 

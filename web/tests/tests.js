@@ -1,8 +1,8 @@
 // Browser tests for the web demo. Run: python3 web/tools/run_tests.py  (headless Chrome), or open
 // http://localhost:8123/web/tests/ while serving the repo root.
 import { cutLines, holdCuts, lineKey, ownWords, silence, silenceParts, soundSpans } from "../js/cut.js";
-import { answerAsk, carryOver, dropLines, markSources, outgoing } from "../js/typed.js";
-import { asMeeting, notePage, packLink, shareable, unpackLink } from "../js/sharelink.js";
+import { answerAsk, carryOver, dropLines, forgetTyped, fromMark, goneLines, markSources, outgoing, toStore } from "../js/typed.js";
+import { alreadySaved, asMeeting, notePage, packLink, shareable, unpackLink } from "../js/sharelink.js";
 import { citationSegments, resolvedDates, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, transcriptText, unsupportedDetails, userNoteLines } from "../js/postprocess.js";
 import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, retryPolicy, sortChatModels } from "../js/llm.js";
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
@@ -1259,7 +1259,7 @@ await test("e2e home → note → notes write themselves → home", async () => 
   eq([view(), d.querySelectorAll("#library-list button.t").length], ["home", 0], "an empty note isn't kept");
 
   w.__app.playSample("doctor");
-  ok(await until(() => d.querySelectorAll(".seg").length > 3), "example playing");
+  ok(await until(() => d.querySelectorAll(".seg").length > 3), "example playing"); w.__app.meeting.folder = "Kept";      // something of their own, so it goes on when they leave
   eq([$("live").hidden, $("btn-record").hidden, $("consent-strip").hidden], [false, true, true], "recording controls, and no consent line for a made-up meeting");
   $("panel").hidden || $("btn-panel-close").click();
   ok(!$("ticker").hidden && $("ticker").textContent.length > 3, "the last words show above the bar");
@@ -2036,6 +2036,32 @@ await test("a line deleted from My notes leaves the full notes and their earlier
   eq(dropLines([tl("heading", "## Secret plan"), tl("ai", "said")], (l) => l.kind === "heading").map((l) => l.body), ["## Also discussed", "said"], "a typed heading doesn't leave its lines under the wrong one");
 });
 
+await test("a deleted line leaves everything made from it, and no copy of My notes is kept", async () => {
+  const gone = /PRIVATE|quit|June/i, note = (over = {}) => { const m = typedNote({ title: "Quitting in June", titleMade: true, chat: [{ role: "user", text: "what do I need to do" }, { role: "assistant", text: "From your notes:\nPRIVATE: quitting in June", lines: [{ text: "From your notes:", citations: [] }, { text: "PRIVATE: quitting in June", citations: [] }] }, { role: "user", text: "when do the posters go up" }, { role: "assistant", text: "On Monday", lines: [{ text: "On Monday", citations: [0] }] }], ...over }); m.enhanced.lines.push(tl("ai", "Quitting has to be announced", { flags: ["uncited"] }), tl("heading", "## Quitting"), tl("ai", "Posters first", { citations: [0] })); m.enhanced.from = fromMark(2, m.notes); m.enhancedPrev = [structuredClone(m.enhanced)]; return m; };
+  const m = note(), was = m.notes.split("\n"); ok(!gone.test(m.enhanced.from), "only a mark of My notes is kept with the full notes"); m.notes = "posters?"; const open = JSON.stringify(m), stored = toStore(m, was, m.notes);
+  ok(!gone.test(JSON.stringify(stored)), `what is stored holds none of it (${JSON.stringify(stored).match(/.{40}(?:PRIVATE|quit|June).{20}/i)?.[0] || ""})`); eq(JSON.stringify(m), open, "the open note is as it was, so undo works"); eq(stored.chat.length, 2, "other answers stay"); ok(stored.enhanced.lines.some((l) => l.body === "Posters first") && stored.enhanced.lines.some((l) => /radio advert/.test(l.body)), "and so do the other lines");
+  forgetTyped(m, was, m.notes); ok(!gone.test(JSON.stringify(m)), "the same once they're done");
+  const part = note(); part.notes = "posters?\nPRIVATE: call Ann"; const p2 = toStore(part, was, part.notes); ok(!/quit|June/i.test(JSON.stringify([p2.enhanced, p2.enhancedPrev, p2.title, p2.chat])), "a line only partly deleted: the words that went are gone");
+  const fixed = note(); markSources(fixed.enhanced.lines, fixed.notes); Object.assign(fixed.enhanced.lines[3], { edited: true, body: "Talk to Ann" }); fixed.notes = "posters?"; ok(!/PRIVATE/.test(JSON.stringify(toStore(fixed, was, fixed.notes))), "a line they changed in the full notes is asked about, without the old words");
+  eq(goneLines(["PRIV", "PRIVATE: qu", "old line"], "PRIVATE: quitting"), ["old line"], "a line still being typed isn't a deleted one");
+  const old = note(); old.notes = "posters?"; for (const v of [old.enhanced, ...old.enhancedPrev]) v.from = `2|posters?\nPRIVATE: quitting in June`; const read = repairMeeting(old); ok(!gone.test(JSON.stringify(read.meeting)) && !read.mended, `a note from an earlier version is cleaned when it's read (${JSON.stringify(read.meeting).match(/.{40}(?:PRIVATE|quit|June).{20}/i)?.[0] || ""})`);
+  const same = note(); same.enhanced.from = `2|${same.notes}`; eq(repairMeeting(same).meeting.enhanced.from, fromMark(2, same.notes), "one with nothing deleted stays up to date"); ok(/PRIVATE/.test(JSON.stringify(repairMeeting(same).meeting.enhanced.lines)), "and keeps its lines");
+});
+
+await test("deleting a typed line, in the app: gone from all of storage and from a backup, without opening the full notes", async () => {
+  const gone = /PRIVATE|quitting/, all = () => JSON.stringify({ ...localStorage, ...sessionStorage }), where = () => all().match(/.{50}(?:PRIVATE|quitting).{20}/)?.[0] || "";
+  const note = typedNote({ chat: [{ role: "user", text: "june?" }, { role: "assistant", text: "From your notes:\nPRIVATE: quitting in June", lines: [{ text: "From your notes:", citations: [] }, { text: "PRIVATE: quitting in June", citations: [] }] }] }); note.enhanced.from = `2|${note.notes}`; note.enhancedPrev = [structuredClone(note.enhanced)];
+  const first = await openApp([note]); ok(gone.test(all()), "there to begin with"); first.w.document.body.dataset.x = "1";
+  localStorage.setItem("mn.allchat.v1", JSON.stringify([{ role: "user", text: "plans?" }, { role: "assistant", text: "PRIVATE: quitting in June", lines: [{ text: "PRIVATE: quitting in June", citations: [] }] }, { role: "user", text: "posters?" }, { role: "assistant", text: "On Monday", lines: [{ text: "On Monday", citations: [] }] }])); localStorage.setItem("mn.meetings.damaged", `${JSON.stringify([note, { id: "other", notes: "keep me" }])}\n{"cut": "PRIVATE: quitting in June", "x": "keep this"\n`);
+  const a = await openApp(); await a.app.openMeeting("typed"); a.$("tab-mine").click(); let file = null; a.w.URL.createObjectURL = (b) => { file = b; return "about:blank#x"; }; a.w.HTMLAnchorElement.prototype.click = () => {};
+  a.type("editor", "posters?"); await a.wait(700); ok(!gone.test(all()), `once it's saved, before anything else is pressed (${where()})`); ok(/keep me/.test(all()) && /keep this/.test(all()) && /On Monday/.test(localStorage.getItem("mn.allchat.v1")), "nothing else went");
+  a.type("editor", "posters?\nPRIVATE: quitting in June"); await a.wait(700); ok(a.app.meeting.enhanced.lines.some((l) => gone.test(l.body)) && savedNotes()[0].enhanced.lines.some((l) => gone.test(l.body)), "put back while still typing: nothing was lost");
+  a.type("editor", "posters?"); a.$("btn-back").click(); ok(!gone.test(all()), `leaving straight away (${where()})`); a.$("btn-export").click(); ok(file && !gone.test(await file.text()), "a backup doesn't have it");
+  const b = await openApp(); await b.app.openMeeting("typed"); b.$("tab-enhanced").click(); ok(!gone.test(all()) && !gone.test(b.w.document.body.textContent) && b.$("enhanced").textContent.includes("posters go up"), "nor after a reload, on any tab");
+  b.$("tab-mine").click(); b.type("editor", "posters?\nSECRETLY moving to Oslo"); await b.wait(600); await b.app.enhance(); ok(/Oslo/.test(JSON.stringify(savedNotes()[0].enhanced)), "a new line, written into the full notes"); b.$("tab-mine").click(); b.type("editor", "posters?"); await b.wait(600); ok(!/SECRETLY|Oslo/.test(all()), `gone again, with everything kept with the full notes (${all().match(/.{50}(?:SECRETLY|Oslo).{20}/)?.[0] || ""})`);
+  localStorage.removeItem("mn.allchat.v1"); localStorage.removeItem("mn.meetings.damaged");
+});
+
 await test("what goes out: no typed line, nothing repeated from one, unless they say so", async () => {
   const m = typedNote({ title: "Quitting in June", titleMade: true }); m.enhanced.lines.push(tl("ai", "Someone may be quitting", { flags: ["uncited"] }), tl("heading", "## Quitting"), tl("ai", "The posters go up on Monday", { citations: [0] }));
   const { meeting: out, count } = outgoing(m, m.notes), text = JSON.stringify(out); eq(count, 2, "counts the typed lines");
@@ -2132,7 +2158,8 @@ await test("deleting part of a transcript: its sound becomes silence", async () 
 
 const squeeze = !location.search.includes("fast");
 if (!squeeze) skipped.push("deleting part of a transcript, in the app (no IndexedDB in this browser)"); else await test("deleting part of a transcript, in the app: warned, undone, then final", async () => {
-  const saved = () => JSON.stringify({ ...localStorage }), a = await openApp([secretNote()]); localStorage.setItem("mn.allchat.v1", JSON.stringify([{ role: "user", text: "who is away" }, { role: "assistant", text: "Dana, for kidney surgery", lines: [{ text: "Dana, for kidney surgery", citations: [] }] }]));
+  const old = secretNote(); for (const v of [old.enhanced, ...old.enhancedPrev]) v.from = "6|venue?\n- Dana has kidney surgery";      // as versions before this one wrote it
+  const saved = () => JSON.stringify({ ...localStorage, ...sessionStorage }), a = await openApp([old]); localStorage.setItem("mn.meetings.damaged", `${JSON.stringify([old])}\n{"cut": "I will send you the hospital letter tomorrow."\n`); localStorage.setItem("mn.allchat.v1", JSON.stringify([{ role: "user", text: "who is away" }, { role: "assistant", text: "Dana, for kidney surgery", lines: [{ text: "Dana, for kidney surgery", citations: [] }] }]));
   const b = await openApp(); localStorage.setItem("mn.settings.v1", localStorage.getItem("mn.settings.v1") || "{}");
   await saveAudio("secret", [{ offset: 0, blob: encodeWav(new Float32Array(30 * 8000).fill(0.5), 8000) }]); await b.app.openMeeting("secret"); ok(await b.until(() => b.app.audioParts.length === 1), "with its recording");
   const go = async (...picks) => { b.$("btn-cut").click(); ok(!b.$("cut-bar").hidden && b.$("cut-go").disabled, "picking starts"); for (const i of picks) b.$(`seg-${i}`).click(); b.$("cut-go").click(); ok(b.$("cut-dialog").open, "it asks first"); };
@@ -2146,7 +2173,32 @@ if (!squeeze) skipped.push("deleting part of a transcript, in the app (no Indexe
   ok(/typed since/.test(b.app.meeting.notes) && b.app.meeting.segments.length === 6 && b.app.meeting.chat.length === 6 && !b.app.meeting.cuts && /kidney/.test(localStorage.getItem("mn.allchat.v1")), `all of it, and what was typed meanwhile (${[b.app.meeting.segments.length, b.app.meeting.chat.length, JSON.stringify(b.app.meeting.cuts), b.app.meeting.notes, localStorage.getItem("mn.allchat.v1")].join("; ")})`); sound = await loadAudio("secret"); eq(new Int16Array((await sound[0].blob.arrayBuffer()).slice(44)).every((x) => x !== 0), true, "with the sound");
   await go(3, 2); b.$("cut-yes").click(); ok(await b.until(() => !b.$("cut-dialog").open, 15000), "deleted again, picked from the bottom up"); b.app.finishCut(true); eq(b.app.undoCut, null, "after the time is up there is nothing to undo with"); ok(b.$("banner").hidden && !SECRET.test(saved()) && !SECRET.test(JSON.stringify(b.app.meeting)), "and it's gone");
   await saveAudio("secret", [{ offset: 0, blob: new Blob(["not sound"]) }]); await go(0); b.$("cut-yes").click(); ok(await b.until(() => /couldn't be cut out/.test(b.$("cut-warning").textContent), 15000), "a recording it can't cut: it says so"); eq(b.app.meeting.segments.length, 4, "and has deleted nothing"); ok(/whole recording/.test(b.$("cut-yes").textContent), "it offers to delete all of the sound"); b.$("cut-yes").click(); ok(await b.until(() => !b.$("cut-dialog").open, 15000) && !(await loadAudio("secret")) && b.app.meeting.segments.length === 3, "which does");
-  b.app.finishCut(); localStorage.removeItem("mn.allchat.v1");
+  b.app.finishCut(); localStorage.removeItem("mn.allchat.v1"); localStorage.removeItem("mn.meetings.damaged");
+});
+
+await test("R4: one example note, marked as one, and none when it's left early", async () => {
+  const old = { title: "Weekly launch sync", engine: "sample", notes: SAMPLES[0].notes, segments: SAMPLES[0].segments.slice(0, 3).map((s, idx) => ({ ...s, idx })) };
+  const a = await openApp([plainNote("mine"), plainNote("half1", old), plainNote("half2", old), plainNote("used", { ...old, notes: `${old.notes}\nmy own line` })]);
+  eq(savedNotes().map((m) => m.id).sort(), ["mine", "used"], "unfinished ones from before are cleared away, but never one they wrote in"); ok(/^Example/.test(a.w.document.querySelector("#library-list li:not(.day) .meta").textContent) || /Example/.test(a.$("library-list").textContent), "marked in the list");
+  const count = () => savedNotes().filter((m) => m.engine === "sample" && m.id !== "used").length;
+  a.$("btn-sample").click(); ok(await a.until(() => a.app.meeting.segments.length >= 1 && count() === 1), "it plays"); a.$("btn-back").click(); ok(await a.until(() => !a.app.session && count() === 0), "Back ends it and nothing is left"); eq(a.rows().length, 2, "nor in the list");
+  a.$("btn-sample").click(); await a.until(() => a.app.meeting.segments.length >= 1 && count() === 1); await a.go("about:blank"); eq(count(), 0, "closing the page does the same");
+  const b = await openApp(); for (let i = 0; i < 2; i++) { b.$("btn-sample").click(); await b.until(() => !b.$("example-bar").hidden); b.$("btn-skip").click(); ok(await b.until(() => b.app.meeting.enhanced && !b.app.session), "played to the end"); b.$("btn-back").click(); await b.wait(100); eq(count(), 1, `one example note after watching it ${i + 1}×`); }
+  b.$("btn-sample").click(); await b.until(() => b.app.meeting.segments.length >= 1); b.type("editor", `${b.$("editor").value}\nmy own line`); b.$("btn-back").click(); await b.wait(200); ok(b.app.session, "one they typed in goes on"); await b.app.stopRecording(); b.app.showHome(); ok(savedNotes().some((m) => m.id !== "used" && /my own line/.test(m.notes)), "and is kept");
+});
+
+await test("R5: a backup too big for this browser brings back the newest that fit", async () => {
+  const a = await openApp([plainNote("mine")]), long = "We talked about the budget again. ".repeat(600), big = Array.from({ length: 400 }, (_, i) => plainNote(`n${i}`, { updatedAt: 1767200000000 - i * 1000, notes: long }));
+  const r = a.app.importMeetings({ meetings: big }), now = savedNotes(); ok(r.added > 50 && r.left === 400 - r.added, `some are back (${r.added} of 400)`); eq(now.length, r.added + 1, "next to what was there"); ok(now.some((m) => m.id === "mine") && now.some((m) => m.id === "n0") && !now.some((m) => m.id === "n399"), "the newest");
+  a.$("btn-new").click(); a.type("editor", "still works"); await a.wait(600); ok(savedNotes().some((m) => m.notes === "still works"), "with room for new notes"); ok(localStorage.getItem("mn.room") === null, "nothing left over");
+  const input = a.$("import-input"), pick = new a.w.DataTransfer(); pick.items.add(new a.w.File([JSON.stringify({ meetings: big })], "backup.json")); input.files = pick.files; input.dispatchEvent(new a.w.Event("change")); ok(await a.until(() => /too big for this browser's storage/.test(a.$("toast").textContent), 120000), "and it says why"); ok(!/doesn't look like/.test(a.$("toast").textContent), "not that it isn't a backup");
+  localStorage.removeItem("mn.meetings.v1");
+});
+
+await test("R7: a link saved twice is one note, with the day and no made-up time", async () => {
+  const note = { title: "Fair plans", date: "2026-12-30", minutes: 4, lines: [{ kind: "ai", indent: 0, bullet: true, body: "The hall is booked", cites: [] }], segments: [] }, one = asMeeting(note);
+  eq(alreadySaved(note, [plainNote("x"), one])?.id, one.id, "it's found"); eq(alreadySaved(note, [{ ...one, title: "Renamed", enhanced: null }])?.id, one.id, "after changes too"); eq(alreadySaved({ ...note, title: "Other" }, [one]), null, "another note isn't"); const { sharedAs, ...before } = one; eq(alreadySaved(note, [before])?.id, one.id, "also one saved by an earlier version"); ok(!/hall|Fair/.test(sharedAs), "the mark holds no words");
+  const a = await openApp([one]); const meta = a.w.document.querySelector("#library-list .grow .meta").textContent; ok(!/12:00/.test(meta) && /Sent to you/.test(meta) && /4 min/.test(meta), `no time nobody gave (${meta})`);
 });
 
 await test("N8: a silent microphone is mentioned once, in the banner", async () => {

@@ -380,6 +380,7 @@ label.check input { margin-top: 4px; accent-color: var(--ink); }
 .menu-list .menu-row select { flex: 1; min-width: 0; max-width: 210px; margin: 0; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: inherit; font-size: 13px; }
 .menu-list .danger { color: var(--err); }
 .toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: var(--btn); color: var(--btn-ink); padding: 10px 16px; border-radius: 12px; z-index: 30; font-size: 14px; width: max-content; max-width: min(480px, 92vw); box-shadow: var(--shadow); }
+body[data-view="note"]:has(#btn-enhance:not([hidden])) .toast { bottom: 150px; }      /* not over the button to press next */
 .toast.error { background: #9d2118; color: #fff; }
 .popover { position: fixed; z-index: 25; max-width: 340px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13px; box-shadow: var(--shadow); }
 .popover .ts { font-size: 12px; color: var(--muted); }

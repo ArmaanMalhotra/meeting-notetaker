@@ -3,7 +3,7 @@
 import { coverage, OVERLAP_NOTED, transcriptText, userNoteLines } from "./postprocess.js";
 import { instantTitle } from "./instant.js";
 import { TEMPLATES } from "./data.js";
-import { numberValues, terms } from "./words.js";
+import { mark, numberValues, terms } from "./words.js";
 
 export const plain = (s) => (s || "").replace(/^#+\s*/, "").replace(/\s+/g, " ").trim().toLowerCase();
 export const OURS = new Set([...TEMPLATES.flatMap((t) => t.sections.map((s) => s.title)), "Topics", "Decisions", "Action items", "Open questions", "Also discussed", "From your notes", "About these notes"].map(plain));
@@ -86,6 +86,64 @@ export function carryOver(meeting, notes) {
   done.removed = [...new Set(done.removed)];
   if (done.removed.length) retitle(meeting, done.removed.join("\n"), notes);
   return done;
+}
+
+/** What full notes were written from, to tell when they're out of date: how many transcript lines, and a mark of My notes (not its words). */
+export const fromMark = (count, notes) => `${count}|~${mark((notes || "").trim())}`;
+/** Versions before this one kept My notes itself there. Returns the lines found in such a copy, and replaces it by the mark (in place). */
+export function cleanFrom(v) {
+  if (typeof v?.from !== "string" || !v.from || /^\d+\|~[0-9a-z]+$/.test(v.from)) return [];
+  const [, count, notes] = /^(\d+)\|([^]*)$/.exec(v.from) || [, 0, v.from]; v.from = fromMark(count, notes);
+  return notes.split("\n").filter((l) => l.trim());
+}
+
+const bullet = (s) => plain((s || "").replace(/^\s*[-*•]\s*/, ""));
+/** Lines of My notes that were there before and aren't now. The start of a line that is still being typed isn't one. */
+export function goneLines(before, notes) {
+  const now = (notes || "").split("\n").map(bullet).filter(Boolean), have = new Set(now);
+  return [...before].filter((l) => { const p = bullet(l); return p && !have.has(p) && !now.some((n) => n.startsWith(p)); });
+}
+/** Does this text repeat one of these deleted lines, or say a word that was only in them? */
+export function repeats(gone, elsewhere) {
+  const words = onlyIn(gone.join("\n"), elsewhere), whole = gone.map(bullet).filter((p) => p.includes(" "));
+  return (text, cited = false) => mentions(text, words) || (!cited && whole.some((p) => plain(text).includes(p)));
+}
+/** Questions with their answers, without the ones that repeat it. */
+export function dropAnswers(chat, hit) {
+  const out = [];
+  for (let i = 0; i < (chat || []).length; i++) {
+    const q = chat[i], pair = q.role === "user" && chat[i + 1]?.role === "assistant" ? [q, chat[++i]] : [q];
+    if (!pair.some((c) => (c.role === "user" || !c.lines?.length ? hit(c.text, c.role !== "assistant") : c.lines.some((l) => hit(l.text, !!l.citations?.length))))) out.push(...pair);
+  }
+  return out;
+}
+
+/**
+ * Lines deleted from or changed in My notes leave everything that was made from them: the full notes with their earlier
+ * versions, the title, and answers in Ask. `before` holds lines that were in My notes. Changes the note; returns what carryOver does.
+ */
+export function forgetTyped(meeting, before, notes) {
+  const gone = goneLines(before, notes), versions = [meeting.enhanced, ...(meeting.enhancedPrev || [])].filter((v) => v && v.provider !== "shared");
+  // A dark line that came from a deleted one, and wasn't changed since, needs no question.
+  const old = new Set(gone.map(bullet)); for (const v of versions) for (const l of v.lines) if (!l.mine && !l.edited && !l.kept && l.kind !== "blank" && !OURS.has(plain(l.body)) && l.kind !== "ai" && old.has(bullet(l.body))) l.mine = l.body;
+  const done = carryOver(meeting, notes), all = [...gone, ...done.removed]; done.gone = all;
+  if (!all.length) return done;
+  const hit = repeats(all, `${said(meeting)}\n${notes}`);
+  for (const v of versions) {
+    const out = (l) => !l.edited && !l.kept && !!l.body && l.kind !== "blank" && !OURS.has(plain(l.body)) && hit(l.body, true);
+    if (v.lines.some(out)) v.lines = dropLines(v.lines, out);
+  }
+  done.ask = done.ask.filter((a) => versions.some((v) => v.lines.includes(a.line)));
+  meeting.chat = dropAnswers(meeting.chat, hit);
+  retitle(meeting, all.join("\n"), notes);
+  return done;
+}
+/** The note as it is stored while they may still be typing: already without what they took out. `meeting` itself stays as it is, so ⌘Z works. */
+export function toStore(meeting, before, notes) {
+  if (!meeting.enhanced && !meeting.chat?.length) return meeting;
+  const m = { ...meeting, enhanced: structuredClone(meeting.enhanced), ...(meeting.enhancedPrev ? { enhancedPrev: structuredClone(meeting.enhancedPrev) } : {}), chat: [...(meeting.chat || [])] };
+  for (const a of forgetTyped(m, before, notes).ask) if (a.line.mine) a.line.mine = "(changed)";      // still asked about, without the old words
+  return m;
 }
 
 /** The title goes too when the app made it from words that are now gone. */

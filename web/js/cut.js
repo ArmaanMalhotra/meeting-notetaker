@@ -141,7 +141,7 @@ export function cutLines(meeting, gone, own = ownWords(meeting, gone).filter((x)
     texts.push(...went.map((l) => l.body)); if (v === meeting.enhanced) count.lines = went.length;
     if (!lines.some((l) => l.kind !== "heading" && l.body)) return null;
     const mine = lines.filter((l) => l.kind === "noted").length, s = v.stats || {};
-    return { ...structuredClone(v), lines: structuredClone(lines), from: went.length ? "" : v.from, stats: { ...s, ai_lines: lines.filter((l) => l.kind === "ai").length, user_lines: Math.min(s.user_lines || 0, Math.max(mine, 0)), user_lines_preserved: Math.min(s.user_lines_preserved || 0, mine), user_lines_restored: Math.min(s.user_lines_restored || 0, mine) } };
+    return { ...structuredClone(v), lines: structuredClone(lines), from: went.length || !/^\d+\|~/.test(v.from || "") ? "" : v.from, stats: { ...s, ai_lines: lines.filter((l) => l.kind === "ai").length, user_lines: Math.min(s.user_lines || 0, Math.max(mine, 0)), user_lines_preserved: Math.min(s.user_lines_preserved || 0, mine), user_lines_restored: Math.min(s.user_lines_restored || 0, mine) } };
   };
   m.enhanced = version(meeting.enhanced) ?? null;
   if (meeting.enhancedPrev) m.enhancedPrev = meeting.enhancedPrev.map(version).filter(Boolean);

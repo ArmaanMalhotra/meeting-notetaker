@@ -6,6 +6,10 @@ Plain-English list of what changed. Newest first.
 
 - **Delete part of a transcript, with its sound.** ••• → Delete part of the transcript. It also goes from the notes and their earlier versions, to-dos, answers in Ask and later backups, and the recording is silent there. You see what will go first, and have 30 seconds to undo it.
 - **Fixed: a private line you typed could go out with a shared note.** The lines you typed are now left out of everything that leaves the app (link, file, copy, Slack, email, print, Markdown) unless you tick “Include the lines I typed”, and the send box says exactly what goes. A line you delete from My notes now leaves the full notes too, with their earlier versions. If you had changed it there, it asks. Links and files you already sent can't be changed.
+- **A line you delete from My notes is gone everywhere within a second**: from the full notes and their earlier versions, answers in Ask, and later backups, without opening the full notes first. Earlier versions also kept a hidden copy of My notes inside each note; that copy is removed the next time you open the app. ⌘Z still brings the line back while you're typing.
+- Examples no longer pile up: there is one note per example, marked “Example”, and none if you leave early.
+- A backup too big for your browser now restores the newest notes that fit, and says how many are still in the file. It used to say the file wasn't a backup.
+- Opening a shared link you already saved says so and opens your copy.
 - **Ask no longer says “couldn't find that” about a word that was said.** It gives the closest thing said, with a warning, or tells you where the word comes up.
 - The notes now keep or count every date, amount and time that was said. “Let us cancel…” counts as a decision, and “Nine is too early, can we say 10:30?” changes the time.
 - **Before you meet someone again**, a new note with their name on it says when you last met and how much is still open. One tap shows the rest.

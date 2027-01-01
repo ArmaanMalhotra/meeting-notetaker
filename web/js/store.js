@@ -38,12 +38,25 @@ export function forgetInDamaged(id, texts) {
   putDamaged(after.length ? `${after.join("\n")}\n` : "");
   return before;
 }
+/** Lines deleted from My notes leave the copy that was set aside as well; the rest of it stays. */
+export function forgetLinesInDamaged(id, gone) {
+  const before = damagedText(), lost = new Set(gone.map((l) => l.trim()).filter(Boolean)); if (!before || !lost.size) return;
+  const long = [...lost].filter((l) => l.length > 7).sort((a, b) => b.length - a.length), clean = (v) => (typeof v === "string" ? long.reduce((s, l) => s.split(l).join(""), v.split("\n").filter((l) => !lost.has(l.trim())).join("\n")) : Array.isArray(v) ? v.map(clean) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== "from" || !v.lines).map(([k, x]) => [k, clean(x)])) : v);
+  const after = before.split("\n").filter(Boolean).map((raw) => {
+    try { const list = JSON.parse(raw); if (Array.isArray(list)) return JSON.stringify(list.map((m) => (m?.id === id ? clean(m) : m))); } catch { /* not readable: take the words out of it */ }
+    return long.reduce((s, l) => s.split(JSON.stringify(l).slice(1, -1)).join("").split(l).join(""), raw);
+  }).join("\n") + "\n";
+  if (after !== before) { asideAlready = null; putDamaged(after); }
+}
 export function putDamaged(text) { try { if (text) localStorage.setItem(DAMAGED, text); else localStorage.removeItem(DAMAGED); } catch { /* no room */ } }
 
 export function saveMeetings(list) {
   try { localStorage.setItem(MEETINGS, JSON.stringify(list)); return true; }
   catch { return false; } // quota: caller shows a warning
 }
+
+/** Is there room for a few more notes? */
+export function hasRoom(chars = 200000) { try { localStorage.setItem("mn.room", "x".repeat(chars)); return true; } catch { return false; } finally { localStorage.removeItem("mn.room"); } }
 
 export function upsertMeeting(m) {
   const list = loadMeetings().filter((x) => x.id !== m.id);
@@ -52,6 +65,9 @@ export function upsertMeeting(m) {
 }
 
 // Each note as this tab last read or wrote it, so a save can tell what was changed here from what another tab changed.
+/** Notes written by earlier versions are cleaned as they're read (keep.js); this writes them back that way, once. */
+export function cleanOld() { if (/"from":"\d+\|(?!~[0-9a-z]+")/.test(localStorage.getItem(MEETINGS) || "")) saveMeetings(loadMeetings()); }
+
 const lastSeen = new Map();
 /** Remember the stored state of a note that was just opened. */
 export function opened(m) { lastSeen.set(m.id, JSON.stringify(m)); }
@@ -72,10 +88,10 @@ export function catchUpWith(m, stored = loadMeetings().find((x) => x.id === m.id
   return JSON.stringify({ ...m, updatedAt: 0 }) !== before;
 }
 
-/** Save an open note without undoing what another tab saved in it. Returns {ok, changed}: changed = it picked something up. */
-export function saveOpen(m) {
+/** Save an open note without undoing what another tab saved in it. `as` makes what is stored from what is open. Returns {ok, changed}: changed = it picked something up. */
+export function saveOpen(m, as = (x) => x) {
   const list = loadMeetings(), changed = catchUpWith(m, list.find((x) => x.id === m.id));
-  const mine = { ...m, updatedAt: Date.now() };
+  const mine = { ...as(m), updatedAt: Date.now() };
   if (!saveMeetings([mine, ...list.filter((x) => x.id !== m.id)])) return { ok: false, changed };
   m.updatedAt = mine.updatedAt; opened(mine);
   return { ok: true, changed };

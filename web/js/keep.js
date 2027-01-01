@@ -3,6 +3,7 @@
 //   mergeMeetings: the same note changed in two tabs is put together, so neither tab writes an old copy over the other.
 
 import { holdCuts } from "./cut.js";
+import { cleanFrom, forgetTyped } from "./typed.js";
 
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const YEAR_9999 = 253402300799000;
@@ -55,6 +56,13 @@ export function repairMeeting(raw, now = Date.now()) {
   };
   if (raw.enhanced != null && (moved || !goodNotes(raw.enhanced))) { mended = true; m.enhanced = mend(raw.enhanced); } else if (raw.enhanced === undefined) m.enhanced = null;
   if (raw.enhancedPrev !== undefined && (moved || !Array.isArray(raw.enhancedPrev) || !raw.enhancedPrev.every(goodNotes))) { mended = true; m.enhancedPrev = (Array.isArray(raw.enhancedPrev) ? raw.enhancedPrev : []).map(mend).filter(Boolean); }
+  // Full notes written by an earlier version kept a copy of My notes. It goes, and so does what was deleted from My notes since.
+  const kept = [m.enhanced, ...(m.enhancedPrev || [])], copies = kept.some((v) => typeof v?.from === "string" && v.from && !/^\d+\|~[0-9a-z]+$/.test(v.from));
+  if (copies) {
+    if (m.enhanced) m.enhanced = structuredClone(m.enhanced); if (m.enhancedPrev) m.enhancedPrev = structuredClone(m.enhancedPrev);
+    const lines = [m.enhanced, ...(m.enhancedPrev || [])].flatMap(cleanFrom), ai = new Set((m.aiLines || []).map((l) => l.trim()));
+    forgetTyped(m, lines, m.notes.split("\n").filter((l) => !ai.has(l.trim())).join("\n"));
+  }
   return { meeting: m, mended };
 }
 
