@@ -31,6 +31,7 @@ If your microphone seems silent, a yellow banner says so. If no words were picke
 - Hover a line (or tap it on a phone) for **More detail**.
 - An orange **check** label marks a line with a number, date or name that isn't in the transcript or your notes.
 - To correct the transcript, press ✎ on a line. **••• → Fix a misheard word** replaces a name everywhere. Click a speaker label to rename that person.
+- Several people in one recording? On a computer, open the transcript and choose **Label who's talking**. It works on your device and goes by sound, so check it: tap a name to give a line to someone else, or to change the name everywhere. Lines marked **Who?** weren't clear.
 - **Share → Send as a link or file** shows exactly what the other person will see, then copies a link or saves a web page they can open without an account. The note travels inside the link itself, so nothing is uploaded. **Anyone who gets the link can read it, and you can't take it back or change it later.** The transcript is left out unless you tick it; a recording only fits in the file. Long notes are too big for a link and go as a file. A link someone sends you is only saved if you press Save.
 - **Share** also copies a short version, copies for Slack, starts an email, makes a PDF or downloads Markdown.
 
@@ -53,7 +54,7 @@ Without a key, notes are put together on your device by picking out what people 
 
 Your notes and transcript then go to that company, straight from your browser, each time you press **Write full notes** or ask something. The key is forgotten when you close the tab unless you tick *Remember keys on this device*.
 
-The free live transcript uses your browser's speech recognition (Chrome sends audio to Google, Safari may send it to Apple). To keep the sound on your device, choose **Settings → Live transcript → On this device**. It downloads a speech model once; words then appear a few seconds after each pause. For speaker names, add a **Deepgram** key.
+The free live transcript uses your browser's speech recognition (Chrome sends audio to Google, Safari may send it to Apple). To keep the sound on your device, choose **Settings → Live transcript → On this device**. It downloads a speech model once; words then appear a few seconds after each pause. For speaker names while you record, add a **Deepgram** key.
 
 ## 7. Keep your notes safe
 Notes live in this browser only, so clearing its data deletes them. **Settings → Back up all notes** saves everything except audio as one file. **Restore a backup** loads it here or on another device.

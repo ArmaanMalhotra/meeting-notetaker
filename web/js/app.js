@@ -8,7 +8,8 @@ import { repairMeeting } from "./keep.js";
 import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
 import { decodeTo16k, DECODE_LIMIT, transcribeFile } from "./upload.js";
-import { isDownloaded, speech, speechChoices, SPEECH_MODELS } from "./speech.js";
+import { isDownloaded, isPhone, speech, speechChoices, SPEECH_MODELS } from "./speech.js";
+import { VOICE_MODELS, voices } from "./voices.js";
 import { instantAsk, likelyLines, needsSearch } from "./ask.js";
 import { ranker, RANK_MODEL } from "./ranker.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
@@ -258,6 +259,8 @@ function renderStatus() {
   $("btn-enhance").hidden = !note || live || !!busy || !(talk || (!onDevice() && userNotes().trim())) || (written && !stale);
   $("enhance-label").textContent = written ? "Update full notes" : "Write full notes";
   $("note-tabs").hidden = !written; $("share-menu").hidden = !written; $("btn-rewrite").hidden = !written;
+  const bar = canTellApart(); $("voices-bar").hidden = !bar;
+  if (bar) $("voices-text").textContent = `More than one person talking? Their lines can be told apart by sound, on this device (${VOICE_MODELS.download} to download, once).`;
   $("template-chip").hidden = !talk && !written; $("btn-ics").hidden = talk || written || live || meeting.calendar?.start != null;
   $("btn-catchup").hidden = !talk;
   for (const id of ["btn-fill", "btn-fixword"]) $(id).hidden = !talk;
@@ -397,10 +400,48 @@ function addSegment(seg) {
   save(); renderTicker();
 }
 
+/** For voices told apart by sound, which can be wrong: give this line to someone else, or change a name everywhere. */
+function whoPicker(s) {
+  const all = [...new Set(meeting.segments.map((x) => x.speaker).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const sel = h("select", { class: `spk${s.speaker ? "" : " unsure"}`, "aria-label": "Who said this", title: s.speaker ? "Give this line to someone else, or change the name everywhere" : "It wasn't clear who said this. Pick someone if you know", onclick: (e) => e.stopPropagation() },
+    h("option", { value: "" }, "Who?"), ...all.map((n) => h("option", { value: n }, n)), s.speaker ? h("option", { value: "\u0000" }, `Rename ${s.speaker} everywhere…`) : null);
+  sel.value = s.speaker || "";
+  sel.onchange = () => {
+    if (editBlocked()) { sel.value = s.speaker || ""; return; }
+    if (sel.value === "\u0000") { sel.value = s.speaker; renameSpeaker(s.speaker); return; }
+    s.speaker = sel.value || null; if (meeting.enhanced) meeting.enhanced.from = "";     // the notes can be brought up to date
+    save(); renderTranscript(); renderStatus();
+  };
+  return sel;
+}
+
+/** Offered for a recording of a few people in one room, on a computer. */
+const canTellApart = () => !session && !busy && !isPhone() && typeof Worker !== "undefined" && audioParts.length > 0 && !meeting.voices && meeting.segments.length >= 8 && (meeting.duration || 0) >= 60 && !meeting.segments.some((s) => s.speaker);
+async function tellVoicesApart() {
+  if (!notBusy() || !canTellApart()) return;
+  const m = meeting; setBusy("Telling voices apart…");
+  const signal = currentAbort.signal;
+  try {
+    showProgress("Opening the recording…", 0);
+    const parts = [];
+    for (const p of audioParts) { tooBig(p.blob); parts.push({ offset: p.offset, samples: (await decodeTo16k(p.blob)).samples }); }
+    const { who, count } = await voices.tellApart(parts, m.segments, { signal, onDownload: (p) => showProgress(`Getting ready, one time only: ${Math.round(p * 100)}%`, p), onProgress: (p) => showProgress("Listening to who's talking, on this device…", p) });
+    m.voices = true;
+    if (count < 2) { toast("Only one voice stands out, so nothing was labelled."); return; }
+    const order = [...new Set(who.filter((x) => x != null))], unsure = who.filter((x) => x == null).length;
+    who.forEach((x, i) => { m.segments[i].speaker = x == null ? null : `Speaker ${order.indexOf(x) + 1}`; });
+    if (m.enhanced) m.enhanced.from = "";                      // offers to write the notes again with who said what
+    renderTranscript();
+    toast(`${order.length} voices. Tap a name to change it.${unsure ? ` ${unsure} ${unsure === 1 ? "line has" : "lines have"} no name, because it wasn't clear.` : ""}`, false, 9000, { label: "Undo", run: () => { if (m !== meeting || busy) { toast("Open that note first."); return; } for (const s of m.segments) s.speaker = null; delete m.voices; save(); renderTranscript(); renderStatus(); } });
+  } catch (e) { if (e.name !== "AbortError") toast(errorText(e), true, 9000); }
+  finally { $("interim").textContent = ""; setBusy(null); save(); renderStatus(); }
+}
+$("btn-voices").onclick = tellVoicesApart;
+
 function segmentEl(s) {
   return h("div", { class: "seg", id: `seg-${s.idx}`, title: "Play from here", onclick: () => playAt(s.start, s.idx) },
     h("span", { class: "ts" }, shortTs(s.start)),
-    s.speaker ? h("button", { class: "spk", title: Object.values(meeting.named || {}).includes(s.speaker) ? `“${s.speaker}” was worked out from what people called each other. Tap to change it everywhere` : `Rename “${s.speaker}” everywhere`, onclick: (e) => { e.stopPropagation(); renameSpeaker(s.speaker); } }, s.speaker + ":") : null,
+    meeting.voices ? whoPicker(s) : s.speaker ? h("button", { class: "spk", title: Object.values(meeting.named || {}).includes(s.speaker) ? `“${s.speaker}” was worked out from what people called each other. Tap to change it everywhere` : `Rename “${s.speaker}” everywhere`, onclick: (e) => { e.stopPropagation(); renameSpeaker(s.speaker); } }, s.speaker + ":") : null,
     h("span", { class: "seg-text" }, s.text),
     s.edited ? h("span", { class: "edited", title: "You corrected this line" }, " (edited)") : null,
     h("button", { class: "seg-edit", title: "Correct this line", "aria-label": "Correct this line", onclick: (e) => { e.stopPropagation(); editSegment(s); } }, "✎"));
@@ -2212,4 +2253,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { micWarning, playSample: (id) => playSample(SAMPLES.find((x) => x.id === id)), get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { micWarning, voices, tellVoicesApart, get audioParts() { return audioParts; }, playSample: (id) => playSample(SAMPLES.find((x) => x.id === id)), get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests

@@ -83,8 +83,25 @@ If the browser's own speech recognition picks up nothing, the recording is still
 
 **Calls.** Chrome and Edge on a computer can share the sound of a tab or the screen. The two sides are transcribed separately and marked “Me” and “Them”. If you use speakers instead of headphones, your microphone hears the others too; lines of yours that repeat theirs at the same moment are left out. We tested this with made-up voices played into the browser, not on a real call.
 
+### Who is talking
+For a recording of a few people in one room, the transcript offers **Label who's talking** (on a computer, about 15 MB to download, once). It goes by sound alone. Each line gets the person who talks most in it: Speaker 1, Speaker 2 and so on. A line where that isn't clear gets no name, and asks **Who?** instead. Tap a name to give that line to someone else or to change the name everywhere. Undo takes all of it back.
+
+We tested it once on four recorded meetings of four people each, three acted out to a scenario and one real, with a microphone on the table (the [AMI corpus](https://groups.inf.ed.ac.uk/ami/corpus/), CC BY 4.0), with transcripts made by this app. The settings had been chosen on two other meetings, and the bar fixed before the test: at least 85% right, at most 20% left without a name.
+
+| | Right moments | Lines given to the person who talks most in them | Left without a name | Voices found |
+|---|---|---|---|---|
+| ES2004a | 97% | 91% | 7% | 4 of 4 |
+| IS1009a | 94% | 83% | 7% | 4 of 4 |
+| TS3003a | 95% | 85% | 1% | **2 of 4** |
+| EN2002a | 94% | 85% | 10% | 4 of 4 |
+| **All four** | **95%** | **86%** | **7%** | |
+
+- "Right moments" are those where the person named on the line is talking. When two people talk at once, either counts as right. If every word spoken over someone else counts as wrong instead, the four score 75% to 91%; no labelling with one name per line could have scored above 79% to 95%.
+- **Someone who says little can be missed**, and their lines then carry another person's name. That happened to two people in one of the four meetings.
+- About 1 line in 7 has the wrong name. Nearly half of those are three words or fewer.
+- A 16-minute recording took 75 seconds on one Apple-silicon Mac. It isn't offered on phones, where we haven't tried it.
+
 ### What it can't do yet
-- **It doesn't tell apart several people in one room.** Add a Deepgram key if you need that.
 - Recordings over 200 MB can't be opened in the browser. Export the audio alone, for example as .m4a.
 - It has not been tested on a real phone.
 
@@ -92,5 +109,6 @@ If the browser's own speech recognition picks up nothing, the recording is still
 - The speech library ([web/vendor](../web/vendor/README.md)) is served from this site, not a CDN. Each deploy downloads it from npm and refuses to publish if its checksum is not the one we pinned.
 - For recordings, it runs in a separate worker that is given audio samples and nothing else.
 - For Ask, it runs in another worker that is given your question and the transcript lines, never keys or notes. That worker switches off its own network access as soon as the model has loaded, before it is given any text.
+- For telling voices apart, a third worker is given ten seconds of sound at a time and nothing else. It switches off its network access in the same way. A test checks that a worker really can't send anything afterwards.
 - Each model is pinned to an exact version.
 - Silence is cut out before the model sees it, because speech models tend to invent words when they hear nothing.

@@ -18,6 +18,7 @@ import { RecordingWatch } from "../js/watch.js";
 import { agendaFrom, agendaNotes, parseIcs, parseIcsDate, personName, rankEvents } from "../js/ics.js";
 import { folders, highlight, parseQuery, searchMeetings, snippet, storageUse } from "../js/search.js";
 import { deepgramKeyterms, MAX_TERMS, parseVocab, transcriptionPrompt } from "../js/vocab.js";
+import { labelLines, VoiceEngine, VOICE_MODELS, whoWhen } from "../js/voices.js";
 import { backupStatus, loadAudio, saveAudio } from "../js/store.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
 import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, shortText, slackText, speakers } from "../js/share.js";
@@ -1955,6 +1956,47 @@ await test("N7, N9: Watch an example plays one, with plain numbers and one name 
   others[3].click(); ok(await a.until(() => a.$("title").value === "Dr. Okafor visit" && a.app.session), "and play when picked"); await a.app.stopRecording();
 });
 
+// Two made-up voices taking turns every five seconds; `both` talks over the change, `clear` says how alike each stretch sounds to its owner.
+const voicePrint = (who, wobble = 0) => Array.from({ length: 256 }, (_, i) => (i % 2 === who ? 1 : 0) + (i % 7 === 0 ? wobble : 0));
+const heardTwo = (n) => Array.from({ length: n }, (_, k) => ({ t: k * 10, s: "1".repeat(290) + "4".repeat(20) + "2".repeat(279), e: { 1: { d: 4.9, v: voicePrint(0, k / 50) }, 2: { d: 4.7, v: voicePrint(1, k / 60) } } }));
+
+await test("telling voices apart: one name per line, and none when it isn't clear", () => {
+  const map = whoWhen(heardTwo(4), 40); eq(map.count, 2, "two people, across every stretch");
+  eq(labelLines([{ start: 0.5, end: 4 }, { start: 5.5, end: 9.5 }, { start: 10.2, end: 14 }, { start: 2.5, end: 7.5 }, { start: 200, end: 204 }], map), [0, 1, 0, null, null], "the same person keeps the same number; a line they share and a line with no sound get no name");
+  // Numbered differently by the model in the next stretch: the voice decides, not the number.
+  const swapped = heardTwo(2); swapped[1] = { ...swapped[1], e: { 1: swapped[1].e[2], 2: swapped[1].e[1] } };
+  eq(labelLines([{ start: 1, end: 4 }, { start: 11, end: 14 }, { start: 16, end: 19 }], whoWhen(swapped, 20)), [0, 1, 0], "matched by voice");
+  const alone = Array.from({ length: 4 }, (_, k) => ({ t: k * 10, s: "1".repeat(589), e: { 1: { d: 8, v: voicePrint(0, k / 50) } } })); eq(whoWhen(alone, 40).count, 1, "one person stays one person");
+  eq(labelLines([{ start: 0, end: 3 }], whoWhen([{ t: 0, s: "0".repeat(589), e: {} }], 10)), [null], "silence");
+});
+
+await test("a worker that has gone offline can't send anything", async () => {
+  const w = new Worker(new URL("offline-worker.js", import.meta.url), { type: "module" });
+  const r = await new Promise((resolve, reject) => { w.onmessage = (e) => resolve(e.data); w.onerror = () => reject(new Error("worker failed")); }); w.terminate();
+  ok(r.before, "it can fetch before"); eq(r.open, [], "and afterwards nothing that reaches the network works"); ok(!r.restored, "nor can it be switched back on");
+  for (const f of ["rank-worker.js", "voice-worker.js"]) {
+    const src = await (await fetch(`../js/${f}`)).text(); ok(/^\s*goOffline\(\);\n\s*self\.postMessage\(\{ op: "ready" \}\);/m.test(src), `${f}: offline before it says it's ready, so before it's given anything private`);
+  }
+});
+
+await test("telling voices apart in the app: asked for, undoable, and easy to put right", async () => {
+  if (location.search === "?fast") { skipped.push("telling voices apart, in the app (no audio decoding with the virtual clock)"); return; }
+  const segments = Array.from({ length: 12 }, (_, i) => ({ idx: i, start: i * 5 + 0.5, end: i * 5 + 4.4, speaker: null, text: `Line number ${i} is about the plan` })); segments.push({ idx: 12, start: 62.5, end: 67.5, speaker: null, text: "Both of us said this" });
+  const a = await openApp([plainNote("room", { segments, duration: 70, engine: "browser" })]);
+  await saveAudio("room", [{ offset: 0, blob: new Blob([await encodeWav(tone([70, 0.3]), 16000).arrayBuffer()], { type: "audio/wav" }) }]);
+  const log = []; let k = 0; a.app.voices.makeWorker = fakeSpeechWorker((m) => (m.op === "load" ? { op: "ready" } : { op: "heard", ...heardTwo(7)[k++ % 7] }), log);
+  await a.app.openMeeting("room"); a.$("btn-panel").click();
+  ok(await a.until(() => !a.$("voices-bar").hidden), "offered for a recording without names"); eq(log.length, 0, "nothing starts by itself"); ok(a.$("voices-text").textContent.includes(VOICE_MODELS.download), "the size is shown first");
+  a.$("btn-voices").click(); ok(await a.until(() => a.app.meeting.voices, 20000), "done");
+  eq(log.filter((m) => m.op === "listen").length, 7, "ten seconds at a time"); ok(log.every((m) => !JSON.stringify(Object.keys(m)).match(/text|notes|key/)), "it's given sound and nothing else");
+  eq(a.app.meeting.segments.map((s) => s.speaker).slice(0, 4), ["Speaker 1", "Speaker 2", "Speaker 1", "Speaker 2"], "named in the order they speak"); eq(a.app.meeting.segments[12].speaker, null, "the shared line has no name"); ok(a.$("voices-bar").hidden, "and it isn't offered again");
+  const pick = () => a.w.document.querySelector("#seg-12 select"); eq(pick().selectedOptions[0].textContent, "Who?", "it asks instead");
+  pick().value = "Speaker 2"; pick().dispatchEvent(new a.w.Event("change")); eq(a.app.meeting.segments[12].speaker, "Speaker 2", "one tap names that line"); eq(a.app.meeting.segments[1].speaker, "Speaker 2", "and only that one");
+  a.w.prompt = () => "Ana"; const first = a.w.document.querySelector("#seg-0 select"); first.value = "\u0000"; first.dispatchEvent(new a.w.Event("change")); eq([0, 2, 4].map((i) => a.app.meeting.segments[i].speaker), ["Ana", "Ana", "Ana"], "renamed everywhere");
+  ok(await a.until(() => savedNotes()[0]?.segments[0].speaker === "Ana" && savedNotes()[0].voices), "saved");
+  const b = await openApp([plainNote("room2", { segments: segments.map((s) => ({ ...s, speaker: "Me" })), duration: 70 })]); await b.app.openMeeting("room2"); ok(b.$("voices-bar").hidden, "not offered when the lines already have names");
+});
+
 await test("N8: a silent microphone is mentioned once, in the banner", async () => {
   const a = await openApp([plainNote("mic")], "#note=mic");
   a.app.micWarning("Your microphone is silent."); const text = a.$("banner").textContent, toast = a.w.document.querySelector(".toast");
@@ -2117,7 +2159,7 @@ await test("e2e share: see what goes out, copy a link, open it, save it", async 
 });
 
 await test("source code never uses HTML-string sinks", async () => {
-  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "ask.js", "corrections.js", "words.js", "ranker.js", "rank-worker.js", "speech.js", "speech-worker.js", "live.js", "rewrite.js", "share.js", "sharelink.js", "shared.js", "keep.js"]) {
+  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "ask.js", "corrections.js", "words.js", "ranker.js", "rank-worker.js", "speech.js", "speech-worker.js", "live.js", "offline.js", "voices.js", "voice-worker.js", "rewrite.js", "share.js", "sharelink.js", "shared.js", "keep.js"]) {
     const src = await (await fetch(`../js/${f}`)).text();
     const hits = src.split("\n").filter((l) => /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|new Function|\beval\(|srcdoc/.test(l) && !/^\s*(\/\/|\*|\/\*\*)/.test(l));
     eq(hits, [], `${f} has no innerHTML/eval`);

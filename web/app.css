@@ -229,6 +229,10 @@ body[data-view="home"] .side-panel .seg-tabs, body[data-view="home"] .ask-scope,
 .seg.hl .ts { color: inherit; }
 .seg .spk { font-weight: 600; margin-right: 4px; font-size: 13px; border: 0; background: none; padding: 0; color: inherit; cursor: pointer; text-decoration: underline dotted transparent; }
 .seg .spk:hover { text-decoration-color: currentColor; }
+.toast .link { margin-left: 8px; }
+.voices-bar { margin: 2px 12px 8px; padding: 9px 12px; border-radius: var(--radius); background: var(--hover); font-size: 13px; line-height: 1.5; color: var(--muted); }
+.seg select.spk { appearance: none; -webkit-appearance: none; width: auto; max-width: 150px; field-sizing: content; margin: 0 4px 0 0; }
+.seg select.spk.unsure { font-weight: 400; color: var(--muted); text-decoration-color: currentColor; }
 .seg .seg-edit { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 4px; margin-left: 2px; font-size: 13px; opacity: 0; }
 .seg:hover .seg-edit, .seg .seg-edit:focus-visible { opacity: 1; }
 @media (hover: none) { .seg .seg-edit { opacity: 0.6; } }

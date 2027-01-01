@@ -30,5 +30,7 @@ Used unmodified apart from one import path, for speech-to-text and Ask on your o
 Not part of this repository. They come from huggingface.co when they are first needed.
 
 - **ms-marco-MiniLM-L6-v2** (`Xenova/ms-marco-MiniLM-L-6-v2`), by the Sentence Transformers team: Apache-2.0.
+- **pyannote segmentation 3.0** (`onnx-community/pyannote-segmentation-3.0`), by Hervé Bredin and the pyannote.audio contributors: MIT.
+- **WeSpeaker ResNet34-LM, trained on VoxCeleb** (`onnx-community/wespeaker-voxceleb-resnet34-LM`), by the WeSpeaker team: CC BY 4.0. Used as published, converted to ONNX and quantised by onnx-community.
 - **Cohere Transcribe 2 Nano** (`onnx-community/cohere-transcribe-2.0-nano-ONNX`), by Cohere: Apache-2.0.
 - **Whisper base** and **Whisper tiny** (`onnx-community/whisper-base_timestamped`, `whisper-tiny_timestamped`), by OpenAI: Apache-2.0.

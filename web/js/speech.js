@@ -12,7 +12,7 @@ export const SPEECH_MODELS = {
 };
 export const RATE = 16000;
 
-const isPhone = () => /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent) || (/iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+export const isPhone = () => /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent) || (/iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let gpu = null;
 /** Can the browser use the graphics chip, with the half-precision maths the model needs? */
 export function hasGpu() {

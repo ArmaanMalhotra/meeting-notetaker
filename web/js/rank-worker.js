@@ -4,19 +4,13 @@
 // Messages in:  {op:"load", model, revision}   {op:"rank", id, question, passages}
 // Messages out: {op:"progress", file, loaded} · {op:"ready"} · {op:"scores", id, scores} · {op:"error", id, message}
 import { AutoModelForSequenceClassification, AutoTokenizer, env } from "../vendor/transformers.web.min.js";
+import { goOffline } from "./offline.js";
 
 env.allowLocalModels = false;
 env.backends.onnx.wasm.wasmPaths = new URL("../vendor/", import.meta.url).href;
 if (self.name) env.remoteHost = self.name;                  // tests point this at a local copy
 
 let tokenizer = null, model = null;
-
-function goOffline() {
-  const no = () => { throw new Error("This worker is offline."); };
-  for (const k of ["fetch", "XMLHttpRequest", "WebSocket", "WebSocketStream", "WebTransport", "EventSource", "importScripts", "BroadcastChannel", "Worker"]) {
-    if (k in self) Object.defineProperty(self, k, { value: no, writable: false, configurable: false });
-  }
-}
 
 self.onmessage = async ({ data }) => {
   try {

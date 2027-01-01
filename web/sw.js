@@ -1,10 +1,10 @@
 // Offline support. Network first (so updates show up immediately), cached copy when offline.
 // Only this site's own files are cached. Requests to AI/transcription providers are never touched.
-const CACHE = "notetaker-v20";
+const CACHE = "notetaker-v21";
 // The speech library (web/vendor) is big and only changes with its version, so it is cached apart, on first use.
 const VENDOR = "notetaker-vendor-4.4.0";
 const SHELL = ["./", "index.html", "app.css", "icon.png", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png",
-  "lab.html", "lab.css", "js/lab.js", "js/actions.js", "js/app.js", "js/ask.js", "js/ask-weights.js", "js/words.js", "js/corrections.js", "js/data.js", "js/examples.js", "js/ics.js", "js/instant.js", "js/keep.js", "js/rewrite.js", "js/live.js", "js/llm.js", "js/people.js", "js/postprocess.js", "js/search.js", "js/ranker.js", "js/rank-worker.js", "js/share.js", "js/sharelink.js", "js/shared.js", "shared.html", "js/speech.js", "js/speech-worker.js", "js/store.js", "js/templates.js", "js/transcribe.js", "js/upload.js", "js/vocab.js", "js/watch.js"];
+  "lab.html", "lab.css", "js/lab.js", "js/actions.js", "js/app.js", "js/ask.js", "js/ask-weights.js", "js/words.js", "js/corrections.js", "js/data.js", "js/examples.js", "js/ics.js", "js/instant.js", "js/keep.js", "js/rewrite.js", "js/live.js", "js/offline.js", "js/voices.js", "js/voice-worker.js", "js/llm.js", "js/people.js", "js/postprocess.js", "js/search.js", "js/ranker.js", "js/rank-worker.js", "js/share.js", "js/sharelink.js", "js/shared.js", "shared.html", "js/speech.js", "js/speech-worker.js", "js/store.js", "js/templates.js", "js/transcribe.js", "js/upload.js", "js/vocab.js", "js/watch.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));

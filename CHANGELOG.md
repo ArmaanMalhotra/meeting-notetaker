@@ -4,6 +4,8 @@ Plain-English list of what changed. Newest first.
 
 ## 2027-01-01
 
+- **Who's talking, worked out on your device.** For a recording of several people, the transcript offers to label the voices (on a computer, 15 MB, once). Lines it isn't sure about get no name and ask you. In a test on four recorded meetings, 95% of the moments in labelled lines had the right person. [The details, and where it goes wrong](docs/ON_DEVICE.md#who-is-talking).
+- A test now checks that the workers running third-party code really can't reach the network once their model has loaded.
 - The [README](README.md) opens with a short clip of the app and says plainly what it can't do.
 - **Less on the page until you need it.** Settings starts with one choice, this device or an AI service, and only then asks about keys. The layout of the notes moved to the ••• menu, and "Fill from an invite" to the new note it fills. People appears once there are two of them.
 - **Uploads are checked before anything downloads**, so a file that can't be read no longer costs you an 88 MB model or an empty note.

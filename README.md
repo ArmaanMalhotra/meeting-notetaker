@@ -13,7 +13,7 @@
 - **Gaps you can see.** If a line with a number, a date or an open question didn't make it into the notes, the page says so and shows it.
 - **Ask**, about one note or all of them: "What did we decide about pricing?" By default it answers with quotes, not sentences of its own.
 - **Action items** from every meeting in one list, with owners and dates.
-- **Both sides of a call**, in Chrome or Edge on a computer. Your lines are marked “Me”, theirs “Them”.
+- **Who said what.** On a computer, one click labels the voices in a recording, on your device. Calls in Chrome or Edge record both sides, marked “Me” and “Them”.
 - **Send a note as a link.** The note is inside the link, so nothing is uploaded and nobody needs an account. Or share a file, an email or a PDF.
 - **18 layouts** (1:1, lecture, interview, doctor visit and more), picked for you. Calendar invites, folders, search, dark mode, and it opens offline.
 
@@ -33,7 +33,7 @@ The [user guide](docs/USER_GUIDE.md) walks through all of it.
 - **Write like a large AI model**, unless you add a key for one. By default, notes are picked out of what people said and shortened, not summarised. In our invented test meetings they held about half of the facts that mattered.
 - **Reliably find every answer.** On 120 questions about new invented meetings, with the small search model, Ask found nothing for about half of those that had an answer, and about 4 in 10 of the lines it did show were the wrong ones. Check the quote. [How we measured](docs/ON_DEVICE.md#ask).
 - **Notice every change of plan.** When a date or a dose changes in passing, the old one is usually not crossed out. Always check a dose against what you were given in writing.
-- **Tell people in one room apart**, unless you add a Deepgram key.
+- **Always know who is talking.** On a computer it can label the voices in a recording, and in our test about 1 line in 7 got the wrong name. Someone who says little can be missed. [The test](docs/ON_DEVICE.md#who-is-talking).
 - **Record both sides of a call** on a phone, in Safari or in Firefox. There it hears the microphone only.
 
 It has been tested in desktop Chrome and in simulated phones, not yet on a real one.
