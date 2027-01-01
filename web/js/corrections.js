@@ -21,7 +21,7 @@ export const DRUG = /\b\p{L}+(?:cillin|mycin|oxacin|cycline|profen|statin|olol|p
 
 const KINDS = [
   ["dose", /\b(\d+(?:\.\d+)?)[ -]?(?:milligrams?|mgs?|ml|millilit\w+|micrograms?|mcg|puffs?|drops|tablets?|pills?|capsules?)\b/gi, (m) => m[1]],
-  ["money", /\$ ?(\d+(?:\.\d+)?)(?: ?(k|thousand|million|grand)\b)?|\b(\d+(?:\.\d+)?)(?: ?(k|thousand|million|grand))? (?:dollars|bucks|pounds|euros)\b|\b(\d+(?:\.\d+)?) ?(k|grand)\b/gi, (m) => numberValues(m[0]).join(" ")],
+  ["money", /[$£€] ?(\d+(?:\.\d+)?)(?: ?(k|thousand|million|grand)\b)?|\b(\d+(?:\.\d+)?)(?: ?(k|thousand|million|grand))? (?:dollars|bucks|pounds|euros)\b|\b(\d+(?:\.\d+)?) ?(k|grand)\b/gi, (m) => numberValues(m[0]).join(" ")],
   ["percent", /\b(\d+(?:\.\d+)?) ?(?:%|percent\b)/gi, (m) => m[1]],
   ["time", /\b(\d{1,2})(?:[: ](\d\d))? ?(?:[ap]\.?m\b\.?|o'clock)|\b(?:at|to|until|till|from) (\d{1,2})(?:[: ](\d\d))?(?! ?(?:percent|dollars|people|weeks?|days?|\d))(?=[\s,.?!]|$)|\b(noon|midnight)\b|\b(\d{1,2}):(\d\d)\b/gi, (m) => `${m[1] || m[3] || m[5] || m[6]}:${m[2] || m[4] || m[7] || "00"}`.toLowerCase()],
   ["date", new RegExp(`\\b(?:${MONTHS})\\.? (?:the )?(\\d{1,2})(?:st|nd|rd|th)?\\b|\\b(?:the )?(\\d{1,2})(?:st|nd|rd|th)\\b(?! (?:floor|time|grade|street|avenue|chapter|quarter|half|person|one))|\\b((?:mon|tues|wednes|thurs|fri|satur|sun)day)\\b(?!')`, "gi"), (m) => (m[1] || m[2] || m[3]).toLowerCase()],
@@ -69,6 +69,22 @@ const ASKED_CHANGE = /\binstead\b|\b(?:can|could|shall|should) we (?:move|push|m
 const AGREED = /^(?:(?:oh|um|uh|yeah|ok|okay|and),? )*(?:yes|yep|yeah|sure|perfect|great|good|fine|works|that works|deal|done|sounds good|lovely|brilliant|okay|ok|let's do|no problem|i can do)\b/i;
 const AGAINST = /\b(?:can't|cannot|won't|doesn't work|if|unless|taken|away|holiday|off sick|busy|out (?:on|the|that|from)|off (?:on|the|that|from)|clash\w*|(?:we're|i'm|he's|she's|they're) .{0,30}until)\b/i;
 const DOSING = /\b(?:prescrib\w*|start(?:ing)? (?:you )?(?:on|with)?|put you on|take|taking|give you|you're on)\b/i;
+
+// "Nine is too early for me. Can we say ten thirty instead?" "Ten thirty works."
+const TOO = /\b(\d{1,2})(?:[:. ]?\d\d)? ?(?:[ap]\.?m\.?|o'clock)?(?: is|'s| would be| might be| feels) (?:a (?:bit|little) |far |way |much )?too (?:early|late)\b/i;
+const RATHER = /\b(?:say|do|make it|go for|about|try|at) (?:half )?(\d{1,2})(?:[:. ]?(\d\d))?\b(?=.*\binstead\b|\s*[?.])/i;
+/** A time turned down and another one agreed: [sentence with the old time, sentence that settles the new one] pairs. */
+function swappedTimes(units, read) {
+  const out = [];
+  units.forEach((u, n) => {
+    const old = read[n].text.match(TOO)?.[1]; if (!old) return;
+    const ask = units.slice(n, n + 3).find((x) => RATHER.test(read[x.n].text)), fresh = ask && read[ask.n].text.match(RATHER); if (!fresh || fresh[1] === old) return;
+    const yes = units.slice(ask.n + 1, ask.n + 3).find((x) => !x.q && (AGREED.test(x.raw) || new RegExp(`\\b${fresh[1]}[:. ]?${fresh[2] || ""}\\b.*\\b(?:works|is (?:fine|good|better|perfect)|it is)\\b`, "i").test(read[x.n].text))); if (!yes) return;
+    const was = units.slice(0, n).reverse().find((x) => !x.q && u.i - x.i <= 8 && read[x.n].some((v) => v.kind === "time" && v.value.split(":")[0] === old));
+    if (was) out.push([was, read[yes.n].text.includes(fresh[1]) ? yes : ask]);
+  });
+  return out;
+}
 
 /** Map from the position of a sentence that no longer holds to the sentence that replaced it. */
 export function findCorrections({ units, df = new Map() }) {
@@ -174,6 +190,7 @@ export function findCorrections({ units, df = new Map() }) {
     // "Let's do 8:30": nothing says what it's about, so it can only be about what was said a moment ago.
     if (!tied && nearest) retire(nearest.k, u);
   });
+  for (const [was, now] of swappedTimes(units, read)) if (!replaced.has(was.n)) replaced.set(was.n, now);
   // Asked and agreed: the answer that repeats the new value reads better than the question.
   for (const [k, u] of replaced) if (u.q) { const said = units.slice(u.n + 1, u.n + 4).find((x) => !x.q && read[x.n].some((v) => read[u.n].some((o) => o.kind === v.kind && o.value === v.value))); if (said) replaced.set(k, said); }
   // A fact changed twice points at the last version.

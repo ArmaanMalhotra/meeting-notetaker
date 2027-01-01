@@ -2074,6 +2074,16 @@ await test("R3: never 'couldn't find that' about a word that was said", async ()
   }
 });
 
+await test("R2, R6: dates, a cancelled advert, a changed time and an open question from a short recording", async () => {
+  const talk = ["Good morning. The website goes live on the 9th of February. Can you write the announcement?", "Yes, I will write the announcement by Friday. I need the final logo from you first. I will send the logo tomorrow morning.", "Did you speak to the printers? I did, they want £300, which is more than we planned. That is fine, we agreed to pay it.",
+    "Now, the photos. Which ones are we using on the front page?", "The newsletter has 4,200 readers now, so please send it at 9 in the morning.", "Nine is too early for me. Can we say 10.30 instead? 10.30 works.", "Let us cancel the radio advert, it costs too much.", "Agreed, the radio advert is cancelled. Who will answer the phones on launch day?", "I am not sure yet. Let us decide that next week."].map((text, idx) => ({ idx, start: idx * 7, end: idx * 7 + 7, speaker: null, text }));
+  const lines = reconcile(instantEnhance({ segments: talk, notes: "", template: TEMPLATES[0] }), "").lines, at = (t) => lines.findIndex((l) => l.kind === "heading" && l.body === `## ${t}`), under = (t) => lines.slice(at(t) + 1).slice(0, Math.max(0, lines.slice(at(t) + 1).findIndex((l) => l.kind === "heading")) || undefined).map((l) => l.body).join("\n"), all = lines.map((l) => l.body).join("\n"), left = leftOut(talk, lines).map((i) => talk[i].text).join("\n");
+  ok(/9th of February/.test(all + left), "the main date is there, or counted as missing"); ok(at("Decisions") > 0 && /cancel the radio advert/i.test(under("Decisions")), `"let us cancel" and "agreed" is a decision (${under("Decisions")})`); eq(lines.filter((l) => /radio advert/.test(l.body)).length, 1, "said once");
+  ok(at("Open questions") > 0 && /answer the phones/.test(under("Open questions")), "an open question"); ok(!lines.some((l) => /9 in the morning/.test(l.body) && !l.body.startsWith("Replaced earlier")), "the old time isn't given as the current one"); ok(/10\.30/.test(all), "the new one is there");
+  ok(/£300/.test(all + left), "an amount in pounds too"); ok(!/\bI did,/i.test(all), "without the short answer in front"); ok(/by tomorrow morning/.test(all) && !/logo morning/.test(all), "tomorrow morning stays together");
+  const half = [{ idx: 0, start: 0, end: 9, speaker: null, text: "I will send the logo to Ann. The fair is on March 14th." }]; eq(leftOut(half, [{ kind: "ai", body: "Send the logo to Ann", citations: [0] }]), [0], "a date beside a sentence that is in the notes still counts as missing"); eq(leftOut(half, [{ kind: "ai", body: "Send the logo to Ann", citations: [0] }, { kind: "ai", body: "The fair is on March 14th", citations: [0] }]), [], "until it's there");
+});
+
 await test("N8: a silent microphone is mentioned once, in the banner", async () => {
   const a = await openApp([plainNote("mic")], "#note=mic");
   a.app.micWarning("Your microphone is silent."); const text = a.$("banner").textContent, toast = a.w.document.querySelector(".toast");

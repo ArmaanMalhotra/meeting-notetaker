@@ -5,6 +5,8 @@ Plain-English list of what changed. Newest first.
 ## 2027-01-01
 
 - **Fixed: a private line you typed could go out with a shared note.** The lines you typed are now left out of everything that leaves the app (link, file, copy, Slack, email, print, Markdown) unless you tick “Include the lines I typed”, and the send box says exactly what goes. A line you delete from My notes now leaves the full notes too, with their earlier versions. If you had changed it there, it asks. Links and files you already sent can't be changed.
+- **Ask no longer says “couldn't find that” about a word that was said.** It gives the closest thing said, with a warning, or tells you where the word comes up.
+- The notes now keep or count every date, amount and time that was said. “Let us cancel…” counts as a decision, and “Nine is too early, can we say 10:30?” changes the time.
 - **Before you meet someone again**, a new note with their name on it says when you last met and how much is still open. One tap shows the rest.
 - Recordings play at up to 2×, and the transcript follows along.
 - **Who's talking, worked out on your device.** For a recording of several people, the transcript offers to label the voices (on a computer, 15 MB, once). Lines it isn't sure about get no name and ask you. In a test on four recorded meetings, 95% of the moments in labelled lines had the right person. [The details, and where it goes wrong](docs/ON_DEVICE.md#who-is-talking).

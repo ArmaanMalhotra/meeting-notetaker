@@ -17,6 +17,8 @@ export const INSTANT_MODEL = "instant";
 const FILLER = /\b(?:um+|uh+|erm*|hmm+|mm-?hmm|eh+|er+|you know|i mean|sort of|kind of|like,)(?=[\s,.?!]|$),?\s*/gi;
 const LEAD = /^(?:okay|ok|so|well|right|yeah|yep|yes|no|nope|sure|great|good|perfect|alright|all right|now|and|but|also|then|plus|honestly|actually|basically|oh|ah|ha|hey|look|listen|cool|awesome|noted|understood|definitely|absolutely|exactly|anyway|funny thing|good question|sounds good|that's great to hear|fair enough|let me see|the thing is|i guess|to be honest|first of all|because)(?:[,.!:;…-]+\s*|\s+(?=(?:i|i'll|i'm|i've|i'd|we|we're|we'll|you|he|she|they|it|it's|the|a|an|our|my|this|that|there|if|for|on|what|can|could|do|does|is|are|will|let)\b))/i;
 const HANG_ON = /^(?:hang on|hold on|one sec(?:ond)?|h+m+|m+|okay so|and so)(?:[,.!:;…-]+\s*|(?<=so)\s+)|^(?:yeah|yes|oh|okay|right) (?=(?:and|but|so|because) )/i;
+// "I did, they want 300 pounds": the short answer belongs to the question before it.
+const SHORT_ANSWER = /^(?:i|we|they|he|she|it|you|that) (?:did|do|does|have|has|am|are|is|was|were|will|can|could|would|should)(?:n't| not)?,\s+(?=(?:and |but |so )?(?:they|he|she|it|we|i|the|there|you|our|my)(?:'\w+)?\b(?! (?:think|guess|mean|suppose|believe)\b))/i;
 const AND = /^(?:and|but)\s+(?!yet\b|for\b)/i;
 const AFFIRM = /^(?:yes|yeah|yep|yup|sure|of course|will do|okay|ok|no problem|absolutely|definitely|got it|happy to|sounds good|i can do that|i'll|on it|right|fine|works for me)\b/i;
 export const UNSURE = /\b(?:not sure|don't know|do not know|no idea|let's think about it|think about it|we'll see|depends|tbd|to be decided|to be determined|haven't decided|good question|let me check|i'll find out|have to check|still open|still undecided|up in the air|need to figure out|need to decide)\b/i;
@@ -28,7 +30,7 @@ const DAY = "(?:mon|tues|wednes|thurs|fri|satur|sun)day";
 const MONTH = "(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\\.?";
 const WHEN = `(?:(?:this |next |on )?${DAY}(?:,? (?:the )?(?:${MONTH} )?\\d{1,2}(?:st|nd|rd|th)?)?|${MONTH} \\d{1,2}(?:st|nd|rd|th)?|(?:the )?\\d{1,2}(?:st|nd|rd|th)(?: of ${MONTH})?|today|tonight|tomorrow|(?:the )?end of (?:the |this )?(?:day|week|month|quarter|year)|eod|eow|this week|next week|this month|next month|next meeting)`;
 const DUE = new RegExp(`\\b(?:by|before|until|no later than|due(?: on)?|on)\\s+(${WHEN})\\b`, "i");
-const DUE_BARE = new RegExp(`\\b(today|tonight|tomorrow|this week|next week|this month|next month|(?:this |next )${DAY})\\b(?!['’])`, "i");
+const DUE_BARE = new RegExp(`\\b(today|tonight|(?:tomorrow|${DAY}) (?:morning|afternoon|evening|night)|tomorrow|this week|next week|this month|next month|(?:this |next )${DAY})\\b(?!['’])`, "i");
 const DUE_CHANGED = new RegExp(`^(.*?)[\\s,.…-]+(?:(?:no|actually|sorry|wait|or),? )*(?:make (?:that|it)|scratch that,?|actually,?|no,? wait,?|sorry,?) (?:by |on |to )?(${WHEN})\\b`, "i");
 export const DATEISH = new RegExp(`\\b(?:${DAY}|${MONTH} \\d{1,2}|\\d{1,2}(?:st|nd|rd|th)|tomorrow|deadline|due)\\b`, "i");
 
@@ -37,7 +39,7 @@ const cap = (s) => s.replace(/^(["“'(]*)(\p{Ll})(?!\p{Lu})/u, (_, a, b) => a +
 /** Drop filler and throat-clearing; the words that are left are exactly what was said. */
 export function tidy(text) {
   let s = (text || "").replace(/’/g, "'").replace(/\s+/g, " ").trim().replace(FILLER, "").replace(/\s+([,.?!])/g, "$1").replace(/(?<![\w.'])i(?=$|[\s,]|'(?:m|ll|ve|d)\b)/g, "I");
-  for (let i = 0; i < 4; i++) { const t = s.replace(HANG_ON, "").replace(LEAD, "").replace(AND, ""); if (t === s || t.length < 3) break; s = t; }
+  for (let i = 0; i < 4; i++) { const t = s.replace(HANG_ON, "").replace(LEAD, "").replace(SHORT_ANSWER, "").replace(AND, ""); if (t === s || t.length < 3) break; s = t; }
   return cap(s.trim());
 }
 
@@ -162,7 +164,7 @@ const LET_ME = /^(?:check|send|email|ask|get back|follow up|find out|look into|t
 const NOT_TASK = /^(?:take a look|look at (?:it|that|this)$|have (?:to|a look|been|no|it)\b|get (?:it|that|there|going|started|into)\b|do (?:it|that|this|not)$|go over that|tell you|show you|give you an example|start with|put it (?:this|that) way|try$|show$)/i;
 const REQUEST = new RegExp(`^(?:(\\p{L}+),?\\s+)?(?:can|could|would|will) you (?:please |also |maybe |just )*(${VERB}\\b.*?)\\??$`, "iu");
 const THIRD = new RegExp(`^(\\p{Lu}\\p{Ll}+)\\s+(?:will|is going to|needs to|has to|should|is gonna)\\s+${ADV}(${VERB}\\b.*)$`, "u");
-const DECIDED = /\b(?:we(?:'re| are) going with|let's go with|we(?:'ll| will) go with|go(?:ing)? ahead with|we(?:'ve| have)? (?:decided|agreed|settled on|chosen)|(?:it's|that's) (?:decided|settled|agreed)|the decision is|final decision|decision:|decided to|signed off|(?:has |have |had |was |were |got |is |are |finance |they |management |legal )approved|let me switch you|we(?:'re| are) (?:cutting|dropping|switching to|cancell?ing|postponing|moving (?:it|the))|let's (?:move|postpone|cancel|drop|cut|switch|ship|keep))\b/i;
+const DECIDED = /\b(?:we(?:'re| are) going with|let's go with|we(?:'ll| will) go with|let us go with|go(?:ing)? ahead with|we(?:'ve| have)? (?:decided|agreed|settled on|chosen)|(?:it's|that's) (?:decided|settled|agreed)|the decision is|final decision|decision:|decided to|signed off|(?:has |have |had |was |were |got |is |are |finance |they |management |legal )approved|let me switch you|we(?:'re| are) (?:cutting|dropping|switching to|cancell?ing|postponing|moving (?:it|the))|let(?:'s| us) (?:move|postpone|cancel|drop|cut|switch|ship|keep))\b|^agreed[,.:;]\s+(?!(?:so|but|and|then|though)\b)(?=\S+ \S+ \S+)/i;
 export const PROPOSAL = /\b(?:i'd like to|i would like to|i propose (?:we |to )?|i suggest (?:we |to )?|how about (?:we )?|what if we|we should|let's)\s+(.+)$/i;
 export const OPEN = /\b(?:still open|undecided|haven't decided|don't know yet|need to (?:decide|figure out)|not (?:yet )?(?:decided|approved|finali[sz]ed|confirmed)(?: yet)?|up in the air|waiting (?:on|for))\b/i;
 const RISK = /\b(?:risk|risky|blocker|blocked|blocking|problem|issue|bug|broken|breaks?|crash(?:es|ing)?|delay(?:ed|s)?|late|behind schedule|concern(?:ed|s)?|worr(?:y|ied)|leaving|slipping|not enough|over budget|no buffer|zero buffer|short(?:age| of)|fail(?:s|ed|ing|ure)?|outage|complain(?:t|ed|ing)?|too (?:many|much|long|slow|expensive)|might review)\b/i;
@@ -296,7 +298,8 @@ export function findDecisions(ctx) {
         if (topic) { text += ` (about: “${condense(topic.raw, 80)}”)`; cites = [topic.i, u.i]; }
       }
     } else if (!rest.length && k > 0 && terms(text).length < 2) { text = condense(ctx.units[k - 1].raw); cites = [ctx.units[k - 1].i, u.i]; }
-    const t = terms(text);
+    text = text.replace(/^Agreed[,.:;]\s+(?=\S)/i, "").replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+    const t = terms(text).map((w) => w.replace(/ll$/, "l"));       // "cancel" and "cancelled" are one decision
     if (!t.length || out.some((o) => overlap(o.terms, t) >= 0.7)) return;
     out.push({ text, cites, terms: t, n: u.n });
   });
@@ -521,11 +524,14 @@ function contradiction(note, hits, ctx) {
   return null;
 }
 
-/** Lines with a number, a date or something left open that no line of the notes points to, as segment positions. */
+const IN_MONTH = new RegExp(`\\b(?:in|by|until|till|since|before|after|from|of|next|this|early|mid|late) (${MONTH})\\b(?! \\d)`, "i");
+/** Lines with a number, a date or something left open that isn't in the notes, as segment positions. A line the notes point to counts too, when they only took another sentence from it. */
 export function leftOut(segments, lines) {
   const cited = new Set(lines.flatMap((l) => l.citations || [])), written = lines.map((l) => l.body || "").join("\n"), have = new Set(valuesIn(written).map((v) => `${v.kind}|${v.value}`)), nums = new Set(numberValues(written));
-  const units = sentenceUnits(segments).filter((u) => !cited.has(u.i) && !INJECTION.test(u.raw) && !SMALLTALK.test(u.raw) && !NOTHING_SAID(u) && u.terms.length >= 3);
-  return [...new Set(units.filter((u) => (!u.q && (OPEN.test(u.raw) || LEFT_OPEN.test(u.raw))) || (!u.q && (valuesIn(u.raw).some((v) => !have.has(`${v.kind}|${v.value}`) && !nums.has(+v.value)) || u.nums.some((x) => x > 2 && !nums.has(x))))).map((u) => u.i))];
+  const points = (u) => cited.has(u.i) && lines.some((l) => (l.citations || []).includes(u.i) && overlap(terms(l.body || ""), u.terms) >= 0.5);
+  const units = sentenceUnits(segments).filter((u) => !u.q && !points(u) && !INJECTION.test(u.raw) && !SMALLTALK.test(u.raw) && !NOTHING_SAID(u) && u.terms.length >= 2);
+  const month = (u) => { const m = u.raw.match(IN_MONTH)?.[1]; return !!m && m !== "may" && !new RegExp(`\\b${m.slice(0, 3)}`, "i").test(written); };
+  return [...new Set(units.filter((u) => month(u) || valuesIn(u.raw).some((v) => (u.terms.length >= 3 || /^(?:date|time$|money)/.test(v.kind)) && !have.has(`${v.kind}|${v.value}`) && !nums.has(+v.value)) || (u.terms.length >= 3 && (OPEN.test(u.raw) || LEFT_OPEN.test(u.raw) || u.nums.some((x) => x > 2 && !nums.has(x))))).map((u) => u.i))];
 }
 
 export const REPLACED = "Replaced earlier:";
