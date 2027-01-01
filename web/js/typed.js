@@ -90,11 +90,10 @@ export function carryOver(meeting, notes) {
 
 /** What full notes were written from, to tell when they're out of date: how many transcript lines, and a mark of My notes (not its words). */
 export const fromMark = (count, notes) => `${count}|~${mark((notes || "").trim())}`;
-/** Versions before this one kept My notes itself there. Returns the lines found in such a copy, and replaces it by the mark (in place). */
+/** Versions before this one kept My notes itself there. Replaces it by the mark (in place). */
 export function cleanFrom(v) {
-  if (typeof v?.from !== "string" || !v.from || /^\d+\|~[0-9a-z]+$/.test(v.from)) return [];
+  if (typeof v?.from !== "string" || !v.from || /^\d+\|~[0-9a-z]+$/.test(v.from)) return;
   const [, count, notes] = /^(\d+)\|([^]*)$/.exec(v.from) || [, 0, v.from]; v.from = fromMark(count, notes);
-  return notes.split("\n").filter((l) => l.trim());
 }
 
 const bullet = (s) => plain((s || "").replace(/^\s*[-*•]\s*/, ""));

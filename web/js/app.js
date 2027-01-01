@@ -1342,8 +1342,8 @@ function settleTyped({ ask = true } = {}) {
   noted = new Set(); keepLines(meeting); elsewhere = "";
   if (r.removed.length) toast(r.removed.length === 1 ? `“${r.removed[0].slice(0, 60)}” is out of the full notes too.` : `${r.removed.length} lines you deleted are out of the full notes too.`);
   if (ask && r.ask.length) {
-    const n = r.ask.length, m = meeting, answer = (out) => { banner(null); if (m !== meeting) return; answerAsk(m, r.ask, out); save(); flushSave(); renderEnhanced(); scheduleActionsCount(); };
-    banner([h("span", {}, n === 1 ? `“${r.ask[0].text.slice(0, 80)}” isn't in My notes any more, but it's still in the full notes.` : `${n} lines aren't in My notes any more, but they're still in the full notes: ${r.ask.map((a) => `“${a.text.slice(0, 40)}”`).join(", ")}.`),
+    const texts = [...new Set(r.ask.map((a) => a.text))], n = texts.length, m = meeting, answer = (out) => { banner(null); if (m !== meeting) return; answerAsk(m, r.ask, out); save(); flushSave(); renderEnhanced(); scheduleActionsCount(); };
+    banner([h("span", {}, n === 1 ? `“${texts[0].slice(0, 80)}” isn't in My notes any more, but it's still in the full notes.` : `${n} lines aren't in My notes any more, but they're still in the full notes: ${texts.map((x) => `“${x.slice(0, 40)}”`).join(", ")}.`),
       h("button", { class: "btn primary", onclick: () => answer(true) }, n === 1 ? "Take it out" : "Take them out"), h("button", { class: "btn", onclick: () => answer(false) }, n === 1 ? "Keep it" : "Keep them")], "warn typed");
   }
 }
