@@ -88,7 +88,7 @@ export function sentenceUnits(segments) {
 
 // ---------- who is speaking ----------
 
-export const GENERIC = /^(?:speaker|person|voice|guest|unknown)\s*[\dA-Z]*$/i;
+export const GENERIC = /^(?:(?:speaker|person|voice|guest|unknown)\s*[\dA-Z]*|them)$/i;
 const NOT_NAMES = new Set("okay yeah sure great right honestly well so also thanks perfect good actually sorry maybe definitely everyone guys folks team all apple google finance android monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december english professor doctor sir question example first second third today tomorrow yes no hey hi hello now then oh and but what how when where why who the this that these those next last anything nothing something let i we you he she they it morning noted understood wait alright listen look cool fine absolutely exactly".split(" "));
 const ADDRESSED = [
   /(?:^|[.,!?]\s+|\bhey |\bhi |\bthanks )(\p{Lu}\p{Ll}{2,})(?=,\s+(?:you|can|could|would|will|do|did|any|what|how|when|where)\b)/gu,
@@ -393,7 +393,8 @@ export function relevant(query, ctx, { max = 4, floor = 0.45, minScore = 1.1, ne
 export function factText(u, ctx, max) {
   const who = ctx.who(u.speaker);
   // "Priya will send you the file" reads as if it's for whoever has the notes, unless only two people were there.
-  const note = asNote(u.text, ctx.labels.length === 2 || !/\byou(?:r|rs|'\w+)?\b/i.test(u.text) ? who : null), s = clip(note.text, max);
+  const named = !/^(?:me|them)$/i.test(who || "");            // on a call: "Me: I'll send it", never "Me will send it"
+  const note = asNote(u.text, named && (ctx.labels.length === 2 || !/\byou(?:r|rs|'\w+)?\b/i.test(u.text)) ? who : null), s = clip(note.text, max);
   if (note.named) return namePeople(s, u, ctx);
   return who && /\b(?:I|I'm|I'd|I've|I'll|my|me)\b/.test(s.replace(/^Probably: /, "")) ? `${who}: ${s}` : s;
 }

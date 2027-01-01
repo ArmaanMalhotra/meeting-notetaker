@@ -15,7 +15,9 @@ Press **Watch an example** and pick a made-up meeting. It plays at 5× speed wit
    - Going back to the home page doesn't stop the recording. The timer in the bar takes you back.
 4. **Stop**. The full notes write themselves.
 
-If your microphone seems silent, a yellow banner says so.
+If your microphone seems silent, a yellow banner says so. If no words were picked up, the recording is still saved: press **Turn it into text** to make the words on your own device.
+
+**On a call?** In Chrome or Edge on a computer, press the headset next to **Record**. Your browser asks what to share: pick the tab with your call and switch on its sound. Your words are marked “Me” and the others' “Them”. Use headphones if you can. Tell everyone you're recording.
 
 **Already have a recording?** Choose **Upload a recording** on the home page, or drop the file on the page. It is turned into text on your own device. The first time, you pick a speech model to download (52 to 385 MB, kept for next time).
 
@@ -49,7 +51,7 @@ Without a key, notes are put together on your device by picking out what people 
 
 Your notes and transcript then go to that company, straight from your browser, each time you press **Write full notes** or ask something. The key is forgotten when you close the tab unless you tick *Remember keys on this device*.
 
-The free live transcript uses your browser's speech recognition (Chrome sends audio to Google, Safari may send it to Apple). For speaker names, add a **Deepgram** key.
+The free live transcript uses your browser's speech recognition (Chrome sends audio to Google, Safari may send it to Apple). To keep the sound on your device, choose **Settings → Live transcript → On this device**. It downloads a speech model once; words then appear a few seconds after each pause. For speaker names, add a **Deepgram** key.
 
 ## 7. Keep your notes safe
 Notes live in this browser only, so clearing its data deletes them. **Settings → Back up all notes** saves everything except audio as one file. **Restore a backup** loads it here or on another device.

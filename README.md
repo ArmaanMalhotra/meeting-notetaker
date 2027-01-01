@@ -27,6 +27,7 @@ Not in a meeting? Choose **Watch an example** and it plays a made-up one, or pre
 - **People**: before you meet someone again, see what you last discussed and what's still open.
 - **Fill a section**: write a heading, press ⌘J, and it fills in from what has been said so far.
 - **Catch me up** if you drifted off for a few minutes.
+- **Record both sides of a call** in Chrome or Edge on a computer. Your lines are marked “Me”, theirs “Them”.
 - **Start from a calendar invite**: title, attendees and agenda are filled in.
 - **Share**: a short version, Slack, email, PDF or Markdown.
 - 18 layouts (1:1, lecture, interview, doctor visit and more), picked automatically. Folders, search, dark mode, works offline once opened.
@@ -40,15 +41,15 @@ The [user guide](docs/USER_GUIDE.md) walks through all of it.
 | **Your notes** | Stay in this browser. Clearing its data deletes them, so back them up in Settings. | |
 | **Writing the notes, Ask** | [On your device](docs/ON_DEVICE.md), by picking out what was said. Ask offers a small search model (31 MB) for better answers. Nothing you write or say is sent. | Add a key for Claude, Gemini, ChatGPT, Grok or others for smoother, reworded notes. Then the notes and transcript go to that company. |
 | **Uploaded recordings** | Turned into text [on your device](docs/ON_DEVICE.md), after a one-time model download. | Deepgram or OpenAI, with your key. |
-| **Live transcript** | Your browser's speech recognition. **Chrome sends the audio to Google; Safari may send it to Apple.** Firefox doesn't have it. | Deepgram or OpenAI, with your key. |
+| **Live transcript** | Your browser's speech recognition. **Chrome sends the audio to Google; Safari may send it to Apple.** Firefox doesn't have it, so there it runs on your device. | [On your device](docs/ON_DEVICE.md), after a one-time model download. Or Deepgram or OpenAI, with your key. |
 
 There is no server and no tracking. Always ask before you record people.
 
 ## What it can't do yet
 
-- Hear the other side of a call through your headphones. It records the microphone.
-- Tell speakers apart, unless you add a Deepgram key.
-- Match a large AI model's writing by default. The on-device notes quote people rather than rephrase them.
+- Record both sides of a call outside Chrome or Edge on a computer. Elsewhere it records the microphone only.
+- Tell several people in one room apart, unless you add a Deepgram key.
+- Match a large AI model's writing by default. The on-device notes shorten what people said rather than summarise it.
 
 ## Also in this repository
 

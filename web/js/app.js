@@ -216,6 +216,10 @@ function renderStatus() {
   if (busy) pill.replaceChildren(busy, h("b", {}, "Stop"));
   document.body.classList.toggle("recording", live && !paused);
   $("btn-record").hidden = live || !note;
+  $("btn-call").hidden = live || !note || !canRecordCalls();
+  const retry = !!meeting.unfinished && !written && !live && !busy && note && audioParts.some((p) => p.offset === meeting.unfinished.offset);
+  $("retry-bar").hidden = !retry;
+  $("retry-label").textContent = meeting.segments.length > (meeting.unfinished?.from ?? 0) ? "Some words are missing. The recording is saved." : "No words were picked up. The recording is saved.";
   $("record-label").textContent = talk ? "Continue" : "Record";
   for (const id of ["live", "btn-pause", "btn-stop"]) $(id).hidden = !live;
   $("example-bar").hidden = !live || session.engine !== "sample" || !note;
@@ -241,13 +245,13 @@ function renderTicker() {
 }
 
 function renderEngineLine() {
-  const e = ENGINES[settings.engine] || ENGINES.browser;
+  const e = ENGINES[session?.engine || engineFor(settings.engine)] || ENGINES.browser;
   const id = activeProvider();
   $("engine-label").textContent = `Transcript: ${e.label}. Notes: ${PROVIDERS[id].label}${id === "mock" || id === "device" ? "" : ", " + (aiConfig().model || "no model")}.`;
 }
 
 function setupBanner() {
-  if (settings.engine === "browser" && !browserSpeechSupported()) {
+  if (settings.engine === "browser" && !browserSpeechSupported() && typeof Worker === "undefined") {
     banner([h("span", {}, "This browser can't transcribe live speech (Firefox doesn't have it). Use Chrome, Edge or Safari, or pick Deepgram/OpenAI transcription in Settings. The sample meetings work everywhere."),
       h("button", { class: "btn", onclick: () => openSettings() }, "Settings")], "warn");
   } else banner(null);
@@ -513,7 +517,7 @@ async function loadMeetingAudio() {
   if (id !== meeting.id || !parts.length) return;   // switched meetings meanwhile, or no audio
   audioParts = parts.sort((a, b) => a.offset - b.offset);
   usePart(0);
-  $("player").hidden = false;
+  $("player").hidden = false; renderStatus();
 }
 
 function playAt(seconds, idx) {
@@ -544,21 +548,31 @@ function tickTimer() {
   timerFrame = requestAnimationFrame(tickTimer);
 }
 
-async function startRecording(engine = settings.engine) {
+/** The engine a recording will use. Where the browser can't do it (Firefox, or the other side of a call), this device does. */
+const engineFor = (engine, call) => (engine === "browser" && (call || !browserSpeechSupported()) ? "device" : engine);
+// Recording the computer's sound: Chrome and Edge on a computer.
+const canRecordCalls = () => !!navigator.mediaDevices?.getDisplayMedia && !!navigator.mediaDevices.getSupportedConstraints?.().suppressLocalAudioPlayback && !/Android|Mobile/i.test(navigator.userAgent);
+
+async function startRecording(engine = settings.engine, { call = false } = {}) {
   if (session || !notBusy()) return;   // e.g. an upload is still transcribing into this meeting
-  if (engine === "browser" && !browserSpeechSupported()) { setupBanner(); openSettings("engine"); return; }
+  engine = engineFor(engine, call);
   const key = engine === "sample" ? "" : sttKey();
   if (ENGINES[engine].needsKey && !key) { toast(`Add your ${engine === "deepgram" ? "Deepgram" : "OpenAI"} key in Settings first.`, true); openSettings("engine"); return; }
   if (meeting.segments.length && engine === "sample") { if (!canSwitch()) return; switchTo(newMeeting()); }
   // The reminder is a dialog the first time, and a line above the bar after that.
   const ask = engine !== "sample" && !settings.consentSkip && !settings.consentSeen;
-  if (ask && !(await askConsent())) return;
+  if (ask && !(await askConsent(call))) return;
+  engine = engine === "sample" ? engine : engineFor(settings.engine, call);      // it can be changed in the reminder
+  const model = engine === "device" ? await pickSpeechModel(call ? "Both sides of the call are turned into text here on your device, and the sound is never uploaded. That needs a speech model, downloaded once. You can start recording right away; the words catch up." : "What's said is turned into text here on your device, and the sound is never uploaded. That needs a speech model, downloaded once. You can start recording right away; the words catch up.") : null;
+  if (engine === "device" && !model) return;
+  if (call && !(await explainCall())) return;
   if (session || !notBusy()) return;   // something else started while the reminder was open
   const last = meeting.segments.at(-1);
   const offset = engine === "sample" || !last ? 0 : Math.max(meeting.duration || 0, (last.end ?? last.start ?? 0) + 1);
   sessionOffset = offset;
   showNote();
-  session = new RecordingSession({ engine, key, language: settings.language || undefined, vocabulary: parseVocab(settings.vocabulary), sample: currentSample, sampleSpeed: 5, openaiModel: settings.openaiSttModel });
+  session = new RecordingSession({ engine, key, language: settings.language || undefined, vocabulary: parseVocab(settings.vocabulary), sample: currentSample, sampleSpeed: 5, openaiModel: settings.openaiSttModel, call, speech, modelReady: model && readyForLive(model) });
+  session.from = meeting.segments.length;
   session.remind = engine !== "sample" && !ask;
   session.onEnded = () => stopAndWrite();                   // a sample meeting has an end; real ones are stopped by hand
   const watch = new RecordingWatch();
@@ -577,13 +591,35 @@ async function startRecording(engine = settings.engine) {
   meeting.engine = engine;
   if (!meeting.title) { meeting.title = engine === "sample" ? currentSample.title : `Note ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`; meeting.autoTitle = engine !== "sample"; setTitle(meeting.title); autoTemplate(); }
   try {
+    session.modelReady?.catch(() => {});
     await session.start();
   } catch (e) {
     session = null; renderStatus(); toast(errorText(e), true, 8000); return;
   }
-  renderStatus(); tickTimer();
+  renderStatus(); renderEngineLine(); tickTimer();
   if (engine === "sample") { if (isWide()) showSide("transcript"); } else editor.focus();
 }
+
+/** Load the speech model while the recording already runs. */
+function readyForLive(model) {
+  navigator.storage?.persist?.().catch(() => {});             // ask the browser to keep the model
+  return isDownloaded(model).then((have) => speech.load(model, { onProgress: (p) => { if (session?.live && !session.live.ready) session.onInterim(have ? "Starting the speech model…" : `Recording. Getting the speech model: ${megabytes(p * model.size)} of ${megabytes(model.size)}, once`); } })).then(() => session?.onInterim(""));
+}
+
+/** The browser's own share window comes next, and it's easy to miss its sound switch. Resolves true to go on. */
+function explainCall() {
+  if (settings.callSeen) return true;
+  const d = $("call-dialog");
+  return new Promise((resolve) => {
+    const done = (go) => { d.removeEventListener("close", onClose); if (go) { settings.callSeen = true; store.saveSettings(settings); } if (d.open) d.close(); resolve(go); };
+    const onClose = () => done(false);
+    d.addEventListener("close", onClose);
+    $("call-cancel").onclick = () => done(false);
+    $("call-form").onsubmit = (e) => { e.preventDefault(); done(true); };
+    d.showModal();
+  });
+}
+$("btn-call").onclick = () => startRecording(settings.engine, { call: true });
 
 /** A warning banner while recording (mic silent / no words); null clears it. */
 function micWarning(msg) {
@@ -592,10 +628,12 @@ function micWarning(msg) {
 }
 
 /** The "tell everyone you're recording" reminder. Resolves true to go ahead. */
-function askConsent() {
+function askConsent(call) {
   const d = $("consent");
   $("consent-skip").checked = false;
-  $("consent-speech").hidden = settings.engine !== "browser";
+  const where = () => { $("consent-speech").hidden = engineFor(settings.engine, call) !== "browser"; };
+  where();
+  $("consent-device").onclick = () => { settings.engine = "device"; store.saveSettings(settings); renderEngineLine(); where(); toast("OK. The next step picks a speech model for this device."); };
   return new Promise((resolve) => {
     let settled = false;
     const done = (go) => {
@@ -622,7 +660,9 @@ $("consent-strip-off").onclick = () => { settings.consentSkip = true; store.save
 async function stopAndWrite() {
   const m = meeting;
   await stopRecording();
-  if (m === meeting) await autoWrite();
+  if (m !== meeting) return;
+  if (m.unfinished && onDevice() && !m.segments.length && speech.model) await retryOnDevice();      // the model was still downloading: carry on from the recording
+  else if (!m.unfinished) await autoWrite();
 }
 async function autoWrite() {
   if (!meeting.segments.length || busy) return;
@@ -653,10 +693,35 @@ async function doStopRecording() {
       await store.saveAudio(m.id, parts);
     } catch { toast("Couldn't save the audio in this browser (storage full?). The transcript is safe.", true); }
   }
+  // Words are missing: remember from where, so they can be made from the saved recording.
+  if (s.engine !== "sample" && s.audioBlob?.size && (s.unfinished || s.gaveUp || m.segments.length === s.from)) m.unfinished = { offset: sessionOffset, from: s.from };
   session = null;
-  renderStatus(); save(); await loadMeetingAudio();
-  if (!meeting.segments.length) toast("Stopped. No words were heard, so there's only your own notes.");
+  save(); await loadMeetingAudio(); renderStatus(); renderEngineLine();
+  if (!m.unfinished && !meeting.segments.length) toast("Stopped. No words were heard, so there's only your own notes.");
 }
+
+/** Make the missing words from the saved recording, on this device. */
+async function retryOnDevice() {
+  const u = meeting.unfinished, part = audioParts.find((p) => p.offset === u?.offset);
+  if (!part || session || !notBusy()) return;
+  const model = await pickSpeechModel("Your recording can be turned into text here on this device. It is never uploaded. That needs a speech model, which is downloaded once and then works offline.");
+  if (!model || session || !notBusy()) return;
+  const had = meeting.segments.slice(u.from);
+  showSide("transcript"); setBusy("Transcribing…");
+  let heard = false;
+  try {
+    meeting.segments.length = u.from; renderTranscript();
+    const { segs } = await transcribeOnDevice(part.blob, model, currentAbort.signal, u.offset);
+    heard = segs.length > 0;
+    if (!heard) throw new Error("No speech was found in the recording. Check that the right microphone is chosen, then try a short test.");
+    delete meeting.unfinished;
+  } catch (e) {
+    if (!heard) { meeting.segments.length = u.from; meeting.segments.push(...had); renderTranscript(); }
+    toast(errorText(e), true, 9000);
+  } finally { $("interim").textContent = ""; setBusy(null); save(); }
+  if (heard) { if (!isWide()) closePanel(); await autoWrite(); }
+}
+$("btn-retry").onclick = retryOnDevice;
 
 // ---------------- upload a recording ----------------
 
@@ -702,7 +767,7 @@ function showProgress(text, share) {
 }
 
 /** Transcribe a file on this device, adding lines as they're recognised. */
-async function transcribeOnDevice(file, model, signal) {
+async function transcribeOnDevice(file, model, signal, offset = 0) {
   if (file.size > DECODE_LIMIT) throw new Error("That file is over 200 MB, which is too big to open in the browser. Export just the audio (for example as .m4a) and try again.");
   navigator.storage?.persist?.().catch(() => {});             // ask the browser to keep the model
   showProgress("Opening the recording…", 0);
@@ -711,7 +776,7 @@ async function transcribeOnDevice(file, model, signal) {
   await speech.load(model, { signal, onProgress: (p) => showProgress(have ? "Starting the speech model…" : `Downloading the speech model, one time only: ${megabytes(p * model.size)} of ${megabytes(model.size)}`, p) });
   const total = samples.length / 16000;
   const segs = await speech.transcribe(samples, { signal, language: settings.language || navigator.language || "",
-    onSegments: (list) => { for (const sg of list) addSegment(sg); },
+    onSegments: (list) => { for (const sg of list) addSegment({ ...sg, start: sg.start + offset, end: sg.end == null ? null : sg.end + offset }); },
     onProgress: (p, at) => showProgress(`Transcribing on your device: ${shortTs(at)} of ${shortTs(total)}`, p) });
   return { segs, total };
 }
@@ -1749,7 +1814,8 @@ function syncEngineFields() {
   $("s-dg-row").hidden = $("s-dg-help").hidden = e !== "deepgram";
   $("s-oai-row").hidden = e !== "openai";
   $("s-engine-help").textContent = {
-    browser: browserSpeechSupported() ? "Free, built into Chrome, Edge and Safari (including iPhone). Chrome sends audio to Google to transcribe; Safari uses Apple. No speaker labels." : "Not available in this browser (Firefox has no speech recognition). Pick Deepgram or OpenAI, or use Chrome/Edge/Safari.",
+    browser: browserSpeechSupported() ? "Free, built into Chrome, Edge and Safari (including iPhone). Chrome sends audio to Google to transcribe; Safari uses Apple. No speaker labels." : "Not available in this browser, so recordings are turned into text on this device instead.",
+    device: "Free and private: a speech model runs on this device and the sound never leaves it. Downloaded once (52 to 385 MB, you choose), then works offline. Words appear a few seconds after you stop for breath.",
     deepgram: "Streams audio to Deepgram with your key. Accurate, fast, labels speakers (Speaker 1, 2…). Also used for recordings you upload.",
     openai: "Sends ~12-second audio chunks to OpenAI with your key. Accurate; text appears a few seconds behind. Also used for recordings you upload.",
   }[e] || "";

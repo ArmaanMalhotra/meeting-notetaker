@@ -32,6 +32,7 @@
   <symbol id="i-mic" viewBox="0 0 20 20"><rect x="7.4" y="2.8" width="5.2" height="9" rx="2.6"/><path d="M4.4 9.6a5.6 5.6 0 0 0 11.2 0M10 15.2v2.3"/></symbol>
   <symbol id="i-upload" viewBox="0 0 20 20"><path d="M10 13V4M6.4 7.4 10 3.8l3.6 3.6M3.8 12.8v2.4a1.2 1.2 0 0 0 1.2 1.2h10a1.2 1.2 0 0 0 1.2-1.2v-2.4"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 20 20"><rect x="3.2" y="4.4" width="13.6" height="12.2" rx="2.4"/><path d="M3.2 8.4h13.6M6.8 2.8v3M13.2 2.8v3"/></symbol>
+  <symbol id="i-call" viewBox="0 0 20 20"><path d="M4 11.400V10a6 6 0 0 1 12 0v1.400M16 14.200c0 1.500-1.300 2.300-3.600 2.300"/><rect x="3" y="10.800" width="3" height="4.400" rx="1.200"/><rect x="14" y="10.800" width="3" height="4.400" rx="1.200"/></symbol>
   <symbol id="i-play" viewBox="0 0 20 20"><path d="M6.6 4.3v11.4l8.8-5.7z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4.6v10.8M13 4.6v10.8" stroke-width="2.4"/></symbol>
   <symbol id="i-stop" viewBox="0 0 20 20"><rect x="5.4" y="5.4" width="9.2" height="9.2" rx="1.8" fill="currentColor"/></symbol>
@@ -146,10 +147,12 @@
     <button class="ticker" id="ticker" title="Open the transcript" hidden></button>
     <div class="example-bar" id="example-bar" hidden><span>A made-up meeting, at 5× speed</span><button class="btn primary float" id="btn-skip" title="Hear the rest at once and go straight to the finished notes">Skip to the notes</button></div>
     <span id="status-pill" class="pill" role="status" aria-live="polite" hidden></span>
+    <div class="example-bar" id="retry-bar" role="status" hidden><span id="retry-label"></span><button class="btn primary float" id="btn-retry">Turn it into text</button></div>
     <button class="btn primary float" id="btn-enhance" hidden><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><span id="enhance-label">Write my notes</span></button>
   </div>
   <div class="dock-bar">
     <button class="btn record" id="btn-record"><i class="dot"></i><span id="record-label">Record</span></button>
+    <button class="icon-btn" id="btn-call" aria-label="Record a call" title="On a call? Record both sides" hidden><svg class="i" aria-hidden="true"><use href="#i-call"/></svg></button>
     <span class="live" id="live" hidden>
       <button class="live-note" id="btn-live" title="Back to the note being recorded"><span class="meter" id="meter" aria-hidden="true"><i></i></span><span class="timer" id="timer">0:00</span></button>
       <button class="icon-btn" id="btn-pause" aria-label="Pause" title="Pause"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
@@ -289,9 +292,9 @@
     <p class="hint">Something you can say or paste in the chat:</p>
     <blockquote id="consent-line">Heads up: I'm recording this conversation so an AI assistant can help me take notes. Let me know if you'd rather I didn't.</blockquote>
     <span class="row"><button type="button" class="btn" id="consent-copy">Copy that line</button></span>
-    <p class="hint" id="consent-speech">Your browser turns the speech into text. Chrome does this on Google's servers, and Safari may use Apple's. You can change that in Settings.</p>
+    <p class="hint" id="consent-speech">Your browser turns the speech into text. Chrome does this on Google's servers, and Safari may use Apple's. <button type="button" class="link" id="consent-device">Keep it on this device instead</button></p>
     <label class="check"><input type="checkbox" id="consent-skip"> Don't remind me again</label>
-    <div class="dialog-actions"><button type="button" class="btn" id="consent-cancel">Cancel</button> <button type="submit" class="btn primary" id="consent-ok">Everyone knows, start recording</button></div>
+    <div class="dialog-actions"><button type="button" class="btn" id="consent-cancel">Cancel</button> <button type="submit" class="btn primary" id="consent-ok">Everyone knows, record</button></div>
   </form>
 </dialog>
 
@@ -316,6 +319,15 @@
     <p id="model-why"></p>
     <div id="model-choices"></div>
     <div class="dialog-actions"><button type="button" class="btn" id="model-cancel">Cancel</button> <button type="submit" class="btn primary">Download and start</button></div>
+  </form>
+</dialog>
+
+<dialog id="call-dialog" class="dialog narrow">
+  <form class="dialog-body" id="call-form">
+    <h2>Record both sides of a call</h2>
+    <p>Your browser asks what to share next. Pick <b>the tab or screen with your call</b>, and switch on <b>the sound</b> in that window (“Also share tab audio”).</p>
+    <p class="hint">Only the sound is used. The picture your browser shares is thrown away. Your words are marked “Me” and theirs “Them”. With headphones, the two stay apart best.</p>
+    <div class="dialog-actions"><button type="button" class="btn" id="call-cancel">Cancel</button> <button type="submit" class="btn primary">Choose the call</button></div>
   </form>
 </dialog>
 

@@ -4,6 +4,10 @@ Plain-English list of what changed. Newest first.
 
 ## 2026-12-31
 
+- **Live transcript on your own device.** Choose it in Settings or in the reminder before you record. Nothing you say leaves the browser. It is also what Firefox now uses.
+- **Record both sides of a call.** The headset button (Chrome and Edge on a computer) also records the sound of your call. Your lines are marked “Me”, theirs “Them”.
+- **No words picked up? Nothing is lost.** The recording is saved, and one button turns it into text on your device.
+- Fixed: on phones the Cancel button in the recording reminder was cut off.
 - **Ask no longer downloads anything by itself.** It answers straight away and asks once whether you want the 31 MB search model.
 - **Notes put what holds now first.** When a date, dose or price is changed during the meeting, the current one leads and the old one is crossed out beneath it. Changes said casually are still often missed; [how often](docs/ON_DEVICE.md).
 - **Notes read less like quotes.** Without a key, lines are now shortened and name who said them (“Priya leans 6.99”). Every rewrite is checked so no number, name or “not” changes.

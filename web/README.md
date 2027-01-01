@@ -12,7 +12,7 @@ Static files: plain JavaScript modules, no build step, no server. `index.html` h
 | `js/ranker.js`, `js/rank-worker.js` | The small search model that helps Ask |
 | `js/llm.js` | AI providers, for people who add a key |
 | `js/postprocess.js` | Keeps every line the user typed; checks AI lines against the transcript |
-| `js/transcribe.js` | Live recording and transcription |
+| `js/transcribe.js`, `js/live.js` | Live recording and transcription; `live.js` does it on this device and keeps the two sides of a call apart |
 | `js/speech.js`, `js/speech-worker.js` | Recordings to text on this device ([how](../docs/ON_DEVICE.md)) |
 | `js/store.js` | Notes in `localStorage`, audio in IndexedDB |
 | `js/data.js` | Prompts, templates and samples, generated from `prompt-lab/` |
@@ -35,7 +35,7 @@ Nothing to set up: the default works on your device. Add a key only if you want 
 - The page is static files. Keys and notes stay in your browser and go **only** to the provider you pick. Nothing else on the page sends data anywhere, and the Content-Security-Policy blocks scripts from any other site. (Network requests are allowed to any `https://` address, or this computer, so that "Other" can reach any service you choose.)
 - Keys are kept for the current tab only, unless you tick "Remember keys on this device" (then they're stored in `localStorage`).
   - Anything stored by a `*.github.io` page is readable by other pages on the same `username.github.io` origin. Don't tick "remember" on a shared computer.
-- Chrome's built-in speech recognition sends audio to Google; Safari's goes to Apple. For no third party at all, use the iPhone app (on-device transcription).
+- Chrome's built-in speech recognition sends audio to Google; Safari's goes to Apple. For no third party at all, choose “On this device” in Settings (`js/live.js`).
 - No CDN scripts, and no third-party code on the page where you paste a key. The one bundled library ([web/vendor](vendor/README.md)) runs in two separate workers: one turns speech into text and is only given audio; the other helps Ask and is given the question and the transcript, with its network access switched off.
 - Models come from huggingface.co, once: speech models after you agree, and so is the 31 MB one for Ask. That request says which model, never anything about your notes. See [how on-device transcription works](../docs/ON_DEVICE.md).
 

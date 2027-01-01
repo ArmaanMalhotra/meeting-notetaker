@@ -53,8 +53,17 @@ Upload a recording and it is transcribed in your browser. The recording never le
 
 We also tried Whisper small on the graphics chip: 7.1% word errors for a 410 MB download, so it was worse than the first model at about the same size.
 
+### While you record
+Settings → Live transcript → **On this device** uses the same models live. Recording starts at once, even while the model is still downloading; the words catch up. The sound is cut at pauses and written down a piece at a time, so text appears a few seconds after someone stops for breath, and at most about 15 seconds into a long speech plus the time the model needs.
+
+One test, on the same Mac, with one 79-second **computer-generated** conversation played into the browser as its microphone: no wrong words of 213 with "Best accuracy" and 8 (3.8%) with "Smaller download". Text appeared 2 to 12 seconds after it was said, once the model had loaded. That is a check that it works, not a promise for real rooms.
+
+If the browser's own speech recognition picks up nothing, the recording is still saved, and one button turns it into text this way.
+
+**Calls.** Chrome and Edge on a computer can share the sound of a tab or the screen. The two sides are transcribed separately and marked “Me” and “Them”. If you use speakers instead of headphones, your microphone hears the others too; lines of yours that repeat theirs at the same moment are left out. We tested this with made-up voices played into the browser, not on a real call.
+
 ### What it can't do yet
-- **It doesn't label who is speaking.** Add a Deepgram key if you need that.
+- **It doesn't tell apart several people in one room.** Add a Deepgram key if you need that.
 - Recordings over 200 MB can't be opened in the browser. Export the audio alone, for example as .m4a.
 - It has not been tested on a real phone.
 

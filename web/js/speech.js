@@ -149,10 +149,17 @@ export class SpeechEngine {
     });
   }
 
+  /** One piece of up to 30 s, starting at `offset` seconds, as transcript lines. */
+  async piece(samples, offset, language = "") {
+    const length = samples.length / RATE;
+    // The larger model works out the language itself.
+    const r = await this.run(samples, this.model.words ? "" : language.split("-")[0].toLowerCase() || "en");
+    return this.model?.words && r.chunks.length ? wordsToSegments(r.chunks, offset) : phrasesToSegments(r.chunks.length ? r.chunks : [{ text: r.text, start: 0 }], offset, length);
+  }
+
   /** Transcribe 16 kHz mono samples. onSegments gets each piece's lines as they're ready. */
   async transcribe(samples, { language = "", onSegments, onProgress, signal } = {}) {
     const pieces = cutAtQuiet(samples);
-    const lang = language.split("-")[0].toLowerCase();
     const stop = () => this.close(aborted());                 // the model can't be interrupted, so its worker is ended
     signal?.addEventListener("abort", stop, { once: true });
     const all = [];
@@ -161,9 +168,7 @@ export class SpeechEngine {
         if (signal?.aborted) throw aborted();
         const [a, b] = pieces[k];
         onProgress?.(a / samples.length, a / RATE);
-        // The larger model works out the language itself.
-        const r = await this.run(samples.slice(a, b), this.model.words ? "" : lang || "en");
-        const segs = this.model.words && r.chunks.length ? wordsToSegments(r.chunks, a / RATE) : phrasesToSegments(r.chunks.length ? r.chunks : [{ text: r.text, start: 0 }], a / RATE, (b - a) / RATE);
+        const segs = await this.piece(samples.slice(a, b), a / RATE, language);
         if (segs.length) { all.push(...segs); onSegments?.(segs); }
       }
       onProgress?.(1, samples.length / RATE);

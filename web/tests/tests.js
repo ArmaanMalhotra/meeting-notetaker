@@ -8,6 +8,7 @@ import { exampleFor } from "../js/examples.js";
 import { instantAsk, instantAskAll } from "../js/ask.js";
 import { findCorrections } from "../js/corrections.js";
 import { Ranker, shortlist } from "../js/ranker.js";
+import { isEcho, LiveText, resampler } from "../js/live.js";
 import { asNote, keepsMeaning } from "../js/rewrite.js";
 import { condense, inferSpeakers, instantCatchUp, instantEnhance, instantFill, instantTitle, sentenceUnits, tidy } from "../js/instant.js";
 import { numberValues } from "../js/words.js";
@@ -686,6 +687,35 @@ function fakeSpeechWorker(reply, log = []) {
   };
 }
 
+await test("live on this device: pieces, order and echoes", async () => {
+  const tone = (s, loud = 0.2) => Float32Array.from({ length: Math.round(s * 16000) }, (_, i) => loud * Math.sin(i / 7)), join = (...xs) => { const out = new Float32Array(xs.reduce((n, x) => n + x.length, 0)); let k = 0; for (const x of xs) { out.set(x, k); k += x.length; } return out; };
+  const inSteps = (live, k, all) => { for (let i = 0; i < all.length; i += 1365) live.feed(k, all.slice(i, i + 1365)); };
+  const got = [], runs = [];
+  const engine = { async piece(s, at) { runs.push([+at.toFixed(1), +(s.length / 16000).toFixed(1)]); return [{ start: at, end: at + s.length / 16000, text: `line ${runs.length} is this one` }]; } };
+  const live = new LiveText({ engine, onSegment: (s) => got.push(s) });
+  inSteps(live, 0, join(tone(3), tone(1, 0), tone(4)));
+  eq(runs.length, 0, "nothing is transcribed before the model is ready");
+  live.begin();
+  ok(await live.finish(), "finishes");
+  eq(runs[0][0], 0, "sound from before the model was ready is caught up on");
+  eq([runs.reduce((n, r) => n + r[1], 0) >= 7, got.length > 0], [true, true], "all the speech is written down", JSON.stringify(runs));
+  runs.length = 0;
+  const long = new LiveText({ engine, onSegment: () => {} }); long.begin(); inSteps(long, 0, tone(40)); await long.finish();
+  ok(runs.length >= 3 && runs.every((r) => r[1] <= 15.1) && Math.abs(runs.reduce((n, r) => n + r[1], 0) - 40) < 0.5, "nobody stops talking: still cut every 15 s at most, and nothing dropped", JSON.stringify(runs));
+  runs.length = 0;
+  const still = new LiveText({ engine, onSegment: () => {} }); still.begin(); inSteps(still, 0, tone(20, 0)); await still.finish();
+  eq(runs.length, 0, "silence isn't given to the model (it would invent words)");
+  const order = [], words = { 0: "I think we should go with the blue one", 1: "can you hear me" };
+  const two = new LiveText({ voices: ["Me", "Them"], onSegment: (s) => order.push(`${s.speaker} ${s.start.toFixed(0)}`), engine: { async piece(s, at) { return [{ start: at, end: at + s.length / 16000, text: words[s.some((x) => x > 0.1) ? 0 : 1] }]; } } });
+  two.begin(); inSteps(two, 0, join(tone(6, 0), tone(3), tone(1, 0))); inSteps(two, 1, join(tone(3, 0.05), tone(7, 0))); await two.finish();
+  eq(order, ["Them 0", "Me 6"], "two voices come out in the order they spoke");
+  ok(isEcho({ start: 10, end: 13, text: "So the survey closes on Wednesday." }, [{ start: 9.5, end: 13, text: "so the survey closes Wednesday" }]), "their voice through your speakers isn't counted as yours");
+  ok(!isEcho({ start: 10, end: 13, text: "I can send it on Friday." }, [{ start: 9.5, end: 13, text: "so the survey closes Wednesday" }]), "what you say at the same time is kept");
+  const bad = new LiveText({ engine: { piece: () => Promise.reject(new Error("boom")) }, onSegment: () => {} }); let why = ""; bad.onError = (e) => { why = e.message; };
+  bad.begin(); inSteps(bad, 0, tone(4)); eq([await bad.finish(), why], [false, "boom"], "a model that breaks says so, and the recording can be used instead");
+  const down = resampler(48000), half = down(new Float32Array(4800).fill(0.5)); eq([half.length, half[10].toFixed(2)], [1600, "0.50"], "48 kHz to 16 kHz");
+});
+
 await test("on-device speech: cutting audio at pauses", () => {
   eq(cutAtQuiet(tone([10, 0.3])), [[0, 160000]], "short audio stays whole");
   const cuts = cutAtQuiet(tone([20, 0.3], [1, 0], [20, 0.3]));
@@ -847,6 +877,12 @@ await test("instant notes: shorter, never different", () => {
   ok(/40 mg.*\n.*Also said later: .*20 mg/.test(two), "another dose later on is always shown with the first");
   const m = { id: "x", segments: say("a", "b"), enhanced: { lines: [{ kind: "heading", body: "## Action items" }, { kind: "ai", body: "Sam: send it (by Friday)", indent: "", citations: [0] }, { kind: "ai", body: "Replaced earlier: Sam will send it by Wednesday", indent: "  ", citations: [0] }] } };
   eq(extractActions(m).map((a) => a.text), ["send it"], "what it replaced isn't a second to-do");
+});
+
+await test("instant notes: a call", () => {
+  const segs = ["Them|Can you send the signed contract by Friday?", "Me|Sure, I'll send the signed contract by Friday.", "Them|I'm out from the 20th, so please copy Ruth.", "Me|Our budget is 4,000 dollars for the first month."].map((x, i) => ({ start: i * 5, end: i * 5 + 4, speaker: x.split("|")[0], text: x.split("|")[1] }));
+  const t = textOf(instantEnhance({ segments: segs, notes: "" }));
+  ok(/Me: send the signed contract \(by Friday\)/.test(t) && !/\b(?:Me|Them) (?:will|is|has)\b/.test(t), "“Me: …”, never “Me will…”", t);
 });
 
 await test("instant notes: edges", () => {
@@ -1854,6 +1890,22 @@ await test("recording session with a (fake) microphone", async () => {
   await s.stop();
   ok(s.audioBlob && s.audioBlob.size > 0, `audio recorded (${s.audioBlob?.size || 0} bytes)`);
   ok(s.stream.getTracks().every((tr) => tr.readyState === "ended"), "mic released after stop");
+  // On this device, with the other side of a call. The model only gets ready after a while.
+  const real = navigator.mediaDevices.getDisplayMedia, runs = [];
+  const far = (sound) => { const c = new AudioContext(), d = c.createMediaStreamDestination(), o = c.createOscillator(); o.connect(d); o.start(); const v = document.createElement("canvas").captureStream(1).getVideoTracks(); return new MediaStream([...v, ...(sound ? d.stream.getAudioTracks() : [])]); };
+  const speech = { async piece(x, at) { runs.push(x.length); return [{ start: at, end: at + x.length / 16000, text: `words number ${runs.length} from here` }]; } };
+  navigator.mediaDevices.getDisplayMedia = async () => far(false);
+  const mute = new RecordingSession({ engine: "device", speech, modelReady: Promise.resolve(), call: true }); let why = ""; try { await mute.start(); } catch (e) { why = e.message; }
+  ok(/without sound/.test(why), "a share without sound is refused, with what to do");
+  navigator.mediaDevices.getDisplayMedia = async () => far(true);
+  const call = new RecordingSession({ engine: "device", speech, modelReady: new Promise((r) => setTimeout(r, 1200)), call: true }), lines = [];
+  call.onStatus = () => {}; call.onSegment = (x) => lines.push(x.speaker); await call.start();
+  await new Promise((r) => setTimeout(r, 2500)); await call.stop();
+  navigator.mediaDevices.getDisplayMedia = real;
+  ok(lines.includes("Them") && !call.unfinished && call.audioBlob?.size > 0, "a call: the other side is written down and recorded", JSON.stringify(lines));
+  ok([...call.stream.getTracks(), ...call.far.getTracks()].every((tr) => tr.readyState === "ended"), "microphone and sharing both released");
+  const late = new RecordingSession({ engine: "device", speech, modelReady: new Promise(() => {}) }); late.onStatus = () => {}; await late.start(); await new Promise((r) => setTimeout(r, 600)); await late.stop();
+  ok(late.unfinished && late.audioBlob?.size > 0, "stopped before the model arrived: the recording is there to make the words from");
 });
 
 // ---------- report ----------

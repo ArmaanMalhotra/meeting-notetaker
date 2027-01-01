@@ -34,5 +34,5 @@ export class RecordingWatch {
 
 export const WATCH_MESSAGES = {
   silent: "🎙 Your microphone has been silent for a while. Check it isn't muted and that the right mic is chosen (browser address bar → microphone). The recording is still running.",
-  "no-words": "We can hear sound but no words have been transcribed for a while. Try Pause → Resume, or switch the transcript engine in Settings. Your audio is still being recorded.",
+  "no-words": "We can hear sound but no words have been transcribed for a while. You can keep going: your audio is being recorded, and when you stop it can be turned into text on this device.",
 };
