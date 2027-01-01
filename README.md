@@ -14,7 +14,7 @@
 - **Ask**, about one note or all of them: "What did we decide about pricing?" By default it answers with quotes, not sentences of its own.
 - **Action items** from every meeting in one list, with owners and dates.
 - **Who said what.** On a computer, one click labels the voices in a recording, on your device. Calls in Chrome or Edge record both sides, marked “Me” and “Them”.
-- **Send a note as a link.** The note is inside the link, so nothing is uploaded and nobody needs an account. Or share a file, an email or a PDF.
+- **Send a note as a link.** The note is inside the link, so nothing is uploaded and nobody needs an account. Or share a file, an email or a PDF. The lines you typed are left out unless you say so.
 - **18 layouts** (1:1, lecture, interview, doctor visit and more), picked for you. Calendar invites, folders, search, dark mode, and it opens offline.
 
 <details>

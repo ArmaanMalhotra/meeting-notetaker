@@ -417,7 +417,7 @@ body.dropping::after { content: "Drop the recording to turn it into notes"; posi
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* print / save as PDF: just the notes, black on white */
-.print-title, .print-meta { display: none; }
+.print-title, .print-meta, .print-notes { display: none; }
 @media print {
   @page { margin: 18mm; }
   body, body.panel-open { display: block; background: #fff !important; color: #000 !important; }
@@ -426,6 +426,10 @@ body.dropping::after { content: "Drop the recording to turn it into notes"; posi
   .stage { padding: 0; }
   .print-title { display: block; font: 600 24px var(--serif); margin: 0 0 4px; }
   .print-meta { display: block; color: #555; font-size: 12px; margin-bottom: 14px; }
+  body.print-full .tab-body { display: none !important; }
+  body.print-full .print-notes { display: block; font-size: 14px; line-height: 1.5; }
+  .print-notes p { margin: 4px 0; break-inside: avoid; } .print-notes :is(h2, h3, h4) { font: 600 16px/1.35 var(--serif); margin: 16px 0 4px; break-after: avoid; }
+  .print-notes .said { color: #555; } .print-notes .bullet { position: relative; } .print-notes .bullet::before { content: "•"; position: absolute; left: -14px; } .print-notes .at { color: #777; font-size: 10px; margin-left: 6px; }
   .nl { color: #000 !important; break-inside: avoid; padding-right: 0; }
   .nl.ai { color: #555 !important; }
   .chip { background: none !important; color: #777 !important; padding: 0 0 0 4px !important; font-size: 10px !important; }

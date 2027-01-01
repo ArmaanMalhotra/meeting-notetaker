@@ -90,7 +90,7 @@ const wasOld = (l) => l.kind === "ai" && l.body.startsWith(OLD);
 const level = (l) => Math.min(3, (/^#+/.exec(l.body) || ["##"])[0].length);
 
 /** The note as page elements: text nodes only, so nothing in it can run or load anything. */
-export function noteElements(note, doc = document) {
+export function noteElements(note, doc = document, { transcript = true } = {}) {
   const el = (tag, cls, ...kids) => { const e = doc.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
   const inline = (s) => pieces(s).map(([t, b]) => (b ? el("b", "", t) : doc.createTextNode(t)));
   const body = note.lines.map((l) => {
@@ -100,7 +100,7 @@ export function noteElements(note, doc = document) {
     p.style.marginLeft = `${(l.bullet ? 16 : 0) + l.indent * 9}px`;
     return p;
   });
-  const talk = note.segments.length ? [el("h2", "", "Transcript"), ...note.segments.map((s) => el("p", "seg", el("span", "at", shortTs(s.start)), s.speaker ? el("b", "", `${s.speaker}: `) : "", s.text))] : [];
+  const talk = transcript && note.segments.length ? [el("h2", "", "Transcript"), ...note.segments.map((s) => el("p", "seg", el("span", "at", shortTs(s.start)), s.speaker ? el("b", "", `${s.speaker}: `) : "", s.text))] : [];
   return [...body, ...talk];
 }
 
@@ -123,7 +123,7 @@ export function notePage(note, { audio = [], app = "" } = {}) {
 <h1>${esc(note.title)}</h1><p class="day">${esc(dayOf(note))}</p>
 ${audio.map((a) => `<audio controls src="data:${esc(a.type)};base64,${a.data}"></audio>`).join("\n")}
 ${[...body, ...(talk.length ? ["<h2>Transcript</h2>", ...talk] : [])].filter(Boolean).join("\n")}
-<p class="foot">Dark text was typed by the person who took the notes; grey text was written from the conversation and can contain mistakes.${app ? ` Made with <a href="${esc(app)}">Meeting Notetaker</a>.` : ""}</p>
+<p class="foot">${note.lines.some((l) => l.kind === "noted") ? "Dark text was typed by the person who took the notes; grey text was" : "These notes were"} written from the conversation and can contain mistakes.${app ? ` Made with <a href="${esc(app)}">Meeting Notetaker</a>.` : ""}</p>
 </body></html>
 `;
 }

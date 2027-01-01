@@ -94,6 +94,7 @@
     <details class="menu" id="share-menu" hidden>
       <summary class="quiet-btn" title="Share these notes" aria-label="Share"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span class="lbl">Share</span></summary>
       <div class="menu-list" role="menu">
+        <label class="menu-row" id="typed-menu-row"><input type="checkbox" id="share-typed-menu" title="Include the lines I typed"> <span id="share-typed-menu-label">Include the lines I typed</span></label>
         <button role="menuitem" id="btn-share-send">Send as a link or file…</button>
         <button role="menuitem" id="btn-copy" title="Copy as Markdown (Notion, Obsidian, Docs and GitHub understand it)">Copy notes</button>
         <button role="menuitem" id="btn-share-short" title="Just what was decided, who does what, and what's still open">Copy short version</button>
@@ -118,7 +119,7 @@
   </div>
 
   <article class="page">
-    <div class="print-title" id="print-title"></div><div class="print-meta" id="print-meta"></div>
+    <div class="print-title" id="print-title"></div><div class="print-meta" id="print-meta"></div><div class="print-notes" id="print-notes"></div>
     <textarea id="title" class="title-input" rows="1" placeholder="New note" aria-label="Title" maxlength="120"></textarea>
     <div class="meeting-meta">
       <span class="meta-chip" id="cal-when"></span>
@@ -308,8 +309,9 @@
 <dialog id="share-dialog" class="dialog">
   <form class="dialog-body" method="dialog">
     <h2>Send this note</h2>
-    <p class="hint">This is exactly what they'll see: the full notes. Your own “My notes” page and your questions in Ask stay here.</p>
+    <p class="hint" id="share-what"></p>
     <div class="share-preview" id="share-preview" tabindex="0" role="region" aria-label="What will be shared"></div>
+    <label class="check" id="share-typed-row"><input type="checkbox" id="share-typed"> <span id="share-typed-label">Include the lines I typed</span></label>
     <label class="check"><input type="checkbox" id="share-transcript"> <span id="share-transcript-label">Include the transcript</span></label>
     <label class="check" id="share-audio-row" hidden><input type="checkbox" id="share-audio"> <span id="share-audio-label">Include the recording</span></label>
     <p class="share-warning" id="share-warning"></p>

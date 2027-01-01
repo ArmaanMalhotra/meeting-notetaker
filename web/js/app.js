@@ -15,6 +15,7 @@ import { ranker, RANK_MODEL } from "./ranker.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, shortText, slackText } from "./share.js";
+import { answerAsk, carryOver, markSources, outgoing } from "./typed.js";
 import { dayOf, LINK_LIMIT, noteElements, notePage, packLink, shareable } from "./sharelink.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief, personKey } from "./people.js";
 import { agendaNotes, parseIcs, rankEvents } from "./ics.js";
@@ -994,7 +995,7 @@ $("attendees").addEventListener("change", () => { renderMeta(); scheduleActionsC
 function applyInvite(ev) {
   const blank = !meeting.segments.length && !meeting.notes.trim() && !meeting.enhanced;
   if (!blank) { if (!canSwitch()) return; switchTo(newMeeting()); }
-  meeting.title = ev.title; meeting.autoTitle = false;
+  meeting.title = ev.title; meeting.autoTitle = false; delete meeting.titleMade;
   meeting.attendees = [...ev.attendees];
   meeting.calendar = { uid: ev.uid, start: ev.start, end: ev.end, allDay: ev.allDay, location: ev.location, ...(ev.zone ? { zone: ev.zone } : {}) };
   if (!meeting.notes.trim()) meeting.notes = agendaNotes(ev);
@@ -1110,6 +1111,8 @@ async function enhance() {
       onText: (t) => { if (!t) return; live.classList.remove("thinking"); live.textContent = t; box.scrollTop = box.scrollHeight; },
     });
     const r = reconcile(res.lines, notes, { haveCitations: meeting.segments.length > 0, transcript: meeting.segments.length ? transcriptText(meeting.segments) : null, meetingDate: meetingYmd() });
+    markSources(r.lines, own);
+    for (const l of r.lines) if (l.kind === "noted" && !l.mine) l.edited = true;         // typed straight into the full notes, so My notes doesn't decide about it
     // Keep the last 3 versions: re-enhancing (e.g. with another template) shouldn't lose notes you had,
     // including lines added with "More detail" / "Fill more".
     if (meeting.enhanced) meeting.enhancedPrev = [meeting.enhanced, ...(meeting.enhancedPrev || [])].slice(0, MAX_VERSIONS);
@@ -1136,7 +1139,7 @@ async function suggestTitle() {
       userText: `<notes>\n${escapeXml(md.slice(0, 12000))}\n</notes>\n\nWrite the title now.` });
     const t = (res.text.split("\n").find((l) => l.trim()) || "").replace(/^[#*\s"“'`]+|["”'`.*\s]+$/g, "").slice(0, 80);
     if (t && m.autoTitle) {   // the user may have typed a title meanwhile
-      m.title = t; m.autoTitle = false;
+      m.title = t; m.autoTitle = false; m.titleMade = true;
       if (m === meeting) { setTitle(t); autoTemplate(); }
       save();
     }
@@ -1173,6 +1176,23 @@ function hidePopover() { $("popover").hidden = true; }
 function unsupportedTitle(body) {
   const d = unsupportedDetails(body, transcriptText(meeting.segments), meeting.notes, { checkOwner: true, meetingDate: meetingYmd() }).map(describeDetail);
   return `${d.length ? `Mentions ${d.join(", ")}` : "Mentions a detail"} that isn't in the transcript or your notes. The AI may have made it up. Double-check it.`;
+}
+
+/** What was deleted from or changed in My notes goes from the full notes too. Where that line was also changed in the full notes, it asks. */
+function settleTyped({ ask = true } = {}) {
+  if (!meeting.enhanced || busy || session) return;
+  keepTyping();
+  const before = JSON.stringify(meeting.enhanced.lines), r = carryOver(meeting, userNotes());
+  if (r.removed.length || r.changed || JSON.stringify(meeting.enhanced.lines) !== before) {
+    for (const list of [past, ahead]) for (let i = list.length - 1; i >= 0; i--) if (list[i].id === meeting.id) list.splice(i, 1);      // ⌘Z would bring it back
+    save(); flushSave(); setTitle(meeting.title); renderEnhanced(); scheduleActionsCount();
+  }
+  if (r.removed.length) toast(r.removed.length === 1 ? `“${r.removed[0].slice(0, 60)}” is out of the full notes too.` : `${r.removed.length} lines you deleted are out of the full notes too.`);
+  if (ask && r.ask.length) {
+    const n = r.ask.length, m = meeting, answer = (out) => { banner(null); if (m !== meeting) return; answerAsk(m, r.ask, out); save(); flushSave(); renderEnhanced(); scheduleActionsCount(); };
+    banner([h("span", {}, n === 1 ? `“${r.ask[0].text.slice(0, 80)}” isn't in My notes any more, but it's still in the full notes.` : `${n} lines aren't in My notes any more, but they're still in the full notes: ${r.ask.map((a) => `“${a.text.slice(0, 40)}”`).join(", ")}.`),
+      h("button", { class: "btn primary", onclick: () => answer(true) }, n === 1 ? "Take it out" : "Take them out"), h("button", { class: "btn", onclick: () => answer(false) }, n === 1 ? "Keep it" : "Keep them")], "warn typed");
+  }
 }
 
 const MAX_VERSIONS = 3;
@@ -1376,39 +1396,52 @@ async function addDetail(lineIndex) {
   } catch (e) { toast(errorText(e), true); } finally { setBusy(null); }
 }
 
+/** The note as it goes out. Lines they typed are left out until they say otherwise, each time a note is opened. */
+let sendTyped = false;
+const going = () => outgoing(meeting, userNotes(), { typed: sendTyped });
+const countTyped = () => outgoing(meeting, userNotes()).count;
+const typedLines = (n) => (n === 1 ? "the line you typed" : `the ${n} lines you typed`);
+/** Copy something made from the note, and say what was left out, with a button to put it in. */
+async function copyOut(make, said, sorry = "Couldn't copy.") {
+  settleTyped(); $("share-menu").open = false;
+  const n = countTyped(), { meeting: out } = going(), text = make(out);
+  if (!text) return toast(said.empty);
+  const without = n && !sendTyped;
+  try { await navigator.clipboard.writeText(text); toast(`${said.done}${without ? ` It leaves out ${typedLines(n)}. ` : ""}`, false, without ? 8000 : 4200, without ? { label: n === 1 ? "Include it" : "Include them", run: () => { setSendTyped(true); copyOut(make, said, sorry); } } : null); return text; }
+  catch { toast(sorry, true); }
+}
+function setSendTyped(yes) { sendTyped = yes; $("share-typed").checked = $("share-typed-menu").checked = yes; }
+$("share-typed").onchange = (e) => { setSendTyped(e.target.checked); prepareShare(); };
+$("share-typed-menu").onchange = (e) => setSendTyped(e.target.checked);
+$("share-menu").addEventListener("toggle", () => {
+  if (!$("share-menu").open) return;
+  settleTyped(); const n = countTyped();
+  $("typed-menu-row").hidden = !n; $("share-typed-menu-label").textContent = n === 1 ? "Include the line I typed" : `Include the ${n} lines I typed`; $("share-typed-menu").checked = sendTyped;
+});
+
 /** The file version: YAML front matter, notes with timestamps, action items as ticked/unticked tasks, transcript. */
 function enhancedMarkdown() {
   const done = new Set(extractActions(meeting).filter((a) => a.done).map((a) => normaliseText(a.text)));
-  return markdownExport({ ...meeting, notes: userNotes() }, { isDone: (body) => done.has(normaliseText(parseItem(body).text)) });
+  return markdownExport(going().meeting, { isDone: (body) => done.has(normaliseText(parseItem(body).text)) });
 }
 
-$("btn-copy").onclick = async () => {
-  const md = toMarkdown(meeting.enhanced?.lines || [], meeting.segments, { tagged: false, chips: false });
-  try { await navigator.clipboard.writeText(md); toast("Copied as Markdown."); } catch { toast("Couldn't copy — use Download instead.", true); }
-};
+$("btn-copy").onclick = () => copyOut((m) => toMarkdown(m.enhanced?.lines || [], m.segments, { tagged: false, chips: false }), { done: "Copied as Markdown." }, "Couldn't copy — use Download instead.");
 $("btn-download").onclick = () => {
-  $("share-menu").open = false;
+  settleTyped(); $("share-menu").open = false;
   saveFile(new Blob([enhancedMarkdown()], { type: "text/markdown" }), "md");
+  const n = countTyped(); if (n && !sendTyped) toast(`Saved, without ${typedLines(n)}. To keep them in the file, tick “Include” at the top of the Share menu.`, false, 7000);
 };
 function saveFile(blob, ending) {
   const a = h("a", { href: URL.createObjectURL(blob), download: `${(meeting.title || "meeting").replace(/[^\p{L}\p{N}_\- ]+/gu, "").trim() || "meeting"}.${ending}` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-$("btn-share-short").onclick = async () => {
-  $("share-menu").open = false;
-  const text = shortText(meeting);
-  if (!text) { toast("These notes have no decisions, to-dos or open questions to shorten to — use Copy for the full notes."); return; }
-  lastShort = text;
-  try { await navigator.clipboard.writeText(text); toast("Copied the short version: decisions, to-dos and open questions."); } catch { toast("Couldn't copy.", true); }
-};
-$("btn-share-slack").onclick = async () => {
-  $("share-menu").open = false;
-  try { await navigator.clipboard.writeText(slackText(meeting)); toast("Copied — paste it into Slack."); } catch { toast("Couldn't copy.", true); }
-};
+$("btn-share-short").onclick = async () => { lastShort = (await copyOut(shortText, { done: "Copied the short version: decisions, to-dos and open questions.", empty: "These notes have no decisions, to-dos or open questions to shorten to — use Copy for the full notes." })) || lastShort; };
+$("btn-share-slack").onclick = () => copyOut(slackText, { done: "Copied — paste it into Slack." });
 $("btn-share-email").onclick = async () => {
-  $("share-menu").open = false;
-  const m = mailtoLink(meeting);
-  if (m.truncated) { try { await navigator.clipboard.writeText(m.full); } catch { /* the email still has the first part */ } toast("Long notes: the email has the start, and the full notes are on your clipboard to paste in.", false, 7000); }
+  settleTyped(); $("share-menu").open = false;
+  const m = mailtoLink(going().meeting), n = countTyped(), without = n && !sendTyped ? `The email leaves out ${typedLines(n)}.` : "";
+  if (m.truncated) { try { await navigator.clipboard.writeText(m.full); } catch { /* the email still has the first part */ } toast(`Long notes: the email has the start, and the full notes are on your clipboard to paste in. ${without}`, false, 7000); }
+  else if (without) toast(without, false, 7000);
   lastMailto = m.href;
   location.href = m.href;
 };
@@ -1418,8 +1451,9 @@ const APP_URL = "https://armaanmalhotra.github.io/meeting-notetaker/";
 const AUDIO_LIMIT = 60e6;                                    // a bigger page is slow to open and hard to send
 let sharing = null;                                          // {note, link, parts}: what the open share window would send
 async function prepareShare() {
-  const mine = (sharing = { ...sharing, link: null, note: shareable(meeting, { transcript: $("share-transcript").checked }) });
-  const { note } = mine;
+  const mine = (sharing = { ...sharing, link: null, note: shareable(going().meeting, { transcript: $("share-transcript").checked }) });
+  const { note } = mine, n = countTyped();
+  $("share-what").textContent = `This is exactly what they'll see. ${!n ? "" : sendTyped ? `It includes ${typedLines(n)} (the dark text). ` : `It leaves out ${typedLines(n)} and anything written from ${n === 1 ? "it" : "them"}. `}Your “My notes” page and your questions in Ask aren't sent.`;
   $("share-link").disabled = true;                            // until the link matches what's ticked
   $("share-warning").textContent = "Anyone you send it to can read it, and you can't take it back.";
   $("share-preview").replaceChildren(h("h1", {}, note.title), h("p", { class: "hint" }, dayOf(note)), ...noteElements(note));
@@ -1434,7 +1468,8 @@ async function prepareShare() {
       : "The link holds the whole note; nothing is uploaded. Anyone who gets the link can read it, and you can't take it back or change it later.";
 }
 $("btn-share-send").onclick = async () => {
-  $("share-menu").open = false; keepTyping(); flushSave();
+  settleTyped(); $("share-menu").open = false; flushSave();
+  const typedN = countTyped(); $("share-typed-row").hidden = !typedN; $("share-typed").checked = sendTyped; $("share-typed-label").textContent = typedN === 1 ? "Include the line I typed" : `Include the ${typedN} lines I typed`;
   const n = meeting.segments.length, size = audioParts.reduce((a, p) => a + p.blob.size, 0);
   $("share-transcript").checked = $("share-audio").checked = false;
   $("share-transcript").closest("label").hidden = !n;
@@ -1461,10 +1496,15 @@ $("share-file").onclick = async () => {
   $("share-dialog").close();
 };
 function setPrintHeader() {
-  $("print-title").textContent = meeting.title || "Meeting notes";
+  settleTyped({ ask: false });
+  const { meeting: m } = going();
+  document.body.classList.toggle("print-full", !!meeting.enhanced);
+  $("print-notes").replaceChildren(...(meeting.enhanced ? noteElements({ lines: m.enhanced.lines.map((l) => ({ ...l, body: l.body || "", indent: (l.indent || "").length, cites: (l.citations || []).filter((i) => m.segments[i]).slice(0, 4) })), segments: m.segments.map((x) => ({ start: x.start })) }, document, { transcript: false }) : []));
+  $("print-title").textContent = (meeting.enhanced ? m.title : meeting.title) || "Meeting notes";
   $("print-meta").textContent = `${new Date(meeting.createdAt).toLocaleString([], { dateStyle: "long", timeStyle: "short" })}${meeting.duration ? ` · ${Math.max(1, Math.round(meeting.duration / 60))} min` : ""}`;
 }
 window.addEventListener("beforeprint", setPrintHeader);   // ⌘P too, not just the menu
+window.addEventListener("afterprint", () => { const n = meeting.enhanced && !sendTyped ? countTyped() : 0; $("print-notes").replaceChildren(); if (n) toast(`The printed page leaves out ${typedLines(n)}. To print them too, tick “Include” at the top of the Share menu.`, false, 7000); });
 $("btn-share-print").onclick = () => { $("share-menu").open = false; setPrintHeader(); window.print(); };
 let lastShort = "";
 let lastMailto = null;   // for tests (headless Chrome can't open a mail app)
@@ -1849,7 +1889,8 @@ function loadIntoUI() {
   renderMeta();
   editor.value = meeting.notes; renderBackdrop();
   renderTranscript(); renderEnhanced(); renderChat(); autoTemplate();
-  $("catchup").hidden = true;
+  $("catchup").hidden = true; setSendTyped(false); if ($("banner").classList.contains("typed")) banner(null);
+  settleTyped({ ask: false });                              // a line deleted just before the page was closed
   showTab(meeting.enhanced ? "enhanced" : "mine");
   $("timer").textContent = shortTs(meeting.duration);
   renderStatus(); renderLibrary(); loadMeetingAudio();
@@ -2212,7 +2253,7 @@ $("btn-settings").onclick = () => openSettings();
 $("btn-library").onclick = () => showHome();
 $("btn-new").onclick = () => { if (!canSwitch()) return; switchTo(newMeeting()); showNote(); editor.focus(); };
 $("title").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); editor.focus(); } });
-$("title").addEventListener("input", (e) => { if (/\n/.test(e.target.value)) e.target.value = e.target.value.replace(/\s*\n\s*/g, " "); sizeTitle(); meeting.title = e.target.value; meeting.autoTitle = false; autoTemplate(); save(); });
+$("title").addEventListener("input", (e) => { if (/\n/.test(e.target.value)) e.target.value = e.target.value.replace(/\s*\n\s*/g, " "); sizeTitle(); meeting.title = e.target.value; meeting.autoTitle = false; delete meeting.titleMade; autoTemplate(); save(); });
 $("template").addEventListener("change", (e) => {
   settings.template = e.target.value; store.saveSettings(settings);
   if (meeting.enhanced && onDevice() && !session && !busy) enhance();      // instant and free here, so just show it
@@ -2221,7 +2262,7 @@ $("template").addEventListener("change", (e) => {
 document.addEventListener("click", (e) => { const m = $("more-menu"); if (m.open && (!m.contains(e.target) || e.target.closest(".menu-list button"))) m.open = false; });
 document.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); showHome(); $("library-search").focus(); } });
 window.addEventListener("resize", sizeTitle);
-for (const t of document.querySelectorAll("[data-tab]")) t.onclick = () => showTab(t.dataset.tab);
+for (const t of document.querySelectorAll("[data-tab]")) t.onclick = () => { if (t.dataset.tab === "enhanced") settleTyped(); showTab(t.dataset.tab); };
 for (const t of document.querySelectorAll("[data-side]")) t.onclick = () => showSide(t.dataset.side);
 window.addEventListener("beforeunload", (e) => { flushSave(); if (session) { e.preventDefault(); e.returnValue = ""; } });
 document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });

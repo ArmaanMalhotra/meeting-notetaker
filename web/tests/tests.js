@@ -1,5 +1,6 @@
 // Browser tests for the web demo. Run: python3 web/tools/run_tests.py  (headless Chrome), or open
 // http://localhost:8123/web/tests/ while serving the repo root.
+import { answerAsk, carryOver, dropLines, markSources, outgoing } from "../js/typed.js";
 import { asMeeting, notePage, packLink, shareable, unpackLink } from "../js/sharelink.js";
 import { citationSegments, resolvedDates, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, transcriptText, unsupportedDetails, userNoteLines } from "../js/postprocess.js";
 import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, retryPolicy, sortChatModels } from "../js/llm.js";
@@ -2014,6 +2015,55 @@ await test("playing a recording: speed is remembered, and the line being said is
   await b.app.openMeeting("p"); b.app.followAlong(5.5); eq(b.w.document.querySelector(".seg.hl")?.id, "seg-1", "the line at that moment"); b.app.followAlong(11); eq([...b.w.document.querySelectorAll(".seg.hl")].map((x) => x.id), ["seg-2"], "and only that one");
 });
 
+const tl = (kind, body, over = {}) => ({ kind, body, indent: "", bullet: kind !== "heading", citations: [], flags: [], ...over });
+const typedNote = (over = {}) => plainNote("typed", { title: "Spring event", notes: "posters?\nPRIVATE: quitting in June", duration: 20, engine: "browser",
+  segments: [{ idx: 0, start: 0, end: 5, speaker: null, text: "The posters go up on Monday." }, { idx: 1, start: 5, end: 10, speaker: null, text: "We agreed to cancel the radio advert." }],
+  enhanced: { lines: [tl("heading", "## Topics"), tl("noted", "posters?", { citations: [0] }), tl("ai", "The posters go up on Monday", { indent: "  ", citations: [0] }), tl("noted", "PRIVATE: quitting in June"), tl("ai", "We agreed to cancel the radio advert", { indent: "  ", citations: [1] }), tl("heading", "## Decisions"), tl("ai", "Cancel the radio advert", { citations: [1] })], stats: { user_lines: 2, user_lines_preserved: 2, user_lines_restored: 0, ai_lines: 3 }, provider: "device", templateId: "general", createdAt: 1 }, ...over });
+
+await test("a line deleted from My notes leaves the full notes and their earlier versions", async () => {
+  const m = typedNote(); m.enhancedPrev = [structuredClone(m.enhanced)]; markSources(m.enhanced.lines, m.notes); markSources(m.enhancedPrev[0].lines, m.notes);
+  const r = carryOver(m, "posters?"); eq(r.removed, ["PRIVATE: quitting in June"], "it says what went"); ok(!/PRIVATE|quitting/.test(JSON.stringify(m.enhanced) + JSON.stringify(m.enhancedPrev)), "gone everywhere");
+  eq(m.enhanced.lines.map((l) => l.indent + l.body), ["## Topics", "posters?", "  The posters go up on Monday", "We agreed to cancel the radio advert", "## Decisions", "Cancel the radio advert"], "what was under it moves up");
+  const c = typedNote(); markSources(c.enhanced.lines, c.notes); eq(carryOver(c, "posters?\nquitting").changed, 1, "a line changed there"); ok(c.enhanced.lines.some((l) => l.body === "quitting") && !/PRIVATE|June/.test(JSON.stringify(c.enhanced)), "is changed here too");
+  const e = typedNote(); markSources(e.enhanced.lines, e.notes); const own = e.enhanced.lines[3]; own.edited = true; own.body = "PRIVATE: quitting in July"; const q = carryOver(e, "posters?");
+  eq([q.removed.length, q.ask.length], [0, 1], "a line also edited in the full notes: it asks"); answerAsk(e, q.ask, false); eq(carryOver(e, "posters?").ask.length, 0, "keep it: not asked again");
+  const e2 = typedNote(); markSources(e2.enhanced.lines, e2.notes); e2.enhanced.lines[3].edited = true; answerAsk(e2, carryOver(e2, "posters?").ask, true); ok(!/PRIVATE/.test(JSON.stringify(e2.enhanced)), "take it out: gone");
+  const old = typedNote({ notes: "posters?" }), o = carryOver(old, "posters?"); eq([o.removed.length, o.ask.map((a) => a.text)], [0, ["PRIVATE: quitting in June"]], "deleted before this version of the app: it asks, and drops nothing by itself");
+  const page = typedNote(); page.enhanced.lines.push(tl("noted", "typed on the page", { edited: true })); markSources(page.enhanced.lines, page.notes); eq(carryOver(page, page.notes), { removed: [], changed: 0, ask: [] }, "a line typed in the full notes stays");
+  const t = typedNote({ title: "Quitting in June and posters", titleMade: true }); markSources(t.enhanced.lines, t.notes); carryOver(t, "posters?"); ok(!/quit|June/i.test(t.title), `a title the app made from it goes too (${t.title})`);
+  eq(dropLines([tl("heading", "## Secret plan"), tl("ai", "said")], (l) => l.kind === "heading").map((l) => l.body), ["## Also discussed", "said"], "a typed heading doesn't leave its lines under the wrong one");
+});
+
+await test("what goes out: no typed line, nothing repeated from one, unless they say so", async () => {
+  const m = typedNote({ title: "Quitting in June", titleMade: true }); m.enhanced.lines.push(tl("ai", "Someone may be quitting", { flags: ["uncited"] }), tl("heading", "## Quitting"), tl("ai", "The posters go up on Monday", { citations: [0] }));
+  const { meeting: out, count } = outgoing(m, m.notes), text = JSON.stringify(out); eq(count, 2, "counts the typed lines");
+  ok(!/PRIVATE|quit|June|posters\?/i.test(JSON.stringify([out.title, out.notes, out.enhanced])), `none of it is there (${out.title})`); ok(/posters go up on Monday/.test(text) && /radio advert/.test(text), "what was said is");
+  const page = await notePage(shareable(out)), all = [page, slackText(out), plainText(out), shortText(out), mailtoLink(out).href, markdownExport(out), JSON.stringify(shareable(out))]; ok(all.every((x) => !/PRIVATE|quit/i.test(x)), "in no format"); ok(!/Dark text/.test(page), "and the page doesn't talk about typed text");
+  const yes = outgoing(m, m.notes, { typed: true }).meeting; ok(/PRIVATE/.test(JSON.stringify(yes.enhanced)) && yes.title === m.title && /PRIVATE/.test(markdownExport(yes)), "all of it when they say so");
+  const ten = typedNote({ notes: "budget 10K", segments: [{ idx: 0, start: 0, end: 5, speaker: null, text: "The budget is ten thousand." }] }); ten.enhanced.lines = [tl("noted", "budget 10K"), tl("ai", "The budget is 10K", { citations: [0] })]; eq(outgoing(ten, ten.notes).meeting.enhanced.lines.length, 1, "a number said aloud doesn't count as typed only");
+  const from = typedNote(); from.enhanced.provider = "shared"; eq(outgoing(from, "").count, 0, "a note someone sent you isn't yours to strip");
+});
+
+await test("R1 in the app: type a private line, delete it, share every way", async () => {
+  const a = await openApp([typedNote()]); await a.app.openMeeting("typed"); let clip = "";
+  Object.defineProperty(a.w.navigator, "clipboard", { value: { writeText: async (t) => { clip = t; } }, configurable: true }); a.w.print = () => a.w.dispatchEvent(new a.w.Event("beforeprint"));
+  let file = null; a.w.URL.createObjectURL = (b) => { file = b; return "about:blank#x"; }; a.w.HTMLAnchorElement.prototype.click = () => {};
+  const ways = async (bad, what) => {
+    for (const id of ["btn-copy", "btn-share-slack", "btn-share-short"]) { clip = ""; a.$(id).click(); ok(await a.until(() => clip), `${id} copies`); ok(!bad.test(clip), `${what}: not in ${id}`); }
+    eq(a.$("share-menu").open, false, "menu closed"); const mail = mailtoLink(outgoing(a.app.meeting, a.app.meeting.notes).meeting).href; ok(!bad.test(decodeURIComponent(mail)), `${what}: not in the email`);
+    file = null; a.$("btn-download").click(); ok(!bad.test(await file.text()), `${what}: not in the Markdown file`);
+    a.$("btn-share-print").click(); ok(a.w.document.body.classList.contains("print-full") && a.$("print-notes").textContent.includes("posters go up") && !bad.test(a.$("print-notes").textContent), `${what}: not in print`);
+    a.$("btn-share-send").click(); ok(await a.until(() => a.$("share-dialog").open && !a.$("share-link").disabled), "send box"); ok(!bad.test(a.$("share-preview").textContent), `${what}: not in the preview`); clip = ""; a.$("share-link").click(); await a.until(() => clip);
+    ok(!bad.test(JSON.stringify(await unpackLink(new URL(clip).hash.slice(1)))), `${what}: not in the link`);
+    a.$("btn-share-send").click(); await a.until(() => a.$("share-dialog").open); file = null; a.$("share-file").click(); await a.until(() => file); ok(!bad.test(await file.text()), `${what}: not in the file`);
+  };
+  await ways(/PRIVATE|quitting|posters\?/, "typed");
+  clip = ""; a.$("btn-copy").click(); await a.until(() => /leaves out/.test(a.$("toast").textContent)); ok(/leaves out the 2 lines you typed/.test(a.$("toast").textContent), "says what it left out"); clip = ""; a.$("toast").querySelector("button").click(); await a.until(() => clip); ok(/PRIVATE/.test(clip), "one tap puts them in");
+  a.$("tab-mine").click(); a.type("editor", "posters?"); a.$("tab-enhanced").click();
+  ok(!/PRIVATE/.test(a.$("enhanced").textContent) && a.$("enhanced").textContent.includes("posters?"), "deleted in My notes: gone from the full notes, the other line stays"); ok(!/PRIVATE/.test(localStorage.getItem("mn.meetings.v1")), "and from storage");
+  clip = ""; a.$("btn-copy").click(); await a.until(() => clip); ok(!/PRIVATE/.test(clip) && /posters\?/.test(clip), "even with typed lines included");
+});
+
 await test("N8: a silent microphone is mentioned once, in the banner", async () => {
   const a = await openApp([plainNote("mic")], "#note=mic");
   a.app.micWarning("Your microphone is silent."); const text = a.$("banner").textContent, toast = a.w.document.querySelector(".toast");
@@ -2153,7 +2203,8 @@ await test("e2e share: see what goes out, copy a link, open it, save it", async 
   let copied = "", saved = null; frame.contentWindow.navigator.clipboard.writeText = async (t) => { copied = t; };
   frame.contentWindow.URL.createObjectURL = (b) => { saved = b; return "about:blank#x"; }; frame.contentWindow.HTMLAnchorElement.prototype.click = () => {};   // no real download, and no leaving the page
   $("btn-share-send").click();
-  ok(await until(() => $("share-dialog").open), "opens"); ok($("share-preview").textContent.includes("budget 10K"), "shows the notes");
+  ok(await until(() => $("share-dialog").open), "opens"); ok(/15,000/.test($("share-preview").textContent) && !$("share-preview").textContent.includes("budget 10K") && /leaves out the \d+ lines you typed/.test($("share-what").textContent), "shows the notes, without the typed lines, and says so");
+  $("share-typed").click(); ok($("share-preview").textContent.includes("budget 10K") && /It includes the \d+ lines you typed/.test($("share-what").textContent), "one tick puts them in"); $("share-typed").click();
   ok(!$("share-preview").querySelector(".seg") && !$("share-transcript").checked && $("share-audio-row").hidden, "without the transcript, and no recording to offer");
   await until(() => !$("share-link").disabled);
   ok(/Anyone who gets the link can read it.*can't take it back/.test($("share-warning").textContent), "says plainly who can read it");
@@ -2162,7 +2213,7 @@ await test("e2e share: see what goes out, copy a link, open it, save it", async 
   ok($("share-preview").querySelector("s")?.textContent.includes("January 13th"), "an outdated date stays crossed out");
   const shown = [...$("share-preview").querySelectorAll("h2, h3, h4, p:not(.hint)")].map((e) => e.textContent).join("|");
   $("share-link").click(); ok(await until(() => copied), "link copied"); ok(copied.length < 8000 && copied.includes(`/shared.html#${squeeze ? 1 : 0}.`), `short enough to send (${copied.length} characters)`);
-  $("btn-share-send").click(); await until(() => $("share-dialog").open); $("share-file").click(); ok(await until(() => saved), "saved as a file"); ok((await saved.text()).includes("budget 10K"), "with the notes in it");
+  $("btn-share-send").click(); await until(() => $("share-dialog").open); $("share-file").click(); ok(await until(() => saved), "saved as a file"); ok(!(await saved.text()).includes("budget 10K") && (await saved.text()).includes("January 20th"), "with the notes in it, and not the typed lines");
   localStorage.removeItem("mn.meetings.v1");
   await load(`../shared.html${new URL(copied).hash}`);
   ok(await until(() => frame.contentDocument.body.dataset.ready === "1"), "the link opens");
