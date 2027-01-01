@@ -17,7 +17,7 @@ import { RecordingWatch } from "../js/watch.js";
 import { agendaFrom, agendaNotes, parseIcs, parseIcsDate, personName, rankEvents } from "../js/ics.js";
 import { folders, highlight, parseQuery, searchMeetings, snippet, storageUse } from "../js/search.js";
 import { deepgramKeyterms, MAX_TERMS, parseVocab, transcriptionPrompt } from "../js/vocab.js";
-import { backupStatus } from "../js/store.js";
+import { backupStatus, loadAudio, saveAudio } from "../js/store.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief } from "../js/people.js";
 import { mailtoLink, markdownExport, MAILTO_LIMIT, plainText, shortText, slackText, speakers } from "../js/share.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, owners, parseItem, resolveDue } from "../js/actions.js";
@@ -1303,9 +1303,39 @@ await test("e2e home → note → notes write themselves → home", async () => 
   }
   await load("about:blank"); await load(`../index.html#note=${id}`);
   eq([frame.contentDocument.body.dataset.view, frame.contentWindow.__app.meeting.id], ["note", id], "reloading a note's address opens it");
+  {
+    const D = frame.contentDocument, W = frame.contentWindow, app = W.__app, L = () => app.meeting.enhanced.lines, spans = () => [...D.querySelectorAll("#enhanced .nl-text")];
+    const key = (k, o = {}) => D.activeElement.dispatchEvent(new W.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...o })), type = (t) => { D.activeElement.textContent = t; };
+    const k = L().findIndex((l) => l.kind === "ai" && /strep test/.test(l.body)), n = L().length, cites = L()[k].citations.join();
+    const at = (i) => D.getElementById("enhanced").children[i].querySelector(".nl-text");
+    at(k).focus(); type("Strep test was positive"); at(k).blur();
+    eq([L()[k].body, L()[k].kind, L()[k].citations.join()], ["Strep test was positive", "noted", cites], "typing in a line changes it, makes it yours and keeps its source");
+    ok(D.getElementById("enhanced").children[k].classList.contains("noted") && D.getElementById("enhanced").children[k].querySelector(".chip"), "shown as yours, with its time");
+    at(k).focus(); W.getSelection().selectAllChildren(D.activeElement); W.getSelection().collapseToEnd(); key("Enter"); type("Ask about a follow-up test"); D.activeElement.blur();
+    eq([L().length, L()[k + 1].body, L()[k + 1].kind], [n + 1, "Ask about a follow-up test", "noted"], "Enter starts a new line");
+    at(k + 1).focus(); type(""); D.activeElement.blur();
+    eq([L().length, /Undo/.test(D.getElementById("toast").textContent)], [n, true], "emptying a line removes it, with Undo");
+    D.querySelector("#toast button").click();
+    eq([L().length, L()[k + 1].body], [n + 1, "Ask about a follow-up test"], "and Undo brings it back");
+    D.body.dispatchEvent(new W.KeyboardEvent("keydown", { key: "z", metaKey: true, bubbles: true, cancelable: true }));
+    eq(L().length, n, "⌘Z takes back the step before that");
+    D.body.dispatchEvent(new W.KeyboardEvent("keydown", { key: "z", metaKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+    eq(L().length, n + 1, "⇧⌘Z does it again");
+    await app.enhance();
+    const again = L().map((l) => l.body);
+    ok(again.includes("Strep test was positive") && again.includes("Ask about a follow-up test") && app.meeting.enhancedPrev[0].edited, "writing the notes again keeps what you typed, and the edited page as an earlier version");
+  }
   frame.contentWindow.confirm = () => true;
+  const wrote = frame.contentWindow.__app.meeting.enhanced.lines.length, saved = () => JSON.parse(localStorage.getItem("mn.meetings.v1"));
+  const sound = location.search !== "?fast";                   // no audio storage with the virtual clock
+  if (sound) await saveAudio(id, [{ offset: 0, blob: new Blob(["sound"]) }]);
   frame.contentDocument.getElementById("btn-delete").click();
-  eq([frame.contentDocument.body.dataset.view, JSON.parse(localStorage.getItem("mn.meetings.v1")).length], ["home", 0], "deleting goes home");
+  eq([frame.contentDocument.body.dataset.view, saved().length], ["home", 0], "deleting goes home, without asking");
+  for (let i = 0; sound && i < 40 && (await loadAudio(id)); i++) await new Promise((r) => setTimeout(r, 50));
+  frame.contentDocument.querySelector("#toast button").click();
+  ok(await until(() => saved().length === 1) && saved()[0].id === id && saved()[0].enhanced.lines.length === wrote, "Undo brings the note back, last words included");
+  let back = null; for (let i = 0; sound && i < 40 && !back; i++) { back = await loadAudio(id); await new Promise((r) => setTimeout(r, 50)); }
+  if (sound) eq(back?.[0]?.blob.size, 5, "with its audio");
 });
 
 await test("e2e upload a recording → transcript + playback", async () => {
@@ -1854,7 +1884,7 @@ await test("e2e consent reminder before real recordings", async () => {
 });
 
 await test("source code never uses HTML-string sinks", async () => {
-  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "ask.js", "corrections.js", "words.js", "ranker.js", "rank-worker.js", "speech.js", "speech-worker.js"]) {
+  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "ask.js", "corrections.js", "words.js", "ranker.js", "rank-worker.js", "speech.js", "speech-worker.js", "live.js", "rewrite.js"]) {
     const src = await (await fetch(`../js/${f}`)).text();
     const hits = src.split("\n").filter((l) => /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|new Function|\beval\(|srcdoc/.test(l) && !/^\s*(\/\/|\*|\/\*\*)/.test(l));
     eq(hits, [], `${f} has no innerHTML/eval`);

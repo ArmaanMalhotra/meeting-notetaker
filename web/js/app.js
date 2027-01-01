@@ -155,9 +155,9 @@ function setTitle(v) { $("title").value = v; sizeTitle(); }
 // ---------------- UI helpers ----------------
 
 let toastTimer = null;
-function toast(msg, isError = false, ms = 4200) {
+function toast(msg, isError = false, ms = 4200, action = null) {
   const t = $("toast");
-  t.textContent = msg; t.className = "toast" + (isError ? " error" : ""); t.hidden = false;
+  t.replaceChildren(msg, action ? h("button", { class: "link", onclick: () => { t.hidden = true; action.run(); } }, action.label) : ""); t.className = "toast" + (isError ? " error" : ""); t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
 
@@ -666,6 +666,7 @@ async function stopAndWrite() {
 }
 async function autoWrite() {
   if (!meeting.segments.length || busy) return;
+  if (meeting.enhanced?.edited) { toast("New words are in. Press Update full notes to add them; the lines you typed are kept.", false, 7000); return; }      // never write over a page someone edited
   if (onDevice()) await enhance(); else $("btn-enhance").classList.add("pulse");
 }
 
@@ -977,7 +978,9 @@ async function enhance() {
     setBusy("Finishing the transcript…");
     try { await stopRecording(); } finally { setBusy(null); }
   }
-  const notes = userNotes();
+  // What you typed straight into the full notes counts as your notes, so writing them again keeps it.
+  const own = userNotes(), have = own.toLowerCase(), added = (meeting.enhanced?.lines || []).filter((l) => l.edited && l.kind === "noted" && l.body && !have.includes(l.body.toLowerCase())).map((l) => `${/^\s*[-*•]/.test(own) ? "- " : ""}${l.body}`);
+  const notes = [own.trimEnd(), ...added].filter(Boolean).join("\n"), wasEdited = !!meeting.enhanced?.edited;
   if (!meeting.segments.length && !notes.trim()) { toast("Record something first."); return; }
   const tpl = chosenTemplate();
   showTab("enhanced");
@@ -998,6 +1001,7 @@ async function enhance() {
     // Keep the last 3 versions: re-enhancing (e.g. with another template) shouldn't lose notes you had,
     // including lines added with "More detail" / "Fill more".
     if (meeting.enhanced) meeting.enhancedPrev = [meeting.enhanced, ...(meeting.enhancedPrev || [])].slice(0, MAX_VERSIONS);
+    if (wasEdited) toast("Written again, with the lines you typed. The page you edited is under “Earlier version”.", false, 7000);
     meeting.enhanced = { lines: r.lines, stats: r.stats, model: res.model, provider: activeProvider(), templateId: tpl.id, createdAt: Date.now(), from: madeFrom() };
     save(); renderEnhanced();
     if (meeting.autoTitle && !res.truncated) await suggestTitle();
@@ -1081,29 +1085,138 @@ function renderEnhanced(newIds = new Set()) {
   $("btn-versions").textContent = versions === 1 ? "Earlier version" : `Other versions (${versions})`;
   $("enhanced-empty").hidden = !!e; renderStatus();
   if (!e) { box.replaceChildren(); return; }
-  const els = e.lines.map((l, i) => {
-    if (l.kind === "blank") return h("div", { style: { height: "6px" } });
-    if (l.kind === "heading") {
-      const level = Math.min(3, (l.body.match(/^#+/) || ["##"])[0].length);
-      return h("div", { class: `nl h${level}${newIds.has(i) ? " new" : ""}` }, ...renderInline(l.body.replace(/^#+\s*/, "")),
-        h("span", { class: "actions" }, h("button", { title: "Add more from the transcript to this section", onclick: () => addDetail(i) }, "More")));
-    }
-    const indent = (l.indent || "").replace(/\t/g, "  ").length;
-    const old = l.kind === "ai" && l.body.startsWith(REPLACED);   // what a dose or date used to be: quieter, and crossed out
-    return h("div", { class: `nl ${l.kind}${old ? " old" : ""}${l.bullet ? " bullet" : ""}${newIds.has(i) ? " new" : ""}`, style: { marginLeft: `${(l.bullet ? 16 : 0) + indent * 9}px` } },
-      ...(old ? [`${REPLACED} `, h("s", {}, ...renderInline(l.body.slice(REPLACED.length).trim()))] : renderInline(l.body)), ...chips(l.citations || []),
-      (l.flags || []).includes("restored") ? h("span", { class: "flag", title: "The AI left this out, so it was put back. Your notes are never dropped." }, "from your notes") : null,
-      (l.flags || []).includes("uncited") ? h("span", { class: "flag", title: "No supporting transcript segment — double-check it" }, "no source") : null,
-      (l.flags || []).includes("unsupported") ? h("span", { class: "flag warn", title: unsupportedTitle(l.body) }, "check") : null,
-      h("span", { class: "actions" }, h("button", { title: "Add detail under this line from the transcript", onclick: () => addDetail(i) }, "More detail")));
-  });
+  const els = e.lines.map((l, i) => lineEl(l, newIds.has(i)));
   const p = PROVIDERS[e.provider];
   const kept = `${e.stats.user_lines_preserved + e.stats.user_lines_restored}/${e.stats.user_lines} of your lines kept`;
   const tplName = TEMPLATES.find((t) => t.id === e.templateId)?.name || e.templateId;
   els.push(e.provider === "device"
-    ? h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones come from the conversation; tap a time to check one. Put together on this device by picking out what was said and shortening it, without an AI model. ${tplName} template${e.stats.user_lines ? ` · ${kept}` : ""}. `, h("button", { class: "link", onclick: () => openSettings() }, "Use an AI model instead"))
-    : h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones are the AI's; tap a time to check one. Written by ${p ? p.label : e.provider} (${e.model}) with the “${tplName}” template · ${kept} · ${e.stats.ai_lines} AI lines`));
+    ? h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones come from the conversation; tap a time to check one, or any line to change it. Put together on this device by picking out what was said and shortening it, without an AI model. ${tplName} template${e.stats.user_lines ? ` · ${kept}` : ""}. `, h("button", { class: "link", onclick: () => openSettings() }, "Use an AI model instead"))
+    : h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones are the AI's; tap a time to check one, or any line to change it. Written by ${p ? p.label : e.provider} (${e.model}) with the “${tplName}” template · ${kept} · ${e.stats.ai_lines} AI lines`));
   box.replaceChildren(...els);
+}
+
+function lineEl(l, fresh) {
+    if (l.kind === "blank") return h("div", { style: { height: "6px" } });
+    if (l.kind === "heading") {
+      const level = Math.min(3, (l.body.match(/^#+/) || ["##"])[0].length);
+      return h("div", { class: `nl h${level}${fresh ? " new" : ""}` }, typed(l, renderInline(l.body.replace(/^#+\s*/, ""))),
+        h("span", { class: "actions" }, h("button", { title: "Add more from the transcript to this section", onclick: () => addDetail(meeting.enhanced.lines.indexOf(l)) }, "More")));
+    }
+    const indent = (l.indent || "").replace(/\t/g, "  ").length;
+    const old = l.kind === "ai" && l.body.startsWith(REPLACED);   // what a dose or date used to be: quieter, and crossed out
+    return h("div", { class: `nl ${l.kind}${old ? " old" : ""}${l.bullet ? " bullet" : ""}${fresh ? " new" : ""}`, style: { marginLeft: `${(l.bullet ? 16 : 0) + indent * 9}px` } },
+      typed(l, old ? [`${REPLACED} `, h("s", {}, ...renderInline(l.body.slice(REPLACED.length).trim()))] : renderInline(l.body)), ...chips(l.citations || []),
+      (l.flags || []).includes("restored") ? h("span", { class: "flag", title: "The AI left this out, so it was put back. Your notes are never dropped." }, "from your notes") : null,
+      (l.flags || []).includes("uncited") ? h("span", { class: "flag", title: "No supporting transcript segment — double-check it" }, "no source") : null,
+      (l.flags || []).includes("unsupported") ? h("span", { class: "flag warn", title: unsupportedTitle(l.body) }, "check") : null,
+      h("span", { class: "actions" }, h("button", { title: "Add detail under this line from the transcript", onclick: () => addDetail(meeting.enhanced.lines.indexOf(l)) }, "More detail")));
+  }
+
+// ---- typing in the full notes ----
+
+const rawLine = (l) => l.body.replace(/^#+\s*/, "");
+/** A line's words, which can be typed in like any page. A line you change becomes one of yours. */
+const typed = (l, kids) => h("span", { class: "nl-text", contenteditable: "true", spellcheck: "true", role: "textbox", "aria-label": l.kind === "heading" ? "Heading" : "Line" }, ...kids);
+let typing = null;                                           // {line, el, was}: the line the cursor is in
+const past = [], ahead = [];                                 // earlier and undone states of the full notes, for undo
+const snapshot = () => ({ id: meeting.id, lines: JSON.stringify(meeting.enhanced.lines) });
+function remember() { past.push(snapshot()); if (past.length > 60) past.shift(); ahead.length = 0; }
+function timeTravel(from, to) {
+  const s = from.at(-1);
+  if (!s || s.id !== meeting.id || !meeting.enhanced) return false;
+  from.pop(); to.push(snapshot());
+  typing = null; meeting.enhanced.lines = JSON.parse(s.lines); meeting.enhanced.edited = true;
+  save(); renderEnhanced(); scheduleActionsCount();
+  return true;
+}
+const elOf = (l) => $("enhanced").children[meeting.enhanced.lines.indexOf(l)];
+/** Put the cursor in a line: at its start, its end, or after `at` characters. */
+function typeIn(l, at = Infinity) {
+  const span = elOf(l)?.querySelector(".nl-text"); if (!span) return;
+  span.focus();
+  const node = span.firstChild, sel = getSelection();
+  if (node?.nodeType === 3) sel.collapse(node, Math.min(at, node.length)); else sel.collapse(span, 0);
+}
+const textOf = (el) => el.textContent.replace(/[\n\u00a0]+/g, " ");
+/** Keep what was typed in the current line. Returns false when the line was left empty and so removed. */
+function keepTyping() {
+  const t = typing; typing = null;
+  if (!t || !meeting.enhanced?.lines.includes(t.line)) return true;
+  const { line, el } = t, text = textOf(el).trim(), lines = meeting.enhanced.lines, whole = elOf(line);
+  if (!text && (line.kind !== "heading" || rawLine(line))) {
+    if (rawLine(line) || !t.added) remember();
+    const had = !!rawLine(line);
+    lines.splice(lines.indexOf(line), 1); whole?.remove();
+    meeting.enhanced.edited = true; save(); scheduleActionsCount();
+    if (had) toast("Line deleted. ", false, 7000, { label: "Undo", run: () => timeTravel(past, ahead) });
+    return false;
+  }
+  if (text !== rawLine(line)) {
+    if (!t.added) remember();
+    line.body = line.kind === "heading" ? `${(line.body.match(/^#+/) || ["##"])[0]} ${text}` : text;
+    if (line.kind !== "heading") line.kind = "noted";
+    line.edited = true; line.flags = []; meeting.enhanced.edited = true;
+    save(); scheduleActionsCount();
+  }
+  whole?.replaceWith(lineEl(line));
+  return true;
+}
+const before = (el) => { const s = getSelection(); if (!s.rangeCount) return 0; const r = s.getRangeAt(0).cloneRange(); r.selectNodeContents(el); r.setEnd(s.focusNode, s.focusOffset); return r.toString().length; };
+const canType = (l) => l && l.kind !== "blank";
+{
+  const box = $("enhanced");
+  box.addEventListener("focusin", (e) => {
+    const el = e.target.closest?.(".nl-text"); if (!el || typing?.el === el) return;
+    if (busy) { el.blur(); toast("You can edit once this is finished."); return; }
+    const line = meeting.enhanced.lines[[...box.children].indexOf(el.closest(".nl"))]; if (!line) return;
+    typing = { line, el };
+    if (el.children.length) { const at = before(el); el.textContent = rawLine(line); typeIn(line, at); }      // **bold** shows its stars while you type
+  });
+  box.addEventListener("focusout", (e) => { if (typing?.el === e.target) keepTyping();
+    setTimeout(() => {                                         // lines opened and left empty
+      const ls = meeting.enhanced?.lines; if (typing || !ls?.some((l) => l.edited && !l.body)) return;
+      meeting.enhanced.lines = ls.filter((l) => !l.edited || l.body); save(); renderEnhanced();
+    }, 0);
+  });
+  box.addEventListener("paste", (e) => { if (!typing) return; e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\s*\n\s*/g, " ")); });
+  box.addEventListener("keydown", (e) => {
+    if (!typing || e.isComposing) return;
+    const { line, el } = typing, lines = meeting.enhanced.lines, i = lines.indexOf(line), at = before(el), text = textOf(el);
+    const step = (dir) => { let k = i + dir; while (lines[k] && !canType(lines[k])) k += dir; return lines[k]; };
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!text.trim()) { el.blur(); return; }                 // Enter on an empty line: done
+      const rest = text.slice(at).trim(), heading = line.kind === "heading";
+      remember();
+      el.textContent = text.slice(0, at); typing.added = true;
+      if (!textOf(el).trim()) { typing = null; el.textContent = text; lines.splice(i, 0, { kind: "noted", body: "", indent: line.indent || "", bullet: !heading, citations: [], flags: [], edited: true }); el.closest(".nl").before(lineEl(lines[i])); typing = { line, el }; return; }
+      keepTyping();
+      const next = { kind: "noted", body: rest, indent: heading ? "" : line.indent || "", bullet: true, citations: [], flags: [], edited: true };
+      lines.splice(i + 1, 0, next); elOf(line).after(lineEl(next)); meeting.enhanced.edited = true; save();
+      typeIn(next, 0); if (typing) typing.added = true;
+    } else if (e.key === "Backspace" && at === 0 && getSelection().isCollapsed) {
+      const prev = step(-1); if (!prev || (prev.kind === "heading" && text.trim())) return;
+      e.preventDefault();
+      const end = rawLine(prev).length, join = text.trim();
+      remember(); typing.added = true; el.textContent = ""; typing.line.body = line.kind === "heading" ? "## " : ""; keepTyping();
+      if (join) { prev.body += (end ? " " : "") + join; prev.kind = "noted"; prev.edited = true; prev.citations = [...new Set([...(prev.citations || []), ...(line.citations || [])])]; elOf(prev).replaceWith(lineEl(prev)); save(); }
+      typeIn(prev, join && end ? end + 1 : end);
+    } else if (e.key === "Escape") {
+      e.preventDefault(); e.stopPropagation(); el.textContent = rawLine(line); el.blur();
+    } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      const up = e.key === "ArrowUp", r = getSelection().getRangeAt(0).getClientRects()[0], box2 = el.getBoundingClientRect();
+      const edge = !r || (up ? r.top - box2.top < r.height * 0.7 : box2.bottom - r.bottom < r.height * 0.7);
+      const to = edge && !e.shiftKey && step(up ? -1 : 1);
+      if (to) { e.preventDefault(); typeIn(to, at); }
+    }
+  });
+  // ⌘Z inside a line you're typing in is the browser's; once the line is as it was, it undoes the step before.
+  document.addEventListener("keydown", (e) => {
+    if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || $("body-enhanced").hidden || atHome()) return;
+    const inLine = typing && document.activeElement === typing.el;
+    if (inLine ? textOf(typing.el) !== rawLine(typing.line) : /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+    if (e.shiftKey ? timeTravel(ahead, past) : timeTravel(past, ahead)) e.preventDefault();
+  });
 }
 
 // Phones: tap a line to reveal its actions.
@@ -1462,10 +1575,15 @@ const marked = (text, terms) => highlight(text, terms).map((r) => (r.hit ? h("ma
 
 function deleteFromLibrary(m) {
   if (m.id === meeting.id && (session || busy)) { toast("Stop the recording first."); return false; }
-  if (!confirm(`Delete “${m.title || "New note"}”?`)) return false;
-  store.deleteMeeting(m.id);
+  if (m.id === meeting.id && savePending === meeting) flushSave();      // so Undo brings back the last words typed too
+  const putBack = store.deleteMeeting(m.id);
   if (m.id === meeting.id) { if (savePending === meeting) savePending = null; switchTo(newMeeting()); }
   renderLibrary(); scheduleActionsCount();
+  toast(`Deleted “${m.title || "New note"}”. `, false, 10000, { label: "Undo", run: async () => {
+    const ok = await putBack().catch(() => false);
+    renderLibrary(); scheduleActionsCount();
+    toast(ok ? "Your note is back." : "It couldn't be put back completely. This browser may be out of space.", !ok);
+  } });
   return true;
 }
 

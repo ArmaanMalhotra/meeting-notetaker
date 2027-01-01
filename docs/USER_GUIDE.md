@@ -25,6 +25,7 @@ If your microphone seems silent, a yellow banner says so. If no words were picke
 
 ## 3. Read and fix the full notes
 - Your own lines stand out. Grey lines come from the conversation, and each has a time like `0:32`: hover to see the quote, tap to jump there and hear it.
+- **Type in any line to change it.** Enter starts a new line, emptying a line removes it, and ⌘Z (Ctrl+Z) undoes. Lines you touch become yours, and writing the notes again keeps them.
 - **My notes / Full notes** at the top switches between what you typed and the full page. If you add to your notes later, press **Update full notes**.
 - The layout (stand-up, 1:1, lecture, appointment…) is picked for you. Change it in the row under the title.
 - Hover a line (or tap it on a phone) for **More detail**.

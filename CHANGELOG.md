@@ -4,6 +4,9 @@ Plain-English list of what changed. Newest first.
 
 ## 2026-12-31
 
+- **Type straight into the full notes.** Change a line, add one with Enter, undo with ⌘Z. What you type is yours and is kept when the notes are written again.
+- **Deleting a note no longer asks.** It offers Undo instead, and brings the audio back too.
+- A [five-minute phone test](docs/PHONE_TEST.md) anyone can do.
 - **Live transcript on your own device.** Choose it in Settings or in the reminder before you record. Nothing you say leaves the browser. It is also what Firefox now uses.
 - **Record both sides of a call.** The headset button (Chrome and Edge on a computer) also records the sound of your call. Your lines are marked “Me”, theirs “Them”.
 - **No words picked up? Nothing is lost.** The recording is saved, and one button turns it into text on your device.

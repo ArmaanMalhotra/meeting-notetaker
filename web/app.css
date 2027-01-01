@@ -156,6 +156,9 @@ body[data-view="note"] .note { display: flex; }
 .enhanced > .nl:first-child { margin-top: 0; }
 .nl.noted { color: var(--ink); }
 .nl.ai { color: var(--ai); }
+.nl-text { outline: none; border-radius: 4px; cursor: text; }
+.nl-text:focus { background: var(--hover); box-shadow: 0 0 0 3px var(--hover); }
+.nl-text:empty::before { content: "Write something"; color: var(--muted); opacity: 0.6; }
 .nl.old { font-size: 14.5px; color: var(--muted); }
 .nl.old s { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
 .nl.bullet::before { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: currentColor; margin: 11px 0 0 -13px; opacity: 0.7; }

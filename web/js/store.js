@@ -39,9 +39,20 @@ export function backupStatus(meetings, lastBackupAt, now = Date.now()) {
   return { changed, days, due: changed >= 3 && (days == null || days >= 7) };
 }
 
+/** Deletes a note and its audio. Returns a function that puts both back where they were (until the page closes). */
 export function deleteMeeting(id) {
-  saveMeetings(loadMeetings().filter((x) => x.id !== id));
-  deleteAudio(id).catch(() => {});
+  const list = loadMeetings(), at = list.findIndex((x) => x.id === id), m = list[at];
+  saveMeetings(list.filter((x) => x.id !== id));
+  const sound = loadAudio(id).catch(() => null).then(async (a) => { await deleteAudio(id).catch(() => {}); return a; });
+  return async () => {
+    if (!m) return false;
+    const now = loadMeetings().filter((x) => x.id !== id);
+    now.splice(Math.min(at, now.length), 0, m);
+    if (!saveMeetings(now)) return false;
+    const a = await sound;
+    if (a) await saveAudio(id, a);
+    return true;
+  };
 }
 
 // The user's own saved prompts ("recipes"), shown next to the built-in ones in Ask.

@@ -56,7 +56,7 @@ There is no server and no tracking. Always ask before you record people.
 - [`ios/`](ios/): a SwiftUI iPhone app. It builds in CI but has not been tested on a real phone. [Build instructions](docs/SETUP_CHECKLIST.md)
 - [`prompt-lab/`](prompt-lab/): the prompts, templates and test meetings behind the notes, with tools to score them.
 - [A three-minute classroom exercise](https://armaanmalhotra.github.io/meeting-notetaker/lab.html) on checking AI notes against what was said, with a [workshop guide](docs/WORKSHOP.md).
-- [How it is built](docs/ARCHITECTURE.md) · [Working on the code](AGENTS.md) · [What changed](CHANGELOG.md)
+- [How it is built](docs/ARCHITECTURE.md) · [Working on the code](AGENTS.md) · [Five-minute phone test](docs/PHONE_TEST.md) · [What changed](CHANGELOG.md)
 
 The web app is plain JavaScript with no build step. To run it: `python3 -m http.server 8000`, then open `http://localhost:8000/web/`.
 
