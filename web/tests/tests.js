@@ -1852,10 +1852,16 @@ await test("e2e consent reminder before real recordings", async () => {
     const d = doc().getElementById("consent");
     let done = false; w.__app.startRecording("deepgram").finally(() => { done = true; });
     ok(await until(() => d.open), "reminder shown before recording");
-    ok(doc().getElementById("consent-line").textContent.includes("AI assistant"), "has a line to say");
+    ok(doc().getElementById("consent-line").textContent.includes("an AI service will help me write the notes"), "has a line to say, which mentions the AI provider");
     doc().getElementById("consent-cancel").click();
     ok(await until(() => done), "cancel returns");
     ok(!d.open && !w.__app.session, "cancel → no recording");
+    // No AI provider: the line doesn't claim there's one.
+    const s = doc().getElementById("consent-line"); w.__app.settings.provider = "device"; done = false; w.__app.startRecording("deepgram").finally(() => { done = true; });
+    await until(() => d.open);
+    ok(!/\bAI\b/.test(s.textContent) && s.textContent.includes("to help me take notes"), "without an AI provider, no AI is mentioned");
+    doc().getElementById("consent-cancel").click(); await until(() => done);
+    w.__app.settings.provider = "mock";
     // Esc also cancels, and doesn't count as consent.
     done = false; w.__app.startRecording("deepgram").finally(() => { done = true; });
     await until(() => d.open);

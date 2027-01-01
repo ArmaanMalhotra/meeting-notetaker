@@ -631,6 +631,7 @@ function micWarning(msg) {
 function askConsent(call) {
   const d = $("consent");
   $("consent-skip").checked = false;
+  $("consent-line").textContent = consentLine();
   const where = () => { $("consent-speech").hidden = engineFor(settings.engine, call) !== "browser"; };
   where();
   $("consent-device").onclick = () => { settings.engine = "device"; store.saveSettings(settings); renderEngineLine(); where(); toast("OK. The next step picks a speech model for this device."); };
@@ -652,7 +653,9 @@ function askConsent(call) {
   });
 }
 
-const copyConsentLine = () => navigator.clipboard.writeText($("consent-line").textContent).then(() => toast("Copied. Say it, or paste it in the meeting chat."), () => toast("Couldn't copy. Select the text instead.", true));
+/** Something to say before recording. It only mentions AI when an AI provider will write the notes. */
+const consentLine = () => `Heads up: I'm recording this conversation${onDevice() ? " to help me take notes" : ", and an AI service will help me write the notes"}. Let me know if you'd rather I didn't.`;
+const copyConsentLine = () => navigator.clipboard.writeText(consentLine()).then(() => toast("Copied. Say it, or paste it in the meeting chat."), () => toast("Couldn't copy. Select the text instead.", true));
 $("consent-strip-copy").onclick = () => { copyConsentLine(); if (session) session.remind = false; renderTicker(); };
 $("consent-strip-off").onclick = () => { settings.consentSkip = true; store.saveSettings(settings); renderTicker(); };
 
@@ -2108,4 +2111,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests
