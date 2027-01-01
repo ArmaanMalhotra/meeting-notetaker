@@ -2,6 +2,12 @@
 
 Plain-English list of what changed. Newest first.
 
+## 2027-01-01
+
+- **Send a note as a link or a file.** The link carries the whole note inside it, so there is no account and nothing is uploaded. You see exactly what will be sent first, and the transcript and recording stay out unless you tick them. Anyone with the link can read it, and it can't be taken back.
+- The line you can say before recording mentions AI only when an AI service will write the notes.
+- Example notes open at once even when the browser's storage is stuck.
+
 ## 2026-12-31
 
 - **Type straight into the full notes.** Change a line, add one with Enter, undo with ⌘Z. What you type is yours and is kept when the notes are written again.

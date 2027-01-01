@@ -13,6 +13,7 @@ import { ranker, RANK_MODEL } from "./ranker.js";
 import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, shortText, slackText } from "./share.js";
+import { dayOf, LINK_LIMIT, noteElements, notePage, packLink, shareable } from "./sharelink.js";
 import { briefMarkdown, peopleIndex, peopleInMeeting, personBrief } from "./people.js";
 import { agendaNotes, parseIcs, rankEvents } from "./ics.js";
 import { folders, highlight, parseQuery, searchMeetings, storageUse } from "./search.js";
@@ -1095,7 +1096,9 @@ function renderEnhanced(newIds = new Set()) {
   const p = PROVIDERS[e.provider];
   const kept = `${e.stats.user_lines_preserved + e.stats.user_lines_restored}/${e.stats.user_lines} of your lines kept`;
   const tplName = TEMPLATES.find((t) => t.id === e.templateId)?.name || e.templateId;
-  els.push(e.provider === "device"
+  els.push(e.provider === "shared"
+    ? h("p", { class: "hint written-by" }, "Saved from a link someone sent you. The dark lines are what they typed themselves.")
+    : e.provider === "device"
     ? h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones come from the conversation; tap a time to check one, or any line to change it. Put together on this device by picking out what was said and shortening it, without an AI model. ${tplName} template${e.stats.user_lines ? ` · ${kept}` : ""}. `, h("button", { class: "link", onclick: () => openSettings() }, "Use an AI model instead"))
     : h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones are the AI's; tap a time to check one, or any line to change it. Written by ${p ? p.label : e.provider} (${e.model}) with the “${tplName}” template · ${kept} · ${e.stats.ai_lines} AI lines`));
   box.replaceChildren(...els);
@@ -1274,9 +1277,12 @@ $("btn-copy").onclick = async () => {
 };
 $("btn-download").onclick = () => {
   $("share-menu").open = false;
-  const a = h("a", { href: URL.createObjectURL(new Blob([enhancedMarkdown()], { type: "text/markdown" })), download: `${(meeting.title || "meeting").replace(/[^\w\- ]+/g, "").trim() || "meeting"}.md` });
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  saveFile(new Blob([enhancedMarkdown()], { type: "text/markdown" }), "md");
 };
+function saveFile(blob, ending) {
+  const a = h("a", { href: URL.createObjectURL(blob), download: `${(meeting.title || "meeting").replace(/[^\p{L}\p{N}_\- ]+/gu, "").trim() || "meeting"}.${ending}` });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 $("btn-share-short").onclick = async () => {
   $("share-menu").open = false;
   const text = shortText(meeting);
@@ -1294,6 +1300,52 @@ $("btn-share-email").onclick = async () => {
   if (m.truncated) { try { await navigator.clipboard.writeText(m.full); } catch { /* the email still has the first part */ } toast("Long notes: the email has the start, and the full notes are on your clipboard to paste in.", false, 7000); }
   lastMailto = m.href;
   location.href = m.href;
+};
+// ---- as a link that carries the note, or as a self-contained page ----
+
+const APP_URL = "https://armaanmalhotra.github.io/meeting-notetaker/";
+const AUDIO_LIMIT = 60e6;                                    // a bigger page is slow to open and hard to send
+let sharing = null;                                          // {note, link, parts}: what the open share window would send
+async function prepareShare() {
+  const mine = (sharing = { ...sharing, link: null, note: shareable(meeting, { transcript: $("share-transcript").checked }) });
+  const { note } = mine;
+  $("share-link").disabled = true;                            // until the link matches what's ticked
+  $("share-preview").replaceChildren(h("h1", {}, note.title), h("p", { class: "hint" }, dayOf(note)), ...noteElements(note));
+  const url = new URL("shared.html", location.href); url.search = ""; url.hash = await packLink(note);
+  if (sharing !== mine) return;
+  mine.link = url.href;
+  const fits = url.href.length <= LINK_LIMIT, audio = !$("share-audio-row").hidden && $("share-audio").checked;
+  $("share-link").disabled = !fits || audio;
+  $("share-link").classList.toggle("primary", fits && !audio); $("share-file").classList.toggle("primary", !fits || audio);
+  $("share-warning").textContent = audio ? "A recording doesn't fit in a link, so send the file. Anyone who has it can read and hear this, and you can't take it back."
+    : !fits ? `${note.segments.length ? "With the transcript, this note is" : "This note is"} too long for a link, so send the file. Anyone who has it can read it, and you can't take it back.`
+      : "The link holds the whole note; nothing is uploaded. Anyone who gets the link can read it, and you can't take it back or change it later.";
+}
+$("btn-share-send").onclick = async () => {
+  $("share-menu").open = false; keepTyping(); flushSave();
+  const n = meeting.segments.length, size = audioParts.reduce((a, p) => a + p.blob.size, 0);
+  $("share-transcript").checked = $("share-audio").checked = false;
+  $("share-transcript").closest("label").hidden = !n;
+  $("share-transcript-label").textContent = `Include the transcript: everything that was said (${n} ${n === 1 ? "line" : "lines"})`;
+  $("share-audio-row").hidden = !size || size > AUDIO_LIMIT;
+  $("share-audio-label").textContent = `Include the recording (${Math.max(0.1, size / 1e6).toFixed(1)} MB, in a file only)`;
+  sharing = { parts: audioParts };
+  await prepareShare();
+  $("share-dialog").showModal(); $("share-preview").scrollTop = 0;
+};
+$("share-transcript").onchange = $("share-audio").onchange = () => prepareShare();
+$("share-dialog").addEventListener("close", () => { sharing = null; $("share-preview").replaceChildren(); });
+$("share-link").onclick = async () => {
+  try { await navigator.clipboard.writeText(sharing.link); toast("Link copied. Whoever you send it to can open it right away, without an account."); $("share-dialog").close(); }
+  catch { toast("Couldn't copy the link. Save it as a file instead.", true); }
+};
+const asBase64 = (blob) => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).split(",")[1] || ""); r.onerror = () => reject(r.error); r.readAsDataURL(blob); });
+$("share-file").onclick = async () => {
+  const { note, parts } = sharing, audio = [];
+  if (!$("share-audio-row").hidden && $("share-audio").checked) for (const p of parts) audio.push({ type: p.blob.type || "audio/webm", data: await asBase64(p.blob) });
+  saveFile(new Blob([notePage(note, { audio, app: APP_URL })], { type: "text/html" }), "html");
+  toast("Saved as a web page. It opens in any browser, even offline.");
+  $("share-dialog").close();
 };
 function setPrintHeader() {
   $("print-title").textContent = meeting.title || "Meeting notes";

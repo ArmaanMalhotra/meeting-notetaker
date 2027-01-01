@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Shows a note someone sent as a link. Its content could come from anyone, so this page can't connect to anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Shared note · Meeting Notetaker</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="js/shared.js"></script>
+</head>
+<body class="shared-page">
+<header class="shared-bar"><a href="./"><img src="icon.png" alt="" width="24" height="24"> Meeting Notetaker</a><span class="spacer"></span><button class="btn primary" id="shared-save" hidden>Save to my notes</button></header>
+<main class="shared-note">
+  <p class="shared-from" id="shared-from" hidden>Someone sent you this note. It came inside the link and hasn't been checked, so treat it like any message from them. It isn't saved unless you save it.</p>
+  <h1 id="shared-title">Opening the note…</h1>
+  <p class="hint" id="shared-day"></p>
+  <article id="shared-body"></article>
+  <p class="hint shared-foot">Dark text was typed by the person who took the notes. Grey text was written from the conversation and can contain mistakes. <a href="./">Take your own notes</a>, free and without an account.</p>
+</main>
+</body>
+</html>

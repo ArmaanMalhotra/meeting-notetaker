@@ -29,7 +29,7 @@ Not in a meeting? Choose **Watch an example** and it plays a made-up one, or pre
 - **Catch me up** if you drifted off for a few minutes.
 - **Record both sides of a call** in Chrome or Edge on a computer. Your lines are marked “Me”, theirs “Them”.
 - **Start from a calendar invite**: title, attendees and agenda are filled in.
-- **Share**: a short version, Slack, email, PDF or Markdown.
+- **Send a note as a link.** It opens without an account, and nothing is uploaded: the note is inside the link. Or share a file, a short version, Slack, email or PDF.
 - 18 layouts (1:1, lecture, interview, doctor visit and more), picked automatically. Folders, search, dark mode, works offline once opened.
 
 The [user guide](docs/USER_GUIDE.md) walks through all of it.

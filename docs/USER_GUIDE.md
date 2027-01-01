@@ -31,7 +31,8 @@ If your microphone seems silent, a yellow banner says so. If no words were picke
 - Hover a line (or tap it on a phone) for **More detail**.
 - An orange **check** label marks a line with a number, date or name that isn't in the transcript or your notes.
 - To correct the transcript, press ✎ on a line. **••• → Fix a misheard word** replaces a name everywhere. Click a speaker label to rename that person.
-- **Share** copies a short version, copies for Slack, starts an email, makes a PDF or downloads Markdown.
+- **Share → Send as a link or file** shows exactly what the other person will see, then copies a link or saves a web page they can open without an account. The note travels inside the link itself, so nothing is uploaded. **Anyone who gets the link can read it, and you can't take it back or change it later.** The transcript is left out unless you tick it; a recording only fits in the file. Long notes are too big for a link and go as a file. A link someone sends you is only saved if you press Save.
+- **Share** also copies a short version, copies for Slack, starts an email, makes a PDF or downloads Markdown.
 
 ## 4. Ask
 The bar at the bottom answers from the note you're in. On the home page it answers from all your notes. The buttons above it are common questions, and **New shortcut** saves your own.

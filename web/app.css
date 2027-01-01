@@ -287,6 +287,24 @@ body[data-view="home"] .side-panel .seg-tabs, body[data-view="home"] .ask-scope,
 .flag.warn { background: #fbe3cb; color: #8a3807; }
 @media (prefers-color-scheme: dark) { .flag.warn { background: #5a2d0c; color: #ffcf9e; } }
 
+/* sending a note, and the page a link opens */
+.share-preview { max-height: 38vh; overflow-y: auto; margin: 10px 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.share-preview h1, .shared-note h1 { font: 500 24px/1.3 var(--serif); margin: 0 0 2px; }
+.share-preview :is(h2, h3, h4), .shared-note :is(h2, h3, h4) { font: 600 17px/1.35 var(--serif); margin: 18px 0 4px; }
+.share-preview p, .shared-note p { margin: 5px 0; overflow-wrap: anywhere; }
+.share-preview .said, .shared-note .said { color: var(--ai); }
+.share-preview .bullet, .shared-note .bullet { position: relative; }
+.share-preview .bullet::before, .shared-note .bullet::before { content: "•"; position: absolute; left: -15px; }
+.share-preview .at, .shared-note .at { margin: 0 6px; padding: 0 5px; border-radius: 6px; background: var(--hover); font-size: 12px; }
+.share-warning { margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 14px; }
+.shared-page { display: block; }
+.shared-bar { position: sticky; top: 0; display: flex; align-items: center; gap: 10px; padding: 12px max(18px, env(safe-area-inset-left)); background: var(--bg); border-bottom: 1px solid var(--line); }
+.shared-bar a { display: flex; align-items: center; gap: 9px; color: inherit; font-weight: 600; text-decoration: none; }
+.shared-note { max-width: 680px; margin: 0 auto; padding: 22px 20px 60px; }
+.shared-note h1 { font-size: 34px; }
+.shared-note .shared-from { margin: 0 0 22px; padding: 10px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; }
+.shared-foot { margin-top: 34px !important; padding-top: 12px; border-top: 1px solid var(--line); }
+
 /* dialogs */
 .dialog { border: 1px solid var(--line); border-radius: 18px; padding: 0; width: min(600px, 94vw); background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
 .dialog.narrow { width: min(460px, 94vw); }

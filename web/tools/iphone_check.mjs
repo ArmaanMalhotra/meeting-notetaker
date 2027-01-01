@@ -1,4 +1,4 @@
-// Walks through the app in WebKit (Safari's engine) at iPhone size: example → finished notes → Ask → reload → typing → delete and undo.
+// Walks through the app in WebKit (Safari's engine) at iPhone size: example → finished notes → Ask → reload → typing → delete and undo → a shared link.
 // CI runs it on every push. By hand: npm i --no-save playwright && npx playwright install webkit && node web/tools/iphone_check.mjs [chromium]
 import fs from "node:fs";
 import http from "node:http";
@@ -52,6 +52,14 @@ try {
   await page.locator("#toast button").tap();
   await page.locator("#library-list button.t").first().waitFor();
   check(true, "a deleted note comes back with Undo");
+  await page.locator("#library-list button.t").first().tap();
+  await page.locator('summary[aria-label="Share"]').tap(); await page.locator("#btn-share-send").tap();
+  await page.locator("#share-link:enabled").waitFor(); await fits("sending"); await shot("send");
+  const link = await page.evaluate(async () => { let copied; navigator.clipboard.writeText = async (t) => { copied = t; }; document.getElementById("share-link").click(); await new Promise((r) => setTimeout(r, 200)); return copied; });
+  await page.goto(link); await page.locator("#shared-body").getByText("January 20th").first().waitFor();
+  check(true, `a shared link (${link.length} characters) opens the note`); await fits("shared note"); await shot("shared");
+  await page.locator("#shared-save").tap(); await page.locator("#enhanced").getByText("January 20th").first().waitFor();
+  check(true, "and can be saved to your own notes");
   check(!errors.length, `no errors in the console${errors.length ? `: ${errors.join(" | ")}` : ""}`);
 } catch (e) { check(false, e.message.split("\n").slice(0, 4).join(" ")); }
 await browser.close(); server.close();

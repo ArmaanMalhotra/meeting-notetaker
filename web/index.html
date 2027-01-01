@@ -95,6 +95,7 @@
     <details class="menu" id="share-menu" hidden>
       <summary class="quiet-btn" title="Share these notes" aria-label="Share"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span class="lbl">Share</span></summary>
       <div class="menu-list" role="menu">
+        <button role="menuitem" id="btn-share-send">Send as a link or file…</button>
         <button role="menuitem" id="btn-copy" title="Copy as Markdown (Notion, Obsidian, Docs and GitHub understand it)">Copy notes</button>
         <button role="menuitem" id="btn-share-short" title="Just what was decided, who does what, and what's still open">Copy short version</button>
         <button role="menuitem" id="btn-share-slack">Copy for Slack</button>
@@ -295,6 +296,19 @@
     <p class="hint" id="consent-speech">Your browser turns the speech into text. Chrome does this on Google's servers, and Safari may use Apple's. <button type="button" class="link" id="consent-device">Keep it on this device instead</button></p>
     <label class="check"><input type="checkbox" id="consent-skip"> Don't remind me again</label>
     <div class="dialog-actions"><button type="button" class="btn" id="consent-cancel">Cancel</button> <button type="submit" class="btn primary" id="consent-ok">Everyone knows, record</button></div>
+  </form>
+</dialog>
+
+<!-- Share as a link or a file: shows exactly what the other person gets -->
+<dialog id="share-dialog" class="dialog">
+  <form class="dialog-body" method="dialog">
+    <h2>Send this note</h2>
+    <p class="hint">This is exactly what they'll see: the full notes. Your own “My notes” page and your questions in Ask stay here.</p>
+    <div class="share-preview" id="share-preview" tabindex="0" role="region" aria-label="What will be shared"></div>
+    <label class="check"><input type="checkbox" id="share-transcript"> <span id="share-transcript-label">Include the transcript</span></label>
+    <label class="check" id="share-audio-row" hidden><input type="checkbox" id="share-audio"> <span id="share-audio-label">Include the recording</span></label>
+    <p class="share-warning" id="share-warning"></p>
+    <div class="dialog-actions"><button class="btn" value="cancel">Close</button><span class="spacer"></span><button type="button" class="btn" id="share-file">Save as a file</button><button type="button" class="btn primary" id="share-link">Copy link</button></div>
   </form>
 </dialog>
 

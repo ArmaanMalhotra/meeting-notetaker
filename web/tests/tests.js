@@ -1,5 +1,6 @@
 // Browser tests for the web demo. Run: python3 web/tools/run_tests.py  (headless Chrome), or open
 // http://localhost:8123/web/tests/ while serving the repo root.
+import { asMeeting, notePage, packLink, shareable, unpackLink } from "../js/sharelink.js";
 import { citationSegments, resolvedDates, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, transcriptText, unsupportedDetails, userNoteLines } from "../js/postprocess.js";
 import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, retryPolicy, sortChatModels } from "../js/llm.js";
 import { deepgramSegments, RecordingSession, splitSentences } from "../js/transcribe.js";
@@ -1892,8 +1893,73 @@ await test("e2e consent reminder before real recordings", async () => {
   } finally { sessionStorage.removeItem("mn.keys.v1"); }
 });
 
+// ---------- sharing as a link or a file ----------
+
+const sharedNote = { title: "Café plan <b>x</b>", createdAt: new Date(2026, 11, 30, 9).getTime(), duration: 1500, segments: [{ start: 12.4, speaker: "Ana", text: "The 4th works. <script>alert(1)</script>" }, { start: 30, speaker: null, text: "Fine 👍" }],
+  notes: "secret rough note", chat: [{ role: "user", text: "secret question" }],
+  enhanced: { lines: [{ kind: "heading", indent: "", bullet: false, body: "## Plan", citations: [] }, { kind: "noted", indent: "", bullet: true, body: "date?", citations: [] }, { kind: "ai", indent: "  ", bullet: true, body: "**Ana** is fine with the 4th", citations: [0, 9] }] } };
+const pack = async (value, kind = "1") => { const bytes = new TextEncoder().encode(typeof value === "string" ? value : JSON.stringify(value)); const out = kind === "1" ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()) : bytes; let s = ""; for (const b of out) s += String.fromCharCode(b); return `${kind}.${btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`; };
+
+await test("share link: carries the note and nothing else", async () => {
+  const note = shareable(sharedNote), back = await unpackLink(await packLink(note));
+  eq(JSON.stringify(back), JSON.stringify(note), "comes back the same");
+  ok(!/secret|alert|Fine/.test(JSON.stringify(note)), "no rough notes, no questions, no transcript unless asked for");
+  eq(back.lines[2].cites.length, 0, "and no times that lead nowhere");
+  const all = await unpackLink(await packLink(shareable(sharedNote, { transcript: true })));
+  eq(all.segments.length, 2, "with the transcript when asked for"); eq(all.segments[1].text, "Fine 👍", "emoji and accents survive"); eq(all.lines[2].cites.join(), "0", "times link to lines that exist");
+  eq((await unpackLink(await pack({ t: "Plain", d: "2026-12-30", m: 0, l: [] }, "0"))).title, "Plain", "an uncompressed link works too");
+  const mine = asMeeting(back);
+  ok(mine.id && mine.enhanced.lines.length === 3 && mine.enhanced.lines[2].indent === "  " && new Date(mine.createdAt).getDate() === 30, "saved as a note of your own, on its own day");
+});
+
+await test("share link: anything odd is refused", async () => {
+  const good = { t: "T", d: "2026-12-30", m: 1, l: [["a", 0, 1, "line"]] }, refused = async (v, kind) => { try { await unpackLink(typeof v === "string" && /^[01]?\./.test(v) || v === "" ? v : await pack(v, kind)); return false; } catch { return true; } };
+  ok(!(await refused(good)), "a good one opens");
+  for (const [name, bad] of Object.entries({ empty: "", "not ours": "2.abcd", "cut off": (await pack({ ...good, t: "x".repeat(500) + Math.random() })).slice(0, 20), "not JSON": "hello", "a list": [1], "no lines": { ...good, l: undefined }, "a strange kind of line": { ...good, l: [["constructor", 0, 1, "x"]] }, "text that isn't text": { ...good, l: [["a", 0, 1, { x: 1 }]] }, "a negative indent": { ...good, l: [["a", -5, 1, "x"]] }, "a bad date": { ...good, d: "<b>" }, "a bad time": { ...good, s: [["1", "A", "x"]] }, "too many lines": { ...good, l: Array(2000).fill(["a", 0, 1, "x"]) } })) ok(await refused(bad), `refused: ${name}`);
+  ok(await refused({ ...good, t: "a".repeat(3e6) }), "refused: a small link that unpacks into something huge");
+  const clean = await unpackLink(await pack({ ...good, t: "pay\u202egnp.exe\u0000" }));
+  eq(clean.title, "paygnp.exe", "invisible characters that reorder text are taken out");
+});
+
+await test("share file: one page, no scripts, nothing loaded from elsewhere", async () => {
+  const html = notePage(shareable(sharedNote, { transcript: true }), { audio: [{ type: "audio/webm", data: "AAAA" }], app: "https://example.org/" }), d = new DOMParser().parseFromString(html, "text/html");
+  eq(d.querySelectorAll("script, img, link, iframe").length, 0, "no scripts or outside files"); eq(d.querySelectorAll("b").length, 2, "only its own bold: Ana in the notes and in the transcript");
+  ok(d.body.textContent.includes("<script>alert(1)</script>") && d.querySelector("h1").textContent === sharedNote.title, "what was typed shows as typed");
+  ok(/default-src 'none'/.test(d.querySelector("meta[http-equiv]").content), "and the page is locked down"); ok(d.querySelector(d.querySelector("a.at").getAttribute("href")), "times jump to the transcript"); ok(d.querySelector("audio").getAttribute("src").startsWith("data:audio/webm;base64,"), "the recording is inside");
+});
+
+await test("e2e share: see what goes out, copy a link, open it, save it", async () => {
+  const frame = document.getElementById("app"), load = async (src) => { frame.src = "about:blank"; await new Promise((r) => frame.addEventListener("load", r, { once: true })); frame.src = src; await new Promise((r) => frame.addEventListener("load", r, { once: true })); };
+  for (const k of ["mn.settings.v1", "mn.meetings.v1", "mn.keys.v1"]) { localStorage.removeItem(k); sessionStorage.removeItem(k); }
+  await load("../index.html?demo=enhanced");
+  const $ = (id) => frame.contentDocument.getElementById(id), until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  await until(() => frame.contentDocument.body.dataset.ready === "1");
+  let copied = "", saved = null; frame.contentWindow.navigator.clipboard.writeText = async (t) => { copied = t; };
+  frame.contentWindow.URL.createObjectURL = (b) => { saved = b; return "about:blank#x"; };
+  $("btn-share-send").click();
+  ok(await until(() => $("share-dialog").open), "opens"); ok($("share-preview").textContent.includes("budget 10K"), "shows the notes");
+  ok(!$("share-preview").querySelector(".seg") && !$("share-transcript").checked && $("share-audio-row").hidden, "without the transcript, and no recording to offer");
+  ok(/Anyone who gets the link can read it.*can't take it back/.test($("share-warning").textContent), "says plainly who can read it");
+  $("share-transcript").click(); ok(await until(() => $("share-preview").querySelectorAll(".seg").length === 29), "ticking the transcript shows all of it");
+  $("share-transcript").click(); await until(() => !$("share-preview").querySelector(".seg") && !$("share-link").disabled);
+  ok($("share-preview").querySelector("s")?.textContent.includes("January 13th"), "an outdated date stays crossed out");
+  const shown = [...$("share-preview").querySelectorAll("h2, h3, h4, p:not(.hint)")].map((e) => e.textContent).join("|");
+  $("share-link").click(); ok(await until(() => copied), "link copied"); ok(copied.length < 8000 && copied.includes("/shared.html#1."), `short enough to send (${copied.length} characters)`);
+  $("btn-share-send").click(); await until(() => $("share-dialog").open); $("share-file").click(); ok(await until(() => saved), "saved as a file"); ok((await saved.text()).includes("budget 10K"), "with the notes in it");
+  localStorage.removeItem("mn.meetings.v1");
+  await load(`../shared.html${new URL(copied).hash}`);
+  ok(await until(() => frame.contentDocument.body.dataset.ready === "1"), "the link opens");
+  eq([...$("shared-body").querySelectorAll("h2, h3, h4, p")].map((e) => e.textContent).join("|"), shown, "and shows exactly what the preview showed");
+  eq(localStorage.getItem("mn.meetings.v1"), null, "nothing is saved by looking"); ok(!$("shared-from").hidden, "it says where the note came from");
+  ok(/default-src 'none'/.test(frame.contentDocument.querySelector("meta[http-equiv]").content) && !/connect-src/.test(frame.contentDocument.querySelector("meta[http-equiv]").content), "the page can't connect to anything");
+  $("shared-save").click();
+  ok(await until(() => frame.contentWindow.__app?.meeting?.shared), "Save puts it in your notes and opens it"); eq(JSON.parse(localStorage.getItem("mn.meetings.v1")).length, 1, "once");
+  await load("../shared.html#1.broken"); await until(() => frame.contentDocument.body.dataset.ready === "1");
+  ok(/doesn't hold a note/.test($("shared-title").textContent) && $("shared-save").hidden, "a broken link says so");
+});
+
 await test("source code never uses HTML-string sinks", async () => {
-  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "ask.js", "corrections.js", "words.js", "ranker.js", "rank-worker.js", "speech.js", "speech-worker.js", "live.js", "rewrite.js"]) {
+  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "ask.js", "corrections.js", "words.js", "ranker.js", "rank-worker.js", "speech.js", "speech-worker.js", "live.js", "rewrite.js", "share.js", "sharelink.js", "shared.js"]) {
     const src = await (await fetch(`../js/${f}`)).text();
     const hits = src.split("\n").filter((l) => /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|new Function|\beval\(|srcdoc/.test(l) && !/^\s*(\/\/|\*|\/\*\*)/.test(l));
     eq(hits, [], `${f} has no innerHTML/eval`);
