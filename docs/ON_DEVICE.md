@@ -4,7 +4,19 @@ The web app needs no account and no API key. This page says how that works, what
 
 ## Notes and Catch me up
 
-`web/js/instant.js` organises your notes and the transcript with plain rules. There is no AI model and nothing to download. It finds the lines that matter (jobs, decisions, numbers, open questions), tidies them, and links each one to the moment it was said. It picks out what people said; it does not rewrite it. An AI provider writes smoother notes, and you can add one in Settings.
+`web/js/instant.js` organises your notes and the transcript with plain rules. There is no AI model and nothing to download. It finds the lines that matter (jobs, decisions, numbers, open questions), tidies them, and links each one to the moment it was said. It shortens what people said ("I lean 6.99" becomes "Priya leans 6.99") but never adds to it: each rewrite is checked, and if a number, a name, a "not" or a "maybe" would be lost, a version closer to the original is used. An AI provider writes smoother notes, and you can add one in Settings.
+
+**When something changed during the meeting**, the notes show what holds now, with the old version crossed out beneath it. This only works when the change is said plainly ("let me switch you to…", "make that Friday", "it's 48, not 62"). People are often more casual than that, and then it is missed:
+
+| Measured on invented conversations | |
+|---|---|
+| Changes noticed, in 18 new conversations kept aside until the end | 1 of 13 |
+| Changes noticed, in the 18 conversations used to build it | 7 of 11 |
+| Lines wrongly crossed out, in all 36 | 0 |
+
+So a line that isn't crossed out may still be out of date. For medicines we don't rely on this: if another dose or medicine comes up later, the notes show that line as well. **Always check a dose against what you were given in writing.**
+
+On 7 longer invented meetings, the notes contained 48% of the facts someone else had listed as important, and no number that wasn't said at the moment the line points to. The scripts are `notes_eval.mjs` and `changes_eval.mjs` in [prompt-lab/eval](../prompt-lab/eval).
 
 ## Ask
 

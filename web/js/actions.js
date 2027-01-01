@@ -73,6 +73,7 @@ export function extractActions(meeting) {
     let inSection = 0;            // heading level of the current action section, 0 = not in one
     let parentOwner = null;       // "- Priya:" followed by indented tasks
     for (const l of lines) {
+      if (/^replaced earlier:/i.test((l.body || "").trim())) continue;      // what a task used to say isn't a task
       if (l.kind === "heading") {
         const lvl = headingLevel(l.body);
         if (SECTION.test(headingText(l.body))) { inSection = lvl; parentOwner = null; }

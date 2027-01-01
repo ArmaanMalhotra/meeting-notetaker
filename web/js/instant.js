@@ -5,9 +5,10 @@
 // Every function returns lines as {text, citations:Set<segment index>} in the same tagged format the AI
 // providers return ("- [ai] …"), so the rest of the app (reconcile, citations, actions) treats them alike.
 import { resolveDue } from "./actions.js";
-import { DRUG, findCorrections } from "./corrections.js";
+import { findCorrections, valuesIn } from "./corrections.js";
 import { shortTs } from "./postprocess.js";
-import { isContent, numberValues, rawWords, related, stem, terms } from "./words.js";
+import { asNote, figures, later, unstumble } from "./rewrite.js";
+import { isContent, isVerb, numberValues, rawWords, related, stem, terms } from "./words.js";
 
 export const INSTANT_MODEL = "instant";
 
@@ -15,6 +16,8 @@ export const INSTANT_MODEL = "instant";
 
 const FILLER = /\b(?:um+|uh+|erm*|hmm+|mm-?hmm|eh+|er+|you know|i mean|sort of|kind of|like,)(?=[\s,.?!]|$),?\s*/gi;
 const LEAD = /^(?:okay|ok|so|well|right|yeah|yep|yes|no|nope|sure|great|good|perfect|alright|all right|now|and|but|also|then|plus|honestly|actually|basically|oh|ah|ha|hey|look|listen|cool|awesome|noted|understood|definitely|absolutely|exactly|anyway|funny thing|good question|sounds good|that's great to hear|fair enough|let me see|the thing is|i guess|to be honest|first of all|because)(?:[,.!:;…-]+\s*|\s+(?=(?:i|i'll|i'm|i've|i'd|we|we're|we'll|you|he|she|they|it|it's|the|a|an|our|my|this|that|there|if|for|on|what|can|could|do|does|is|are|will|let)\b))/i;
+const HANG_ON = /^(?:hang on|hold on|one sec(?:ond)?|h+m+|m+|okay so|and so)(?:[,.!:;…-]+\s*|(?<=so)\s+)|^(?:yeah|yes|oh|okay|right) (?=(?:and|but|so|because) )/i;
+const AND = /^(?:and|but)\s+(?!yet\b|for\b)/i;
 const AFFIRM = /^(?:yes|yeah|yep|yup|sure|of course|will do|okay|ok|no problem|absolutely|definitely|got it|happy to|sounds good|i can do that|i'll|on it|right|fine|works for me)\b/i;
 export const UNSURE = /\b(?:not sure|don't know|do not know|no idea|let's think about it|think about it|we'll see|depends|tbd|to be decided|to be determined|haven't decided|good question|let me check|i'll find out|have to check|still open|still undecided|up in the air|need to figure out|need to decide)\b/i;
 export const NEG = /\b(?:not|never|no longer|isn't|aren't|wasn't|won't|can't|cannot|don't|doesn't|didn't|haven't|hasn't|basically|almost|nearly)\b/i;
@@ -26,21 +29,24 @@ const MONTH = "(?:january|february|march|april|may|june|july|august|september|oc
 const WHEN = `(?:(?:this |next |on )?${DAY}(?:,? (?:the )?(?:${MONTH} )?\\d{1,2}(?:st|nd|rd|th)?)?|${MONTH} \\d{1,2}(?:st|nd|rd|th)?|(?:the )?\\d{1,2}(?:st|nd|rd|th)(?: of ${MONTH})?|today|tonight|tomorrow|(?:the )?end of (?:the |this )?(?:day|week|month|quarter|year)|eod|eow|this week|next week|this month|next month|next meeting)`;
 const DUE = new RegExp(`\\b(?:by|before|until|no later than|due(?: on)?|on)\\s+(${WHEN})\\b`, "i");
 const DUE_BARE = new RegExp(`\\b(today|tonight|tomorrow|this week|next week|this month|next month|(?:this |next )${DAY})\\b(?!['’])`, "i");
+const DUE_CHANGED = new RegExp(`^(.*?)[\\s,.…-]+(?:(?:no|actually|sorry|wait|or),? )*(?:make (?:that|it)|scratch that,?|actually,?|no,? wait,?|sorry,?) (?:by |on |to )?(${WHEN})\\b`, "i");
 export const DATEISH = new RegExp(`\\b(?:${DAY}|${MONTH} \\d{1,2}|\\d{1,2}(?:st|nd|rd|th)|tomorrow|deadline|due)\\b`, "i");
 
 const cap = (s) => s.replace(/^(["“'(]*)(\p{Ll})(?!\p{Lu})/u, (_, a, b) => a + b.toUpperCase());
 
 /** Drop filler and throat-clearing; the words that are left are exactly what was said. */
 export function tidy(text) {
-  let s = (text || "").replace(/’/g, "'").replace(/\s+/g, " ").trim().replace(FILLER, "").replace(/\s+([,.?!])/g, "$1");
-  for (let i = 0; i < 4; i++) { const t = s.replace(LEAD, ""); if (t === s || t.length < 3) break; s = t; }
+  let s = (text || "").replace(/’/g, "'").replace(/\s+/g, " ").trim().replace(FILLER, "").replace(/\s+([,.?!])/g, "$1").replace(/(?<![\w.'])i(?=$|[\s,]|'(?:m|ll|ve|d)\b)/g, "I");
+  for (let i = 0; i < 4; i++) { const t = s.replace(HANG_ON, "").replace(LEAD, "").replace(AND, ""); if (t === s || t.length < 3) break; s = t; }
   return cap(s.trim());
 }
 
 /** Note style: no full stop, "1.8 percent" → "1.8%", "120 dollars" → "$120", and not too long. */
 export function condense(text, max = 190) {
-  let s = tidy(text).replace(/(\d)\s+percent\b/gi, "$1%").replace(/\b(\d[\d,.]*)\s+dollars\b/gi, (_, n) => `$${n}`).replace(/\b(\d[\d,.]*)\s+(thousand|million|billion) dollars\b/gi, (_, n, k) => `$${n} ${k}`);
-  s = s.replace(/^(?:i think|i believe|i feel like|it seems|it looks like)\s+(?:that\s+)?/i, "Probably: ").replace(/[\s.;,]+$/, "");
+  return clip(figures(unstumble(tidy(text))), max);
+}
+function clip(text, max = 190) {
+  let s = text.replace(/^(?:i think|i believe|i feel like|it seems|it looks like)\s+(?:that\s+)?/i, "Probably: ").replace(/[\s.;,]+$/, "");
   if (s.length > max) {
     const cut = s.slice(0, max);
     const at = Math.max(cut.lastIndexOf(", "), cut.lastIndexOf("; "), cut.lastIndexOf(" – "));
@@ -206,14 +212,18 @@ export function findActions(ctx) {
   const { units } = ctx;
   const out = [];
   const push = (unit, owner, task0, extra = []) => {
-    let task = task0.replace(/[?.!]+$/, "").replace(NEXT_THOUGHT, "").trim();
+    // "…by Wednesday. I'm on a job Wednesday, make that Friday": the last date is the one that counts.
+    const changed = task0.match(DUE_CHANGED);
+    let task = (changed ? changed[1] : task0).replace(/[?.!]+$/, "").replace(NEXT_THOUGHT, "").trim();
     if (NOT_TASK.test(task)) return;
-    let due = dueIn(task);
+    let due = dueIn(changed ? changed[2] : task) || (changed && { phrase: "", when: changed[2] });
     task = task.replace(/^have (.+?) (?:done|ready|finished|complete)\b/i, "finish $1");
+    if (changed) task = task.replace(dueIn(task)?.phrase || "", "").trim();
     if (due) task = task.replace(due.phrase, "").replace(/\s{2,}/g, " ").replace(/\s+([,.])/g, "$1").replace(/[\s,]+$/, "");
     else for (const x of extra) if ((due = dueIn(x.raw))) break;
     if (terms(task).length < (due ? 1 : 2) || /^have\b/i.test(task)) return;
     task = condense(namePeople(task, unit, ctx), 150);
+    if (owner && owner === ctx.who(unit.speaker)) task = later(task);
     const cites = [unit.i, ...extra.map((x) => x.i)];
     // "I'll pass it to product": say what "it" was.
     const before = units[unit.n - 1]?.i === unit.i ? units[unit.n - 2] : units[unit.n - 1];
@@ -256,6 +266,13 @@ export function findActions(ctx) {
     if (/\b(?:if|unless|when) (?:i|we|you|it|the)\b/i.test(u.raw.slice(0, m.index)) || REFERS_BACK.test(m[2]) && terms(m[2]).length < 2) return;
     push(u, /^we/.test(lead) ? null : ctx.who(u.speaker), m[2]);
   });
+  // The date was changed later in the meeting.
+  for (const a of out) {
+    const now = ctx.replaced.get(a.n), when = now && (now.raw.match(DUE_CHANGED)?.[2] || dueIn(now.raw)?.when || now.raw.match(new RegExp(`\\b${WHEN}\\b`, "i"))?.[0]);
+    if (!when || out.some((o) => o !== a && o.n === now.n)) continue;
+    const label = dueLabel(when.replace(/^(?:on|the)\s+/i, ""), ctx.meetingDate);
+    if (label !== a.due) { a.was = a.due; a.due = label; a.cites = [...new Set([...a.cites, now.i])]; }
+  }
   return out;
 }
 
@@ -266,12 +283,18 @@ export function findDecisions(ctx) {
     const m = u.raw.match(DECIDED);
     if (!m || u.q || INJECTION.test(u.raw)) return;
     if (NEG.test(u.raw.slice(Math.max(0, m.index - 25), m.index + m[0].length))) return;
-    let text = condense(u.raw), cites = [u.i];
+    let text = factText(u, ctx), cites = [u.i];
     const after = u.raw.slice(m.index + m[0].length), rest = terms(after);
     if (/go(?:ing)? (?:ahead )?with/i.test(m[0]) && rest.length <= 4) {
       const prop = ctx.units.slice(Math.max(0, k - 10), k).reverse().find((x) => { const p = x.raw.match(PROPOSAL); return p && rest.length && overlap(terms(p[1]), rest) >= 0.5; });
       if (prop) { text = condense(prop.raw.match(PROPOSAL)[1]); cites = [prop.i, u.i]; }
-      else if (rest.length) text = condense(after);
+      else if (rest.length) {
+        text = condense(after);
+        // "Let's go with green": say what's green.
+        const topic = rest.length < 2 && ctx.units.slice(Math.max(0, k - 8), k).reverse().find((x) => x.terms.includes(rest[0]) && x.terms.length > 2);
+        if (rest.length < 2) text = `Going with ${lowerFirst(text)}`;
+        if (topic) { text += ` (about: “${condense(topic.raw, 80)}”)`; cites = [topic.i, u.i]; }
+      }
     } else if (!rest.length && k > 0 && terms(text).length < 2) { text = condense(ctx.units[k - 1].raw); cites = [ctx.units[k - 1].i, u.i]; }
     const t = terms(text);
     if (!t.length || out.some((o) => overlap(o.terms, t) >= 0.7)) return;
@@ -296,6 +319,7 @@ export function findQuestions(ctx) {
   return out;
 }
 
+const HAS_VERB = /'(?:s|re|ve|ll|d|m)\b|n't\b|\b(?:is|are|was|were|be|been|has|have|had|do|does|did|can|could|will|would|should|must|may|might|costs?|goes|went|got|gets?|said|says|need\w*|want\w*|\p{L}{3,}(?:ed|ing))\b/iu;
 /** How worth-keeping a sentence is on its own. */
 export function salience(u, ctx) {
   if (INJECTION.test(u.raw)) return -10;
@@ -321,6 +345,8 @@ export function salience(u, ctx) {
   if (/\b(?:gotta|kinda|like|whatever|I don't know)\b/i.test(u.raw)) s -= 0.4;
   if (/^(?:it|that|this|he|she|they)\b/i.test(u.text)) s -= 0.5;          // hard to follow out of context
   s -= Math.min(2, 0.7 * (u.raw.match(/\b([\p{L}']+)(?:[ ,.…-]+)\1\b/giu) || []).length);   // "the, the the": stumbling
+  s -= Math.min(2, (u.raw.match(/\b(?:the|a|an|at|to|of|is|was|with|I'm|my|and|for)(?:,|\.\.\.|…|-)\s/gi) || []).length);           // "at, about": lost the thread
+  if (!HAS_VERB.test(u.raw) && !rawWords(u.raw).some((w) => isVerb(stem(w)))) s -= n < 6 ? 1.2 : 0.3;      // "Ten to fifteen years, typically": an answer without its question
   if (/(?:\b(?:and|but|so|or|the|a|to|of|because|if|that)|[,…-])[.\s]*$/i.test(u.raw)) s -= 1;   // trails off mid-thought
   return s;
 }
@@ -365,8 +391,10 @@ export function relevant(query, ctx, { max = 4, floor = 0.45, minScore = 1.1, ne
 
 /** Quote a sentence as a note. "I lean 6.99" needs its speaker; "Crash rate is 1.8%" doesn't. */
 export function factText(u, ctx, max) {
-  const s = condense(u.raw, max);
   const who = ctx.who(u.speaker);
+  // "Priya will send you the file" reads as if it's for whoever has the notes, unless only two people were there.
+  const note = asNote(u.text, ctx.labels.length === 2 || !/\byou(?:r|rs|'\w+)?\b/i.test(u.text) ? who : null), s = clip(note.text, max);
+  if (note.named) return namePeople(s, u, ctx);
   return who && /\b(?:I|I'm|I'd|I've|I'll|my|me)\b/.test(s.replace(/^Probably: /, "")) ? `${who}: ${s}` : s;
 }
 
@@ -380,7 +408,7 @@ function displayForms(units) {
   return (st) => [...(forms.get(st) || new Map([[st, 1]]))].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0];
 }
 
-const WEAK_NAME = new Set("example question problem percent number day days hour week month year morning minute version people person part idea dollar hour half couple place side end start case fact reason big new old high low different important possible able kid internet".split(" ").map(stem));
+const WEAK_NAME = new Set("example question problem percent number day days hour week month year morning minute version people person part idea dollar hour half couple place side end start case fact reason big new old high low different important possible able kid internet one two three four five six seven eight nine ten eleven twelve hundred thousand million dozen twenty thirty forty fifty".split(" ").map(stem));
 
 /** Name a stretch of conversation after the words that set it apart from the rest of the meeting. */
 export function nameTopic(units, ctx) {
@@ -489,6 +517,8 @@ function contradiction(note, hits, ctx) {
   return null;
 }
 
+export const REPLACED = "Replaced earlier:";
+const ALSO_LATER = "Also said later:";
 /** ✨ Enhance. Returns tagged lines with citations. */
 export function instantEnhance({ segments, notes = "", template, attendees = [], meetingDate = null }) {
   const ctx = buildContext({ segments, attendees, meetingDate });
@@ -497,24 +527,45 @@ export function instantEnhance({ segments, notes = "", template, attendees = [],
   const actions = findActions(ctx), decisions = findDecisions(ctx), questions = findQuestions(ctx);
   const covered = new Set();                                   // sentences already in the notes
   const out = [];
-  // A dose that was changed later in the visit must not read as the current one.
-  const switched = units.filter((u) => DOSE.test(u.raw) && /\b(?:switch|instead|change)/i.test(u.raw)).at(-1);
-  const fact = (u, indent = "") => {
-    const more = withDetail(u, ctx, (x) => covered.has(x.n));
+  const shown = new Set();
+  const olds = new Map();                                      // current sentence → the ones it replaced
+  for (const [k, u] of ctx.replaced) olds.set(u.n, [...(olds.get(u.n) || []), units[k]]);
+  /** What a sentence replaced goes right beneath it, so nobody reads the old dose or date as the current one. */
+  const replacedBy = (u, indent) => {
+    const old = (olds.get(u.n) || []).filter((o) => !shown.has(o.n)).sort((a, b) => a.n - b.n);
+    for (const o of old) { covered.add(o.n); shown.add(o.n); }
+    return old.slice(-1).map((o) => line(`${indent}  - [ai] ${REPLACED} ${factText(o, ctx)}`, [o.i]));
+  };
+  // A changed dose is easy to miss when it's said casually, so a later line with another dose or medicine is always shown as well.
+  const MEDICINE = /^(?:dose|times|drug)$/;
+  const laterDose = (u, indent) => {
+    const mine = valuesIn(u.raw).filter((v) => MEDICINE.test(v.kind));
+    if (!mine.length) return [];
+    const next = units.slice(u.n + 1).filter((x) => x.i !== u.i && !x.q && !covered.has(x.n) && !ctx.replaced.has(x.n) && valuesIn(x.raw).some((v) => MEDICINE.test(v.kind) && mine.some((m) => m.kind === v.kind) && !mine.some((m) => m.kind === v.kind && m.value === v.value))).at(-1);
+    if (!next) return [];
+    covered.add(next.n);
+    return [line(`${indent}  - [ai] ${ALSO_LATER} ${factText(next, ctx)}`, [next.i])];
+  };
+  /** A sentence as a line in the notes, with its detail. A fact that changed gives the current version first. */
+  const fact = (u0, indent = "") => {
+    const u = ctx.replaced.get(u0.n) || u0;
+    if (u !== u0 && covered.has(u.n)) return [];
+    covered.add(u0.n); covered.add(u.n);
+    const more = withDetail(u, ctx, (x) => covered.has(x.n) || ctx.replaced.has(x.n));
     if (more) covered.add(more.n);
-    const changed = switched && u.n < switched.n && /\b(?:milligrams?|mg|prescri\w+)\b/i.test(u.raw) ? " (changed later)" : "";
-    return line(`${indent}- [ai] ${factText(u, ctx)}${more ? `. ${condense(more.raw)}` : ""}${changed}`, changed ? [u.i, switched.i] : [u.i]);
+    const d = decisions.find((x) => x.n === u.n);              // "we're going with the 20th": the decision says what for
+    return [line(`${indent}- [ai] ${d ? d.text : factText(u, ctx)}${more ? `. ${factText(more, ctx)}` : ""}`, d ? d.cites : [u.i]), ...replacedBy(u, indent), ...laterDose(u, indent)];
   };
   /** Add what was said about `body` beneath it. */
   const under = (body, indent, max) => {
     let hits = relevant(body, ctx, { max: max + 3 });
-    const clash = contradiction(body, hits, ctx);
+    const clash = contradiction(body, hits.filter((u) => !ctx.replaced.has(u.n)), ctx);
     if (clash) {
       const more = withDetail(clash, ctx); covered.add(clash.n); if (more) covered.add(more.n);
-      out.push(line(`${indent}- [ai] Transcript suggests: ${factText(clash, ctx)}${more ? `. ${condense(more.raw)}` : ""} (please confirm)`, [clash.i])); max--;
+      out.push(line(`${indent}- [ai] Transcript suggests: ${factText(clash, ctx)}${more ? `. ${factText(more, ctx)}` : ""} (please confirm)`, [clash.i])); max--;
     }
     hits = hits.filter((u) => !covered.has(u.n) && !u.q && u.terms.length >= 2 && !NOTHING_SAID(u)).slice(0, max).sort((a, b) => a.n - b.n);
-    for (const u of hits) if (!covered.has(u.n)) { covered.add(u.n); out.push(fact(u, indent)); }
+    for (const u of hits) if (!covered.has(u.n)) out.push(...fact(u, indent));
     return hits.length + (clash ? 1 : 0);
   };
 
@@ -545,11 +596,11 @@ export function instantEnhance({ segments, notes = "", template, attendees = [],
   }
 
   // The best of the rest: a handful of facts, spread across the meeting rather than bunched up.
-  const budget = Math.max(2, Math.round(Math.min(26, 4 + minutes * 0.7) - Math.min(4, covered.size * 0.4)));
+  const budget = Math.max(2, Math.round(Math.min(26, Math.max(4 + minutes * 0.7, 2 + units.length / 7)) - Math.min(4, covered.size * 0.4)));
   const topics = topicBlocks(ctx, { minutes });
   const topicOf = new Map(); topics.forEach((t, k) => t.units.forEach((u) => topicOf.set(u.n, k)));
   const listed = (u) => [...actions, ...decisions, ...questions].some((x) => x.cites.includes(u.i) && overlap(x.terms, u.terms) >= 0.5);
-  const pool = units.filter((u) => !covered.has(u.n) && !listed(u) && !NOTHING_SAID(u)).map((u) => ({ u, s: salience(u, ctx) })).filter((x) => x.s >= 1.5).sort((a, b) => b.s - a.s);
+  const pool = units.filter((u) => !covered.has(u.n) && !listed(u) && !(ctx.replaced.has(u.n) && listed(ctx.replaced.get(u.n))) && !NOTHING_SAID(u)).map((u) => ({ u, s: salience(u, ctx) })).filter((x) => x.s >= 1.5).sort((a, b) => b.s - a.s);
   const picked = [], perTopic = new Map();
   for (const { u } of pool) {
     if (picked.length >= budget) break;
@@ -564,15 +615,15 @@ export function instantEnhance({ segments, notes = "", template, attendees = [],
   }
 
   const lists = {
-    actions: () => actions.slice(0, 20).map((a) => line(`- [ai] ${actionText(a)}`, a.cites)),
-    decisions: () => decisions.slice(0, 10).map((d) => line(`- [ai] ${d.text}`, d.cites)),
+    actions: () => actions.slice(0, 20).flatMap((a) => [line(`- [ai] ${actionText(a)}`, a.cites), ...replacedBy(units[a.n], "")]),
+    decisions: (added) => decisions.filter((d) => !(added && covered.has(d.n))).slice(0, 10).flatMap((d) => [line(`- [ai] ${d.text}`, d.cites), ...replacedBy(units[d.n], "")]),
     questions: () => questions.slice(0, 8).map((q) => line(`- [ai] ${q.text}`, q.cites)),
   };
   // A list the template has no section for goes at the end, so commitments are never lost.
-  for (const [kind, title] of [["decisions", "Decisions"], ["actions", "Action items"]]) if (!sections.some((s) => s.kind === kind)) sections.push({ title, kind, notes: [], rows: [] });
+  for (const [kind, title] of [["decisions", "Decisions"], ["actions", "Action items"]]) if (!sections.some((s) => s.kind === kind)) sections.push({ title, kind, notes: [], rows: [], added: true });
   for (const s of sections) {
     const rows = [...s.notes];
-    if (lists[s.kind]) { rows.push(...lists[s.kind]()); lists[s.kind] = null; }
+    if (lists[s.kind]) { rows.push(...lists[s.kind](s.added)); lists[s.kind] = null; }
     if (s === main && s.rows.length > 5 && topics.length > 1) {          // long enough to need sub-headings
       const named = new Set();
       topics.forEach((t, k) => {
@@ -580,9 +631,9 @@ export function instantEnhance({ segments, notes = "", template, attendees = [],
         if (!mine.length) return;
         if (!named.has(t.name.toLowerCase())) rows.push(line(`### ${t.name}`));
         named.add(t.name.toLowerCase());
-        rows.push(...mine.filter((u) => !covered.has(u.n)).map((u) => fact(u)));
+        for (const u of mine) if (!covered.has(u.n)) rows.push(...fact(u));
       });
-    } else for (const u of s.rows) if (!covered.has(u.n)) rows.push(fact(u));
+    } else for (const u of s.rows) if (!covered.has(u.n)) rows.push(...fact(u));
     if (!rows.length) continue;
     if (!covers(s.title)) out.push(line(`## ${s.title}`));
     out.push(...rows, line(""));

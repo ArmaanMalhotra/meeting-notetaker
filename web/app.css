@@ -156,6 +156,8 @@ body[data-view="note"] .note { display: flex; }
 .enhanced > .nl:first-child { margin-top: 0; }
 .nl.noted { color: var(--ink); }
 .nl.ai { color: var(--ai); }
+.nl.old { font-size: 14.5px; color: var(--muted); }
+.nl.old s { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
 .nl.bullet::before { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: currentColor; margin: 11px 0 0 -13px; opacity: 0.7; }
 .nl.new { animation: flash 1.6s ease-out; }
 @keyframes flash { from { background: var(--blue-soft); } to { background: transparent; } }

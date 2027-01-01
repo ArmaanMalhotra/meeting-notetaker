@@ -7,7 +7,7 @@ Static files: plain JavaScript modules, no build step, no server. `index.html` h
 | File | Does |
 |---|---|
 | `js/app.js` | The interface: views, editor, recording controls, search, sharing |
-| `js/instant.js`, `js/words.js`, `js/corrections.js` | Notes and catch-up with no key, by plain rules; spots facts that were changed later |
+| `js/instant.js`, `js/words.js`, `js/corrections.js`, `js/rewrite.js` | Notes and catch-up with no key, by plain rules; spots facts that were changed later; shortens speech into notes and checks each rewrite |
 | `js/ask.js`, `js/ask-weights.js` | Ask with no key: finds the lines that answer a question ([how well](../docs/ON_DEVICE.md)) |
 | `js/ranker.js`, `js/rank-worker.js` | The small search model that helps Ask |
 | `js/llm.js` | AI providers, for people who add a key |

@@ -1,4 +1,5 @@
 // Meeting Notetaker web demo: a home page of notes; each note records, transcribes and writes itself up; ask anything.
+import { REPLACED } from "./instant.js";
 import { PROMPTS, SAMPLE_MEETING, SAMPLES, TEMPLATES } from "./data.js";
 import { generate, guessProvider, listModels, LLMError, PROVIDERS } from "./llm.js";
 import { describeDetail, formatTs, reconcile, shortTs, toMarkdown, transcriptText, unsupportedDetails } from "./postprocess.js";
@@ -1023,8 +1024,9 @@ function renderEnhanced(newIds = new Set()) {
         h("span", { class: "actions" }, h("button", { title: "Add more from the transcript to this section", onclick: () => addDetail(i) }, "More")));
     }
     const indent = (l.indent || "").replace(/\t/g, "  ").length;
-    return h("div", { class: `nl ${l.kind}${l.bullet ? " bullet" : ""}${newIds.has(i) ? " new" : ""}`, style: { marginLeft: `${(l.bullet ? 16 : 0) + indent * 9}px` } },
-      ...renderInline(l.body), ...chips(l.citations || []),
+    const old = l.kind === "ai" && l.body.startsWith(REPLACED);   // what a dose or date used to be: quieter, and crossed out
+    return h("div", { class: `nl ${l.kind}${old ? " old" : ""}${l.bullet ? " bullet" : ""}${newIds.has(i) ? " new" : ""}`, style: { marginLeft: `${(l.bullet ? 16 : 0) + indent * 9}px` } },
+      ...(old ? [`${REPLACED} `, h("s", {}, ...renderInline(l.body.slice(REPLACED.length).trim()))] : renderInline(l.body)), ...chips(l.citations || []),
       (l.flags || []).includes("restored") ? h("span", { class: "flag", title: "The AI left this out, so it was put back. Your notes are never dropped." }, "from your notes") : null,
       (l.flags || []).includes("uncited") ? h("span", { class: "flag", title: "No supporting transcript segment — double-check it" }, "no source") : null,
       (l.flags || []).includes("unsupported") ? h("span", { class: "flag warn", title: unsupportedTitle(l.body) }, "check") : null,
@@ -1034,7 +1036,7 @@ function renderEnhanced(newIds = new Set()) {
   const kept = `${e.stats.user_lines_preserved + e.stats.user_lines_restored}/${e.stats.user_lines} of your lines kept`;
   const tplName = TEMPLATES.find((t) => t.id === e.templateId)?.name || e.templateId;
   els.push(e.provider === "device"
-    ? h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones come from the conversation; tap a time to check one. Put together on this device by picking out what was said, without an AI model. ${tplName} template${e.stats.user_lines ? ` · ${kept}` : ""}. `, h("button", { class: "link", onclick: () => openSettings() }, "Use an AI model instead"))
+    ? h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones come from the conversation; tap a time to check one. Put together on this device by picking out what was said and shortening it, without an AI model. ${tplName} template${e.stats.user_lines ? ` · ${kept}` : ""}. `, h("button", { class: "link", onclick: () => openSettings() }, "Use an AI model instead"))
     : h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones are the AI's; tap a time to check one. Written by ${p ? p.label : e.provider} (${e.model}) with the “${tplName}” template · ${kept} · ${e.stats.ai_lines} AI lines`));
   box.replaceChildren(...els);
 }

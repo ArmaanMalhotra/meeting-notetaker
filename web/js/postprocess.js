@@ -4,6 +4,8 @@
 // Why it exists: models are unreliable at tagging which lines are the user's own. So we decide that
 // by word overlap, and guarantee that every line the user typed survives.
 
+import { numberValues } from "./words.js";
+
 export const OVERLAP_NOTED = 0.6;
 export const OVERLAP_WEAK = 0.3;
 
@@ -114,6 +116,8 @@ export function detailTokens(text, { spoken = false } = {}) {
     else if (WEEKDAYS.has(w)) out.add("d:" + w);
     else if (spoken && Object.prototype.hasOwnProperty.call(NUMBER_WORDS, w)) out.add(NUMBER_WORDS[w]);
   });
+  // "fifteen thousand" said out loud backs up "15,000" in the notes.
+  if (spoken) for (const n of numberValues(low)) out.add(String(n));
   return out;
 }
 

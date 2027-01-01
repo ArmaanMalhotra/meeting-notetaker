@@ -33,19 +33,39 @@ export const related = (w) => { const out = new Set(); for (const g of RELATED) 
 const ONES = new Map("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ").map((w, i) => [w, i]));
 const TENS = new Map("twenty thirty forty fifty sixty seventy eighty ninety".split(" ").map((w, i) => [w, (i + 2) * 10]));
 const SCALE = new Map([["hundred", 100], ["thousand", 1e3], ["grand", 1e3], ["k", 1e3], ["million", 1e6], ["m", 1e6], ["billion", 1e9]]);
-/** Every number in a text as a plain value: "10K", "$10,000" and "ten thousand" are all 10000. */
+/** Every number in a text as a plain value: "10K", "$10,000" and "ten thousand" are all 10000, "a hundred and four" is 104,
+ * "six point two" is 6.2 and "one and a half" is 1.5. */
 export function numberValues(text) {
   const out = [];
-  const ws = (text || "").toLowerCase().replace(/(\d),(?=\d{3})/g, "$1").replace(/(\d)(k|m)\b/g, "$1 $2").match(/\d+(?:\.\d+)?|[a-z]+/g) || [];
-  let cur = null, tens = false;
-  const flush = () => { if (cur != null) out.push(cur); cur = null; tens = false; };
-  for (const w of ws) {
-    if (/^\d/.test(w)) { flush(); cur = +w; }
-    else if (ONES.has(w)) { if (tens && ONES.get(w) < 10) { cur += ONES.get(w); tens = false; } else { flush(); cur = ONES.get(w); } }
-    else if (TENS.has(w)) { flush(); cur = TENS.get(w); tens = true; }
-    else if (SCALE.has(w) && cur != null) cur *= SCALE.get(w);
+  const ws = (text || "").toLowerCase().replace(/(\d),(?=\d{3})/g, "$1").replace(/(\d)(k|m)\b/g, "$1 $2").match(/\d+(?:\.\d+)?|[a-z]+|[,.;:?!]/g) || [];
+  // `sum` holds finished thousands ("seven thousand" …), `cur` the part being said, `room` what can still be added to it.
+  let sum = 0, cur = null, room = 0, linked = false;
+  const flush = () => { if (cur != null || sum) out.push(sum + (cur || 0)); sum = 0; cur = null; room = 0; linked = false; };
+  let skip = 0;
+  ws.forEach((w, k) => {
+    if (skip) { skip--; return; }
+    if (cur != null && w === "point" && ONES.get(ws[k + 1]) < 10) {
+      let d = ""; while (ONES.get(ws[k + 1 + d.length]) < 10) d += ONES.get(ws[k + 1 + d.length]);
+      cur = +`${cur}.${d}`; room = 0; skip = d.length; return;
+    }
+    if (cur != null && w === "and" && ws[k + 1] === "a" && ws[k + 2] === "half") { cur += 0.5; room = 0; skip = 2; return; }
+    const digit = /^\d/.test(w), v = digit ? +w : ONES.has(w) ? ONES.get(w) : TENS.has(w) ? TENS.get(w) : null;
+    if (v != null) {
+      // "seven thousand" + "six" (hundred), "a hundred" + ("and") "four", "twenty" + "five"
+      const next = ws[k + 1], group = v * (next === "hundred" ? 100 : 1);
+      if (!digit && cur != null && room > v && v > 0) { cur += v; room = TENS.has(w) ? 10 : 0; }
+      else if (!digit && cur == null && sum && group < 1000 && !linked) { cur = v; room = TENS.has(w) ? 10 : 0; }
+      else if (!digit && cur == null && sum && linked && v < 100) { cur = v; room = TENS.has(w) ? 10 : 0; }
+      else { flush(); cur = v; room = !digit && TENS.has(w) ? 10 : 0; }
+      linked = false;
+    } else if (SCALE.has(w)) {
+      const s = SCALE.get(w);
+      if (cur == null && !sum) { if (ws[k - 1] === "a" && s >= 100 && !/^(?:k|m|grand)$/.test(w)) { cur = 1; } else return; }
+      if (s === 100) { cur = (cur ?? 1) * 100; room = 100; } else { sum += (cur ?? 0) * s; if (cur == null) sum *= s; cur = null; room = 0; if (/\d/.test(ws[k - 1])) flush(); }
+      linked = false;
+    } else if (w === "and" && (room === 100 || (sum && cur == null))) linked = true;
     else flush();
-  }
+  });
   flush();
   return out;
 }

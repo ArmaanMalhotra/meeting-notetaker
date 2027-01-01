@@ -8,6 +8,7 @@ import { exampleFor } from "../js/examples.js";
 import { instantAsk, instantAskAll } from "../js/ask.js";
 import { findCorrections } from "../js/corrections.js";
 import { Ranker, shortlist } from "../js/ranker.js";
+import { asNote, keepsMeaning } from "../js/rewrite.js";
 import { condense, inferSpeakers, instantCatchUp, instantEnhance, instantFill, instantTitle, sentenceUnits, tidy } from "../js/instant.js";
 import { numberValues } from "../js/words.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
@@ -789,7 +790,8 @@ await test("instant notes: who is speaking", () => {
 await test("instant notes: team sync", () => {
   const lines = instantFor("launch", "2026-12-15"), all = textOf(lines);
   for (const n of ["launch date?", "budget 10K", "crash rate", "marcus android fix"]) ok(all.includes(`[noted] ${n}`), `keeps “${n}”`);
-  ok(/Transcript suggests: Finance approved fifteen thousand/.test(all), "spots that 10K is not what was approved");
+  ok(/Transcript suggests: Finance approved 15,000/.test(all), "spots that 10K is not what was approved");
+  ok(/\[noted\] launch date\?\n {2}- \[ai\] Move the public launch to January 20th\n {4}- \[ai\] Replaced earlier: The plan was January 13th/.test(all), "“launch date?” gets the current date first");
   const acts = textOf(under(lines, "Action items"));
   ok(/Speaker 2: fix the Android login crash \(by Friday, Dec 18\)/.test(acts), "action with its real date");
   ok(/Priya: draft the press email/.test(acts) && !/Product Hunt/.test(acts), "an idea isn't an action");
@@ -807,10 +809,44 @@ await test("instant notes: the tricky samples", () => {
   ok(/raise 5% approved\n {2}- \[ai\] Transcript suggests: It's not approved yet/.test(textOf(one)), "contradiction shown under the note");
   ok(!/contractor/i.test(textOf(under(one, "Commitments"))) && /Jordan: write a handover doc \(by Friday, Dec 18\)/.test(textOf(under(one, "Commitments"))), "request + yes = the other person's task");
   const doc = textOf(instantFor("doctor"));
-  ok(/amoxicillin.*\(changed later\)/.test(doc) && /azithromycin, 500 milligrams on day one, then 250/.test(doc), "replaced medicine is marked, exact dose kept");
+  ok(/\[noted\] meds\n {2}- \[ai\] Switch to azithromycin, 500 mg on day one, then 250 mg once a day for four more days\n {4}- \[ai\] Replaced earlier: .*amoxicillin, 500 mg, twice a day/.test(doc), "the current medicine comes first, with the old one marked beneath it");
+  eq(doc.match(/azithromycin/g).length, 1, "and isn't said again under Decisions");
   const cus = textOf(instantFor("customer"));
   ok(/\[ai\] Send us the updated SOC 2 report/.test(cus) && !/: send us the updated SOC/i.test(cus), "a job nobody took has no owner");
   for (const s of SAMPLES) { const r = reconcile(instantFor(s.id), s.notes, { transcript: transcriptText(s.segments) }); eq([r.stats.user_lines_restored, r.stats.ai_unsupported], [0, 0], `${s.id}: nothing lost, nothing invented`); }
+});
+
+await test("instant notes: shorter, never different", () => {
+  const as = (said, who = "Priya") => asNote(tidy(said), who).text;
+  for (const [said, note] of [
+    ["I lean 6.99 but I want to see the survey results first.", "Priya leans 6.99 but they want to see the survey results first."],
+    ["Okay so, I'm out the 23rd through January 2nd.", "Priya is out the 23rd through January 2nd."],
+    ["I don't trust the, the number.", "Priya doesn't trust the number."],
+    ["On price, we're paying 18 dollars a seat.", "Price: we're paying $18 a seat."],
+    ["Finance approved fifteen thousand for the launch, not ten.", "Finance approved 15,000 for the launch, not 10."],
+    ["Average of six point two below the farm.", "Average of 6.2 below the farm."],
+    ["Let me switch you to azithromycin, 500 milligrams.", "Switch to azithromycin, 500 mg."],
+    ["It was seven thousand six hundred.", "It was 7,600."],
+    // Left alone: these would come out wrong.
+    ["No one signed off.", "No one signed off."],
+    ["Hold on the order until Friday.", "Hold on the order until Friday."],
+    ["The twenty-fifth works.", "The twenty-fifth works."],
+    ["Let's meet at one thirty.", "Let's meet at one thirty."],
+    ["She said I should wait.", "She said I should wait."],
+    ["I open up and check the till.", "I open up and check the till."],
+    ["With Sam, we agreed on blue.", "With Sam, we agreed on blue."],
+  ]) eq(as(said), note, said);
+  ok(!keepsMeaning("We're not shipping on the 20th.", "We're shipping on the 20th.") && !keepsMeaning("Take 250 mg.", "Take 500 mg.") && !keepsMeaning("Maybe Friday.", "Friday.") && !keepsMeaning("Sam signs it.", "Signs it."), "the check catches a lost \"not\", number, \"maybe\" or name");
+  const wrong = [];
+  for (const s of [...SAMPLES, { id: "launch", segments: SAMPLE_MEETING.segments }]) for (const u of sentenceUnits(s.segments)) { const r = asNote(u.text, "Priya"); if (!keepsMeaning(u.text, r.text, r.named ? "Priya" : "")) wrong.push(r.text); }
+  eq(wrong, [], "every sentence in the samples keeps its numbers, names and nots");
+  const say = (...ls) => ls.map((text, i) => ({ text, start: i * 5, speaker: `Speaker ${1 + (i % 2)}` }));
+  const est = textOf(instantEnhance({ segments: say("Great, and I'll email a written estimate by Wednesday.", "Perfect, thank you.", "Actually, I'm on a job Wednesday, make that Friday."), notes: "" }));
+  ok(/written estimate \(by Friday\)/.test(est) && !/\(by Wednesday\)/.test(est), "a to-do whose date moved shows the new date");
+  const two = textOf(instantEnhance({ segments: say("I'd like you to take the tablets, 40 milligrams once a day, in the morning with food.", "Okay, thank you.", "And the wobble when you stand up, we should watch that.", "Yes.", "Well, 20 milligrams is plenty for somebody your size, I think."), notes: "tablets dose" }));
+  ok(/40 mg.*\n.*Also said later: .*20 mg/.test(two), "another dose later on is always shown with the first");
+  const m = { id: "x", segments: say("a", "b"), enhanced: { lines: [{ kind: "heading", body: "## Action items" }, { kind: "ai", body: "Sam: send it (by Friday)", indent: "", citations: [0] }, { kind: "ai", body: "Replaced earlier: Sam will send it by Wednesday", indent: "  ", citations: [0] }] } };
+  eq(extractActions(m).map((a) => a.text), ["send it"], "what it replaced isn't a second to-do");
 });
 
 await test("instant notes: edges", () => {
@@ -824,7 +860,7 @@ await test("instant notes: edges", () => {
   const t0 = performance.now(); instantEnhance({ segments: long, notes: "budget" }); const ms = performance.now() - t0;
   ok(ms < 3000, `a 4-hour meeting takes ${Math.round(ms)} ms`);
   eq(textOf(instantFill({ segments: SAMPLE_MEETING.segments, target: "## Hiring plan" })), "", "nothing to fill");
-  ok(/fifteen thousand/.test(textOf(instantFill({ segments: SAMPLE_MEETING.segments, target: "budget 10K" }))), "fill finds the budget");
+  ok(/15,000/.test(textOf(instantFill({ segments: SAMPLE_MEETING.segments, target: "budget 10K" }))), "fill finds the budget");
   ok(instantCatchUp({ segments: SAMPLE_MEETING.segments.slice(-9) }).length >= 2, "catch-up"); ok(instantTitle({ segments: SAMPLE_MEETING.segments }).length > 3, "title");
 });
 
@@ -899,6 +935,11 @@ await test("facts changed later in the meeting", () => {
   eq(pairs("Take ibuprofen 400 milligrams for pain.", "And amoxicillin 500 milligrams twice a day."), "", "two medicines at once both stand");
   eq(pairs("Rent is 1200 dollars.", "And utilities?", "Utilities are 90 dollars."), "", "two amounts for two things both stand");
   eq(pairs("The essay is due Monday.", "Right.", "The lab report is due Thursday."), "", "two deadlines both stand");
+  eq(pairs("One and a half a day, with food.", "It upset his stomach before.", "Okay, so let's go lower, one tablet a day."), "0>2", "a dose lowered");
+  eq(pairs("So the plan was January 13th, but review is slow.", "I'd like to move the launch to January 20th.", "Any objections?", "Great, then we're going with January 20th."), "0>3", "a plan that was overtaken by the decision");
+  eq(pairs("The plan was January 13th.", "I'd like to move the launch to January 20th.", "Let me think about it."), "", "an idea changes nothing");
+  eq(pairs("Two cups in the morning and two at night.", "Let's bring that down to one and a half each time."), "0>1", "an amount brought down");
+  eq(pairs("From next month bins are Wednesdays, not Mondays.", "Recycling as well?", "No, recycling stays on the Friday. Every other Friday."), "", "a different thing on another day");
 });
 await test("ask: the search model helps when it's there and is never needed", async () => {
   eq(shortlist(5, [], 10), [0, 1, 2, 3, 4], "short meetings are read whole");
