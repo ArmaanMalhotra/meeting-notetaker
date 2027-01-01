@@ -697,7 +697,10 @@ async function doStopRecording() {
   // Words are missing: remember from where, so they can be made from the saved recording.
   if (s.engine !== "sample" && s.audioBlob?.size && (s.unfinished || s.gaveUp || m.segments.length === s.from)) m.unfinished = { offset: sessionOffset, from: s.from };
   session = null;
-  save(); await loadMeetingAudio(); renderStatus(); renderEngineLine();
+  save();
+  const loading = loadMeetingAudio();
+  if (s.audioBlob?.size) await loading;   // nothing was recorded (an example): the notes need not wait for storage
+  renderStatus(); renderEngineLine();
   if (!m.unfinished && !meeting.segments.length) toast("Stopped. No words were heard, so there's only your own notes.");
 }
 

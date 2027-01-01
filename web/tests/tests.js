@@ -1129,8 +1129,11 @@ await test("e2e example: skip straight to the finished notes", async () => {
     frame.contentDocument.querySelector(`#sample-menu [data-sample="${id}"]`).click();
     ok(await until(() => !$("example-bar").hidden), "skip is offered while an example plays");
     if (pause) $("btn-pause").click();
+    const open = w.IDBFactory.prototype.open;
+    if (pause) w.IDBFactory.prototype.open = () => ({});   // storage that never answers: an example has no audio, so its notes must not wait
     $("btn-skip").click();
-    ok(await until(() => w.__app.meeting.enhanced && !$("enhanced").hidden), "the finished notes open");
+    ok(await until(() => w.__app.meeting.enhanced && !$("enhanced").hidden, pause ? 2500 : 10000), "the finished notes open");
+    w.IDBFactory.prototype.open = open;
     eq(w.__app.meeting.segments.length, n, "with the whole conversation, once");
     ok($("example-bar").hidden && $("live").hidden, "and nothing is playing any more");
     ok(w.__app.meeting.duration >= w.__app.meeting.segments.at(-1).start, "the note is as long as the meeting");
