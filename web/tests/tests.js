@@ -912,7 +912,7 @@ await test("instant Ask", () => {
   ok(/Priya: draft the press email/.test(q("List the action items, grouped by owner. Mark anything with an unclear owner.")), "action items recipe");
   ok(/^Subject: Follow-up[\s\S]*Next steps/.test(q("Write a short follow-up email to the attendees: thanks, decisions, action items with owners and dates.")), "email recipe");
   ok(/couldn't find/.test(q("What's the capital of Peru?")), "says so when it isn't there");
-  ok(/couldn't find.*other words/.test(q("will they grow to 200 seats", sampleOf("customer").segments)) && !/other words/.test(q("What's the capital of Peru?")), "a doubtful line isn't given as the answer, and it says to ask differently");
+  ok(/^I'm not sure this answers it[\s\S]*grow to maybe 200 seats/.test(q("will they grow to 200 seats", sampleOf("customer").segments)), "a doubtful line is given with a warning, not as the answer");
   const D = sampleOf("doctor").segments;
   ok(/48 hours/.test(q("When should I come back?", D)) && /25 dollars/.test(q("How much is it?", D)) && /milligrams/.test(q("What medicine am I taking?", D)), "everyday questions with no distinctive words");
   ok(/Thursday, the 21st/.test(q("When is the midterm?", sampleOf("lecture").segments)), "the date comes along from the next sentence");
@@ -2062,6 +2062,16 @@ await test("R1 in the app: type a private line, delete it, share every way", asy
   a.$("tab-mine").click(); a.type("editor", "posters?"); a.$("tab-enhanced").click();
   ok(!/PRIVATE/.test(a.$("enhanced").textContent) && a.$("enhanced").textContent.includes("posters?"), "deleted in My notes: gone from the full notes, the other line stays"); ok(!/PRIVATE/.test(localStorage.getItem("mn.meetings.v1")), "and from storage");
   clip = ""; a.$("btn-copy").click(); await a.until(() => clip); ok(!/PRIVATE/.test(clip) && /posters\?/.test(clip), "even with typed lines included");
+});
+
+await test("R3: never 'couldn't find that' about a word that was said", async () => {
+  const segs = ["Okay, let's start with the spring fair.", "The fair is on March the fourteenth.", "Not March 7th like we said before.", "Ann, can you email the venue about parking?", "Sure, I'll do that tomorrow.", "I need to find out whether we need insurance.", "The caterer wants an answer, and the venue opens late."].map((text, idx) => ({ idx, start: idx * 7, end: idx * 7 + 6, speaker: null, text }));
+  const one = (question) => textOf(instantAsk({ segments: segs, question })), all = (question) => textOf(instantAskAll({ meetings: [{ id: "a", title: "Fair", createdAt: 1, segments: segs }, { id: "b", title: "Other", createdAt: 1, segments: [{ idx: 0, start: 0, end: 3, speaker: null, text: "We talked about the garden." }] }], question }));
+  for (const ask of [one, all]) {
+    for (const [question, quote] of [["Do we need insurance?", /need insurance/], ["insurance?", /need insurance/], ["parking", /about parking/], ["Is the fair on March 7?", /March/]]) { const a = ask(question); ok(quote.test(a) && !/couldn't find/.test(a), `${question}: ${a.slice(0, 120)}`); }
+    const half = ask("What is the caterer's phone number?"); ok(!/couldn't find/.test(half) && /“phone” doesn't come up/.test(half) && /caterer.*0:42/.test(half), `half of it was said: it says which half, and where (${half})`);
+    ok(/couldn't find/.test(ask("What colour is the logo?")), "nothing of it was said: says so");
+  }
 });
 
 await test("N8: a silent microphone is mentioned once, in the banner", async () => {

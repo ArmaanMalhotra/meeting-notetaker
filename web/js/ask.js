@@ -152,6 +152,22 @@ export function likelyLines(question, { segments, attendees = [] }) {
 /** Does this question need a line to be found? (Lists, recaps and emails are put together from the whole meeting.) */
 export const needsSearch = (question) => !WANTS.some(([re]) => re.test(question.trim())) && terms(question).length > 0;
 
+/**
+ * No line is likely enough to be the answer. But when the words of the question were said, "couldn't find that" would be wrong:
+ * the line that has most of them is given as the closest thing said. Not for a date or an amount when it has none.
+ */
+function closest(f, scored) {
+  const keys = f.focus.filter((x) => !x.test && !isVerb(x.w));
+  if (!keys.some((x) => x.said) || f.unsaid.length) return null;
+  return scored.find((x) => f.rows[x.i] && f.rows[x.i][1] >= 0.6 && (!f.expect || f.rows[x.i][9]))?.i ?? null;
+}
+/** The weightiest word of the question that was said, and where first: {w, i}. */
+function saidWord(f) {
+  const k = f.focus.filter((x) => !x.test && !isVerb(x.w) && x.said).sort((a, b) => b.weight - a.weight)[0];
+  const i = k ? f.lines.findIndex((us) => us.some((u) => !INJECTION.test(u.raw) && hitBy(k, u) === 1)) : -1;
+  return i < 0 ? null : { w: k.w, i };
+}
+
 /** The lines that answer the question, best first, or none. */
 export function findAnswer(question, ctx, { relevance = null } = {}) {
   const f = features(question, ctx, relevance), w = relevance ? WEIGHTS.model : WEIGHTS.words, least = w.bias + (relevance ? CARE.model : CARE.words);
@@ -160,7 +176,11 @@ export function findAnswer(question, ctx, { relevance = null } = {}) {
   const twin = f.focus.length ? null : askedBefore(question, ctx);
   if (twin != null) return { kind: "found", hits: [twin], sure: true, score: 2 };
   const best = scored[0];
-  if (!best || best.s < nothing + least) return { kind: "none", hits: [], score: 0, unsaid: f.unsaid, near: !!best && best.s > nothing + w.bias };
+  if (!best || best.s < nothing + least) {
+    const i = closest(f, scored);
+    if (i != null) return { kind: "found", hits: [i], sure: false, score: 0.01 };
+    return { kind: "none", hits: [], score: 0, unsaid: f.unsaid, said: saidWord(f), near: !!best && best.s > nothing + w.bias };
+  }
   const hits = scored.filter((x) => x === best || (x.s > best.s - w.also && x.s > nothing + least && f.rows[x.i][0] >= 0.5 * f.rows[best.i][0])).slice(0, 2).map((x) => x.i);
   const lines = (i) => f.lines[i] || [];
   const opens = (i) => lines(i).some((u) => !u.q && OPEN.test(u.raw)), firm = hits.some((i) => lines(i).some(isFirm));
@@ -215,9 +235,12 @@ function wording(r, ctx, question) {
 
 /** The word as it was typed, for "“hiring” doesn't come up". */
 const typed = (question, st) => rawWords(question).find((w) => stem(w) === st) || st;
-function nothing(question, r, where) {
+function nothing(question, r, where, at = null) {
   const words = [...new Set((r.unsaid || []).map((w) => typed(question, w)))].slice(0, 2);
-  return line(`I couldn't find that in ${where}.${words.length ? ` ${words.map((w) => `“${w}”`).join(" and ")} ${words.length > 1 ? "don't" : "doesn't"} come up in the transcript.` : r.near ? " It may have been said in other words, so try asking it differently." : ""}`);
+  const not = words.length ? ` ${words.map((w) => `“${w}”`).join(" and ")} ${words.length > 1 ? "don't" : "doesn't"} come up in the transcript.` : "";
+  // A word of the question was said, so "couldn't find that" would be wrong: say where it is.
+  if (at) return line(`I didn't hear a clear answer to that.${not} “${typed(question, at.w)}” ${not ? "does" : "comes up"}, ${at.where}.`);
+  return line(`I couldn't find that in ${where}.${not || (r.near ? " It may have been said in other words, so try asking it differently." : "")}`);
 }
 
 /** Answer from one meeting. */
@@ -263,7 +286,7 @@ export function instantAsk({ segments, notes = "", question, title = "", attende
   const r = findAnswer(question, ctx, { relevance });
   if (r.kind !== "none") return wording(r, ctx, question);
   const n = mine();
-  return [nothing(question, r, "what was said"), ...(n.length ? [line("From your own notes:"), ...n] : [])];
+  return [nothing(question, r, "what was said", r.said && { w: r.said.w, where: `at ${shortTs(segments[r.said.i].start)}` }), ...(n.length ? [line("From your own notes:"), ...n] : [])];
 }
 
 /** Answer from every saved meeting: the best moments, grouped by meeting. */
@@ -290,11 +313,12 @@ export function instantAskAll({ meetings, question, now = Date.now(), relevance 
     return { m, ctx, r, s: r.kind === "none" ? 0 : r.score + (rest !== question ? 2 : 0) };
   });
   const found = scored.filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
-  for (const { m, ctx, r } of found.filter((x) => x.s >= found[0].s * 0.7).slice(0, 5)) {
+  for (const { m, ctx, r } of found.filter((x) => x.s >= found[0].s * 0.7).slice(0, found[0]?.s < 0.1 ? 2 : 5)) {
     out.push(head(m), ...wording(r, ctx, question).slice(0, 3).map((l) => { const at = [...l.citations][0]; return line(`${at == null || l.text.startsWith("- ") ? "" : "- "}${l.text}${at == null ? "" : ` (${shortTs(m.segments[at].start)})`}`); }), line(""));
   }
   if (out.length) return out;
   const unsaid = scored.map((x) => new Set(x.r.unsaid || [])).reduce((a, b) => new Set([...a].filter((w) => b.has(w))));
-  return [nothing(question, { unsaid: [...unsaid] }, "your saved notes")];
+  const at = scored.find((x) => x.r.said && !unsaid.has(x.r.said.w));
+  return [nothing(question, { unsaid: [...unsaid] }, "your saved notes", at && { w: at.r.said.w, where: `in “${at.m.title || "Untitled meeting"}” at ${shortTs(at.m.segments[at.r.said.i].start)}` })];
 }
 

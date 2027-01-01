@@ -40,16 +40,16 @@ Ask looks for the moment that answers your question and quotes it. It never writ
 
 It works right away by comparing words (`web/js/ask.js`). After your first answer it asks, once, whether it may also download a small language model (31 MB). Nothing is downloaded unless you say yes, and you can change your mind in Settings. The model gives each line a score for how well it answers the question, which helps when you put things differently from the people in the room. If it changes the answer you were just given, the answer says it was updated.
 
-**It would rather say "I couldn't find that" than show you the wrong line.** A line has to be clearly likelier than "nobody said" before it is given as an answer. We made this stricter on 1 January 2027. Here is what that did:
+**It would rather say it found nothing than show you the wrong line.** A line has to be clearly likelier than "nobody said" before it is given as an answer. When the words of your question were said but no line is a likely answer, it says so: "I'm not sure this answers it. The closest thing said:" or where the word comes up. It only says "I couldn't find that" when it has no word to go on. We made this stricter on 1 January 2027. Here is what that did:
 
 | | Right | Partly | Found nothing, though it was said | Wrong line |
 |---|---|---|---|---|
 | Words alone, before | 36% | 1% | 25% | 38% (29% without a warning) |
-| Words alone, now | 34% | 1% | 44% | 21% (13% without a warning) |
+| Words alone, now | 35% | 1% | 43% | 22% (13% without a warning) |
 | With the small model, before | 38% | 5% | 23% | 35% (27% without a warning) |
-| **With the small model, now** | **43%** | 2% | 39% | 17% (15% without a warning) |
+| **With the small model, now** | **43%** | 2% | 35% | 20% (15% without a warning) |
 
-These are 120 questions about 20 invented meetings, written by an AI helper that hadn't seen how Ask works, and kept aside until the end. The rule for keeping the change was fixed before they were opened. A quarter of the questions are about things nobody said, where "I couldn't find that" is the right answer, and that is where most of the gain is. For questions that do have an answer in the meeting, the model finds 28% (35% before) and misses about half. **So "I couldn't find that" doesn't mean it wasn't said:** try other words, or search the transcript. And check the quote before you rely on it, or add an AI key in Settings for harder questions.
+These are 120 questions about 20 invented meetings, written by an AI helper that hadn't seen how Ask works, and kept aside until the end. The rule for keeping the stricter threshold was fixed before they were opened (it then scored 34% right and 21% wrong on words alone, 43% and 17% with the model). "Now" also has the "closest thing said" answers, which were added later the same day, chosen on other questions, and measured on these a second time: fewer misses, a few more wrong lines, all of them with a warning. A quarter of the questions are about things nobody said, where saying so is the right answer, and that is where most of the gain is. For questions that do have an answer in the meeting, the model finds 28% (35% before) and misses about half. **So finding nothing doesn't mean it wasn't said:** try other words, or search the transcript. And check the quote before you rely on it, or add an AI key in Settings for harder questions.
 
 Another way to read it: when it did show a line, that line was the wrong one about 4 times in 10 with the small model (more than half the time before), and about half the time on words alone.
 
