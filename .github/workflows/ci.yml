@@ -28,12 +28,15 @@ jobs:
 
   iphone-web:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Install WebKit (Safari's engine)
-        run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps webkit
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          timeout 240 npx playwright install --with-deps webkit || timeout 240 npx playwright install --with-deps webkit   # the download sometimes stalls
       - name: Walk through the app at iPhone size
         run: mkdir -p shots && SHOTS=shots node web/tools/iphone_check.mjs
       - uses: actions/upload-artifact@v4
