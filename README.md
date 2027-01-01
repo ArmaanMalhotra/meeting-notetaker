@@ -38,7 +38,7 @@ The [user guide](docs/USER_GUIDE.md) walks through all of it.
 | | By default | If you choose to |
 |---|---|---|
 | **Your notes** | Stay in this browser. Clearing its data deletes them, so back them up in Settings. | |
-| **Writing the notes, Ask** | [On your device](docs/ON_DEVICE.md), by picking out what was said. Ask downloads a small search model once (31 MB). Nothing you write or say is sent. | Add a key for Claude, Gemini, ChatGPT, Grok or others for smoother, reworded notes. Then the notes and transcript go to that company. |
+| **Writing the notes, Ask** | [On your device](docs/ON_DEVICE.md), by picking out what was said. Ask offers a small search model (31 MB) for better answers. Nothing you write or say is sent. | Add a key for Claude, Gemini, ChatGPT, Grok or others for smoother, reworded notes. Then the notes and transcript go to that company. |
 | **Uploaded recordings** | Turned into text [on your device](docs/ON_DEVICE.md), after a one-time model download. | Deepgram or OpenAI, with your key. |
 | **Live transcript** | Your browser's speech recognition. **Chrome sends the audio to Google; Safari may send it to Apple.** Firefox doesn't have it. | Deepgram or OpenAI, with your key. |
 

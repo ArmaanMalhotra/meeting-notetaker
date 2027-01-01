@@ -1237,9 +1237,11 @@ function renderChat() {
   $("chat").scrollTop = $("chat").scrollHeight;
 }
 
-// The small search model for Ask. Answers never wait for its download: until it's here, the words alone decide.
+// The small search model for Ask. Answers never wait for it: until it's here, the words alone decide. It is only
+// downloaded after a yes (settings.askModel: undefined = not asked yet, true, false).
+let offered = false;                                         // the question is on screen
 let later = null;                                            // {id, question, text}: the last quick answer, to look at again
-const thrifty = () => navigator.connection?.saveData === true;
+const onMobileData = () => navigator.connection?.saveData === true || navigator.connection?.type === "cellular";
 /** Score the lines of these meetings against the question; null when the model isn't there (yet). */
 async function closerLook(question, meetings) {
   if (!onDevice() || !ranker.ready || !needsSearch(question)) return null;
@@ -1251,7 +1253,16 @@ async function closerLook(question, meetings) {
 }
 function betterLater(m, question) {
   later = { id: m.id, question, text: m.chat.at(-1).text };
-  if (settings.askModel !== false && !thrifty()) getAskModel();
+  wantAskModel();
+}
+/** After a quick answer: fetch the model if that was agreed to, or ask, once. */
+function wantAskModel() {
+  if (settings.askModel || settings.askModelHere) getAskModel();
+  else if (settings.askModel === undefined) { offered = true; renderAskModel(); }
+}
+function answerAskModel(yes) {
+  offered = false; settings.askModel = yes; store.saveSettings(settings);
+  if (yes) getAskModel(); else { later = null; renderAskModel(); toast("OK. You can change this in Settings."); }
 }
 function getAskModel() {
   if (!ranker.possible || ranker.ready) return;
@@ -1273,10 +1284,12 @@ async function lookAgain() {
 }
 function renderAskModel() {
   const el = $("ask-model"), loading = !!ranker.loading && !ranker.ready;
-  el.hidden = !(loading || ranker.failed || (later && !ranker.ready && ranker.possible));
+  el.hidden = ranker.ready || !ranker.possible || !(loading || ranker.failed || offered);
   if (el.hidden) return;
   if (loading) el.replaceChildren(`Getting better at finding answers: ${Math.round(ranker.share * 100)}% of ${RANK_MODEL.download}, once. It stays on this device.`);
-  else el.replaceChildren(ranker.failed ? "The search model didn't download, so answers go by the words alone. " : "Answers go by the words alone. ", h("button", { class: "link", onclick: getAskModel }, ranker.failed ? "Try again" : `Get better answers (${RANK_MODEL.download}, once)`));
+  else if (ranker.failed) el.replaceChildren("The search model didn't download, so answers go by the words alone. ", h("button", { class: "link", onclick: getAskModel }, "Try again"));
+  else el.replaceChildren(h("span", {}, `This answer comes from matching words. A small search model finds the right moment more often. It's a ${RANK_MODEL.download} download, once, and runs on this device.${onMobileData() ? " You seem to be on mobile data." : ""}`),
+    h("span", { class: "choices" }, h("button", { class: "btn primary", onclick: () => answerAskModel(true) }, `Download ${RANK_MODEL.download}`), h("button", { class: "btn", onclick: () => answerAskModel(false) }, "No thanks")));
 }
 
 async function ask(question, label) {
@@ -1359,7 +1372,7 @@ async function askAll(question, label, { only = null } = {}) {
     const lines = res.lines.map((l) => ({ text: l.text, citations: [] }));
     if (res.truncated) lines.push({ text: "_(Cut off — the AI hit its output limit.)_", citations: [] });
     globalChat.push({ role: "assistant", text: lines.map((l) => l.text).join("\n"), lines });
-    if (onDevice() && !search && needsSearch(question) && settings.askModel !== false && !thrifty()) getAskModel();
+    if (onDevice() && !search && needsSearch(question)) wantAskModel();
   } catch (e) {
     globalChat.push({ role: "assistant", text: errorText(e) });
   } finally { setBusy(null); store.saveGlobalChat(globalChat); if (askScope === "all") renderChat(); }
@@ -1696,7 +1709,7 @@ function openSettings(focus) {
   $("s-language").value = settings.language || ""; $("s-role").value = settings.role || ""; $("s-company").value = settings.company || "";
   $("s-remember").checked = !!settings.rememberKeys;
   $("s-consent").checked = !settings.consentSkip;
-  $("s-askmodel").checked = settings.askModel !== false;
+  $("s-askmodel").checked = settings.askModel ?? !!settings.askModelHere;
   $("s-vocab").value = settings.vocabulary || "";
   syncProviderFields(true); syncEngineFields();
   $("s-check-result").textContent = "";
@@ -1785,7 +1798,7 @@ function applySettings() {
   settings.rememberKeys = $("s-remember").checked;
   if (settings.consentSkip && $("s-consent").checked) settings.consentSeen = false;
   settings.consentSkip = !$("s-consent").checked;
-  settings.askModel = $("s-askmodel").checked;
+  if ($("s-askmodel").checked !== (settings.askModel ?? !!settings.askModelHere)) { settings.askModel = $("s-askmodel").checked; offered = false; renderAskModel(); }
   settings.vocabulary = $("s-vocab").value.trim();
   settings.customBase = $("s-base").value.trim();
   if (needsKey(PROVIDERS[id])) draftKeys[id] = $("s-key").value.trim();

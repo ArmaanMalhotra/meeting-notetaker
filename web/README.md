@@ -37,7 +37,7 @@ Nothing to set up: the default works on your device. Add a key only if you want 
   - Anything stored by a `*.github.io` page is readable by other pages on the same `username.github.io` origin. Don't tick "remember" on a shared computer.
 - Chrome's built-in speech recognition sends audio to Google; Safari's goes to Apple. For no third party at all, use the iPhone app (on-device transcription).
 - No CDN scripts, and no third-party code on the page where you paste a key. The one bundled library ([web/vendor](vendor/README.md)) runs in two separate workers: one turns speech into text and is only given audio; the other helps Ask and is given the question and the transcript, with its network access switched off.
-- Models come from huggingface.co, once: speech models after you agree, the 31 MB one for Ask when you first ask something (Settings can turn it off). That request says which model, never anything about your notes. See [how on-device transcription works](../docs/ON_DEVICE.md).
+- Models come from huggingface.co, once: speech models after you agree, and so is the 31 MB one for Ask. That request says which model, never anything about your notes. See [how on-device transcription works](../docs/ON_DEVICE.md).
 
 ## Develop
 ```bash

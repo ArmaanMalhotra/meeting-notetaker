@@ -22,7 +22,7 @@ On 7 longer invented meetings, the notes contained 48% of the facts someone else
 
 Ask looks for the moment that answers your question and quotes it. It never writes an answer of its own, so it can pick the wrong line but it can't make one up. It says so when something was left open, when it isn't sure, and when it found nothing.
 
-It works right away by comparing words (`web/js/ask.js`). The first time you ask something, it also downloads a small language model (31 MB, once; you can turn this off in Settings). The model gives each line a score for how well it answers the question, which helps when you put things differently from the people in the room. If it changes the answer you were just given, the answer says it was updated.
+It works right away by comparing words (`web/js/ask.js`). After your first answer it asks, once, whether it may also download a small language model (31 MB). Nothing is downloaded unless you say yes, and you can change your mind in Settings. The model gives each line a score for how well it answers the question, which helps when you put things differently from the people in the room. If it changes the answer you were just given, the answer says it was updated.
 
 How often it gets it right:
 

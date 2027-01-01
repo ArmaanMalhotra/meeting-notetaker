@@ -1245,6 +1245,8 @@ await test("e2e home → note → notes write themselves → home", async () => 
   w.__app.ranker.makeWorker = () => { const k = { terminate() {}, postMessage(m) { if (m.op === "load") { setTimeout(() => k.onmessage({ data: { op: "progress", file: "model", loaded: 12e6 } }), 0); arrive = () => k.onmessage({ data: { op: "ready" } }); } else setTimeout(() => k.onmessage({ data: { op: "scores", id: m.id, scores: m.passages.map((p) => (/Sore throat/.test(p) ? 9 : -11)) } }), 0); } }; return k; };
   $("ask-input").value = "Which medicine?"; $("ask-form").requestSubmit();
   ok(await until(() => w.__app.globalChat.length === 2 && !$("panel").hidden), "asking at home asks every note");
+  ok(await until(() => $("ask-model").querySelectorAll("button").length === 2) && /31 MB/.test($("ask-model").textContent) && !arrive && !w.__app.ranker.loading, "answered at once, and nothing is downloaded before you say so");
+  $("ask-model").querySelector("button").click();
   ok(await until(() => /50% of 31 MB, once/.test($("ask-model").textContent)), "says what is being downloaded, how big it is and how far along", $("ask-model").textContent);
   d.querySelector("#library-list button.t").click();
   await w.__app.ask("what will my wallet feel");
@@ -1253,6 +1255,16 @@ await test("e2e home → note → notes write themselves → home", async () => 
   ok(await until(() => w.__app.meeting.chat.at(-1).updated), "when the search model arrives, the last answer gets a closer look");
   ok(!/Sore throat/.test(before) && /Sore throat/.test(w.__app.meeting.chat.at(-1).text) && /closer look/.test($("chat").textContent), "and says it was updated", before);
   ok($("ask-model").hidden, "nothing left to download");
+  {
+    const s = JSON.parse(localStorage.getItem("mn.settings.v1") || "{}"); delete s.askModel; delete s.askModelHere; localStorage.setItem("mn.settings.v1", JSON.stringify(s));
+    await load("about:blank"); await load(`../index.html#note=${id}`);
+    const a = frame.contentWindow.__app, e = frame.contentDocument.getElementById("ask-model"); let started = false;
+    a.ranker.makeWorker = () => { started = true; return { terminate() {}, postMessage() {} }; };
+    await a.ask("what will my wallet feel");
+    [...e.querySelectorAll("button")].find((b) => b.textContent === "No thanks").click();
+    await a.ask("what will my purse feel");
+    ok(e.hidden && !started, "“No thanks” is remembered: not asked again, nothing downloaded");
+  }
   await load("about:blank"); await load(`../index.html#note=${id}`);
   eq([frame.contentDocument.body.dataset.view, frame.contentWindow.__app.meeting.id], ["note", id], "reloading a note's address opens it");
   frame.contentWindow.confirm = () => true;
