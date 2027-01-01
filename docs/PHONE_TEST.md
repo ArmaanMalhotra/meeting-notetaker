@@ -7,7 +7,7 @@ Go in order. If something doesn't match, note the step number, what you saw and 
 | | Do this | What should happen |
 |---|---|---|
 | 1 | Open **https://armaanmalhotra.github.io/meeting-notetaker/** on your phone, in Safari (iPhone) or Chrome (Android). | **Write a little. Get the whole meeting.** and a **New note** button. No sign-up. |
-| 2 | Tap **Watch an example**, then **Dr. Okafor visit**, then **Skip to the notes**. | A page of notes. Under **meds** it says azithromycin first, with amoxicillin crossed out beneath it. |
+| 2 | Tap **Watch an example**, then **Skip to the notes**. Scroll to the bottom, tap **Dr. Okafor visit**, then **Skip to the notes** again. | A page of notes. Under **meds** it says azithromycin first, with amoxicillin crossed out beneath it. |
 | 3 | Type *When am I contagious?* in the bar at the bottom and send it. | An answer about the antibiotic and 24 hours. It offers a 31 MB download: tap **No thanks**. |
 | 4 | Close the answer and tap the back arrow. Tap **New note** and type *study group*. | You can type, and the bar stays above the keyboard. |
 | 5 | Tap **Record**, then **Everyone knows, record**, and allow the microphone. Say this, with a pause after each sentence: *"The study group meets on Tuesday at three. Actually, let's make that Thursday at four. I'll bring the slides by Wednesday."* | The red bar moves while you talk, and your words show above it. |

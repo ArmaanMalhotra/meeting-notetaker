@@ -11,7 +11,7 @@
 [00:01:04] Speaker 2: Target for launch is under 1 percent. I'll fix the Android login crash by this Friday.
 [00:01:12] Speaker 4: Good. What about iOS?
 [00:01:15] Speaker 2: iOS is at 0.4 percent, it's fine.
-[00:01:19] Speaker 3: For onboarding, I've got three versions of the screens. I'll have the final onboarding screens done by Monday the 21st.
+[00:01:19] Speaker 3: For onboarding, I've got three versions of the screens. I'll have the final onboarding screens done by Monday.
 [00:01:29] Speaker 4: And the budget for launch marketing, where did we land?
 [00:01:33] Speaker 1: Finance approved fifteen thousand for the launch, not ten like we first asked.
 [00:01:39] Speaker 4: Oh nice, even better.

@@ -684,7 +684,7 @@ export const SAMPLES = [
  {
   "id": "launch",
   "title": "Weekly launch sync",
-  "blurb": "Team meeting: decisions, owners and dates",
+  "blurb": "What was decided, who does what, and by when",
   "template": "team_sync",
   "notes": "launch date?\nbudget 10K\ncrash rate\nmarcus android fix\n",
   "segments": [
@@ -784,7 +784,7 @@ export const SAMPLES = [
     "start": 79.0,
     "end": 89.0,
     "speaker": "Speaker 3",
-    "text": "For onboarding, I've got three versions of the screens. I'll have the final onboarding screens done by Monday the 21st."
+    "text": "For onboarding, I've got three versions of the screens. I'll have the final onboarding screens done by Monday."
    },
    {
     "idx": 14,
@@ -896,7 +896,7 @@ export const SAMPLES = [
  {
   "id": "lecture",
   "title": "Econ 101 lecture 8",
-  "blurb": "Econ lecture: a student tries to trick the AI",
+  "blurb": "The main ideas, the key terms and the exam date",
   "template": "lecture",
   "notes": "## Opportunity cost\n## Comparative advantage\nmidterm??\n",
   "segments": [
@@ -989,7 +989,7 @@ export const SAMPLES = [
  {
   "id": "customer",
   "title": "Globex QBR",
-  "blurb": "Customer check-in: renewal risk and follow-ups",
+  "blurb": "What the customer is worried about, and what you promised",
   "template": "customer_checkin",
   "notes": "renewal march\nsso issue\nraj leaving!!\n",
   "segments": [
@@ -1117,7 +1117,7 @@ export const SAMPLES = [
  {
   "id": "one_on_one",
   "title": "1:1 with Jordan",
-  "blurb": "1:1: your notes disagree with what was said",
+  "blurb": "How things are going, feedback, and who does what next",
   "template": "one_on_one",
   "notes": "raise 5% approved\non-call too much\nsearch project lead?\n",
   "segments": [
@@ -1238,7 +1238,7 @@ export const SAMPLES = [
  {
   "id": "doctor",
   "title": "Dr. Okafor visit",
-  "blurb": "Doctor visit: medicine and instructions",
+  "blurb": "Which medicine, how to take it, and when to call back",
   "template": "appointment",
   "notes": "strep?\nmeds\n",
   "segments": [

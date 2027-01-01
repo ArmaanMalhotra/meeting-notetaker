@@ -33,17 +33,17 @@ segs = seg_list(LAB / "samples" / "demo_meeting.txt")
 sample = {
     "id": "launch",
     "title": "Weekly launch sync",
-    "blurb": "Team meeting: decisions, owners and dates",
+    "blurb": "What was decided, who does what, and by when",
     "template": "team_sync",
     "notes": (LAB / "samples" / "demo_notes_sparse.md").read_text(encoding="utf-8"),
     "segments": segs,
 }
 # More samples for "Try sample meeting", reusing the (synthetic) eval cases. Each one shows off something different.
 EXTRA = [
-    ("lecture_injection", "lecture", "Econ lecture: a student tries to trick the AI"),
-    ("customer_renewal", "customer", "Customer check-in: renewal risk and follow-ups"),
-    ("one_on_one_contradiction", "one_on_one", "1:1: your notes disagree with what was said"),
-    ("doctor_appointment", "doctor", "Doctor visit: medicine and instructions"),
+    ("lecture_injection", "lecture", "The main ideas, the key terms and the exam date"),
+    ("customer_renewal", "customer", "What the customer is worried about, and what you promised"),
+    ("one_on_one_contradiction", "one_on_one", "How things are going, feedback, and who does what next"),
+    ("doctor_appointment", "doctor", "Which medicine, how to take it, and when to call back"),
 ]
 samples = [sample]
 for case, sid, blurb in EXTRA:

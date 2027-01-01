@@ -4,6 +4,12 @@ Plain-English list of what changed. Newest first.
 
 ## 2027-01-01
 
+- **Notes leave less out, and say what they left.** Open questions get their own heading even when the template has none, and corrections ("the 14th, not the 7th") and figures written as words count for more. If a line with a number, a date or something left open still isn't in the notes, the page says how many and shows them.
+- **Invites from another time zone show the right time**, including ones from Outlook. A zone that isn't recognised is named beside the time.
+- **Watch an example plays one straight away.** The others are offered at the end.
+- When it's clear from the conversation who a speaker is, the transcript uses the same name as the notes. Tap a name to change it.
+- "15,000, not ten" is no longer written "15,000, not 10".
+
 - **Fixed four ways to lose notes.**
   - A damaged note in a restored backup could hide every note. Damaged notes are now mended and listed, including any already in your browser, so notes that had disappeared this way come back. The original text is kept aside.
   - With the same note open in two tabs, typing in one could erase the transcript and notes made in the other. Each tab now picks up the other's changes, and lines typed in both are kept.

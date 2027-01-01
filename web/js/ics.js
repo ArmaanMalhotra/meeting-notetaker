@@ -28,18 +28,43 @@ function parseLine(line) {
   return { name: parts[0].toUpperCase(), params, value };
 }
 
+// Outlook writes Windows' own names for time zones.
+const WINDOWS_ZONES = new Map(Object.entries({
+  "Eastern": "America/New_York", "Central": "America/Chicago", "Mountain": "America/Denver", "US Mountain": "America/Phoenix", "Pacific": "America/Los_Angeles", "Alaskan": "America/Anchorage", "Hawaiian": "Pacific/Honolulu", "Atlantic": "America/Halifax", "Newfoundland": "America/St_Johns",
+  "E. South America": "America/Sao_Paulo", "Argentina": "America/Argentina/Buenos_Aires", "SA Pacific": "America/Bogota", "Central (Mexico)": "America/Mexico_City", "GMT": "Europe/London", "Greenwich": "Atlantic/Reykjavik", "W. Europe": "Europe/Berlin", "Romance": "Europe/Paris", "Central Europe": "Europe/Budapest", "Central European": "Europe/Warsaw",
+  "E. Europe": "Europe/Chisinau", "FLE": "Europe/Kyiv", "GTB": "Europe/Bucharest", "Turkey": "Europe/Istanbul", "Israel": "Asia/Jerusalem", "Russian": "Europe/Moscow", "South Africa": "Africa/Johannesburg", "Egypt": "Africa/Cairo", "W. Central Africa": "Africa/Lagos", "E. Africa": "Africa/Nairobi",
+  "Arab": "Asia/Riyadh", "Arabian": "Asia/Dubai", "Iran": "Asia/Tehran", "Pakistan": "Asia/Karachi", "India": "Asia/Kolkata", "Sri Lanka": "Asia/Colombo", "Nepal": "Asia/Kathmandu", "Bangladesh": "Asia/Dhaka", "SE Asia": "Asia/Bangkok", "China": "Asia/Shanghai", "Singapore": "Asia/Singapore", "Taipei": "Asia/Taipei", "Tokyo": "Asia/Tokyo", "Korea": "Asia/Seoul",
+  "W. Australia": "Australia/Perth", "Cen. Australia": "Australia/Adelaide", "AUS Central": "Australia/Darwin", "E. Australia": "Australia/Brisbane", "AUS Eastern": "Australia/Sydney", "Tasmania": "Australia/Hobart", "New Zealand": "Pacific/Auckland",
+}));
+/** A TZID as a zone name the browser knows, or null. Some programs put a path in front: "/example.org/Europe/Paris". */
+export function zoneName(tzid) {
+  const id = (tzid || "").trim();
+  if (!id) return null;
+  for (const name of [WINDOWS_ZONES.get(id.replace(/ Standard Time( \(Mexico\))?$/, "$1")), id === "UTC" ? "UTC" : id.match(/(?:[A-Za-z_]+\/){1,2}[A-Za-z0-9_+-]+$/)?.[0]]) {
+    if (!name) continue;
+    try { new Intl.DateTimeFormat("en", { timeZone: name }); return name; } catch { /* not one it knows */ }
+  }
+  return null;
+}
+/** The moment when the clocks in `zone` show this wall-clock time (given as if it were UTC). */
+function fromZone(wall, zone) {
+  const clock = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
+  const offset = (t) => { const p = Object.fromEntries(clock.formatToParts(t).map((x) => [x.type, +x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - t; };
+  const first = wall - offset(wall);
+  return wall - offset(first);                               // once more, for the days around a clock change
+}
+
 /**
- * "20261222T150000Z" → UTC; "20261222T100000" (with or without TZID) → local wall-clock time;
+ * "20261222T150000Z" → UTC; "20261222T100000" → that time in `zone` (a TZID), or local time when there's none;
  * "20261222" (VALUE=DATE) → local midnight. Returns epoch ms, or null if unreadable.
- * Converting a TZID to the right offset needs a time-zone database, so we treat it as local time:
- * right for invites in your own time zone, which is nearly all of them.
  */
-export function parseIcsDate(v) {
+export function parseIcsDate(v, zone = "") {
   const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec((v || "").trim());
   if (!m) return null;
   const [, y, mo, d, hh = "0", mi = "0", ss = "0", z] = m;
   const args = [+y, +mo - 1, +d, +hh, +mi, +ss];
-  const t = z ? Date.UTC(...args) : new Date(...args).getTime();
+  const known = !z && hh !== undefined && v.includes("T") ? zoneName(zone) : null;
+  const t = z ? Date.UTC(...args) : known ? fromZone(Date.UTC(...args), known) : new Date(...args).getTime();
   return Number.isFinite(t) ? t : null;
 }
 
@@ -100,8 +125,8 @@ export function parseIcs(text) {
       case "SUMMARY": ev.title = unescapeText(value).trim(); break;
       case "DESCRIPTION": ev.description = unescapeText(value); break;
       case "LOCATION": ev.location = unescapeText(value).trim(); break;
-      case "DTSTART": ev.start = parseIcsDate(value); ev.allDay = params.VALUE === "DATE" || /^\d{8}$/.test(value.trim()); break;
-      case "DTEND": ev.end = parseIcsDate(value); break;
+      case "DTSTART": ev.start = parseIcsDate(value, params.TZID); ev.zone = params.TZID && !/Z$/.test(value.trim()) && !zoneName(params.TZID) ? params.TZID : ""; ev.allDay = params.VALUE === "DATE" || /^\d{8}$/.test(value.trim()); break;
+      case "DTEND": ev.end = parseIcsDate(value, params.TZID); break;
       case "STATUS": ev.cancelled = /CANCELLED/i.test(value); break;
       case "RRULE": ev.repeats = true; break;
       case "RECURRENCE-ID": ev.recurrenceId = value.trim(); break;
@@ -120,7 +145,7 @@ export function parseIcs(text) {
       const names = e.organizer ? [e.organizer, ...e.attendees] : [...e.attendees];   // organizer first
       const seen = new Set();
       const attendees = names.filter((n) => { const k = n.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-      return { uid: e.uid || "", title: (e.title || "Untitled event").slice(0, 120), start: e.start ?? null, end: e.end ?? null, allDay: !!e.allDay,
+      return { uid: e.uid || "", title: (e.title || "Untitled event").slice(0, 120), start: e.start ?? null, end: e.end ?? null, allDay: !!e.allDay, ...(e.zone && !e.allDay ? { zone: e.zone.slice(0, 60) } : {}),      // a time zone we don't know: shown next to the time
         location: e.location || "", attendees, organizer: e.organizer || "", agenda: agendaFrom(e.description), repeats: !!e.repeats };
     })
     .sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity));

@@ -109,13 +109,16 @@ body[data-view="home"] #btn-library { background: var(--hover); color: var(--ink
 .library-list .snip .from { font-weight: 600; margin-right: 2px; }
 .library-list .snip .ts { font-variant-numeric: tabular-nums; opacity: 0.8; }
 
-/* the examples menu */
-.sample-wrap { position: relative; }
-.sample-menu { position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; width: 320px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 5px; }
-.sample-menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
-.sample-menu button:hover, .sample-menu button:focus-visible { background: var(--hover); outline: none; }
-.sample-menu b { display: block; font-size: 14px; font-weight: 550; }
-.sample-menu span { display: block; font-size: 13px; color: var(--muted); }
+/* after an example: the others, and what the notes left out */
+.more-examples { margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.more-examples h2 { grid-column: 1 / -1; font-size: 15px; font-weight: 600; margin: 0; }
+.more-examples button { text-align: left; border: 1px solid var(--line); background: var(--panel); padding: 10px 12px; border-radius: var(--radius); cursor: pointer; }
+.more-examples button:hover, .more-examples button:focus-visible { background: var(--hover); }
+.more-examples b { display: block; font-size: 14px; font-weight: 550; }
+.more-examples span { display: block; font-size: 13px; color: var(--muted); }
+.left-out { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.left-out summary { cursor: pointer; line-height: 1.5; }
+.left-out p { margin: 8px 0 0; line-height: 1.5; }
 
 /* note */
 .note { flex: 1; display: none; flex-direction: column; }
@@ -406,7 +409,7 @@ body.dropping::after { content: "Drop the recording to turn it into notes"; posi
 @media print {
   @page { margin: 18mm; }
   body, body.panel-open { display: block; background: #fff !important; color: #000 !important; }
-  .sidebar, .banner, .side-panel, .home, .note-bar, .title-input, .meeting-meta, .dock, .drawer, .dialog, .toast, .popover, .actions, .flag, .written-by { display: none !important; }
+  .sidebar, .banner, .side-panel, .home, .note-bar, .title-input, .meeting-meta, .dock, .drawer, .dialog, .toast, .popover, .actions, .flag, .written-by, .left-out, .more-examples { display: none !important; }
   .page { width: auto; padding: 0; }
   .stage { padding: 0; }
   .print-title { display: block; font: 600 24px var(--serif); margin: 0 0 4px; }

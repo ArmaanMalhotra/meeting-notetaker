@@ -51,6 +51,6 @@ python3 web/tools/build_data.py      # after editing prompt-lab/prompts or templ
 - Screenshot modes (`python3 web/tools/screenshot.py OUT.png "?demo=…" [390x844]`; phone sizes render at the exact width):
   - `?demo=enhanced`: sample meeting plus example notes.
   - `?demo=transcript`: sample transcript loaded.
-  - `?demo=samples`: the sample menu open. `?demo=sample-doctor` (or `-lecture`, `-customer`, `-one_on_one`): that sample with its example notes.
+  - `?demo=sample-doctor` (or `-lecture`, `-customer`, `-one_on_one`): that sample with its example notes.
   - `?demo=consent`, `?demo=actions`, `?demo=people`, `?demo=invite`, `?demo=search`, `?demo=edit`: the matching screen.
   - `tests/phone.html`: the app at iPhone width.

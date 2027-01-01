@@ -472,7 +472,7 @@ function sampleExample(withHiring) {
     ["- [noted] Crash rate: 1.8% across 412 beta testers, mostly one Android login bug", [9]],
     ["  - [ai] Launch target is under 1%; iOS already at 0.4%", [10, 12]],
     ["### Onboarding", []],
-    ["- [ai] Three versions of the screens; final screens due Monday the 21st", [13]],
+    ["- [ai] Three versions of the screens; final screens due Monday", [13]],
     ["### Pricing", []],
     ["- [ai] $4.99 vs $6.99/month still open — Priya leans $6.99 but wants the survey first (closes Wednesday)", [22, 23, 24, 25]],
     ...(withHiring ? [["## Hiring plan", []], ["- [ai] Nothing noted.", []]] : []),
@@ -483,7 +483,7 @@ function sampleExample(withHiring) {
     ["- [ai] Decided: public launch on **January 20th**", [8]],
     ["## Action items", []],
     ["- [noted] Marcus: fix Android login crash (by Friday)", [10]],
-    ["- [ai] Dana: final onboarding screens (by Monday the 21st)", [13]],
+    ["- [ai] Dana: final onboarding screens (by Monday)", [13]],
     ["- [ai] Priya: bring survey results to next Tuesday's meeting", [26]],
     ["- [ai] Priya: draft the press email to the three newsletters (by Thursday)", [27]],
   ];

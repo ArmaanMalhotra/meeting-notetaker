@@ -304,13 +304,14 @@ export function findDecisions(ctx) {
 }
 
 /** Questions nobody answered, and things people called undecided. */
+const LEFT_OPEN = /\b(?:open question|(?:the |one |another |a )question is|not sure (?:whether|who|when|which|where)|don't know (?:whether|who|when|which|where)|(?:remains|yet) to be (?:seen|decided))\b/i;
 export function findQuestions(ctx) {
   const { units } = ctx;
   const out = [];
-  const push = (text, cites, n) => { const t = terms(text); if (t.length >= 2 && rawWords(text).length >= 5 && !out.some((o) => overlap(o.terms, t) >= 0.6)) out.push({ text: condense(text), cites, terms: t, n }); };
+  const push = (text, cites, n, least = 5) => { const t = terms(text); if (t.length >= 2 && rawWords(text).length >= least && !out.some((o) => overlap(o.terms, t) >= 0.6)) out.push({ text: condense(text), cites, terms: t, n }); };
   units.forEach((u, k) => {
     if (INJECTION.test(u.raw) || SMALLTALK.test(u.raw)) return;
-    if (!u.q) { if (OPEN.test(u.raw)) push(u.raw, [u.i], u.n); return; }
+    if (!u.q) { if (OPEN.test(u.raw) || LEFT_OPEN.test(u.raw)) { const t = u.raw.replace(/^(?:so|and|but|okay|well),?\s+/i, ""); push(t[0].toUpperCase() + t.slice(1), [u.i], u.n, 4); } return; }
     const next = units[k + 1];
     if (!next || next.speaker === u.speaker && next.i !== u.i && u.speaker) return;
     const reply = units.slice(k + 1, k + 4).filter((x) => x.i === next.i);
@@ -329,7 +330,9 @@ export function salience(u, ctx) {
   let tf = 0;
   for (const w of new Set(u.terms)) { const d = ctx.df.get(w) || 0; if (d > 1) tf += Math.min(1, Math.log2(d) / 3); }
   let s = Math.min(2.4, tf * 0.7);
-  if (u.nums.some((x) => x > 1) || /\d/.test(u.raw)) s += 1.3;
+  const values = valuesIn(u.raw);
+  if (u.nums.some((x) => x > 1) || /\d/.test(u.raw) || values.length) s += 1.3;
+  if (values.length > 1 && /\b(?:not|instead of|rather than)\b/i.test(u.raw)) s += 0.8;      // "the 14th, not the 7th": puts something right
   if (DATEISH.test(u.raw)) s += 0.7;
   if (/[a-z,] \p{Lu}\p{L}+/u.test(u.raw)) s += 0.5;
   if (RISK.test(u.raw)) s += 0.8;
@@ -518,6 +521,13 @@ function contradiction(note, hits, ctx) {
   return null;
 }
 
+/** Lines with a number, a date or something left open that no line of the notes points to, as segment positions. */
+export function leftOut(segments, lines) {
+  const cited = new Set(lines.flatMap((l) => l.citations || [])), written = lines.map((l) => l.body || "").join("\n"), have = new Set(valuesIn(written).map((v) => `${v.kind}|${v.value}`)), nums = new Set(numberValues(written));
+  const units = sentenceUnits(segments).filter((u) => !cited.has(u.i) && !INJECTION.test(u.raw) && !SMALLTALK.test(u.raw) && !NOTHING_SAID(u) && u.terms.length >= 3);
+  return [...new Set(units.filter((u) => (!u.q && (OPEN.test(u.raw) || LEFT_OPEN.test(u.raw))) || (!u.q && (valuesIn(u.raw).some((v) => !have.has(`${v.kind}|${v.value}`) && !nums.has(+v.value)) || u.nums.some((x) => x > 2 && !nums.has(x))))).map((u) => u.i))];
+}
+
 export const REPLACED = "Replaced earlier:";
 const ALSO_LATER = "Also said later:";
 /** ✨ Enhance. Returns tagged lines with citations. */
@@ -621,7 +631,7 @@ export function instantEnhance({ segments, notes = "", template, attendees = [],
     questions: () => questions.slice(0, 8).map((q) => line(`- [ai] ${q.text}`, q.cites)),
   };
   // A list the template has no section for goes at the end, so commitments are never lost.
-  for (const [kind, title] of [["decisions", "Decisions"], ["actions", "Action items"]]) if (!sections.some((s) => s.kind === kind)) sections.push({ title, kind, notes: [], rows: [], added: true });
+  for (const [kind, title] of [["decisions", "Decisions"], ["actions", "Action items"], ["questions", "Open questions"]]) if (!sections.some((s) => s.kind === kind)) sections.push({ title, kind, notes: [], rows: [], added: true });
   for (const s of sections) {
     const rows = [...s.notes];
     if (lists[s.kind]) { rows.push(...lists[s.kind](s.added)); lists[s.kind] = null; }

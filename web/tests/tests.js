@@ -10,8 +10,8 @@ import { instantAsk, instantAskAll } from "../js/ask.js";
 import { findCorrections } from "../js/corrections.js";
 import { Ranker, shortlist } from "../js/ranker.js";
 import { isEcho, LiveText, resampler } from "../js/live.js";
-import { asNote, keepsMeaning } from "../js/rewrite.js";
-import { condense, inferSpeakers, instantCatchUp, instantEnhance, instantFill, instantTitle, sentenceUnits, tidy } from "../js/instant.js";
+import { asNote, figures, keepsMeaning } from "../js/rewrite.js";
+import { condense, inferSpeakers, instantCatchUp, instantEnhance, instantFill, instantTitle, leftOut, sentenceUnits, tidy } from "../js/instant.js";
 import { numberValues } from "../js/words.js";
 import { autoSelectTemplate, hasHint, transcriptStart } from "../js/templates.js";
 import { RecordingWatch } from "../js/watch.js";
@@ -464,7 +464,7 @@ await test("calendar invites (.ics)", () => {
   ok(e.repeats && !e.allDay && e.location.startsWith("https://"), "repeats / location");
   ok(!JSON.stringify(evs).includes("@example.com"), "no email addresses are kept");
   ok(evs[1].allDay && evs[1].start === new Date(2026, 11, 24).getTime(), "all-day event at local midnight");
-  eq(parseIcsDate("20261201T090000"), new Date(2026, 11, 1, 9).getTime(), "floating/TZID time read as local");
+  eq(parseIcsDate("20261201T090000"), new Date(2026, 11, 1, 9).getTime(), "a time without a zone is local");
   eq(parseIcsDate("garbage"), null, "bad date → null");
   eq(personName({}, "mailto:j.r.smith42@x.org"), "J R Smith", "email local part → name");
   eq(agendaFrom("Join with Google Meet: https://meet.google.com/abc\nJoin by phone\n(US) +1 401-555-0100 PIN: 123#\nInvitation from Google Calendar"), [], "pure boilerplate → no agenda");
@@ -854,7 +854,7 @@ await test("instant notes: shorter, never different", () => {
     ["Okay so, I'm out the 23rd through January 2nd.", "Priya is out the 23rd through January 2nd."],
     ["I don't trust the, the number.", "Priya doesn't trust the number."],
     ["On price, we're paying 18 dollars a seat.", "Price: we're paying $18 a seat."],
-    ["Finance approved fifteen thousand for the launch, not ten.", "Finance approved 15,000 for the launch, not 10."],
+    ["Finance approved fifteen thousand for the launch, not ten.", "Finance approved 15,000 for the launch, not ten."],
     ["Average of six point two below the farm.", "Average of 6.2 below the farm."],
     ["Let me switch you to azithromycin, 500 milligrams.", "Switch to azithromycin, 500 mg."],
     ["It was seven thousand six hundred.", "It was 7,600."],
@@ -1098,9 +1098,6 @@ await test("e2e live sample playback → stop → enhance", async () => {
   const until = async (fn, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
   await until(() => doc().getElementById("btn-sample"));
   doc().getElementById("btn-sample").click();
-  ok(!doc().getElementById("sample-menu").hidden, "sample menu opens");
-  doc().querySelector('#sample-menu [data-sample="launch"]').click();
-  ok(doc().getElementById("sample-menu").hidden, "menu closes once a sample is picked");
   ok(await until(() => doc().querySelectorAll(".seg").length >= 3), "live segments appear");
   ok(!doc().getElementById("btn-stop").hidden, "stop button shown while playing");
   ok(doc().getElementById("editor").value.includes("budget 10K"), "sample rough notes added");
@@ -1126,8 +1123,7 @@ await test("e2e example: skip straight to the finished notes", async () => {
   ok($("example-bar").hidden, "nothing to skip on the home page");
   for (const [id, n, pause] of [["launch", 29, false], ["doctor", 16, true]]) {
     if (w.__app.meeting.segments.length) $("btn-back").click();
-    $("btn-sample").click();
-    frame.contentDocument.querySelector(`#sample-menu [data-sample="${id}"]`).click();
+    if (id === "launch") $("btn-sample").click(); else w.__app.playSample(id);
     ok(await until(() => !$("example-bar").hidden), "skip is offered while an example plays");
     if (pause) $("btn-pause").click();
     const open = w.IDBFactory.prototype.open;
@@ -1216,10 +1212,7 @@ await test("e2e every sample's example notes: no false 'check' flags, notes kept
   const until = async (fn, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
   await until(() => frame.contentWindow.__app);
   const app = frame.contentWindow.__app;
-  // Picking a sample from the menu plays that one.
-  doc().getElementById("btn-sample").click();
-  eq([...doc().querySelectorAll("#sample-menu button")].length, 5, "menu lists every sample");
-  doc().querySelector('#sample-menu [data-sample="doctor"]').click();
+  app.playSample("doctor");
   ok(await until(() => doc().querySelectorAll(".seg").length >= 1), "doctor sample plays");
   eq(doc().getElementById("title").value, "Dr. Okafor visit", "title from the chosen sample");
   ok(doc().getElementById("editor").value.includes("strep?"), "its rough notes are added");
@@ -1258,7 +1251,7 @@ await test("e2e home → note → notes write themselves → home", async () => 
   $("btn-back").click();
   eq([view(), d.querySelectorAll("#library-list button.t").length], ["home", 0], "an empty note isn't kept");
 
-  $("btn-sample").click(); d.querySelector('[data-sample="doctor"]').click();
+  w.__app.playSample("doctor");
   ok(await until(() => d.querySelectorAll(".seg").length > 3), "example playing");
   eq([$("live").hidden, $("btn-record").hidden, $("consent-strip").hidden], [false, true, true], "recording controls, and no consent line for a made-up meeting");
   $("panel").hidden || $("btn-panel-close").click();
@@ -1915,6 +1908,49 @@ const MALFORMED = [
   { attendees: "Bob, Al" }, { title: { a: 1 } }, { segments: [null, { start: 1, speaker: "A", text: "said" }] }, { enhanced: {} }, { folder: { x: 1 } }, { createdAt: "yesterday" }, { calendar: "soon" }, { segments: [{ text: 5 }, { start: "x", speaker: 7, text: "ok" }] },
   { enhanced: { lines: [null, { kind: "ai", body: "kept", citations: "x" }, { kind: "odd", body: 3 }] } }, { chat: [null, { role: "user" }] }, { aiLines: {} }, { duration: "long" }, { enhancedPrev: 7 }, { notes: null }, { attendees: [null, { a: 1 }, "Al"] }, { calendar: { start: "x" } },
 ];
+
+await test("N3: an invite from another time zone shows the right moment", () => {
+  const at = (v, zone) => new Date(parseIcsDate(v, zone)).toISOString().slice(0, 16);
+  eq(at("20270105T150000", "America/New_York"), "2027-01-05T20:00", "New York in winter");
+  eq(at("20270705T150000", "Europe/London"), "2027-07-05T14:00", "London in summer");
+  eq(at("20270105T150000", "Eastern Standard Time"), "2027-01-05T20:00", "Outlook's own name for a zone");
+  eq(at("20270105T150000", "/example.org/20240101_1/Asia/Kolkata"), "2027-01-05T09:30", "a path in front, and half an hour");
+  eq(at("20270105T150000", "America/Argentina/Buenos_Aires"), "2027-01-05T18:00", "a name in three parts");
+  eq([at("20270314T013000", "America/New_York"), at("20270314T033000", "America/New_York")], ["2027-03-14T06:30", "2027-03-14T07:30"], "either side of the clocks changing");
+  eq(parseIcsDate("20270105T150000", "Head office"), new Date(2027, 0, 5, 15).getTime(), "a zone nobody knows stays as written");
+  const ev = (zone) => parseIcs(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:z", `DTSTART;TZID=${zone}:20270105T150000`, `DTEND;TZID=${zone}:20270105T160000`, "SUMMARY:Call", "END:VEVENT", "END:VCALENDAR"].join("\r\n"))[0];
+  eq([ev("Asia/Tokyo").start, ev("Asia/Tokyo").end, ev("Asia/Tokyo").zone], [Date.UTC(2027, 0, 5, 6), Date.UTC(2027, 0, 5, 7), undefined], "start and end");
+  eq(ev("Head office").zone, "Head office", "and the unknown name is kept, to show beside the time");
+});
+
+await test("N6: corrections, open questions and figures are kept, or the notes say what's missing", async () => {
+  const said = ["The pilot launch is on March fourteenth, not March seventh like we said before.", "We decided to go with the community hall for the venue.", "Maria will send the invitation email by Friday.", "One open question is whether we need insurance.", "Attendance last year was three hundred and twelve people, up from two hundred and eighty."].map((text, i) => ({ idx: i, start: i * 8, end: i * 8 + 6, speaker: null, text }));
+  for (const template of [undefined, { sections: [{ title: "Notes" }] }]) {
+    const { lines } = reconcile(instantEnhance({ segments: said, template }), "", { haveCitations: true }), body = lines.map((l) => l.body).join("\n");
+    ok(/March fourteenth|March 14/.test(body) && /insurance/.test(body) && /312/.test(body), "the date, the question and the figure are in the notes"); ok(/Open questions/.test(body), "under a heading of its own");
+    eq(leftOut(said, lines), [], "so nothing is missing");
+  }
+  eq(leftOut(said, [{ kind: "ai", body: "Go with the community hall", citations: [1] }]), [0, 2, 3, 4], "what isn't in the notes is found");
+  const a = await openApp([plainNote("left", { notes: "", segments: said, enhanced: { lines: [{ kind: "ai", indent: "", bullet: true, body: "Go with the community hall", citations: [1], flags: [] }], stats: { user_lines: 0, user_lines_preserved: 0, user_lines_restored: 0, ai_lines: 1 }, provider: "device", templateId: "general", createdAt: 1 } })]);
+  await a.app.openMeeting("left"); const box = a.w.document.querySelector("#enhanced .left-out");
+  ok(box && box.textContent.startsWith("4 more lines with a number, a date or something left open aren't in these notes."), "and the page says so");
+  ok(box.textContent.includes("insurance") && box.querySelectorAll(".chip").length === 4, "with each line and its time one tap away");
+});
+
+await test("N7, N9: Watch an example plays one, with plain numbers and one name per person", async () => {
+  eq(figures("Finance approved fifteen thousand, not ten like we first asked"), "Finance approved 15,000, not ten like we first asked", "ten stays as it was said");
+  eq(figures("It went from twenty to thirty people"), "It went from 20 to 30 people", "small numbers on their own are figures");
+  const a = await openApp([]);
+  a.$("btn-sample").click();
+  ok(await a.until(() => !a.$("example-bar").hidden), "one click and it plays"); eq(a.$("title").value, "Weekly launch sync", "the team meeting");
+  a.$("btn-skip").click(); ok(await a.until(() => a.app.meeting.enhanced && a.w.document.querySelector(".more-examples")), "the notes open");
+  const page = a.$("enhanced").textContent;
+  ok(!/not 10\b/.test(page) && !/21st/.test(page), "no figure that reads wrong, no date that doesn't exist"); ok(/pricing/i.test(page) && /still open/i.test(page), "pricing is shown as open");
+  const names = new Set(a.app.meeting.segments.map((s) => s.speaker)); ok(names.has("Priya") && !names.has("Speaker 1"), `the transcript uses the names the notes use (${[...names].join(", ")})`);
+  ok(a.$("transcript").textContent.includes("Priya:"), "on the page too");
+  const others = [...a.w.document.querySelectorAll(".more-examples button")]; eq(others.map((b) => b.dataset.sample), ["lecture", "customer", "one_on_one", "doctor"], "the other examples are offered at the end");
+  others[3].click(); ok(await a.until(() => a.$("title").value === "Dr. Okafor visit" && a.app.session), "and play when picked"); await a.app.stopRecording();
+});
 
 await test("N1: a damaged note already in storage hides nothing and opens", async () => {
   const a = await openApp([plainNote("good", { title: "My own note" }), ...MALFORMED.map((over, i) => plainNote(`bad${i}`, over)), null, 7, "text"]);

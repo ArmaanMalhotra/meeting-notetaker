@@ -1,5 +1,5 @@
 // Meeting Notetaker web demo: a home page of notes; each note records, transcribes and writes itself up; ask anything.
-import { REPLACED } from "./instant.js";
+import { REPLACED, inferSpeakers, leftOut } from "./instant.js";
 import { PROMPTS, SAMPLE_MEETING, SAMPLES, TEMPLATES } from "./data.js";
 import { generate, guessProvider, listModels, LLMError, PROVIDERS } from "./llm.js";
 import { describeDetail, formatTs, reconcile, shortTs, toMarkdown, transcriptText, unsupportedDetails } from "./postprocess.js";
@@ -406,7 +406,7 @@ function addSegment(seg) {
 function segmentEl(s) {
   return h("div", { class: "seg", id: `seg-${s.idx}`, title: "Play from here", onclick: () => playAt(s.start, s.idx) },
     h("span", { class: "ts" }, shortTs(s.start)),
-    s.speaker ? h("button", { class: "spk", title: `Rename “${s.speaker}” everywhere`, onclick: (e) => { e.stopPropagation(); renameSpeaker(s.speaker); } }, s.speaker + ":") : null,
+    s.speaker ? h("button", { class: "spk", title: Object.values(meeting.named || {}).includes(s.speaker) ? `“${s.speaker}” was worked out from what people called each other. Tap to change it everywhere` : `Rename “${s.speaker}” everywhere`, onclick: (e) => { e.stopPropagation(); renameSpeaker(s.speaker); } }, s.speaker + ":") : null,
     h("span", { class: "seg-text" }, s.text),
     s.edited ? h("span", { class: "edited", title: "You corrected this line" }, " (edited)") : null,
     h("button", { class: "seg-edit", title: "Correct this line", "aria-label": "Correct this line", onclick: (e) => { e.stopPropagation(); editSegment(s); } }, "✎"));
@@ -468,6 +468,17 @@ function fixWord(from, to) {
   return n;
 }
 $("btn-fixword").onclick = () => fixWord();
+
+/** The notes say "Priya" when it's clear who Speaker 1 is, so the transcript beside them should too. A name is tried once: one you change stays changed. */
+function nameSpeakers() {
+  const named = meeting.named || {}, taken = new Set(meeting.segments.map((s) => s.speaker));
+  for (const [label, name] of inferSpeakers(meeting.segments, meeting.attendees || [])) {
+    if (named[label] || taken.has(name)) continue;
+    named[label] = name; meeting.named = named;
+    for (const s of meeting.segments) if (s.speaker === label) s.speaker = name;
+  }
+  if (meeting.named) renderTranscript();
+}
 
 /** Rename a speaker in the transcript and in the enhanced notes (e.g. "Speaker 2" → "Priya"). */
 function renameSpeaker(from) {
@@ -876,7 +887,7 @@ function eventWhen(ev) {
   if (ev.start == null) return "No date";
   const d = new Date(ev.start);
   return ev.allDay ? d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" })
-    : d.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    : d.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + (ev.zone ? ` (${ev.zone} time)` : "");
 }
 
 /** "Today", "Yesterday", or the date. */
@@ -919,7 +930,7 @@ function applyInvite(ev) {
   if (!blank) { if (!canSwitch()) return; switchTo(newMeeting()); }
   meeting.title = ev.title; meeting.autoTitle = false;
   meeting.attendees = [...ev.attendees];
-  meeting.calendar = { uid: ev.uid, start: ev.start, end: ev.end, allDay: ev.allDay, location: ev.location };
+  meeting.calendar = { uid: ev.uid, start: ev.start, end: ev.end, allDay: ev.allDay, location: ev.location, ...(ev.zone ? { zone: ev.zone } : {}) };
   if (!meeting.notes.trim()) meeting.notes = agendaNotes(ev);
   loadIntoUI(); save(); flushSave(); showNote();
   showTab("mine");
@@ -1017,6 +1028,7 @@ async function enhance() {
   const notes = [own.trimEnd(), ...added].filter(Boolean).join("\n"), wasEdited = !!meeting.enhanced?.edited;
   if (!meeting.segments.length && !notes.trim()) { toast("Record something first."); return; }
   const tpl = chosenTemplate();
+  if (onDevice()) nameSpeakers();
   showTab("enhanced");
   $("btn-enhance").classList.remove("pulse");
   const box = $("enhanced");
@@ -1128,6 +1140,12 @@ function renderEnhanced(newIds = new Set()) {
     : e.provider === "device"
     ? h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones come from the conversation; tap a time to check one, or any line to change it. Put together on this device by picking out what was said and shortening it, without an AI model. ${tplName} template${e.stats.user_lines ? ` · ${kept}` : ""}. `, h("button", { class: "link", onclick: () => openSettings() }, "Use an AI model instead"))
     : h("p", { class: "hint written-by" }, h("b", {}, "Your own lines stand out."), ` Grey ones are the AI's; tap a time to check one, or any line to change it. Written by ${p ? p.label : e.provider} (${e.model}) with the “${tplName}” template · ${kept} · ${e.stats.ai_lines} AI lines`));
+  const out = e.provider === "device" ? leftOut(meeting.segments, e.lines) : [];
+  if (out.length) els.push(h("details", { class: "left-out" },
+    h("summary", {}, `${out.length === 1 ? "1 more line" : `${out.length} more lines`} with a number, a date or something left open ${out.length === 1 ? "isn't" : "aren't"} in these notes. `, h("span", { class: "link" }, out.length === 1 ? "Show it" : "Show them")),
+    ...out.map((i) => h("p", {}, meeting.segments[i].speaker ? `${meeting.segments[i].speaker}: ` : "", meeting.segments[i].text, ...chips([i])))));
+  if (meeting.engine === "sample" && !session) els.push(h("div", { class: "more-examples" }, h("h2", {}, "Other examples"),
+    ...SAMPLES.filter((x) => x.title !== meeting.title).map((x) => h("button", { "data-sample": x.id, onclick: () => playSample(x) }, h("b", {}, x.title), h("span", {}, x.blurb)))));
   box.replaceChildren(...els);
 }
 
@@ -2086,29 +2104,13 @@ function applySettings() {
 $("btn-record").onclick = () => startRecording();
 let currentSample = SAMPLE_MEETING;
 function playSample(sample = SAMPLE_MEETING) {
-  closeSampleMenu();
   if (session || !notBusy()) return;
   currentSample = sample;
   if (atHome() || meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); }
   if (!meeting.notes.trim()) { editor.value = meeting.notes = sample.notes; renderBackdrop(); }
   startRecording("sample");
 }
-function closeSampleMenu() { $("sample-menu").hidden = true; $("btn-sample").setAttribute("aria-expanded", "false"); }
-$("btn-sample").onclick = () => {
-  if (session || !notBusy()) return;
-  const menu = $("sample-menu");
-  if (!menu.hidden) { closeSampleMenu(); return; }
-  menu.replaceChildren(...SAMPLES.map((smp) => h("button", { role: "menuitem", "data-sample": smp.id, onclick: () => playSample(smp) },
-    h("b", {}, smp.title), h("span", {}, smp.blurb))));
-  menu.hidden = false; $("btn-sample").setAttribute("aria-expanded", "true");
-  menu.querySelector("button").focus();
-};
-$("sample-menu").addEventListener("keydown", (e) => {
-  const items = [...$("sample-menu").querySelectorAll("button")], i = items.indexOf(document.activeElement);
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus(); }
-  else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSampleMenu(); $("btn-sample").focus(); }
-});
-document.addEventListener("click", (e) => { if (!$("sample-menu").hidden && !e.target.closest(".sample-wrap")) closeSampleMenu(); });
+$("btn-sample").onclick = () => playSample();
 $("btn-pause").onclick = () => { if (!session) return; if (session.state === "paused") session.resume(); else session.pause(); renderStatus(); };
 $("btn-stop").onclick = stopAndWrite;
 $("btn-skip").onclick = () => { session?.finishSample(); };
@@ -2159,12 +2161,12 @@ if ("serviceWorker" in navigator && location.protocol !== "file:" && !params.has
 
 fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); route(); setupBanner(); updateActionsCount();
 
-// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions · ?demo=people · ?demo=samples · ?demo=sample-doctor (or -lecture, -customer, -one_on_one)
+// Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions · ?demo=people · ?demo=sample-doctor (or -lecture, -customer, -one_on_one)
 if (params.get("demo")) {
   banner(null); renderEngineLine();
   meeting = newMeeting(); meeting.engine = "sample"; meeting.title = SAMPLE_MEETING.title; meeting.notes = SAMPLE_MEETING.notes;
   meeting.segments = SAMPLE_MEETING.segments.map((s) => ({ ...s })); meeting.duration = 160;
-  loadIntoUI(); if (params.get("demo") !== "samples") showNote({ push: false });
+  loadIntoUI(); showNote({ push: false });
   if (params.get("demo") === "enhanced") enhance().then(() => { document.body.dataset.ready = "1"; });
   else if (params.get("demo") === "people") enhance().then(() => { flushSave(); $("btn-people").click(); renderPerson("priya"); document.body.dataset.ready = "1"; });
   else if (params.get("demo") === "search") enhance().then(() => {
@@ -2177,7 +2179,6 @@ if (params.get("demo")) {
   else if (params.get("demo") === "actions") enhance().then(() => { flushSave(); $("btn-actions").click(); document.body.dataset.ready = "1"; });
   else document.body.dataset.ready = "1";
   if (params.get("demo") === "consent") $("consent").showModal();
-  if (params.get("demo") === "samples") $("btn-sample").click();
   const pick = SAMPLES.find((x) => params.get("demo") === `sample-${x.id}`);   // e.g. ?demo=sample-doctor
   if (pick) {
     meeting = newMeeting(); meeting.engine = "sample"; meeting.title = pick.title; meeting.notes = pick.notes; meeting.segments = pick.segments.map((x) => ({ ...x }));
@@ -2193,4 +2194,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { playSample: (id) => playSample(SAMPLES.find((x) => x.id === id)), get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests

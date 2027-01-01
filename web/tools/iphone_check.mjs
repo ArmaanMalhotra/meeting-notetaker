@@ -30,7 +30,7 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   check(await page.locator("#btn-new").isVisible(), "home opens with New note");
   await fits("home"); await shot("home");
-  await page.click("#btn-sample"); await page.click('[data-sample="launch"]');
+  await page.click("#btn-sample");
   await page.click("#btn-skip");
   await page.locator("#enhanced").getByText("January 20th").first().waitFor();
   check(true, "an example's finished notes open"); await fits("notes"); await shot("notes");

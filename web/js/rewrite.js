@@ -10,8 +10,11 @@ const RUN = new RegExp(`\\b(?:a (?=hundred|thousand|million))?${NUMBER}(?:(?:[ -
 const MEASURED = /^ ?(?:percent|per cent|%|milligrams?|mg|dollars|pounds|euros|thousand|million|a\.?m\b|p\.?m\b)/i;
 /** "seven thousand six hundred" → "7,600". Small numbers stay words unless they're measuring something. */
 export function figures(text) {
+  const big = numberValues(text).some((v) => v >= 1000);
   return text.replace(RUN, (m, at) => {
     const v = numberValues(m);
+    // "fifteen thousand, not ten": "15,000, not 10" would look like ten. Said as a word, it still means what they meant.
+    if (big && v[0] < 1000 && !MEASURED.test(text.slice(at + m.length))) return m;
     if (v.length !== 1 || (v[0] < 10 && Number.isInteger(v[0]) && !MEASURED.test(text.slice(at + m.length)))) return m;
     return v[0] >= 1e6 && v[0] % 1e5 === 0 ? `${v[0] / 1e6} million` : v[0].toLocaleString("en-US");
   })
