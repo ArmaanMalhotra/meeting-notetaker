@@ -1932,13 +1932,13 @@ await test("share file: one page, no scripts, nothing loaded from elsewhere", as
 });
 
 await test("e2e share: see what goes out, copy a link, open it, save it", async () => {
-  const frame = document.getElementById("app"), load = async (src, fresh = false) => { frame.src = "about:blank"; await new Promise((r) => frame.addEventListener("load", r, { once: true })); if (fresh) for (const k of ["mn.settings.v1", "mn.meetings.v1", "mn.keys.v1"]) { localStorage.removeItem(k); sessionStorage.removeItem(k); } frame.src = src; await new Promise((r) => frame.addEventListener("load", r, { once: true })); };
+  const frame = document.getElementById("app"), loaded = () => new Promise((r, no) => { const t = setTimeout(() => no(new Error("the page never loaded")), 60000); frame.addEventListener("load", () => { clearTimeout(t); r(); }, { once: true }); }), load = async (src, fresh = false) => { let on = loaded(); frame.src = "about:blank"; await on; if (fresh) for (const k of ["mn.settings.v1", "mn.meetings.v1", "mn.keys.v1"]) { localStorage.removeItem(k); sessionStorage.removeItem(k); } on = loaded(); frame.src = src; await on; };
   await load("../index.html?demo=enhanced", true);
   const $ = (id) => frame.contentDocument.getElementById(id), until = async (fn) => { for (let n = 0; n < 400; n++) { if (fn()) return true; await fetch("tests.js", { method: "HEAD" }); await new Promise((r) => setTimeout(r, 40)); } return false; };   // the request makes the virtual clock wait for real work
   await until(() => frame.contentDocument.body.dataset.ready === "1");
   if (!squeeze) frame.contentWindow.CompressionStream = undefined;
   let copied = "", saved = null; frame.contentWindow.navigator.clipboard.writeText = async (t) => { copied = t; };
-  frame.contentWindow.URL.createObjectURL = (b) => { saved = b; return "about:blank#x"; };
+  frame.contentWindow.URL.createObjectURL = (b) => { saved = b; return "about:blank#x"; }; frame.contentWindow.HTMLAnchorElement.prototype.click = () => {};   // no real download, and no leaving the page
   $("btn-share-send").click();
   ok(await until(() => $("share-dialog").open), "opens"); ok($("share-preview").textContent.includes("budget 10K"), "shows the notes");
   ok(!$("share-preview").querySelector(".seg") && !$("share-transcript").checked && $("share-audio-row").hidden, "without the transcript, and no recording to offer");
