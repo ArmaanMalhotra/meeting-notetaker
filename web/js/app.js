@@ -1310,6 +1310,7 @@ async function prepareShare() {
   const mine = (sharing = { ...sharing, link: null, note: shareable(meeting, { transcript: $("share-transcript").checked }) });
   const { note } = mine;
   $("share-link").disabled = true;                            // until the link matches what's ticked
+  $("share-warning").textContent = "Anyone you send it to can read it, and you can't take it back.";
   $("share-preview").replaceChildren(h("h1", {}, note.title), h("p", { class: "hint" }, dayOf(note)), ...noteElements(note));
   const url = new URL("shared.html", location.href); url.search = ""; url.hash = await packLink(note);
   if (sharing !== mine) return;
@@ -1330,8 +1331,9 @@ $("btn-share-send").onclick = async () => {
   $("share-audio-row").hidden = !size || size > AUDIO_LIMIT;
   $("share-audio-label").textContent = `Include the recording (${Math.max(0.1, size / 1e6).toFixed(1)} MB, in a file only)`;
   sharing = { parts: audioParts };
-  await prepareShare();
+  const ready = prepareShare();                              // the page shows at once; the link follows
   $("share-dialog").showModal(); $("share-preview").scrollTop = 0;
+  await ready;
 };
 $("share-transcript").onchange = $("share-audio").onchange = () => prepareShare();
 $("share-dialog").addEventListener("close", () => { sharing = null; $("share-preview").replaceChildren(); });

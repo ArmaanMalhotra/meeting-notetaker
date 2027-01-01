@@ -1898,7 +1898,10 @@ await test("e2e consent reminder before real recordings", async () => {
 const sharedNote = { title: "Café plan <b>x</b>", createdAt: new Date(2026, 11, 30, 9).getTime(), duration: 1500, segments: [{ start: 12.4, speaker: "Ana", text: "The 4th works. <script>alert(1)</script>" }, { start: 30, speaker: null, text: "Fine 👍" }],
   notes: "secret rough note", chat: [{ role: "user", text: "secret question" }],
   enhanced: { lines: [{ kind: "heading", indent: "", bullet: false, body: "## Plan", citations: [] }, { kind: "noted", indent: "", bullet: true, body: "date?", citations: [] }, { kind: "ai", indent: "  ", bullet: true, body: "**Ana** is fine with the 4th", citations: [0, 9] }] } };
-const pack = async (value, kind = "1") => { const bytes = new TextEncoder().encode(typeof value === "string" ? value : JSON.stringify(value)); const out = kind === "1" ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()) : bytes; let s = ""; for (const b of out) s += String.fromCharCode(b); return `${kind}.${btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`; };
+// Compressing takes real time, which Chrome's virtual clock doesn't wait for, so the fast run uses the uncompressed links old browsers make.
+const squeeze = !location.search.includes("fast");
+if (!squeeze) window.CompressionStream = undefined;
+const pack = async (value, kind = squeeze ? "1" : "0") => { const bytes = new TextEncoder().encode(typeof value === "string" ? value : JSON.stringify(value)); const out = kind === "1" ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()) : bytes; let s = ""; for (const b of out) s += String.fromCharCode(b); return `${kind}.${btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`; };
 
 await test("share link: carries the note and nothing else", async () => {
   const note = shareable(sharedNote), back = await unpackLink(await packLink(note));
@@ -1916,7 +1919,7 @@ await test("share link: anything odd is refused", async () => {
   const good = { t: "T", d: "2026-12-30", m: 1, l: [["a", 0, 1, "line"]] }, refused = async (v, kind) => { try { await unpackLink(typeof v === "string" && /^[01]?\./.test(v) || v === "" ? v : await pack(v, kind)); return false; } catch { return true; } };
   ok(!(await refused(good)), "a good one opens");
   for (const [name, bad] of Object.entries({ empty: "", "not ours": "2.abcd", "cut off": (await pack({ ...good, t: "x".repeat(500) + Math.random() })).slice(0, 20), "not JSON": "hello", "a list": [1], "no lines": { ...good, l: undefined }, "a strange kind of line": { ...good, l: [["constructor", 0, 1, "x"]] }, "text that isn't text": { ...good, l: [["a", 0, 1, { x: 1 }]] }, "a negative indent": { ...good, l: [["a", -5, 1, "x"]] }, "a bad date": { ...good, d: "<b>" }, "a bad time": { ...good, s: [["1", "A", "x"]] }, "too many lines": { ...good, l: Array(2000).fill(["a", 0, 1, "x"]) } })) ok(await refused(bad), `refused: ${name}`);
-  ok(await refused({ ...good, t: "a".repeat(3e6) }), "refused: a small link that unpacks into something huge");
+  if (squeeze) ok(await refused({ ...good, t: "a".repeat(3e6) }), "refused: a small link that unpacks into something huge");
   const clean = await unpackLink(await pack({ ...good, t: "pay\u202egnp.exe\u0000" }));
   eq(clean.title, "paygnp.exe", "invisible characters that reorder text are taken out");
 });
@@ -1929,22 +1932,23 @@ await test("share file: one page, no scripts, nothing loaded from elsewhere", as
 });
 
 await test("e2e share: see what goes out, copy a link, open it, save it", async () => {
-  const frame = document.getElementById("app"), load = async (src) => { frame.src = "about:blank"; await new Promise((r) => frame.addEventListener("load", r, { once: true })); frame.src = src; await new Promise((r) => frame.addEventListener("load", r, { once: true })); };
-  for (const k of ["mn.settings.v1", "mn.meetings.v1", "mn.keys.v1"]) { localStorage.removeItem(k); sessionStorage.removeItem(k); }
-  await load("../index.html?demo=enhanced");
-  const $ = (id) => frame.contentDocument.getElementById(id), until = async (fn, ms = 10000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  const frame = document.getElementById("app"), load = async (src, fresh = false) => { frame.src = "about:blank"; await new Promise((r) => frame.addEventListener("load", r, { once: true })); if (fresh) for (const k of ["mn.settings.v1", "mn.meetings.v1", "mn.keys.v1"]) { localStorage.removeItem(k); sessionStorage.removeItem(k); } frame.src = src; await new Promise((r) => frame.addEventListener("load", r, { once: true })); };
+  await load("../index.html?demo=enhanced", true);
+  const $ = (id) => frame.contentDocument.getElementById(id), until = async (fn) => { for (let n = 0; n < 400; n++) { if (fn()) return true; await fetch("tests.js", { method: "HEAD" }); await new Promise((r) => setTimeout(r, 40)); } return false; };   // the request makes the virtual clock wait for real work
   await until(() => frame.contentDocument.body.dataset.ready === "1");
+  if (!squeeze) frame.contentWindow.CompressionStream = undefined;
   let copied = "", saved = null; frame.contentWindow.navigator.clipboard.writeText = async (t) => { copied = t; };
   frame.contentWindow.URL.createObjectURL = (b) => { saved = b; return "about:blank#x"; };
   $("btn-share-send").click();
   ok(await until(() => $("share-dialog").open), "opens"); ok($("share-preview").textContent.includes("budget 10K"), "shows the notes");
   ok(!$("share-preview").querySelector(".seg") && !$("share-transcript").checked && $("share-audio-row").hidden, "without the transcript, and no recording to offer");
+  await until(() => !$("share-link").disabled);
   ok(/Anyone who gets the link can read it.*can't take it back/.test($("share-warning").textContent), "says plainly who can read it");
   $("share-transcript").click(); ok(await until(() => $("share-preview").querySelectorAll(".seg").length === 29), "ticking the transcript shows all of it");
   $("share-transcript").click(); await until(() => !$("share-preview").querySelector(".seg") && !$("share-link").disabled);
   ok($("share-preview").querySelector("s")?.textContent.includes("January 13th"), "an outdated date stays crossed out");
   const shown = [...$("share-preview").querySelectorAll("h2, h3, h4, p:not(.hint)")].map((e) => e.textContent).join("|");
-  $("share-link").click(); ok(await until(() => copied), "link copied"); ok(copied.length < 8000 && copied.includes("/shared.html#1."), `short enough to send (${copied.length} characters)`);
+  $("share-link").click(); ok(await until(() => copied), "link copied"); ok(copied.length < 8000 && copied.includes(`/shared.html#${squeeze ? 1 : 0}.`), `short enough to send (${copied.length} characters)`);
   $("btn-share-send").click(); await until(() => $("share-dialog").open); $("share-file").click(); ok(await until(() => saved), "saved as a file"); ok((await saved.text()).includes("budget 10K"), "with the notes in it");
   localStorage.removeItem("mn.meetings.v1");
   await load(`../shared.html${new URL(copied).hash}`);
