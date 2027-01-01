@@ -176,3 +176,21 @@ export function outgoing(meeting, notes, { typed = false } = {}) {
   const title = ownTitle(meeting, notes) && mentions(meeting.title, words) ? instantTitle({ segments: meeting.segments || [] }) || "Meeting notes" : meeting.title;
   return { meeting: { ...meeting, title, notes: "", ...(e ? { enhanced: { ...e, lines: dropLines(lines, out).map((l) => (l.kind === "noted" && e.provider !== "shared" ? { ...l, kind: "ai" } : l)) } } : {}) }, count };
 }
+
+/**
+ * An answer from Ask as it goes out: without lines that repeat what they typed, or that say a word only they wrote.
+ * `sources` are the notes it may have used: [{meeting, notes}]. Returns {text, count}: how many lines were left out.
+ */
+export function answerOut(answer, sources) {
+  const typed = sources.flatMap(({ meeting: m, notes }) => { const users = userNoteLines(notes); return [...(notes || "").split("\n"), ...(m.enhanced?.lines || []).filter((l) => l.body && isTyped(l, m.enhanced, users)).map((l) => l.body)]; }).filter((l) => bullet(l));
+  const same = new Set(typed.map(bullet)), hit = repeats(typed, sources.map(({ meeting: m, notes }) => `${said(m)}\n${outgoing(m, notes).meeting.title}`).join("\n"));
+  const lines = answer.lines?.length ? answer.lines : answer.text.split("\n").map((text) => ({ text })), out = [];
+  let own = false, count = 0, left = false;
+  for (const l of lines) {
+    if (/^From your (?:own )?notes:$/.test(l.text.trim())) { own = true; continue; }
+    const cited = !!l.citations?.length, ours = /^I (?:couldn't find that in|didn't hear a clear answer)/.test(l.text) && !cited;      // the app's own sentence: only what it quotes can be theirs
+    if (l.text.trim() && ((own && !cited) || (!cited && same.has(bullet(l.text))) || hit(ours ? (l.text.match(/“[^”]*”/g) || []).join(" ") : l.text, cited))) { left = true; if (!ours) count++; continue; }
+    out.push(l.text);
+  }
+  return left ? { text: out.join("\n").trim(), count: count || 1 } : { text: answer.text, count };
+}

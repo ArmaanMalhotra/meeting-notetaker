@@ -35,7 +35,7 @@ If your microphone seems silent, a yellow banner says so. If no words were picke
 - Several people in one recording? On a computer, open the transcript and choose **Label who's talking**. It works on your device and goes by sound, so check it: tap a name to give a line to someone else, or to change the name everywhere. Lines marked **Who?** weren't clear.
 - **Share → Send as a link or file** shows exactly what the other person will see, then copies a link or saves a web page they can open without an account. The note travels inside the link itself, so nothing is uploaded. **Anyone who gets the link can read it, and you can't take it back or change it later.** The transcript is left out unless you tick it; a recording only fits in the file. Long notes are too big for a link and go as a file. A link someone sends you is only saved if you press Save.
 - **Share** also copies a short version, copies for Slack, starts an email, makes a PDF or downloads Markdown.
-- **The lines you typed stay with you** in all of these, unless you tick **Include the lines I typed** in the Share menu or the send box. Delete a line from My notes and it leaves the full notes too.
+- **The lines you typed stay with you** in all of these, unless you tick **Include the lines I typed** in the Share menu or the send box. The same goes for what you copy or save from Action items, a person's brief or an answer in Ask. Delete a line from My notes and it leaves the full notes too.
 
 ## 4. Ask
 The bar at the bottom answers from the note you're in. On the home page it answers from all your notes. The buttons above it are common questions, and **New shortcut** saves your own.

@@ -16,7 +16,7 @@ import { RecordingWatch, WATCH_MESSAGES } from "./watch.js";
 import { actionsIcs, actionsMarkdown, allActions, extractActions, normaliseText, owners, parseItem } from "./actions.js";
 import { mailtoLink, markdownExport, shortText, slackText } from "./share.js";
 import { cutLines, holdCuts, ownWords, silenceParts, soundSpans } from "./cut.js";
-import { answerAsk, dropAnswers, forgetTyped, fromMark, goneLines, markSources, outgoing, repeats, toStore } from "./typed.js";
+import { answerAsk, answerOut, dropAnswers, forgetTyped, fromMark, goneLines, markSources, outgoing, repeats, toStore } from "./typed.js";
 import { dayOf, LINK_LIMIT, noteElements, notePage, packLink, shareable } from "./sharelink.js";
 import { briefMarkdown, isRealName, peopleIndex, peopleInMeeting, personBrief, personKey } from "./people.js";
 import { agendaNotes, parseIcs, rankEvents } from "./ics.js";
@@ -564,7 +564,7 @@ $("cut-dialog").addEventListener("cancel", (e) => { if ($("cut-yes").disabled) e
 $("cut-dialog").addEventListener("close", () => { for (const id of ["cut-quote", "cut-own-list"]) $(id).replaceChildren(); });
 
 /** Things this page still holds that were made from a note: undo steps, copies for sharing, the catch-up card. */
-function forgetMade() { past.length = ahead.length = 0; typing = null; later = null; lastShort = lastIcs = ""; lastMailto = null; sharing = null; $("catchup").hidden = true; $("catchup").replaceChildren(); $("popover").replaceChildren(); hidePopover(); $("ticker").textContent = ""; }
+function forgetMade() { outSeen.clear(); past.length = ahead.length = 0; typing = null; later = null; lastShort = lastIcs = ""; lastMailto = null; sharing = null; $("catchup").hidden = true; $("catchup").replaceChildren(); $("popover").replaceChildren(); hidePopover(); $("ticker").textContent = ""; }
 
 /** `mode`: "recording" deletes all of the sound, "words" none. The sound goes first. If that can't be done nothing is deleted, and the problem comes back as {text, offer}. */
 async function deletePart(gone, own, mode = "") {
@@ -1563,6 +1563,34 @@ async function copyOut(make, said, sorry = "Couldn't copy.") {
   try { await navigator.clipboard.writeText(text); toast(`${said.done}${without ? ` It leaves out ${typedLines(n)}. ` : ""}`, false, without ? 8000 : 4200, without ? { label: n === 1 ? "Include it" : "Include them", run: () => { setSendTyped(true); copyOut(make, said, sorry); } } : null); return text; }
   catch { toast(sorry, true); }
 }
+// The same rule for what's copied from Action items, a person's brief, or one answer.
+let pageTyped = false;                                       // the tick on those two pages; off again each time one opens
+const outSeen = new Map();                                   // so filtering a long list stays quick; emptied each time a page opens
+const withoutTyped = (m) => {
+  if (m === meeting) return outgoing(m, userNotes(m)).meeting;
+  const was = outSeen.get(m.id); if (was && was.at === m.updatedAt) return was.out;
+  const out = outgoing(m, userNotes(m)).meeting; outSeen.set(m.id, { at: m.updatedAt, out }); return out;
+};
+const putAway = (said, n, typed, again) => toast(`${said}${n && !typed ? ` It leaves out ${typedLines(n)}.` : ""}`, false, n && !typed ? 8000 : 4200, n && !typed ? { label: n === 1 ? "Include it" : "Include them", run: again } : null);
+/** Nothing is left without them: say so instead of copying an empty text. */
+const onlyTypedHere = (n, again) => toast(`There's nothing here but ${typedLines(n)}, so nothing was copied or saved.`, false, 8000, { label: n === 1 ? "Include it" : "Include them", run: again });
+const setPageTyped = (yes) => { pageTyped = yes; for (const id of ["actions-typed", "brief-typed"]) if ($(id)) $(id).checked = yes; };
+const includeLabel = (n) => (n === 1 ? "Include the line I typed" : `Include the ${n} lines I typed`);
+/** The to-dos shown, as they go out: {items, n}. */
+function actionsOut(typed = pageTyped) {
+  const shown = shownActions(), from = new Set(shown.map((a) => a.meetingId)), kept = new Map(allActions(everyMeeting().filter((m) => from.has(m.id)).map(withoutTyped)).map((a) => [a.id, a])), items = shown.filter((a) => kept.has(a.id)).map((a) => ({ ...kept.get(a.id), done: a.done }));
+  return { items: typed ? shown : items, n: shown.length - items.length };
+}
+/** A person's brief, as it goes out: {brief, n}. */
+function briefOut(key, typed = pageTyped) {
+  const every = everyMeeting(), all = personBrief(every, key), out = personBrief(every.map(withoutTyped), key), rows = (b) => [...b.theirActions, ...b.otherActions, ...b.decisions, ...b.questions].map((x) => `${x.meetingId}|${x.text}`), have = new Set(rows(out)), n = rows(all).filter((x) => !have.has(x)).length;
+  return { brief: typed ? all : out, n, empty: !typed && n > 0 && !have.size };
+}
+async function copyAnswer(answer, typed = askScope !== "all" && sendTyped) {
+  const all = askScope === "all", { text, count: n } = answerOut(answer, (all ? everyMeeting() : [meeting]).map((m) => ({ meeting: m, notes: userNotes(m) }))), again = () => { if (!all) setSendTyped(true); copyAnswer(answer, true); };
+  if (!typed && !text) return onlyTypedHere(n, again);
+  try { await navigator.clipboard.writeText(typed ? answer.text : text); putAway("Copied.", n, typed, again); } catch { toast("Couldn't copy.", true); }
+}
 function setSendTyped(yes) { sendTyped = yes; $("share-typed").checked = $("share-typed-menu").checked = yes; }
 $("share-typed").onchange = (e) => { setSendTyped(e.target.checked); prepareShare(); };
 $("share-typed-menu").onchange = (e) => setSendTyped(e.target.checked);
@@ -1774,7 +1802,7 @@ function renderChat() {
     ? h("div", { class: "msg user" }, m.label || m.text,
       m.label ? null : h("button", { class: "save-recipe", title: "Save this question as a recipe button", "aria-label": "Save as recipe", onclick: () => editRecipe(null, m.text) }, "☆"))
     : h("div", { class: "msg assistant" }, m.updated ? h("p", { class: "hint updated" }, "Updated after a closer look") : null,
-      h("button", { class: "chip-btn copy", onclick: () => navigator.clipboard.writeText(m.text).then(() => toast("Copied.")) }, "Copy"),
+      h("button", { class: "chip-btn copy", onclick: () => copyAnswer(m) }, "Copy"),
       markdownBlock((m.lines || [{ text: m.text }]).map((l) => ({ text: l.text, citations: new Set(l.citations || []) }))))));
   $("chat").scrollTop = $("chat").scrollHeight;
 }
@@ -2159,6 +2187,7 @@ function renderActions() {
         ` · ${new Date(it.date).toLocaleDateString([], { dateStyle: "medium" })}`,
         it.at != null ? [" · ", h("button", { title: "Open the meeting at the moment this was said", onclick: () => openAction(it, true) }, shortTs(it.at))] : null))))
     : [h("li", { class: "meta" }, all.length ? "Nothing matches — try “Everyone” or tick “Done”." : "No action items yet. Jobs people take on in your meetings show up here.")]));
+  const { n } = actionsOut(); $("actions-typed-row").hidden = !n; $("actions-typed-label").textContent = includeLabel(n); $("actions-typed").checked = pageTyped;
   updateActionsCount();
 }
 
@@ -2177,24 +2206,32 @@ async function openAction(it, play = false) {
   if (play && it.at != null) { showSide("transcript"); playAt(it.at, it.citations[0]); }
 }
 
-$("btn-actions").onclick = () => { $("people").hidden = true; renderActions(); $("actions").hidden = false; };
+$("btn-actions").onclick = () => { $("people").hidden = true; settleTyped({ ask: false }); pageTyped = false; outSeen.clear(); renderActions(); $("actions").hidden = false; };
+$("actions-typed").onchange = (e) => setPageTyped(e.target.checked);
 $("btn-actions-close").onclick = () => { $("actions").hidden = true; };
 $("actions-owner").onchange = renderActions;
 $("actions-show-done").onchange = renderActions;
 $("actions-search").oninput = renderActions;
-$("btn-actions-copy").onclick = () => navigator.clipboard.writeText(actionsMarkdown(shownActions())).then(() => toast("Copied as a checklist."), () => toast("Couldn't copy — use Download instead.", true));
+const withThem = (button) => () => { setPageTyped(true); $(button).click(); };
+$("btn-actions-copy").onclick = () => {
+  const { items, n } = actionsOut(); if (n && !items.length) return onlyTypedHere(n, withThem("btn-actions-copy"));
+  navigator.clipboard.writeText(actionsMarkdown(items)).then(() => putAway("Copied as a checklist.", n, pageTyped, withThem("btn-actions-copy")), () => toast("Couldn't copy — use Download instead.", true));
+};
 $("btn-actions-download").onclick = () => {
-  const a = h("a", { href: URL.createObjectURL(new Blob([actionsMarkdown(shownActions())], { type: "text/markdown" })), download: `action-items-${new Date().toISOString().slice(0, 10)}.md` });
+  const { items, n } = actionsOut(); if (n && !items.length) return onlyTypedHere(n, withThem("btn-actions-download"));
+  if (n && !pageTyped) putAway("Saved.", n, false, withThem("btn-actions-download"));
+  const a = h("a", { href: URL.createObjectURL(new Blob([actionsMarkdown(items)], { type: "text/markdown" })), download: `action-items-${new Date().toISOString().slice(0, 10)}.md` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
 $("btn-actions-ics").onclick = () => {
-  const r = actionsIcs(shownActions());
+  const { items, n } = actionsOut(); if (n && !items.length) return onlyTypedHere(n, withThem("btn-actions-ics"));
+  const r = actionsIcs(items);
   if (!r.added) { toast("None of the open items shown has a clear due date (like “Friday” or “Dec 21”).", true); return; }
   const a = h("a", { href: URL.createObjectURL(new Blob([r.text], { type: "text/calendar" })), download: `action-items-${new Date().toISOString().slice(0, 10)}.ics` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   lastIcs = r.text;
-  toast(`${r.added} item${r.added === 1 ? "" : "s"} with due dates saved as a calendar file. Open it to add them to your calendar.${r.skipped ? ` ${r.skipped} without a clear date ${r.skipped === 1 ? "was" : "were"} left out.` : ""}`, false, 8000);
+  toast(`${r.added} item${r.added === 1 ? "" : "s"} with due dates saved as a calendar file. Open it to add them to your calendar.${r.skipped ? ` ${r.skipped} without a clear date ${r.skipped === 1 ? "was" : "were"} left out.` : ""}${n && !pageTyped ? ` It leaves out ${typedLines(n)}.` : ""}`, false, 8000, n && !pageTyped ? { label: n === 1 ? "Include it" : "Include them", run: withThem("btn-actions-ics") } : null);
 };
 let lastIcs = "";
 
@@ -2225,8 +2262,14 @@ function renderPeople() {
       : [h("li", { class: "meta" }, "No names yet. Click a speaker label in a transcript (e.g. “Speaker 2:”) to name them, or record a meeting with action items.")])));
 }
 
+async function copyBrief(key) {
+  const { brief, n, empty } = briefOut(key), again = () => { setPageTyped(true); copyBrief(key); }; if (empty) return onlyTypedHere(n, again);
+  try { await navigator.clipboard.writeText(briefMarkdown(brief)); putAway("Brief copied.", n, pageTyped, again); } catch { toast("Couldn't copy.", true); }
+}
+
 function renderPerson(key) {
-  const b = personBrief(everyMeeting(), key);
+  settleTyped({ ask: false }); pageTyped = false; outSeen.clear();
+  const b = personBrief(everyMeeting(), key), { n: typedN } = briefOut(key);
   $("people-heading").textContent = b.name;
   const actionLi = (a, withOwner) => h("li", {}, withOwner && a.owner ? h("b", {}, `${a.owner}: `) : null, a.text, a.due ? h("span", { class: "due" }, ` ${a.due}`) : null, " ",
     h("button", { class: "back-btn src", title: "Open that meeting", onclick: () => { $("people").hidden = true; openMeeting(a.meetingId); } }, `— ${a.meetingTitle}`));
@@ -2237,7 +2280,8 @@ function renderPerson(key) {
       h("p", { class: "hint" }, [b.next && `Next: “${b.next.title}”, ${fmtDate(b.next.date)}`, b.last && `Last met ${fmtDate(b.last.date)} in “${b.last.title}”`, `${b.meetings.length} meeting${b.meetings.length === 1 ? "" : "s"} together`].filter(Boolean).join(" · ")),
       h("div", { class: "brief-tools" },
         h("button", { class: "chip-btn", title: "Ask the AI for a short brief from every meeting with this person", onclick: () => prepWithAI(b) }, "Prep me"),
-        h("button", { class: "chip-btn", onclick: () => navigator.clipboard.writeText(briefMarkdown(b)).then(() => toast("Brief copied."), () => toast("Couldn't copy.", true)) }, "Copy brief")),
+        h("button", { class: "chip-btn", onclick: () => copyBrief(key) }, "Copy brief")),
+      typedN ? h("label", { class: "check small" }, h("input", { type: "checkbox", id: "brief-typed", onchange: (e) => setPageTyped(e.target.checked) }), h("span", {}, includeLabel(typedN))) : null,
       b.theirActions.length ? [h("h3", {}, `${b.name} owes`), h("ul", {}, ...b.theirActions.map((a) => actionLi(a, false)))] : null,
       b.otherActions.length ? [h("h3", {}, "Other open items from your meetings together"), h("ul", {}, ...b.otherActions.map((a) => actionLi(a, true)))] : null,
       b.decisions.length ? [h("h3", {}, "Recent decisions"), h("ul", {}, ...b.decisions.map(textLi))] : null,

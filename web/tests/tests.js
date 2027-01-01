@@ -1,7 +1,7 @@
 // Browser tests for the web demo. Run: python3 web/tools/run_tests.py  (headless Chrome), or open
 // http://localhost:8123/web/tests/ while serving the repo root.
 import { cutLines, holdCuts, lineKey, ownWords, silence, silenceParts, soundSpans } from "../js/cut.js";
-import { answerAsk, carryOver, dropLines, forgetTyped, fromMark, goneLines, markSources, outgoing, toStore } from "../js/typed.js";
+import { answerAsk, answerOut, carryOver, dropLines, forgetTyped, fromMark, goneLines, markSources, outgoing, toStore } from "../js/typed.js";
 import { alreadySaved, asMeeting, notePage, packLink, shareable, unpackLink } from "../js/sharelink.js";
 import { citationSegments, resolvedDates, extractRefMarkers, linesFromBlocks, reconcile, toMarkdown, transcriptText, unsupportedDetails, userNoteLines } from "../js/postprocess.js";
 import { anthropicAccumulator, anthropicBody, fetchWithRetry, generate, guessProvider, listModels, LLMError, normaliseBase, PROVIDERS, readSSE, retryPolicy, sortChatModels } from "../js/llm.js";
@@ -2072,6 +2072,34 @@ await test("what goes out: no typed line, nothing repeated from one, unless they
   const yes = outgoing(m, m.notes, { typed: true }).meeting; ok(/PRIVATE/.test(JSON.stringify(yes.enhanced)) && yes.title === m.title && /PRIVATE/.test(markdownExport(yes)), "all of it when they say so");
   const ten = typedNote({ notes: "budget 10K", segments: [{ idx: 0, start: 0, end: 5, speaker: null, text: "The budget is ten thousand." }] }); ten.enhanced.lines = [tl("noted", "budget 10K"), tl("ai", "The budget is 10K", { citations: [0] })]; eq(outgoing(ten, ten.notes).meeting.enhanced.lines.length, 1, "a number said aloud doesn't count as typed only");
   const from = typedNote(); from.enhanced.provider = "shared"; eq(outgoing(from, "").count, 0, "a note someone sent you isn't yours to strip");
+});
+
+const ownTasks = () => { const m = typedNote({ attendees: ["Dana"], notes: "posters?\nDana: PRIVATE: ask about a raise by Friday\nPRIVATE: move to Oslo" }); m.enhanced.lines = [tl("heading", "## Decisions"), tl("ai", "Cancel the radio advert", { citations: [1] }), tl("noted", "PRIVATE: move to Oslo"), tl("heading", "## Action items"), tl("ai", "Dana: put the posters up (by Monday)", { citations: [0] }), tl("noted", "Dana: PRIVATE: ask about a raise by Friday")]; return m; };
+await test("an answer as it goes out: without typed lines, or words only they wrote", () => {
+  const m = ownTasks(), from = [{ meeting: m, notes: m.notes }], ans = (...lines) => answerOut({ text: lines.map((l) => l.text).join("\n"), lines }, from), l = (text, ...citations) => ({ text, citations });
+  const both = ans(l("The posters go up on Monday", 0), l("From your own notes:"), l("- posters?"), l("- PRIVATE: move to Oslo")); eq([both.text, both.count], ["The posters go up on Monday", 2], "what was said stays, what they typed goes, with its heading");
+  eq(ans(l("You plan to move to Oslo"), l("We agreed to cancel the radio advert", 1)).text, "We agreed to cancel the radio advert", "an AI's rewording of it too"); eq(ans(l("posters?")).count, 1, "even when the word was also said"); eq(ans(l("The posters go up on Monday", 0)).count, 0, "nothing to leave out: nothing changes");
+  const none = "I couldn't find that in what was said. “parking” doesn't come up in the transcript."; eq(ans(l(none)).text, none, "the app's own words stay"); eq(ans(l("I couldn't find that in what was said. “Oslo” doesn't come up in the transcript.")).count, 1, "unless they quote it");
+  eq(answerOut({ text: "Monday\nPRIVATE: move to Oslo" }, from).text, "Monday", "an older answer, kept as plain text");
+});
+
+await test("one rule everywhere: typed lines stay out of Action items, a brief and a single answer unless ticked", async () => {
+  const bad = /PRIVATE|raise|Oslo/, todo = plainNote("todo", { title: "Errands", notes: "- [ ] PRIVATE buy a ring" }), a = await openApp([ownTasks(), todo]); let clip = "", file = null;
+  Object.defineProperty(a.w.navigator, "clipboard", { value: { writeText: async (t) => { clip = t; } }, configurable: true }); a.w.URL.createObjectURL = (b) => { file = b; return "about:blank#x"; }; a.w.HTMLAnchorElement.prototype.click = () => {};
+  const toast = () => a.$("toast").textContent, press = async (el) => { clip = ""; el.click(); a.$("toast").textContent = ""; await a.until(() => clip && toast()); return clip; }, include = () => a.$("toast").querySelector("button");
+  // Action items: copy, file, calendar
+  a.$("btn-actions").click(); ok(/raise/.test(a.$("actions-list").textContent), "on your own screen everything is there"); eq([a.$("actions-typed-row").hidden, a.$("actions-typed").checked, a.$("actions-typed-label").textContent], [false, false, "Include the 2 lines I typed"], "the same tick as in the Share menu, off");
+  let got = await press(a.$("btn-actions-copy")); ok(/put the posters up/.test(got) && !bad.test(got) && !/Errands/.test(got), `action items: not in the copy (${got})`); ok(/It leaves out the 2 lines you typed/.test(toast()) && include().textContent === "Include them", "it says so, in the same words");
+  a.$("btn-actions-download").click(); ok(file && !bad.test(await file.text()), "nor in the file"); a.$("btn-actions-ics").click(); ok(/posters/.test(a.app.lastIcs) && !bad.test(a.app.lastIcs), "nor in the calendar file");
+  await press(a.$("btn-actions-copy")); got = await press(include()); ok(/raise/.test(got) && /buy a ring/.test(got) && a.$("actions-typed").checked, "one tap puts them in"); a.$("btn-actions-close").click(); a.$("btn-actions").click(); ok(!a.$("actions-typed").checked, "off again next time");
+  a.$("actions-search").value = "buy a ring"; a.$("actions-search").dispatchEvent(new a.w.Event("input")); clip = ""; a.$("btn-actions-copy").click(); ok(/nothing here but the line you typed/.test(toast()) && !clip, "only typed ones shown: nothing is copied, and it says why"); a.$("actions-search").value = ""; a.$("btn-actions-close").click();
+  // A person's brief
+  a.$("btn-people").click(); [...a.$("people-body").querySelectorAll("li")].find((li) => /Dana/.test(li.textContent)).click(); const copy = () => [...a.$("people-body").querySelectorAll("button")].find((b) => b.textContent === "Copy brief");
+  ok(/raise/.test(a.$("people-body").textContent) && a.$("brief-typed") && !a.$("brief-typed").checked, "the brief on screen has them, and the tick is off"); got = await press(copy()); ok(/posters up/.test(got) && /radio advert/.test(got) && !bad.test(got), `brief: not in the copy (${got})`); ok(/leaves out the 2 lines you typed/.test(toast()), "and it says so");
+  a.$("brief-typed").click(); got = await press(copy()); ok(/raise/.test(got) && /Oslo/.test(got), "ticked: there"); a.$("btn-people-close").click();
+  // One answer in Ask, in a note and about all notes
+  await a.app.openMeeting("typed"); a.app.meeting.chat = [{ role: "user", text: "Oslo?" }, { role: "assistant", text: "Monday\nFrom your own notes:\n- PRIVATE: move to Oslo", lines: [{ text: "Monday", citations: [0] }, { text: "From your own notes:", citations: [] }, { text: "- PRIVATE: move to Oslo", citations: [] }] }]; a.$("btn-panel").click(); a.w.document.querySelector("[data-side=ask]").click(); await a.app.ask("When do the posters go up?");
+  const answers = () => [...a.$("chat").querySelectorAll(".msg.assistant .copy")]; got = await press(answers()[0]); eq(got, "Monday", "answer: not in the copy"); ok(/leaves out the line you typed/.test(toast()), "and it says so"); got = await press(include()); ok(/Oslo/.test(got) && a.$("share-typed-menu").checked, "one tap puts it in, as in the Share menu"); got = await press(answers().at(-1)); ok(/Monday/.test(got), "an answer with nothing typed is copied whole");
 });
 
 await test("R1 in the app: type a private line, delete it, share every way", async () => {
