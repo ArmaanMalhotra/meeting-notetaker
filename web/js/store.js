@@ -1,13 +1,31 @@
 // Local-only storage: meetings in localStorage, audio blobs in IndexedDB, settings + keys in
 // localStorage (keys only if "remember" is on, otherwise sessionStorage). Nothing leaves the browser.
 
-const MEETINGS = "mn.meetings.v1";
+import { mergeMeetings, repairMeeting } from "./keep.js";
+
+export const MEETINGS = "mn.meetings.v1";
+const DAMAGED = "mn.meetings.damaged";                       // the stored text as it was, before anything damaged in it was mended
 const SETTINGS = "mn.settings.v1";
 const KEYS = "mn.keys.v1";
 
+/** Every saved note. One that is damaged is mended or left out; it never stops the others from showing. */
 export function loadMeetings() {
-  try { return JSON.parse(localStorage.getItem(MEETINGS) || "[]"); } catch { return []; }
+  let raw, list;
+  try { raw = localStorage.getItem(MEETINGS); list = JSON.parse(raw || "[]"); } catch { list = null; }
+  if (!Array.isArray(list)) { setAside(raw); return []; }
+  const read = list.map((m) => repairMeeting(m));
+  if (read.some((r) => r.mended)) setAside(raw);
+  return read.map((r) => r.meeting).filter(Boolean);
 }
+let asideAlready = null;
+/** Keep the stored text as it was: saving is about to replace it with the mended notes. */
+function setAside(raw) {
+  if (!raw || raw === asideAlready) return;
+  asideAlready = raw;
+  try { if (!(localStorage.getItem(DAMAGED) || "").includes(raw)) localStorage.setItem(DAMAGED, `${localStorage.getItem(DAMAGED) || ""}${raw}\n`); } catch { /* no room for a copy */ }
+}
+/** What was set aside, for the backup file. */
+export function damagedText() { try { return localStorage.getItem(DAMAGED) || ""; } catch { return ""; } }
 
 export function saveMeetings(list) {
   try { localStorage.setItem(MEETINGS, JSON.stringify(list)); return true; }
@@ -18,6 +36,36 @@ export function upsertMeeting(m) {
   const list = loadMeetings().filter((x) => x.id !== m.id);
   list.unshift({ ...m, updatedAt: Date.now() });
   return saveMeetings(list);
+}
+
+// Each note as this tab last read or wrote it, so a save can tell what was changed here from what another tab changed.
+const lastSeen = new Map();
+/** Remember the stored state of a note that was just opened. */
+export function opened(m) { lastSeen.set(m.id, JSON.stringify(m)); }
+/** Was this note saved or opened here before, and is it gone now? */
+export const forgotten = (id) => lastSeen.has(id) && !isSaved(id);
+export const isSaved = (id) => loadMeetings().some((m) => m.id === id);
+
+/** Put another tab's changes into this note (in place). Returns true when something in it changed. */
+export function catchUpWith(m, stored = loadMeetings().find((x) => x.id === m.id)) {
+  if (!stored) return false;
+  const seen = lastSeen.get(m.id);
+  if (seen === JSON.stringify(stored)) return false;
+  const base = seen ? JSON.parse(seen) : null;
+  const next = mergeMeetings(base, m, stored), before = JSON.stringify({ ...m, updatedAt: 0 });
+  for (const k of Object.keys(m)) if (!(k in next)) delete m[k];
+  Object.assign(m, next);
+  opened(stored);
+  return JSON.stringify({ ...m, updatedAt: 0 }) !== before;
+}
+
+/** Save an open note without undoing what another tab saved in it. Returns {ok, changed}: changed = it picked something up. */
+export function saveOpen(m) {
+  const list = loadMeetings(), changed = catchUpWith(m, list.find((x) => x.id === m.id));
+  const mine = { ...m, updatedAt: Date.now() };
+  if (!saveMeetings([mine, ...list.filter((x) => x.id !== m.id)])) return { ok: false, changed };
+  m.updatedAt = mine.updatedAt; opened(mine);
+  return { ok: true, changed };
 }
 
 /** Change a saved meeting in place (keeps its position in the list). False if it's gone or storage is full. */
@@ -64,7 +112,7 @@ export function saveRecipes(list) { try { localStorage.setItem(RECIPES, JSON.str
 
 // Chat for "Ask → All meetings" (not tied to one meeting).
 const GLOBAL_CHAT = "mn.allchat.v1";
-export function loadGlobalChat() { try { return JSON.parse(localStorage.getItem(GLOBAL_CHAT) || "[]"); } catch { return []; } }
+export function loadGlobalChat() { try { const c = JSON.parse(localStorage.getItem(GLOBAL_CHAT) || "[]"); return Array.isArray(c) ? c.filter((x) => x && typeof x.text === "string") : []; } catch { return []; } }
 export function saveGlobalChat(chat) { try { localStorage.setItem(GLOBAL_CHAT, JSON.stringify(chat.slice(-40))); } catch { /* quota: chat is optional */ } }
 
 export const DEFAULT_SETTINGS = {

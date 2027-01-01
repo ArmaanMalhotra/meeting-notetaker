@@ -4,6 +4,7 @@ import { PROMPTS, SAMPLE_MEETING, SAMPLES, TEMPLATES } from "./data.js";
 import { generate, guessProvider, listModels, LLMError, PROVIDERS } from "./llm.js";
 import { describeDetail, formatTs, reconcile, shortTs, toMarkdown, transcriptText, unsupportedDetails } from "./postprocess.js";
 import * as store from "./store.js";
+import { repairMeeting } from "./keep.js";
 import { autoSelectTemplate, transcriptStart } from "./templates.js";
 import { browserSpeechSupported, ENGINES, RecordingSession } from "./transcribe.js";
 import { decodeTo16k, DECODE_LIMIT, transcribeFile } from "./upload.js";
@@ -99,11 +100,37 @@ function save() {
 function flushSave() {
   clearTimeout(saveTimer);
   const m = savePending; savePending = null;
-  if (!m || (!m.notes.trim() && !m.segments.length && !m.enhanced && !m.calendar)) return; // don't save empty meetings (an imported invite counts)
-  if (!store.upsertMeeting(m)) toast("Browser storage is full. Back up your notes in Settings, then delete old ones.", true);
+  if (!m) return;
+  // A note nobody has put anything in isn't saved. One that was saved before is, even when it's empty now: taking text out counts.
+  const something = m.notes.trim() || m.segments.length || m.enhanced || m.calendar || (m.title?.trim() && !m.autoTitle) || m.attendees?.length;
+  if (!something && !store.isSaved(m.id)) return;
+  const saved = store.saveOpen(m);
+  if (saved.changed && m === meeting) showChanges();
+  if (!saved.ok) toast("Browser storage is full. Back up your notes in Settings, then delete old ones.", true);
   else if (!warnedFull && storageUse().fraction >= 0.85) { warnedFull = true; toast("Browser storage is almost full. Settings has a backup button; then delete old notes.", true); }
   renderLibrary(); scheduleActionsCount();
 }
+
+/** Another tab changed this note: show its changes here, without moving the cursor or the page. */
+function showChanges() {
+  const at = editor.selectionStart, line = editor.value.slice(0, at).split("\n").at(-1);
+  if (editor.value !== meeting.notes) {
+    editor.value = meeting.notes; renderBackdrop();
+    if (document.activeElement === editor) { const row = meeting.notes.lastIndexOf(line, at + line.length); const to = line && row >= 0 ? row + line.length : Math.min(at, meeting.notes.length); editor.setSelectionRange(to, to); }
+  }
+  if (document.activeElement !== $("title")) setTitle(meeting.title);
+  renderMeta(); renderTranscript(); renderChat();
+  if (!typing) renderEnhanced();
+  renderStatus();
+}
+window.addEventListener("storage", (e) => {
+  if (e.key !== store.MEETINGS && e.key !== null) return;
+  const stored = store.loadMeetings().find((m) => m.id === meeting.id);
+  if (stored) { if (store.catchUpWith(meeting, stored)) showChanges(); }
+  else if (store.forgotten(meeting.id) && !savePending && !session && !busy) { switchTo(newMeeting()); if (!atHome()) showHome(); toast("That note was deleted in another tab."); }
+  if (atHome()) renderLibrary();
+  scheduleActionsCount();
+});
 
 /** Switching meetings is only safe when nothing is recording or streaming into the current one. */
 function canSwitch() {
@@ -141,7 +168,7 @@ function showHome({ push = true } = {}) {
 /** Follow the address: a note we have, or home. */
 function route() {
   const id = location.hash.match(/^#note=(.+)$/)?.[1];
-  if (id && id !== meeting.id && !session && !busy) { const m = store.loadMeetings().find((x) => x.id === id); if (m) { flushSave(); switchTo({ ...newMeeting(), ...m }); } }
+  if (id && id !== meeting.id && !session && !busy) { const m = store.loadMeetings().find((x) => x.id === id); if (m) { flushSave(); store.opened(m); switchTo({ ...newMeeting(), ...m }); } }
   if (id && id === meeting.id) showNote({ push: false }); else showHome({ push: false });
 }
 window.addEventListener("popstate", route);
@@ -1724,7 +1751,7 @@ async function openMeeting(id) {
   if (!canSwitch()) return;
   const m = store.loadMeetings().find((x) => x.id === id);
   if (!m) return;
-  switchTo({ ...newMeeting(), ...m });
+  store.opened(m); switchTo({ ...newMeeting(), ...m });
   showNote();
 }
 
@@ -1744,7 +1771,7 @@ $("library-search").addEventListener("input", renderLibrary);
 /** Download every meeting (notes, transcript, enhanced notes, chat — not audio) as one JSON file. */
 $("btn-export").onclick = () => {
   flushSave();
-  const data = { app: "meeting-notetaker", version: 1, exportedAt: new Date().toISOString(), meetings: store.loadMeetings(), recipes: customRecipes };
+  const data = { app: "meeting-notetaker", version: 1, exportedAt: new Date().toISOString(), meetings: store.loadMeetings(), recipes: customRecipes, ...(store.damagedText() ? { damaged: store.damagedText() } : {}) };
   if (!data.meetings.length && !data.recipes.length) { toast("No meetings to back up yet."); return; }
   const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" })), download: `meeting-notes-backup-${new Date().toISOString().slice(0, 10)}.json` });
   document.body.append(a); a.click(); a.remove();
@@ -1774,8 +1801,9 @@ $("import-input").addEventListener("change", async (e) => {
   const f = e.target.files?.[0]; e.target.value = "";
   if (!f) return;
   try {
-    const n = importMeetings(JSON.parse(await f.text()));
-    renderLibrary(); toast(n ? `Restored ${n} meeting(s).` : "Nothing new in that backup.");
+    const r = importMeetings(JSON.parse(await f.text())), some = (k) => `${k} ${k === 1 ? "note" : "notes"}`;
+    renderLibrary();
+    toast([r.added ? `Restored ${some(r.added)}.` : "Nothing new in that backup.", r.repaired && `${some(r.repaired)} had a damaged part, which was mended or left out.`, r.unreadable && `${some(r.unreadable)} couldn't be read.`].filter(Boolean).join(" "), false, r.repaired || r.unreadable ? 9000 : undefined);
   } catch (err) { toast(`That doesn't look like a Meeting Notetaker backup (${err.message}).`, true); }
 });
 
@@ -1785,16 +1813,16 @@ function importMeetings(data) {
   if (!Array.isArray(incoming)) throw new Error("no meetings list");
   if (Array.isArray(data?.recipes)) importRecipes(data.recipes);
   const have = new Map(store.loadMeetings().map((m) => [m.id, m]));
-  let n = 0;
-  for (const m of incoming) {
-    if (!m || typeof m.id !== "string" || !Array.isArray(m.segments) || typeof (m.notes ?? "") !== "string") continue;
+  const n = { added: 0, repaired: 0, unreadable: 0 };
+  for (const raw of incoming) {
+    const { meeting: m, mended } = repairMeeting(raw);
+    if (!m) { n.unreadable++; continue; }
     const cur = have.get(m.id);
     if (cur && (cur.updatedAt || 0) >= (m.updatedAt || 0)) continue;
     if (m.id === meeting.id) continue;   // never overwrite the open meeting underneath the user
-    const base = newMeeting();
-    have.set(m.id, { ...base, ...m, notes: m.notes ?? "", aiLines: Array.isArray(m.aiLines) ? m.aiLines : [], chat: Array.isArray(m.chat) ? m.chat : [] }); n++;
+    have.set(m.id, { ...newMeeting(), ...m }); n.added++; if (mended) n.repaired++;
   }
-  if (n && !store.saveMeetings([...have.values()].sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)))) throw new Error("browser storage is full");
+  if (n.added && !store.saveMeetings([...have.values()].sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)))) throw new Error("browser storage is full");
   return n;
 }
 

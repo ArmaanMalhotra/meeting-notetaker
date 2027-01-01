@@ -1380,15 +1380,15 @@ await test("e2e upload a recording → transcript + playback", async () => {
     await w.__app.enhance();
     eq(ti.value, "My own title", "typed title kept");
     // Restore a backup, then search the library.
-    eq(w.__app.importMeetings({ meetings: [{ id: "imp-1", title: "Imported budget review", notes: "", segments: [{ idx: 0, start: 0, end: 1, speaker: null, text: "The vendor contract renews in March." }], updatedAt: 5 }] }), 1, "backup restored");
-    eq(w.__app.importMeetings({ meetings: [{ id: "imp-1", title: "older copy", segments: [], updatedAt: 1 }] }), 0, "older copy doesn't overwrite");
+    eq(w.__app.importMeetings({ meetings: [{ id: "imp-1", title: "Imported budget review", notes: "", segments: [{ idx: 0, start: 0, end: 1, speaker: null, text: "The vendor contract renews in March." }], updatedAt: 5 }] }).added, 1, "backup restored");
+    eq(w.__app.importMeetings({ meetings: [{ id: "imp-1", title: "older copy", segments: [], updatedAt: 1 }] }).added, 0, "older copy doesn't overwrite");
     let threw = false; try { w.__app.importMeetings({ nope: 1 }); } catch { threw = true; } ok(threw, "bad backup rejected");
-    eq(w.__app.importMeetings({ meetings: [{ id: "bad-1", title: "broken", segments: null, updatedAt: 9 }] }), 0, "meeting with broken transcript skipped");
+    eq(w.__app.importMeetings({ meetings: [{ id: "bad-1", title: "broken", segments: null, updatedAt: 1 }, 4] }).unreadable, 1, "something that isn't a note is counted");
     const search = doc().getElementById("library-search");
     search.value = "vendor contract"; search.dispatchEvent(new w.Event("input"));
     eq([...doc().querySelectorAll("#library-list li .t")].map((x) => x.textContent), ["Imported budget review"], "search finds words in transcripts");
     search.value = ""; search.dispatchEvent(new w.Event("input"));
-    eq(doc().querySelectorAll("#library-list li .t").length, 2, "clearing search shows all");
+    eq(doc().querySelectorAll("#library-list li .t").length, 3, "clearing search shows all");
     // Ask across all meetings.
     w.__app.setAskScope("all");
     eq(doc().getElementById("ask-input").placeholder, "Ask all your notes", "scope switched");
@@ -1893,6 +1893,88 @@ await test("e2e consent reminder before real recordings", async () => {
   } finally { sessionStorage.removeItem("mn.keys.v1"); }
 });
 
+// ---------- nothing anyone wrote may be lost ----------
+
+/** Opens the app in the test frame (and a second copy of it, as another tab would be) on a known storage. */
+async function openApp(stored = null, hash = "", id = "app") {
+  let frame = document.getElementById(id);
+  if (!frame) { frame = document.createElement("iframe"); frame.id = id; frame.width = 1200; frame.height = 800; document.body.append(frame); }
+  const go = (src) => new Promise((r) => { frame.addEventListener("load", r, { once: true }); frame.src = src; });
+  await go("about:blank");
+  if (stored) { for (const k of Object.keys(localStorage)) if (k.startsWith("mn.")) localStorage.removeItem(k); sessionStorage.clear(); localStorage.setItem("mn.meetings.v1", typeof stored === "string" ? stored : JSON.stringify(stored)); }
+  await go(`../index.html${hash}`);
+  const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+  await until(() => frame.contentWindow.__app);
+  const w = frame.contentWindow, $ = (x) => frame.contentDocument.getElementById(x);
+  const type = (x, v) => { $(x).focus(); $(x).value = v; $(x).dispatchEvent(new w.Event("input", { bubbles: true })); };
+  return { w, $, until, type, go, app: w.__app, rows: () => [...frame.contentDocument.querySelectorAll("#library-list button.t")].map((b) => b.textContent), wait: (ms) => new Promise((r) => setTimeout(r, ms)) };
+}
+const savedNotes = () => JSON.parse(localStorage.getItem("mn.meetings.v1") || "[]");
+const plainNote = (id, over = {}) => ({ id, title: `Note ${id}`, createdAt: 1767200000000, updatedAt: 1767200000000, duration: 0, notes: "my words", aiLines: [], segments: [], enhanced: null, chat: [], engine: "", ...over });
+const MALFORMED = [
+  { attendees: "Bob, Al" }, { title: { a: 1 } }, { segments: [null, { start: 1, speaker: "A", text: "said" }] }, { enhanced: {} }, { folder: { x: 1 } }, { createdAt: "yesterday" }, { calendar: "soon" }, { segments: [{ text: 5 }, { start: "x", speaker: 7, text: "ok" }] },
+  { enhanced: { lines: [null, { kind: "ai", body: "kept", citations: "x" }, { kind: "odd", body: 3 }] } }, { chat: [null, { role: "user" }] }, { aiLines: {} }, { duration: "long" }, { enhancedPrev: 7 }, { notes: null }, { attendees: [null, { a: 1 }, "Al"] }, { calendar: { start: "x" } },
+];
+
+await test("N1: a damaged note already in storage hides nothing and opens", async () => {
+  const a = await openApp([plainNote("good", { title: "My own note" }), ...MALFORMED.map((over, i) => plainNote(`bad${i}`, over)), null, 7, "text"]);
+  ok(a.rows().includes("My own note"), "the good note is listed"); eq(a.rows().length, 1 + MALFORMED.length, "and so is every damaged one that still is a note");
+  ok(!/Invalid Date|\[object/.test(a.$("library-list").textContent), "without nonsense in the list");
+  for (let i = 0; i < MALFORMED.length; i++) { await a.app.openMeeting(`bad${i}`); eq(a.app.meeting.id, `bad${i}`, `opens: ${JSON.stringify(MALFORMED[i])}`); ok(a.w.document.body.dataset.view === "note", "and shows"); }
+  await a.app.openMeeting("bad2"); ok(a.$("transcript").textContent.includes("said"), "what can be read of it is there");
+  a.app.showHome(); a.$("btn-new").click(); ok(a.w.document.body.dataset.view === "note" && a.app.meeting.id !== "bad2", "New note works");
+  ok(localStorage.getItem("mn.meetings.damaged"), "the originals are kept aside before anything is written over them");
+});
+
+await test("N1: storage that can't be read at all is kept, not overwritten", async () => {
+  const a = await openApp('[{"id":"x","title":"cut o');
+  a.$("btn-new").click(); a.type("editor", "new words"); await a.wait(600);
+  eq(savedNotes().length, 1, "new notes are saved"); ok((localStorage.getItem("mn.meetings.damaged") || "").includes("cut o"), "and what was there before is still there");
+});
+
+await test("N1: a backup with a damaged note restores the rest and says so", async () => {
+  const a = await openApp([plainNote("mine", { title: "My own note" })]);
+  const n = a.app.importMeetings({ meetings: [plainNote("b1", { attendees: "Bob, Al" }), plainNote("b2", { title: { a: 1 } }), plainNote("b3"), null, { title: "no id" }] });
+  a.app.renderLibrary();
+  eq(a.rows().length, 4, "all that are notes are there, next to mine"); eq(savedNotes().find((m) => m.id === "b1").attendees.join(), "Bob,Al", "names written as text become a list");
+  eq(JSON.stringify(n), JSON.stringify({ added: 3, repaired: 2, unreadable: 2 }), "and it counts what was repaired or couldn't be read");
+  const again = await openApp(); eq(again.rows().length, 4, "after a reload too");
+});
+
+await test("N2: the same note in two tabs never loses what the other one did", async () => {
+  const seg = (i) => ({ idx: i, start: i * 5, speaker: "Ana", text: `line ${i}` }), lines = [{ kind: "ai", indent: "", bullet: true, body: "written up", citations: [0], flags: [] }];
+  const a = await openApp([plainNote("two", { segments: [seg(0)], notes: "first" })], "#note=two");
+  const b = await openApp(null, "#note=two", "app2");
+  eq(b.app.meeting.id, "two", "open in both");
+  // Tab A gets the rest of the meeting and its notes, and tab B types before it has heard of that.
+  for (let i = 1; i < 17; i++) a.app.meeting.segments.push(seg(i));
+  a.app.meeting.enhanced = { lines, stats: { user_lines: 0, user_lines_preserved: 0, user_lines_restored: 0, ai_lines: 1 }, model: "instant", provider: "device", templateId: "team", createdAt: 1 };
+  a.type("editor", "first\nfrom tab A"); b.type("editor", "first\nfrom tab B");
+  a.w.dispatchEvent(new a.w.Event("beforeunload")); eq(savedNotes()[0].segments.length, 17, "tab A saved the meeting");
+  b.w.dispatchEvent(new b.w.Event("beforeunload"));          // both save at once, as they do when a tab closes
+  const m = savedNotes()[0];
+  eq(m.segments.length, 17, "typing in the older tab keeps the transcript"); eq(m.enhanced?.lines?.[0]?.body, "written up", "and the written notes");
+  ok(m.notes.includes("from tab A") && m.notes.includes("from tab B") && m.notes.startsWith("first"), `and the lines typed in both (${JSON.stringify(m.notes)})`);
+  ok(b.$("editor").value.includes("from tab A") && b.$("transcript").textContent.includes("line 16"), "and the older tab now shows them");
+  // And when the tab is awake, it follows along by itself.
+  ok(await a.until(() => a.$("editor").value.includes("from tab B")), "the other tab shows the new line without a reload");
+  a.type("editor", "only this"); await a.wait(700); eq(savedNotes()[0].notes, "only this", "lines taken out on purpose stay out");
+  document.getElementById("app2").remove();
+});
+
+await test("N4: clearing a note is saved", async () => {
+  const a = await openApp([plainNote("private", { notes: "something private" })], "#note=private");
+  a.type("editor", ""); await a.wait(700); eq(savedNotes()[0].notes, "", "the old text is gone from storage");
+  a.app.showHome(); await a.app.openMeeting("private"); const again = await openApp(null, "#note=private"); eq(again.$("editor").value, "", "and doesn't come back");
+});
+
+await test("N5: a note with only a title or only people is kept", async () => {
+  const a = await openApp([]);
+  a.$("btn-new").click(); a.type("title", "Thesis meeting with Dr Lee"); a.app.showHome(); ok(a.rows().includes("Thesis meeting with Dr Lee"), "title only");
+  a.$("btn-new").click(); a.type("attendees", "Dr Lee, Sam"); a.app.showHome(); eq(savedNotes().length, 2, "people only"); ok(a.$("library-list").textContent.includes("Dr Lee, Sam"), "and they show in the list");
+  a.$("btn-new").click(); a.app.showHome(); eq(savedNotes().length, 2, "a note nobody touched still isn't saved");
+});
+
 // ---------- sharing as a link or a file ----------
 
 const sharedNote = { title: "Café plan <b>x</b>", createdAt: new Date(2026, 11, 30, 9).getTime(), duration: 1500, segments: [{ start: 12.4, speaker: "Ana", text: "The 4th works. <script>alert(1)</script>" }, { start: 30, speaker: null, text: "Fine 👍" }],
@@ -1963,7 +2045,7 @@ await test("e2e share: see what goes out, copy a link, open it, save it", async 
 });
 
 await test("source code never uses HTML-string sinks", async () => {
-  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "ask.js", "corrections.js", "words.js", "ranker.js", "rank-worker.js", "speech.js", "speech-worker.js", "live.js", "rewrite.js", "share.js", "sharelink.js", "shared.js"]) {
+  for (const f of ["app.js", "llm.js", "postprocess.js", "store.js", "transcribe.js", "upload.js", "instant.js", "ask.js", "corrections.js", "words.js", "ranker.js", "rank-worker.js", "speech.js", "speech-worker.js", "live.js", "rewrite.js", "share.js", "sharelink.js", "shared.js", "keep.js"]) {
     const src = await (await fetch(`../js/${f}`)).text();
     const hits = src.split("\n").filter((l) => /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|new Function|\beval\(|srcdoc/.test(l) && !/^\s*(\/\/|\*|\/\*\*)/.test(l));
     eq(hits, [], `${f} has no innerHTML/eval`);

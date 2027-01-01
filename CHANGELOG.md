@@ -4,6 +4,12 @@ Plain-English list of what changed. Newest first.
 
 ## 2027-01-01
 
+- **Fixed four ways to lose notes.**
+  - A damaged note in a restored backup could hide every note. Damaged notes are now mended and listed, including any already in your browser, so notes that had disappeared this way come back. The original text is kept aside.
+  - With the same note open in two tabs, typing in one could erase the transcript and notes made in the other. Each tab now picks up the other's changes, and lines typed in both are kept.
+  - Clearing all the text in a note wasn't saved, so the old text came back.
+  - A new note with only a title or people wasn't saved.
+
 - **Send a note as a link or a file.** The link carries the whole note inside it, so there is no account and nothing is uploaded. You see exactly what will be sent first, and the transcript and recording stay out unless you tick them. Anyone with the link can read it, and it can't be taken back.
 - The line you can say before recording mentions AI only when an AI service will write the notes.
 - Example notes open at once even when the browser's storage is stuck.
