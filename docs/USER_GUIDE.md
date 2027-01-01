@@ -21,7 +21,7 @@ If your microphone seems silent, a yellow banner says so. If no words were picke
 
 **Already have a recording?** Choose **Upload a recording** on the home page, or drop the file on the page. It is turned into text on your own device. The first time, you pick a speech model to download (52 to 385 MB, kept for next time).
 
-**Have a calendar invite?** Choose **From an invite** and pick the `.ics` file from the email. The title, people and agenda fill in.
+**Have a calendar invite?** On a new note, choose **Fill from an invite** and pick the `.ics` file from the email. The title, people and agenda fill in.
 
 ## 3. Read and fix the full notes
 - Your own lines stand out. Grey lines come from the conversation, and each has a time like `0:32`: hover to see the quote, tap to jump there and hear it.

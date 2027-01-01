@@ -4,6 +4,10 @@ Plain-English list of what changed. Newest first.
 
 ## 2027-01-01
 
+- **Less on the page until you need it.** Settings starts with one choice, this device or an AI service, and only then asks about keys. The layout of the notes moved to the ••• menu, and "Fill from an invite" to the new note it fills. People appears once there are two of them.
+- **Uploads are checked before anything downloads**, so a file that can't be read no longer costs you an 88 MB model or an empty note.
+- Titles the app makes up name the subject ("Pilot launch"), or keep the date when nothing stands out. People shows when you meet someone next, and no longer counts a future meeting as the last one.
+- The backup reminder ignores examples, and comes back a week after a backup if anything has changed. A silent microphone is mentioned once, without covering the live words.
 - **Ask shows fewer wrong lines.** It now says "I couldn't find that" unless a line is clearly the answer. On 120 new questions, wrong lines fell from 35% to 17% with the small search model and from 38% to 21% without it. The cost: it also misses more that was said. [All the numbers](docs/ON_DEVICE.md#ask), and a bigger model we tested and left out.
 - **Notes leave less out, and say what they left.** Open questions get their own heading even when the template has none, and corrections ("the 14th, not the 7th") and figures written as words count for more. If a line with a number, a date or something left open still isn't in the notes, the page says how many and shows them.
 - **Invites from another time zone show the right time**, including ones from Outlook. A zone that isn't recognised is named beside the time.

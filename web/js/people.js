@@ -33,17 +33,21 @@ export function peopleInMeeting(m) {
   return [...found.values()].map((p) => ({ key: p.key, name: bestName(p.spellings), spellings: p.spellings, roles: p.roles }));
 }
 
-/** Everyone across meetings, most recently seen first. */
-export function peopleIndex(meetings) {
+/** When a meeting was, or will be: a calendar invite's own time, not the day it was added here. */
+const dateOf = (m) => m.calendar?.start ?? m.createdAt ?? 0;
+
+/** Everyone across meetings, most recently seen first. `nextSeen` is the soonest meeting still ahead, if any. */
+export function peopleIndex(meetings, now = Date.now()) {
   const idx = new Map();
   for (const m of meetings) {
     for (const p of peopleInMeeting(m)) {
-      if (!idx.has(p.key)) idx.set(p.key, { key: p.key, name: p.name, spellings: [], meetings: [], roles: new Set(), lastSeen: 0 });
+      if (!idx.has(p.key)) idx.set(p.key, { key: p.key, name: p.name, spellings: [], meetings: [], roles: new Set(), lastSeen: 0, nextSeen: null });
       const e = idx.get(p.key);
       e.spellings.push(...p.spellings);
-      e.meetings.push({ id: m.id, title: m.title || "Untitled meeting", date: m.createdAt || 0 });
+      const date = dateOf(m);
+      e.meetings.push({ id: m.id, title: m.title || "Untitled meeting", date });
       p.roles.forEach((r) => e.roles.add(r));
-      e.lastSeen = Math.max(e.lastSeen, m.createdAt || 0);
+      if (date > now) e.nextSeen = Math.min(e.nextSeen ?? Infinity, date); else e.lastSeen = Math.max(e.lastSeen, date);
     }
   }
   for (const e of idx.values()) { e.meetings.sort((a, b) => b.date - a.date); e.name = bestName(e.spellings); delete e.spellings; }
@@ -68,8 +72,9 @@ function section(m, re) {
  * meetings together, their open action items, other open items from those meetings,
  * recent decisions and unanswered questions.
  */
-export function personBrief(meetings, key) {
-  const shared = meetings.filter((m) => peopleInMeeting(m).some((p) => p.key === key)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+export function personBrief(meetings, key, now = Date.now()) {
+  const shared = meetings.filter((m) => peopleInMeeting(m).some((p) => p.key === key)).sort((a, b) => dateOf(b) - dateOf(a)), met = shared.find((m) => dateOf(m) <= now), next = shared.filter((m) => dateOf(m) > now).at(-1);
+  const brief = (m) => (m ? { id: m.id, title: m.title || "Untitled meeting", date: dateOf(m) } : null);
   const name = shared.length ? bestName(shared.flatMap((m) => peopleInMeeting(m).find((p) => p.key === key).spellings)) : key;
   const actions = shared.flatMap(extractActions).filter((a) => !a.done);
   const theirs = actions.filter((a) => a.owner && personKey(a.owner) === key);
@@ -77,8 +82,8 @@ export function personBrief(meetings, key) {
   const pick = (re) => shared.slice(0, 5).flatMap((m) => section(m, re).map((text) => ({ text, meetingId: m.id, meetingTitle: m.title || "Untitled meeting" }))).slice(0, 8);
   return {
     key, name,
-    meetings: shared.map((m) => ({ id: m.id, title: m.title || "Untitled meeting", date: m.createdAt || 0, enhanced: !!m.enhanced })),
-    last: shared[0] ? { id: shared[0].id, title: shared[0].title || "Untitled meeting", date: shared[0].createdAt || 0 } : null,
+    meetings: shared.map((m) => ({ id: m.id, title: m.title || "Untitled meeting", date: dateOf(m), enhanced: !!m.enhanced })),
+    last: brief(met), next: brief(next),
     theirActions: theirs, otherActions: others,
     decisions: pick(DECISIONS), questions: pick(QUESTIONS),
   };

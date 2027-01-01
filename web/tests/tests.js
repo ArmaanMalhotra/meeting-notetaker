@@ -556,6 +556,8 @@ await test("backup reminder rule", () => {
   eq(backupStatus(ms(3, now - day), now - 3 * day, now), { changed: 3, days: 3, due: false }, "backed up 3 days ago: wait");
   eq(backupStatus(ms(3, now - day), now - 8 * day, now).due, true, "a week+ and 3 changed: nudge");
   eq(backupStatus(ms(5, now - 9 * day), now - 8 * day, now).changed, 0, "nothing changed since the backup");
+  eq(backupStatus(ms(1, now - day), now - 8 * day, now).due, true, "N10: one note changed since a backup a week ago is enough");
+  eq(backupStatus([...ms(2, now), ...ms(4, now).map((m) => ({ ...m, engine: "sample" }))], null, now), { changed: 2, days: null, due: false }, "N10: examples don't count");
 });
 
 await test("action items → calendar: due dates resolved from the meeting date", () => {
@@ -1157,6 +1159,7 @@ await test("e2e no key: an uploaded recording is transcribed on the device", asy
   const go = () => { const job = { done: false }; w.__app.uploadAudio(file).finally(() => { job.done = true; }); return job; };
   const dialog = () => doc().getElementById("model-dialog");
 
+  if (location.search === "?fast") { skipped.push("on-device transcription, end to end (no audio decoding with the virtual clock)"); return; }
   let job = go();
   ok(await until(() => dialog().open), "says what will be downloaded before downloading");
   ok(/\d+ MB, one time/.test(dialog().textContent), "with its size");
@@ -1164,7 +1167,6 @@ await test("e2e no key: an uploaded recording is transcribed on the device", asy
   ok(await until(() => job.done), "cancel");
   eq(w.__app.meeting.segments.length, 0, "cancel changes nothing");
 
-  if (location.search === "?fast") { skipped.push("on-device transcription, end to end (no audio decoding with the virtual clock)"); return; }
   job = go(); await until(() => dialog().open);
   doc().getElementById("model-form").requestSubmit();
   ok(await until(() => doc().querySelector("#interim progress")), "progress is shown while it downloads");
@@ -1763,7 +1765,7 @@ await test("e2e backup reminder", async () => {
   const w = frame.contentWindow, doc = () => frame.contentDocument;
   w.__app.importMeetings({ meetings: [1, 2, 3].map((i) => ({ id: `b${i}`, title: `M${i}`, createdAt: i, updatedAt: Date.now(), notes: "x", segments: [] })) });
   doc().getElementById("btn-library").click();
-  ok(!doc().getElementById("backup-nudge").hidden && doc().getElementById("backup-nudge-text").textContent.includes("3 meetings never backed up"), "library says 3 meetings aren't backed up");
+  ok(!doc().getElementById("backup-nudge").hidden && doc().getElementById("backup-nudge-text").textContent.includes("3 notes never backed up"), "library says 3 meetings aren't backed up");
   w.URL.createObjectURL = () => "blob:x";             // don't actually download in the test
   doc().getElementById("btn-backup-now").click();
   ok(doc().getElementById("backup-nudge").hidden, "nudge gone after backing up");
@@ -1951,6 +1953,39 @@ await test("N7, N9: Watch an example plays one, with plain numbers and one name 
   ok(a.$("transcript").textContent.includes("Priya:"), "on the page too");
   const others = [...a.w.document.querySelectorAll(".more-examples button")]; eq(others.map((b) => b.dataset.sample), ["lecture", "customer", "one_on_one", "doctor"], "the other examples are offered at the end");
   others[3].click(); ok(await a.until(() => a.$("title").value === "Dr. Okafor visit" && a.app.session), "and play when picked"); await a.app.stopRecording();
+});
+
+await test("N8: a silent microphone is mentioned once, in the banner", async () => {
+  const a = await openApp([plainNote("mic")], "#note=mic");
+  a.app.micWarning("Your microphone is silent."); const text = a.$("banner").textContent, toast = a.w.document.querySelector(".toast");
+  ok(text.includes("silent"), "the banner says so"); ok(!toast || toast.hidden || !toast.textContent.includes("silent"), "and nothing covers the live words");
+  a.app.micWarning(null); ok(!a.$("banner").textContent.includes("silent") || a.$("banner").hidden, "gone once there's sound");
+});
+
+await test("N11: a file that can't be read is found out before any download, and you stay where you were", async () => {
+  const a = await openApp([plainNote("one")]);
+  await a.app.uploadAudio(new a.w.File([new Uint8Array(2000).fill(7)], "junk.mp3", { type: "audio/mpeg" }));
+  ok(!a.$("model-dialog").open, "no download is offered"); eq([a.w.document.body.dataset.view, a.rows().length, savedNotes().length], ["home", 1, 1], "still on the home page, with no empty note");
+  ok(/couldn't read that file/.test(a.w.document.body.textContent), "and it says why");
+});
+
+await test("N12: titles say what it was about, and a meeting still ahead isn't 'last met'", async () => {
+  const say = (...list) => list.map((text, i) => ({ idx: i, start: i * 8, end: i * 8 + 6, speaker: null, text }));
+  eq(instantTitle({ segments: say("The pilot launch is on March fourteenth, not March seventh like we said before.", "We decided to go with the community hall for the venue.", "Maria will send the invitation email by Friday.") }), "Pilot launch", "after the first thing with a date");
+  eq(instantTitle({ segments: say("Yeah, cool cool.", "Okay, see you on Friday then.", "Right, lovely.") }), "", "nothing stands out: the date stays as the title");
+  const now = Date.now(), day = 864e5, people = peopleIndex([plainNote("a", { attendees: ["Ann"], createdAt: now, calendar: { start: now + 4 * day } }), plainNote("b", { attendees: ["Ann", "Bob"], createdAt: now, calendar: { start: now - 9 * day } })], now), ann = people.find((p) => p.key === "ann");
+  eq([ann.nextSeen, ann.lastSeen, people.find((p) => p.key === "bob").nextSeen], [now + 4 * day, now - 9 * day, null], "next and last use the meeting's own date");
+  const b = personBrief([plainNote("a", { attendees: ["Ann"], createdAt: now, calendar: { start: now + 4 * day } })], "ann", now); eq([b.last, b.next.date], [null, now + 4 * day], "never met yet");
+});
+
+await test("less on the page until it's needed", async () => {
+  const a = await openApp([plainNote("one", { attendees: ["Ann"] })]);
+  ok(a.$("btn-people").hidden, "no People button for one person"); ok(a.$("btn-ics").closest("#note"), "the invite button isn't on the home page");
+  a.$("btn-new").click(); ok(!a.$("btn-ics").hidden, "it's on a new note"); a.app.meeting.segments.push({ idx: 0, start: 0, end: 2, speaker: null, text: "Hello" }); a.app.showNote(); ok(a.$("btn-ics").hidden, "and goes once the meeting is there"); ok(a.$("template").closest("#more-menu"), "the layout is in the menu");
+  a.$("btn-settings").click(); ok(a.$("s-mode-device").checked && a.$("s-provider-row").hidden && a.$("s-key-row").hidden && a.$("s-remember-row").hidden, "Settings starts with one choice, and no talk of keys");
+  a.$("s-mode-service").click(); ok(!a.$("s-provider-row").hidden && !a.$("s-key-row").hidden && !a.$("s-remember-row").hidden && a.$("s-provider").value === "anthropic", "the services appear when asked for");
+  a.$("s-mode-device").click(); ok(a.$("s-provider").value === "device" && a.$("s-key-row").hidden, "and go again"); a.$("settings-form").requestSubmit();
+  const b = await openApp([plainNote("one", { attendees: ["Ann", "Bob"] })]); ok(await b.until(() => !b.$("btn-people").hidden), "two people: there it is");
 });
 
 await test("N1: a damaged note already in storage hides nothing and opens", async () => {

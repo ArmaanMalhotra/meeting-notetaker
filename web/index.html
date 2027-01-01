@@ -69,7 +69,6 @@
     <button class="quiet-btn" id="btn-sample" title="Plays a short made-up meeting at 5× speed. No microphone needed."><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Watch an example</button>
     <button class="quiet-btn" id="btn-upload" title="Turn a recording you already have into notes (voice memo, Zoom, phone call). You can also drop a file on the page."><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Upload a recording</button>
     <input type="file" id="file-input" accept="audio/*,video/*,.m4a,.mp3,.wav,.webm,.mp4,.ogg,.flac" hidden>
-    <button class="quiet-btn" id="btn-ics" title="Start from a calendar invite (.ics file): fills in the title, who's coming and the agenda. You can also drop the file on the page."><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>From an invite</button>
     <input type="file" id="ics-input" accept=".ics,text/calendar" hidden>
   </div>
   <div class="backup-nudge" id="backup-nudge" hidden><span id="backup-nudge-text"></span> <button class="link" id="btn-backup-now">Back up now</button></div>
@@ -110,6 +109,7 @@
         <button role="menuitem" id="btn-fill" title="Put your cursor on a heading or line in My notes first">Fill this section from the conversation <kbd>⌘J</kbd></button>
         <button role="menuitem" id="btn-fixword" title="Replace a misheard word or name everywhere in this note">Fix a misheard word</button>
         <button role="menuitem" id="btn-upload-here" title="Voice memo, Zoom, phone call">Add a recording from a file</button>
+        <label class="menu-row" id="template-chip" title="How the full notes are laid out">Layout <select id="template" aria-label="Layout of the full notes"></select></label>
         <button role="menuitem" id="btn-rewrite" hidden>Write the full notes again</button>
         <button role="menuitem" id="btn-versions" hidden title="The last 3 versions are kept">Earlier version</button>
         <button role="menuitem" class="danger" id="btn-delete">Delete note</button>
@@ -122,9 +122,9 @@
     <textarea id="title" class="title-input" rows="1" placeholder="New note" aria-label="Title" maxlength="120"></textarea>
     <div class="meeting-meta">
       <span class="meta-chip" id="cal-when"></span>
+      <button class="meta-chip" id="btn-ics" title="Fills in the title, who's coming and the agenda from a calendar invite (.ics file). You can also drop the file on the page."><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>Fill from an invite</button>
       <label class="meta-chip" for="attendees"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg><input id="attendees" class="attendees-input" placeholder="Add people" aria-label="People in the meeting, separated by commas" maxlength="400" autocomplete="off"></label>
       <label class="meta-chip"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg><select id="folder" class="folder-select" aria-label="Folder" title="Put this note in a folder"></select></label>
-      <label class="meta-chip" id="template-chip" title="How the full notes are laid out"><svg class="i" aria-hidden="true"><use href="#i-lines"/></svg><select id="template" aria-label="Notes template"></select></label>
     </div>
 
     <div class="tab-body" id="body-mine">
@@ -186,7 +186,6 @@
     <div id="transcript-empty" class="empty small"><p>What's said appears here while you record.</p></div>
     <div id="transcript" class="transcript" aria-live="polite"></div>
     <div id="interim" class="interim"></div>
-    <div class="engine-line"><span id="engine-label"></span> <button class="link" id="btn-engine">Change</button></div>
     <audio id="audio" preload="metadata" hidden></audio>
     <div id="player" class="player" hidden>
       <button class="icon-btn" id="btn-play" aria-label="Play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
@@ -234,7 +233,9 @@
 
     <fieldset>
       <legend>AI for notes</legend>
-      <label>Provider <select id="s-provider" class="select"></select></label>
+      <label class="check"><input type="radio" name="s-mode" id="s-mode-device" value="device"> On this device: free and private, nothing to set up</label>
+      <label class="check"><input type="radio" name="s-mode" id="s-mode-service" value="service"> With an AI service, using your own key: smoother, better written notes</label>
+      <label id="s-provider-row">Service <select id="s-provider" class="select"></select></label>
       <label id="s-base-row" hidden>Service address <input id="s-base" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://… or http://localhost:11434"></label>
       <label id="s-key-row">API key
         <span class="row"><input id="s-key" type="password" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="s-check">Check key</button></span>
@@ -274,8 +275,8 @@
 
     <fieldset>
       <legend>Privacy</legend>
-      <label class="check"><input type="checkbox" id="s-remember"> Remember keys on this device (otherwise they're forgotten when you close the tab)</label>
-      <p class="hint">Keys go straight from this page to the provider you pick. There's no server in between, and the page never loads code from other sites. Uploaded recordings are transcribed on this device unless you add a Deepgram or OpenAI key.</p>
+      <label class="check" id="s-remember-row"><input type="checkbox" id="s-remember"> Remember keys on this device (otherwise they're forgotten when you close the tab)</label>
+      <p class="hint" id="s-keys-hint">Keys go straight from this page to the provider you pick. There's no server in between, and the page never loads code from other sites. Uploaded recordings are transcribed on this device unless you add a Deepgram or OpenAI key.</p>
       <label class="check"><input type="checkbox" id="s-askmodel"> Better answers in Ask, with a small search model (31 MB, downloaded once). It runs on this device</label>
       <label class="check"><input type="checkbox" id="s-consent"> Remind me to ask for consent before each recording</label>
       <span class="row"><button type="button" class="btn" id="s-forget">Forget keys</button><button type="button" class="btn danger" id="s-wipe">Delete all notes</button></span>

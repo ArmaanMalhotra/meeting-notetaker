@@ -78,13 +78,13 @@ export function patchMeeting(id, fn) {
 }
 
 /**
- * Notes live only in this browser, so nudge for a backup when at least 3 saved meetings changed since the last
- * one and it's been a week (or there has never been one).
+ * Notes live only in this browser, so nudge for a backup once there are 3 notes and never was one, or when a week after
+ * the last one any note has changed. The made-up examples don't count.
  */
 export function backupStatus(meetings, lastBackupAt, now = Date.now()) {
-  const changed = meetings.filter((m) => (m.updatedAt || m.createdAt || 0) > (lastBackupAt || 0)).length;
+  const changed = meetings.filter((m) => m.engine !== "sample" && (m.updatedAt || m.createdAt || 0) > (lastBackupAt || 0)).length;
   const days = lastBackupAt ? Math.floor((now - lastBackupAt) / 864e5) : null;
-  return { changed, days, due: changed >= 3 && (days == null || days >= 7) };
+  return { changed, days, due: days == null ? changed >= 3 : changed >= 1 && days >= 7 };
 }
 
 /** Deletes a note and its audio. Returns a function that puts both back where they were (until the page closes). */

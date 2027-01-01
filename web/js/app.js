@@ -258,7 +258,7 @@ function renderStatus() {
   $("btn-enhance").hidden = !note || live || !!busy || !(talk || (!onDevice() && userNotes().trim())) || (written && !stale);
   $("enhance-label").textContent = written ? "Update full notes" : "Write full notes";
   $("note-tabs").hidden = !written; $("share-menu").hidden = !written; $("btn-rewrite").hidden = !written;
-  $("template-chip").hidden = !talk && !written;
+  $("template-chip").hidden = !talk && !written; $("btn-ics").hidden = talk || written || live || meeting.calendar?.start != null;
   $("btn-catchup").hidden = !talk;
   for (const id of ["btn-fill", "btn-fixword"]) $(id).hidden = !talk;
   renderTicker();
@@ -270,12 +270,6 @@ function renderTicker() {
   const words = live ? $("interim").textContent || meeting.segments.at(-1)?.text || (session.state === "recording" ? "Listening…" : "") : "";
   $("ticker").textContent = words; $("ticker").hidden = !words;
   $("consent-strip").hidden = !live || session.engine === "sample" || !!settings.consentSkip || !session.remind;
-}
-
-function renderEngineLine() {
-  const e = ENGINES[session?.engine || engineFor(settings.engine)] || ENGINES.browser;
-  const id = activeProvider();
-  $("engine-label").textContent = `Transcript: ${e.label}. Notes: ${PROVIDERS[id].label}${id === "mock" || id === "device" ? "" : ", " + (aiConfig().model || "no model")}.`;
 }
 
 function setupBanner() {
@@ -635,7 +629,7 @@ async function startRecording(engine = settings.engine, { call = false } = {}) {
   } catch (e) {
     session = null; renderStatus(); toast(errorText(e), true, 8000); return;
   }
-  renderStatus(); renderEngineLine(); tickTimer();
+  renderStatus(); tickTimer();
   if (engine === "sample") { if (isWide()) showSide("transcript"); } else editor.focus();
 }
 
@@ -662,8 +656,9 @@ $("btn-call").onclick = () => startRecording(settings.engine, { call: true });
 
 /** A warning banner while recording (mic silent / no words); null clears it. */
 function micWarning(msg) {
-  if (msg) { banner([h("span", {}, msg)], "warn mic"); toast(msg, true, 6000); }
-  else if ($("banner")?.classList.contains("mic")) banner(null);
+  if (msg) {
+    banner([h("span", {}, msg)], "warn mic");      // not also as a pop-up: that would cover the live words
+  } else if ($("banner")?.classList.contains("mic")) banner(null);
 }
 
 /** The "tell everyone you're recording" reminder. Resolves true to go ahead. */
@@ -673,7 +668,7 @@ function askConsent(call) {
   $("consent-line").textContent = consentLine();
   const where = () => { $("consent-speech").hidden = engineFor(settings.engine, call) !== "browser"; };
   where();
-  $("consent-device").onclick = () => { settings.engine = "device"; store.saveSettings(settings); renderEngineLine(); where(); toast("OK. The next step picks a speech model for this device."); };
+  $("consent-device").onclick = () => { settings.engine = "device"; store.saveSettings(settings); where(); toast("OK. The next step picks a speech model for this device."); };
   return new Promise((resolve) => {
     let settled = false;
     const done = (go) => {
@@ -742,7 +737,7 @@ async function doStopRecording() {
   save();
   const loading = loadMeetingAudio();
   if (s.audioBlob?.size) await loading;   // nothing was recorded (an example): the notes need not wait for storage
-  renderStatus(); renderEngineLine();
+  renderStatus();
   if (!m.unfinished && !meeting.segments.length) toast("Stopped. No words were heard, so there's only your own notes.");
 }
 
@@ -813,11 +808,12 @@ function showProgress(text, share) {
 }
 
 /** Transcribe a file on this device, adding lines as they're recognised. */
-async function transcribeOnDevice(file, model, signal, offset = 0) {
-  if (file.size > DECODE_LIMIT) throw new Error("That file is over 200 MB, which is too big to open in the browser. Export just the audio (for example as .m4a) and try again.");
+const tooBig = (file) => { if (file.size > DECODE_LIMIT) throw new Error("That file is over 200 MB, which is too big to open in the browser. Export just the audio (for example as .m4a) and try again."); };
+async function transcribeOnDevice(file, model, signal, offset = 0, opened = null) {
+  tooBig(file);
   navigator.storage?.persist?.().catch(() => {});             // ask the browser to keep the model
   showProgress("Opening the recording…", 0);
-  const { samples } = await decodeTo16k(file);
+  const { samples } = opened || await decodeTo16k(file);
   const have = await isDownloaded(model);
   await speech.load(model, { signal, onProgress: (p) => showProgress(have ? "Starting the speech model…" : `Downloading the speech model, one time only: ${megabytes(p * model.size)} of ${megabytes(model.size)}`, p) });
   const total = samples.length / 16000;
@@ -832,6 +828,11 @@ async function uploadAudio(file) {
   if (session) { toast("Stop the recording first."); return; }
   if (!notBusy()) return;
   const choice = uploadEngine();
+  let opened = null;
+  if (choice.engine === "device") {                            // find out that it can't be read before asking to download anything
+    setBusy("Opening the recording…");
+    try { tooBig(file); opened = await decodeTo16k(file); } catch (e) { toast(errorText(e), true, 9000); return; } finally { setBusy(null); }
+  }
   const model = choice.engine === "device" ? await pickSpeechModel(`“${file.name}” is turned into text here on your device, so the recording is never uploaded. That needs a speech model, which is downloaded once and then works offline.`) : null;
   if (choice.engine === "device" && !model) return;
   if (atHome() || meeting.segments.length) { if (!canSwitch()) return; switchTo(newMeeting()); }  // inside a note, keep what was typed for it
@@ -845,7 +846,7 @@ async function uploadAudio(file) {
   let done = false;
   try {
     let segs, total = 0;
-    if (model) ({ segs, total } = await transcribeOnDevice(file, model, currentAbort.signal));
+    if (model) ({ segs, total } = await transcribeOnDevice(file, model, currentAbort.signal, 0, opened));
     else segs = await transcribeFile(file, { ...choice, language: settings.language || navigator.language || "", vocabulary: parseVocab(settings.vocabulary), signal: currentAbort.signal,
       onProgress: (i, n, msg) => { $("interim").textContent = msg || (n > 1 ? `Transcribing part ${Math.min(i + 1, n)} of ${n} with ${label}…` : `Transcribing with ${label}…`); } });
     if (!segs.length) throw new Error("No speech was found in that file.");
@@ -1541,7 +1542,12 @@ function betterLater(m, question) {
 /** After a quick answer: fetch the model if that was agreed to, or ask, once. */
 function wantAskModel() {
   if (settings.askModel || settings.askModelHere) getAskModel();
-  else if (settings.askModel === undefined) { offered = true; renderAskModel(); }
+  else if (settings.askModel === undefined) {                  // after the first answer, and once more when one comes back empty
+    const empty = !(meeting.chat.at(-1)?.lines || []).some((l) => l.citations?.length), before = settings.askOffers || 0;
+    offered = before === 0 || (before === 1 && empty);
+    if (offered) { settings.askOffers = before + 1; store.saveSettings(settings); }
+    renderAskModel();
+  }
 }
 function answerAskModel(yes) {
   offered = false; settings.askModel = yes; store.saveSettings(settings);
@@ -1571,7 +1577,7 @@ function renderAskModel() {
   if (el.hidden) return;
   if (loading) el.replaceChildren(`Getting better at finding answers: ${Math.round(ranker.share * 100)}% of ${RANK_MODEL.download}, once. It stays on this device.`);
   else if (ranker.failed) el.replaceChildren("The search model didn't download, so answers go by the words alone. ", h("button", { class: "link", onclick: getAskModel }, "Try again"));
-  else el.replaceChildren(h("span", {}, `This answer comes from matching words. A small search model finds the right moment more often. It's a ${RANK_MODEL.download} download, once, and runs on this device.${onMobileData() ? " You seem to be on mobile data." : ""}`),
+  else el.replaceChildren(h("span", {}, `This answer comes from matching words. A small search model (${RANK_MODEL.download}, once) finds the right moment more often, on this device.${onMobileData() ? " You seem to be on mobile data." : ""}`),
     h("span", { class: "choices" }, h("button", { class: "btn primary", onclick: () => answerAskModel(true) }, `Download ${RANK_MODEL.download}`), h("button", { class: "btn", onclick: () => answerAskModel(false) }, "No thanks")));
 }
 
@@ -1803,7 +1809,7 @@ $("btn-backup-now").onclick = () => $("btn-export").click();
 function renderBackupNudge(all = store.loadMeetings()) {
   const b = store.backupStatus(all, settings.lastBackupAt);
   $("backup-nudge").hidden = !b.due;
-  if (b.due) $("backup-nudge-text").textContent = `${b.changed} meeting${b.changed === 1 ? "" : "s"} ${b.days == null ? "never backed up" : `changed since your last backup (${b.days} days ago)`}. Notes live only in this browser.`;
+  if (b.due) $("backup-nudge-text").textContent = `${b.changed} note${b.changed === 1 ? "" : "s"} ${b.days == null ? "never backed up" : `changed since your last backup (${b.days} days ago)`}. Notes live only in this browser.`;
   return b.due;
 }
 let nudgedThisSession = false;
@@ -1859,7 +1865,8 @@ let actionsCountTimer = null;
 function scheduleActionsCount() { clearTimeout(actionsCountTimer); actionsCountTimer = setTimeout(updateActionsCount, 1500); }
 function updateActionsCount() {
   clearTimeout(actionsCountTimer);
-  const open = allActions(everyMeeting()).filter((it) => !it.done).length;
+  const every = everyMeeting(), open = allActions(every).filter((it) => !it.done).length;
+  $("btn-people").hidden = peopleIndex(every).length < 2;       // a page about one person, or nobody, isn't worth a button
   $("actions-count").textContent = String(open); $("actions-count").hidden = !open;
   $("btn-actions").setAttribute("aria-label", open ? `Action items (${open} open)` : "Action items");
 }
@@ -1943,7 +1950,7 @@ function renderPeople() {
     h("p", { class: "hint" }, "Everyone named in your meetings: renamed speakers, action-item owners and calendar attendees. Click a person for a brief before you meet them again."),
     h("ul", { class: "library-list people-list" }, ...(all.length ? all.map((p) => h("li", { onclick: () => renderPerson(p.key) },
       h("div", { class: "grow" }, h("div", { class: "t" }, p.name),
-        h("div", { class: "meta" }, `${p.meetings.length} meeting${p.meetings.length === 1 ? "" : "s"} · last ${fmtDate(p.lastSeen)}`))))
+        h("div", { class: "meta" }, `${p.meetings.length} meeting${p.meetings.length === 1 ? "" : "s"} ${p.nextSeen ? ` · next ${fmtDate(p.nextSeen)}` : ""}${p.lastSeen ? ` · last ${fmtDate(p.lastSeen)}` : ""}`))))
       : [h("li", { class: "meta" }, "No names yet. Click a speaker label in a transcript (e.g. “Speaker 2:”) to name them, or record a meeting with action items.")])));
 }
 
@@ -1956,7 +1963,7 @@ function renderPerson(key) {
   $("people-body").replaceChildren(
     h("button", { class: "back-btn", onclick: renderPeople }, "← Everyone"),
     h("div", { class: "brief" },
-      b.last ? h("p", { class: "hint" }, `Last met ${fmtDate(b.last.date)} in “${b.last.title}” · ${b.meetings.length} meeting${b.meetings.length === 1 ? "" : "s"} together`) : null,
+      h("p", { class: "hint" }, [b.next && `Next: “${b.next.title}”, ${fmtDate(b.next.date)}`, b.last && `Last met ${fmtDate(b.last.date)} in “${b.last.title}”`, `${b.meetings.length} meeting${b.meetings.length === 1 ? "" : "s"} together`].filter(Boolean).join(" · ")),
       h("div", { class: "brief-tools" },
         h("button", { class: "chip-btn", title: "Ask the AI for a short brief from every meeting with this person", onclick: () => prepWithAI(b) }, "Prep me"),
         h("button", { class: "chip-btn", onclick: () => navigator.clipboard.writeText(briefMarkdown(b)).then(() => toast("Brief copied."), () => toast("Couldn't copy.", true)) }, "Copy brief")),
@@ -1990,7 +1997,7 @@ const needsKey = (p) => p.kind !== "mock" && p.kind !== "device";
 function openSettings(focus) {
   draftKeys = { ...keys }; shownProvider = null;
   const sp = $("s-provider");
-  sp.replaceChildren(...Object.entries(PROVIDERS).filter(([id]) => id !== "mock" || settings.provider === "mock").map(([id, p]) => h("option", { value: id }, p.label)));
+  sp.replaceChildren(...Object.entries(PROVIDERS).filter(([id]) => id !== "mock" || settings.provider === "mock").map(([id, p]) => h("option", { value: id, hidden: id === "device" }, p.label)));
   sp.value = settings.provider;
   $("s-engine").replaceChildren(...Object.entries(ENGINES).filter(([id]) => id !== "sample").map(([id, e]) => h("option", { value: id }, e.label + (id === "browser" && !browserSpeechSupported() ? " — not in this browser" : ""))));
   $("s-engine").value = settings.engine === "sample" ? "browser" : settings.engine;
@@ -2017,10 +2024,13 @@ function syncProviderFields(initial = false) {
   }
   const id = $("s-provider").value; const p = PROVIDERS[id];
   shownProvider = id;
+  const service = id !== "device";
+  $("s-mode-device").checked = !service; $("s-mode-service").checked = service; $("s-provider-row").hidden = !service;
+  syncKeyRows();
   $("s-key-row").hidden = !needsKey(p); $("s-model-row").hidden = !needsKey(p);
   $("s-base-row").hidden = !p.custom;
   $("s-key").value = draftKeys[id] || ""; $("s-key").placeholder = p.keyHint;
-  $("s-key-help").replaceChildren(...(p.kind === "device" ? ["Works straight away: your notes and the transcript are organised right here, and nothing is sent anywhere. For notes that are reworded and summarised, pick an AI provider and add your key."]
+  $("s-key-help").replaceChildren(...(p.kind === "device" ? ["Your notes and the transcript are organised right here, without an AI model, and nothing is sent anywhere."]
     : p.kind === "mock" ? ["Canned output for testing."]
     : p.custom ? ["For any service that speaks the OpenAI API. Examples: Ollama on this computer → http://localhost:11434 (start it with OLLAMA_ORIGINS=* so browsers may connect); LM Studio → http://localhost:1234; Azure, Fireworks, Perplexity… → the https:// address in their docs. Then press Check key."]
     : ["Get a key: ", h("a", { href: p.keyUrl, target: "_blank", rel: "noopener" }, p.keyUrl.replace(/^https:\/\//, "")),
@@ -2033,8 +2043,15 @@ function syncProviderFields(initial = false) {
   if (initial) $("s-base").value = settings.customBase || "";
 }
 
+/** Nothing about keys until something that needs one is chosen. */
+function syncKeyRows() {
+  const needed = needsKey(PROVIDERS[$("s-provider").value]) || ENGINES[$("s-engine").value]?.needsKey || Object.values(keys).some(Boolean);
+  for (const x of ["s-remember-row", "s-keys-hint", "s-forget"]) $(x).hidden = !needed;
+}
+
 function syncEngineFields() {
   const e = $("s-engine").value;
+  syncKeyRows();
   $("s-dg-row").hidden = $("s-dg-help").hidden = e !== "deepgram";
   $("s-oai-row").hidden = e !== "openai";
   $("s-engine-help").textContent = {
@@ -2046,6 +2063,8 @@ function syncEngineFields() {
 }
 
 $("s-provider").addEventListener("change", () => syncProviderFields());
+$("s-mode-device").addEventListener("change", () => { $("s-provider").value = "device"; syncProviderFields(); });
+$("s-mode-service").addEventListener("change", () => { $("s-provider").value = Object.keys(PROVIDERS).find((id) => needsKey(PROVIDERS[id]) && (draftKeys[id] || keys[id])) || "anthropic"; syncProviderFields(); $("s-key").focus(); });
 // Pasted e.g. an OpenAI key while "Anthropic" is selected? Switch the provider to match.
 $("s-key").addEventListener("input", () => {
   const key = $("s-key").value.trim();
@@ -2096,7 +2115,7 @@ function applySettings() {
   const dg = $("s-deepgram").value.trim(); if (dg) keys.deepgram = dg; else delete keys.deepgram;
   const oa = $("s-openai").value.trim(); if (oa) keys.openaiStt = oa; else delete keys.openaiStt;
   store.saveSettings(settings); store.saveKeys(keys, settings.rememberKeys);
-  renderEngineLine(); setupBanner();
+  setupBanner();
 }
 
 // ---------------- wiring ----------------
@@ -2125,7 +2144,6 @@ $("btn-enhance").onclick = enhance;
 $("btn-fill").onclick = fillAtCursor;
 $("btn-catchup").onclick = catchUp;
 $("btn-settings").onclick = () => openSettings();
-$("btn-engine").onclick = () => openSettings("engine");
 $("btn-library").onclick = () => showHome();
 $("btn-new").onclick = () => { if (!canSwitch()) return; switchTo(newMeeting()); showNote(); editor.focus(); };
 $("title").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); editor.focus(); } });
@@ -2159,11 +2177,11 @@ if ("serviceWorker" in navigator && location.protocol !== "file:" && !params.has
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-fillTemplates(); renderRecipes(); renderEngineLine(); loadIntoUI(); route(); setupBanner(); updateActionsCount();
+fillTemplates(); renderRecipes(); loadIntoUI(); route(); setupBanner(); updateActionsCount();
 
 // Demo/screenshot hooks: ?demo=enhanced (sample + offline AI, enhanced) · ?demo=transcript (sample loaded) · ?demo=consent · ?demo=actions · ?demo=people · ?demo=sample-doctor (or -lecture, -customer, -one_on_one)
 if (params.get("demo")) {
-  banner(null); renderEngineLine();
+  banner(null);
   meeting = newMeeting(); meeting.engine = "sample"; meeting.title = SAMPLE_MEETING.title; meeting.notes = SAMPLE_MEETING.notes;
   meeting.segments = SAMPLE_MEETING.segments.map((s) => ({ ...s })); meeting.duration = 160;
   loadIntoUI(); showNote({ push: false });
@@ -2194,4 +2212,4 @@ if (params.get("demo")) {
     ]);
   }
 }
-window.__app = { playSample: (id) => playSample(SAMPLES.find((x) => x.id === id)), get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests
+window.__app = { micWarning, playSample: (id) => playSample(SAMPLES.find((x) => x.id === id)), get settings() { return settings; }, showHome, showNote, stopAndWrite, get meeting() { return meeting; }, switchVersion, get lastIcs() { return lastIcs; }, editSegment, fixWord, applyInvite, importInvite, contextBlock, renderPerson, get customRecipes() { return customRecipes; }, get lastMailto() { return lastMailto; }, get lastShort() { return lastShort; }, enhancedMarkdown, renderActions, get session() { return session; }, startRecording, stopRecording, openMeeting, setAskScope, get globalChat() { return globalChat; }, enhance, fillAtCursor, addDetail, ask, catchUp, uploadAudio, speech, ranker, renameSpeaker, importMeetings, renderLibrary }; // for tests

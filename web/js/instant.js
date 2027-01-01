@@ -675,11 +675,30 @@ export function instantCatchUp({ segments, attendees = [] }) {
   return out.length ? out : ctx.units.slice(-3).map((u) => line(`- ${condense(u.raw)}`, [u.i]));
 }
 
-/** A name for the meeting from its main topics. */
+// Words people say a lot in any meeting, so they don't name one.
+const NOT_A_TITLE = new Set("yeah yep yes okay hiya hello hey sorry thanks thank please cool lovely brilliant great good right left sure fine bit lot kind sort stuff thing things way time times today tomorrow tonight morning afternoon evening weekend monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december sixteen seventeen eighteen nineteen thirteen fourteen fifteen sixty seventy eighty ninety first second third last next past half quarter maybe actually really probably everyone everybody anybody somebody guys room come coming going bring bringing leave leaving stay start started stop need needs want wants think thinking know look looking put take taking give ask tell talk said say mean feel keep call called work working works make making done check move moved open sign nice little whole better best worse bad true wrong different same extra plan dead write eat drinking night home front count note date milligram litre per end".split(" ").map(stem));
+const NUMBER_WORD = /\d|^(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)|(?:teen|teenth|tieth|first|second|third)$/i;
+/** What the first date, price or decision is about: "The pilot launch is on March fourteenth" → "pilot launch". */
+const ABOUT = /^(?:(?:so|and|okay|right|now|well),?\s+)*(?:the|our)\s+((?:\p{L}[\p{L}'-]*\s+){0,2}\p{L}[\p{L}'-]*)\s+(?:is|are|was|were|will|has|moves?|moved|starts?|closes?|opens?|goes)\b/iu;
+/** A title from what was said most, or "" when nothing stands out (the note then keeps its date as the title). */
 export function instantTitle({ segments, notes = "" }) {
   const headings = parseNotes(notes).filter((b) => b.heading).map((b) => b.heading.replace(/^#+\s*/, "")).filter((x) => !/^(?:agenda|notes|to-?do|questions|prep)$/i.test(x));
-  const ctx = buildContext({ segments });
-  const names = headings.length ? headings : [nameTopic(ctx.units, { ...ctx, idf: () => 1 }), ...topicBlocks(ctx, { minutes: minutesOf(segments) }).sort((a, b) => b.units.length - a.units.length).map((t) => t.name)];
-  const uniq = names.filter((x, i) => x !== "Discussion" && !names.slice(0, i).some((y) => overlap(terms(x), terms(y)) > 0)).slice(0, 2);
-  return uniq.length < 2 ? uniq[0] || "" : `${uniq[0]} and ${lowerFirst(uniq[1])}`;
+  const ctx = buildContext({ segments }), form = displayForms(ctx.units), people = new Set([...ctx.people].map((x) => stem(x.toLowerCase())));
+  const good = (w) => isContent(w) && w.length > 2 && !/'/.test(w) && !NUMBER_WORD.test(w) && !NOT_A_TITLE.has(stem(w)) && !WEAK_NAME.has(stem(w)) && !people.has(stem(w));
+  const names = [...headings], tf = new Map(), pair = new Map();
+  for (const u of ctx.units) {
+    if (SMALLTALK.test(u.raw) || INJECTION.test(u.raw)) continue;
+    const about = (valuesIn(u.raw).length || DECIDED.test(u.raw)) && u.raw.match(ABOUT)?.[1];
+    if (about && !names.length && rawWords(about).every(good)) names.push(about);
+    const ws = rawWords(u.raw);
+    ws.forEach((w, k) => {
+      if (!good(w)) return;
+      tf.set(stem(w), (tf.get(stem(w)) || 0) + 1);
+      if (ws[k + 1] && good(ws[k + 1]) && u.raw.toLowerCase().includes(`${w} ${ws[k + 1]}`.toLowerCase())) { const key = `${w} ${ws[k + 1]}`.toLowerCase(); pair.set(key, (pair.get(key) || 0) + 1); }
+    });
+  }
+  // A pair of words said twice says more than one word said twice.
+  const ranked = [...[...pair].filter(([, n]) => n > 1).map(([x, n]) => [x, n * 2]), ...[...tf].filter(([, n]) => n > 2).map(([x, n]) => [form(x), n])].sort((a, b) => b[1] - a[1]).map(([x]) => x);
+  const uniq = [...names, ...ranked].filter((x, i, all) => !all.slice(0, i).some((y) => overlap(terms(x), terms(y)) > 0)).slice(0, 2);
+  return uniq.length < 2 ? (uniq[0] ? cap(uniq[0]) : "") : `${cap(uniq[0])} and ${lowerFirst(uniq[1])}`;
 }
