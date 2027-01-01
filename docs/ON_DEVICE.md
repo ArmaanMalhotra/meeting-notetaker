@@ -51,6 +51,8 @@ It works right away by comparing words (`web/js/ask.js`). After your first answe
 
 These are 120 questions about 20 invented meetings, written by an AI helper that hadn't seen how Ask works, and kept aside until the end. The rule for keeping the change was fixed before they were opened. A quarter of the questions are about things nobody said, where "I couldn't find that" is the right answer, and that is where most of the gain is. For questions that do have an answer in the meeting, the model finds 28% (35% before) and misses about half. **So "I couldn't find that" doesn't mean it wasn't said:** try other words, or search the transcript. And check the quote before you rely on it, or add an AI key in Settings for harder questions.
 
+Another way to read it: when it did show a line, that line was the wrong one about 4 times in 10 with the small model (more than half the time before), and about half the time on words alone.
+
 "Without a warning" means the answer didn't say it might be wrong. An earlier set of 117 questions about 7 meetings gives better numbers (54% right and 19% wrong lines with the model), so expect this to vary a lot between meetings. On our own sample meetings it does far better still, but it was built with those, so that says little about yours.
 
 In a long meeting the model only reads the likeliest lines, to keep the wait to a few seconds. We haven't measured what that costs. The questions, the meetings and the scripts are in [prompt-lab/eval](../prompt-lab/eval), and the scores can be repeated with `ask_ranks.mjs` and `ask_eval.mjs`.

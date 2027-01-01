@@ -4,6 +4,7 @@ Plain-English list of what changed. Newest first.
 
 ## 2027-01-01
 
+- The [README](README.md) opens with a short clip of the app and says plainly what it can't do.
 - **Less on the page until you need it.** Settings starts with one choice, this device or an AI service, and only then asks about keys. The layout of the notes moved to the ••• menu, and "Fill from an invite" to the new note it fills. People appears once there are two of them.
 - **Uploads are checked before anything downloads**, so a file that can't be read no longer costs you an 88 MB model or an empty note.
 - Titles the app makes up name the subject ("Pilot launch"), or keep the date when nothing stands out. People shows when you meet someone next, and no longer counts a future meeting as the last one.
